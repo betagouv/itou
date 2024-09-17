@@ -150,7 +150,8 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 TEMPLATES = [
     {
-        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        # "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "BACKEND": "itou.utils.templates.SensitiveDjangoTemplates",
         "DIRS": [os.path.join(APPS_DIR, "templates")],
         "APP_DIRS": True,
         "OPTIONS": {
