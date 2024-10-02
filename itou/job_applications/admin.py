@@ -4,7 +4,7 @@ import uuid
 import xworkflows
 from django.contrib import admin, messages
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.safestring import mark_safe
@@ -247,6 +247,10 @@ class JobApplicationAdmin(InconsistencyCheckMixin, ItouModelAdmin):
         (
             "Candidature liée au diagnostic GEIQ d'un autre usager",
             lambda q: q.inconsistent_geiq_eligibility_diagnosis_job_seeker(),
+        ),
+        (
+            "Candidature ayant une incohérence entre son type d’émetteur et le type de son utilisateur émetteur",
+            lambda q: q.filter(sender__isnull=False).exclude(sender__kind=F("sender_kind")),
         ),
     ]
 
