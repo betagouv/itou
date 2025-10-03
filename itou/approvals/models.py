@@ -1593,6 +1593,7 @@ class ProlongationRequest(CommonProlongation):
         verbose_name="prescripteur habilité qui a reçu la demande de prolongation",
         on_delete=models.RESTRICT,  # For traceability and accountability
         related_name="%(class)ss_assigned",
+        limit_choices_to={"kind": UserKind.PRESCRIBER},
     )
 
     processed_at = models.DateTimeField(verbose_name="date de traitement", null=True, blank=True)
