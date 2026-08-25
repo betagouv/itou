@@ -10,8 +10,14 @@ les informations ci-dessous avant de poursuivre. Dans de nombreux cas,
 il est possible de retrouver son accès sans avoir besoin de
 réinitialiser la double authentification.
 
+{% if org_has_admins %}
+Rapprochez-vous des administrateurs de votre structure afin qu’ils puissent la traiter.
+Sans réponse de leur part, contactez le support technique {% brand "de" %}.
+Vous recevrez également un e-mail dès que votre demande aura été traitée.
+{% else %}
 Votre demande a bien été transmise au support technique {% brand "de" %}.
 Vous serez notifié par e-mail dès que votre demande aura été traitée.
+{% endif %}
 
 
 ### Si vous n’êtes pas à l’origine de cette demande

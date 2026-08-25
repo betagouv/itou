@@ -18,6 +18,7 @@ from django_otp.plugins.otp_totp.models import default_key as generate_otp_key
 from itoutils.urls import add_url_params
 
 from itou.audit_trail.models import AuditTrail, AuditTrailEventType
+from itou.common_apps.organizations.utils import get_org_admins
 from itou.otp.emails import notify_backup_code_has_been_used, notify_mfa_reset_request_init
 from itou.otp.models import ItouStaticDevice, ItouTOTPDevice, ResetRequest
 from itou.otp.signals import user_logged_in_with_2fa
@@ -78,7 +79,8 @@ def reset_request_self_cancel(request, template_name="otp_views/reset_request_se
 
 @http_methods(db_readonly=["GET", "HEAD"], db_write=["POST"])
 def reset_request_init(request, template_name="otp_views/reset_request_init.html"):
-    context = {"disabled": False}
+    admins = get_org_admins(getattr(request, "organizations", None), request.user)
+    context = {"admins": admins, "disabled": False}
     if not get_user_devices(request.user):
         messages.warning(request, "Aucune double authentification n’est configurée pour votre compte.")
         context["disabled"] = True
@@ -112,7 +114,14 @@ def reset_request_init(request, template_name="otp_views/reset_request_init.html
 
 @readonly_view
 def reset_request_created(request, template_name="otp_views/reset_request_created.html"):
-    return render(request, template_name, context={"next_url": reverse("account_login")})
+    return render(
+        request,
+        template_name,
+        context={
+            "next_url": reverse("account_login"),
+            "org_has_admins": bool(get_org_admins(getattr(request, "organizations", None), request.user)),
+        },
+    )
 
 
 @http_methods(db_write=["GET"])  # TODO : faire une page intermédiaire pour garder GET idempotent ?
