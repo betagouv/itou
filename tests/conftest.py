@@ -11,6 +11,7 @@ import json
 import logging
 import os
 import socket
+import string
 import sys
 import threading
 import traceback
@@ -959,6 +960,8 @@ TEMPLATE_TYPO_IGNORE_LIST = (
     "releases/list.html",
 )
 
+allowed_characters = set(string.printable + "  «»“”°·àâÀçÇèéêëÉÊÉûùîÎô’—–…❌👉œ")
+
 
 @pytest.fixture(autouse=True, scope="session")
 def detect_typography_rules():
@@ -997,6 +1000,9 @@ def detect_typography_rules():
             or ("email" in self.origin.template_name and self.origin.template_name.endswith("_subject.txt"))
         )
         if first_render_call and not ignore_check:
+            characters_used = set(result)
+            if extra_chars := characters_used - allowed_characters:
+                pytest.fail(f"Extra character detected :{extra_chars}")
             errors_found = []
             for error_str, error_explanation in detected_errors.items():
                 if (error_index := result.find(error_str)) != -1:
