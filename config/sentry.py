@@ -26,20 +26,29 @@ from itou.utils.redaction import (
 logger = logging.getLogger(__name__)
 
 # A key holding one of these is sensitive whatever is spelled around it: `birth_place`,
-# `adresseEmail`, `numeroTelephone`, `address_line_1`, `contact_phone`, `date_naissance`…
+# `adresseEmail`, `numeroTelephone`, `address_line_1`, `contact_phone`, `referent_first_name`…
 # `nom` and `name` are deliberately absent: they sit inside `denomination`, `nombre`,
 # `template_name` or `model_name`, and those are the variables that make a traceback readable.
+# The identity spellings are enumerated in the lists below, or caught by `first_name`,
+# `last_name`, `full_name` and `_nom`, which ends the French field names (`candidat_nom`).
 SENSITIVE_KEY_FRAGMENTS = {
+    "_nom",
     "address",
     "adresse",
     "birth",
     "email",
+    "first_name",
     "france_travail_id",
+    "full_name",
+    "hexa_",  # the components of an address in the format of the ASP, see itou.users.models.JobSeekerProfile
+    "last_name",
     "naissance",
     "nir",
+    "ntt",  # the temporary number standing in for a missing NIR, see itou.employee_record.models
     "phone",
     "pole_emploi_id",
     "prenom",
+    "responsible_person",  # the names of the signatories, see itou.geiq_assessments.models.Assessment
     "telephone",
 }
 
@@ -65,11 +74,40 @@ SENSITIVE_CREDENTIAL_FRAGMENTS = {
     "xsrf",
 }
 
-# Whole names, for what no fragment above can catch without redacting far more than intended
+# Whole names, for what no fragment above can catch without redacting far more than intended:
+# as fragments, `ft_id` would redact `draft_id` and `ip` would redact `description`
 SENSITIVE_VARIABLE_NAMES = {
-    "first_name",
+    "approval_number",  # a PASS IAE number, which leads to a single job seeker
+    "archived_json",  # an archived employee record, see itou.employee_record.models.EmployeeRecord
+    "asp_uid",  # the ID of a job seeker sent to the ASP, see itou.users.models.JobSeekerProfile
+    "body",  # the payload of a webhook, see itou.rdv_insertion.models.WebhookEvent
     "ft_id",
-    "last_name",
+    "ip",  # see itou.audit_trail.models.AuditTrail
+    "user_id_national_pe",  # the France Travail national ID, see itou.approvals.models.CancelledApproval
+    # Free text that can name a person or describe their situation. `message` is left out: it is
+    # also the key of the event message, of the breadcrumbs and of the log entries.
+    "answer",
+    "answer_to_prescriber",
+    "beneficiary_other_contact_method",
+    "geiq_comment",
+    "labor_inspector_explanation",
+    "mobilizations_details",
+    "other_barrier",
+    "proposed_actions_explanation",
+    "rationale",
+    "reason_explanation",
+    "refusal_details",
+    "remark",
+    "review_comment",
+    "situation_other",
+    # The recipients and the content of an email, which can name a person, see itou.emails.models.Email
+    "bcc",
+    "body_html",
+    "body_text",
+    "cc",
+    "reply_to",
+    "subject",
+    "to",
 }
 
 # Credential terms the SDK matches as fragments in the headers it collects, matched here as whole
