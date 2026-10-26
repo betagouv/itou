@@ -162,14 +162,30 @@ SENSITIVE_API_PARAMETERS = {
 }
 
 NON_SENSITIVE_KEYS = {
+    "active_members_email_reminder_last_sent_at",  # when an organization was last reminded of its members
+    "address_filled_at",  # when a user filled in their address, see itou.users.models.User
+    "approval_number_sent_by_email",  # a boolean of itou.job_applications.models.JobApplication
+    # The habilitation of a prescriber organization, see itou.prescribers.models.PrescriberOrganization
+    "authorization_status",
+    "authorization_updated_at",
+    "authorization_updated_by",
+    "authorization_updated_by_id",
+    # The primary key of an allauth `EmailAddress`, whereas the `email_address` it points at is an address
+    "email_address_id",
     "email_id",  # the primary key of an itou.emails.models.Email row, logged when sending fails
+    # Whether a user accepts the tracking of the emails sent to them, and when they last said so
+    "email_tracking_consent",
+    "email_tracking_consent_updated_at",
     "had_nir",  # a boolean kept on anonymized job seekers
     "had_pole_emploi_id",  # a boolean kept on anonymized job seekers
     "lack_of_nir_reason",  # why a job seeker has no NIR, not a NIR
     "lack_of_pole_emploi_id_reason",  # why a job seeker has no France Travail ID, not an ID
+    "last_reminder_email_sent_at",  # when an orientation was last reminded, see itou.insertion.models
     "pe_obfuscated_nir",  # the France Travail "id national", obfuscated by design
     "pole_emploi_id_forgotten",  # a boolean of the job seeker forms
     "require_phone_interview",  # a boolean of the PASS IAE forms
+    "sender_prescriber_organization_authorization_status",  # kept on anonymized job applications
+    "training_session",  # what a sanctioned company has to attend, see itou.siae_evaluations.models.Sanctions
 }
 
 _SENSITIVE_NAMES = (
