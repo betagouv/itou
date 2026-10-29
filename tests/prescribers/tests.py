@@ -64,33 +64,6 @@ class TestPrescriberOrganizationQuerySet:
 
 
 class TestPrescriberOrganizationManager:
-    def test_get_accredited_orgs_for(self):
-        departmental_council_org = PrescriberOrganizationFactory(authorized=True, kind=PrescriberOrganizationKind.DEPT)
-
-        # An org accredited by a departmental council:
-        # - is in the same department
-        # - is accredited BRSA
-        accredited_org = PrescriberOrganizationFactory(
-            authorized=True,
-            department=departmental_council_org.department,
-            kind=PrescriberOrganizationKind.ODC,
-            is_brsa=True,
-        )
-
-        other_org = PrescriberOrganizationFactory(
-            authorized=True,
-            department=departmental_council_org.department,
-            kind=PrescriberOrganizationKind.CAP_EMPLOI,
-        )
-
-        # `expected_num` orgs should be accredited by the departmental council.
-        accredited_orgs = PrescriberOrganization.objects.get_accredited_orgs_for(departmental_council_org)
-        assert accredited_org == accredited_orgs.first()
-
-        # No orgs should be accredited by the other org.
-        accredited_orgs = PrescriberOrganization.objects.get_accredited_orgs_for(other_org)
-        assert accredited_orgs.count() == 0
-
     def test_create_organization(self, django_capture_on_commit_callbacks, mailoutbox):
         """
         Test `create_organization`.

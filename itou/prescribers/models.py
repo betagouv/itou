@@ -56,18 +56,6 @@ class PrescriberOrganizationQuerySet(AddressQuerySet, OrganizationQuerySet):
 
 
 class PrescriberOrganizationManager(models.Manager):
-    def get_accredited_orgs_for(self, org):
-        """
-        Returns organizations accredited by the given organization.
-        """
-        if org.kind == PrescriberOrganizationKind.DEPT and org.is_authorized:
-            return self.filter(
-                department=org.department,
-                is_brsa=True,
-                authorization_status=PrescriberAuthorizationStatus.VALIDATED,
-            )
-        return self.none()
-
     def create_organization(self, attributes):
         organization = self.model(**attributes)
         organization.save()

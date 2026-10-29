@@ -3,7 +3,6 @@ from django.urls import reverse_lazy
 from django.utils.text import slugify
 
 from itou.institutions.enums import InstitutionKind
-from itou.prescribers.enums import PrescriberOrganizationKind
 from itou.utils.errors import silently_report_exception
 from itou.www.directory_views.perms import can_access_directory
 from itou.www.geiq_assessments_views.views import (
@@ -168,14 +167,6 @@ NAV_ENTRIES = {
         matomo_event_category="offcanvasNav",
         matomo_event_name="clic",
         matomo_event_option="collaborateurs",
-    ),
-    "prescriber-accredited-organizations": NavItem(
-        label="Organisations conventionnées",
-        target=reverse_lazy("prescribers_views:list_accredited_organizations"),
-        active_view_names=["prescribers_views:list_accredited_organizations"],
-        matomo_event_category="offcanvasNav",
-        matomo_event_name="clic",
-        matomo_event_option="prescribers-list-accredited-organizations",
     ),
     # Employers.
     "employer-job-apps": NavItem(
@@ -345,11 +336,6 @@ def nav(request):
                 ),
                 NAV_ENTRIES["prescriber-members"],
             ]
-            if (
-                request.current_organization.kind == PrescriberOrganizationKind.DEPT
-                and request.is_current_organization_admin
-            ):
-                organization_items.append(NAV_ENTRIES["prescriber-accredited-organizations"])
             menu_items.append(
                 NavGroup(
                     label="Organisation",
