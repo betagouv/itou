@@ -354,7 +354,7 @@ class Migration(migrations.Migration):
                 ("last_name", models.CharField(verbose_name="nom")),
                 ("email", citext.fields.CIEmailField(db_index=True, max_length=254, verbose_name="adresse e-mail")),
                 ("phone", models.CharField(blank=True, max_length=20, verbose_name="téléphone")),
-                ("last_login", models.DateTimeField(null=True, verbose_name="date de denière connexion")),
+                ("last_login", models.DateTimeField(null=True, verbose_name="date de dernière connexion")),
                 (
                     "auth",
                     models.CharField(
