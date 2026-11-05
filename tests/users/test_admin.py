@@ -31,6 +31,83 @@ from tests.users.factories import (
 from tests.utils.testing import normalize_fields_history
 
 
+NO_SUPPORTREMARK = {
+    "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
+    "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
+    "utils-pksupportremark-content_type-object_id-MIN_NUM_FORMS": "0",
+    "utils-pksupportremark-content_type-object_id-MAX_NUM_FORMS": "1",
+    "utils-pksupportremark-content_type-object_id-0-remark": "",
+    "utils-pksupportremark-content_type-object_id-0-id": "",
+    "utils-pksupportremark-content_type-object_id-__prefix__-remark": "",
+    "utils-pksupportremark-content_type-object_id-__prefix__-id": "",
+}
+
+USER_FORMSETS_PAYLOAD = {
+    "approvals-TOTAL_FORMS": "0",
+    "approvals-INITIAL_FORMS": "0",
+    "approvals-MIN_NUM_FORMS": "0",
+    "approvals-MAX_NUM_FORMS": "0",
+    "emailaddress_set-TOTAL_FORMS": "0",
+    "emailaddress_set-INITIAL_FORMS": "0",
+    "emailaddress_set-MIN_NUM_FORMS": "0",
+    "emailaddress_set-MAX_NUM_FORMS": "0",
+    "eligibility_diagnoses-TOTAL_FORMS": "0",
+    "eligibility_diagnoses-INITIAL_FORMS": "0",
+    "eligibility_diagnoses-MIN_NUM_FORMS": "0",
+    "eligibility_diagnoses-MAX_NUM_FORMS": "0",
+    "contracts-INITIAL_FORMS": "0",
+    "contracts-TOTAL_FORMS": "0",
+    "contracts-TOTAL_MIN_NUM_FORMS": "0",
+    "contracts-TOTAL_MAX_NUM_FORMS": "0",
+    "geiq_eligibility_diagnoses-TOTAL_FORMS": "0",
+    "geiq_eligibility_diagnoses-INITIAL_FORMS": "0",
+    "geiq_eligibility_diagnoses-MIN_NUM_FORMS": "0",
+    "geiq_eligibility_diagnoses-MAX_NUM_FORMS": "0",
+    "job_applications-TOTAL_FORMS": "0",
+    "job_applications-INITIAL_FORMS": "0",
+    "job_applications-MIN_NUM_FORMS": "0",
+    "job_applications-MAX_NUM_FORMS": "0",
+    "orientations-TOTAL_FORMS": "0",
+    "orientations-INITIAL_FORMS": "0",
+    "orientations-MIN_NUM_FORMS": "0",
+    "orientations-MAX_NUM_FORMS": "0",
+} | NO_SUPPORTREMARK
+
+USERS_USER_CHANGE_PAYLOAD = {
+    "username": "username",
+    "email": "test01@example.com",
+    "last_login_0": "21/02/2025",
+    "last_login_1": "09:46:54",
+    "date_joined_0": "19/02/2025",
+    "date_joined_1": "18:00:47",
+    "initial-date_joined_0": "19/02/2025",
+    "initial-date_joined_1": "18:00:47",
+    "last_checked_at_0": "19/02/2025",
+    "last_checked_at_1": "18:00:47",
+    "initial-last_checked_at_0": "19/02/2025",
+    "initial-last_checked_at_1": "18:00:47",
+    "title": "",
+    "phone": "",
+    "address_line_1": "",
+    "address_line_2": "",
+    "post_code": "",
+    "department": "",
+    "city": "",
+    "created_by": "",
+    "_save": "Enregistrer",
+} | USER_FORMSETS_PAYLOAD
+
+JOBSEEKERPROFILE_FORMSETS_PAYLOAD = {
+    "identity_certifications-TOTAL_FORMS": "0",
+    "identity_certifications-INITIAL_FORMS": "0",
+    "identity_certifications-MIN_NUM_FORMS": "0",
+    "identity_certifications-MAX_NUM_FORMS": "0",
+} | NO_SUPPORTREMARK
+
+
+DEFAULT_ASP_UID_SENTINEL = object()
+
+
 def test_search(admin_client):
     user = JobSeekerFactory()
     other_user = JobSeekerFactory()
@@ -169,74 +246,92 @@ def test_get_fields_to_transfer_for_job_seekers():
     assert {f.name for f in relation_fields} == fields_to_transfer | fields_to_ignore
 
 
-USER_FORMSETS_PAYLOAD = {
-    "approvals-TOTAL_FORMS": "0",
-    "approvals-INITIAL_FORMS": "0",
-    "approvals-MIN_NUM_FORMS": "0",
-    "approvals-MAX_NUM_FORMS": "0",
-    "emailaddress_set-TOTAL_FORMS": "0",
-    "emailaddress_set-INITIAL_FORMS": "0",
-    "emailaddress_set-MIN_NUM_FORMS": "0",
-    "emailaddress_set-MAX_NUM_FORMS": "0",
-    "eligibility_diagnoses-TOTAL_FORMS": "0",
-    "eligibility_diagnoses-INITIAL_FORMS": "0",
-    "eligibility_diagnoses-MIN_NUM_FORMS": "0",
-    "eligibility_diagnoses-MAX_NUM_FORMS": "0",
-    "contracts-INITIAL_FORMS": "0",
-    "contracts-TOTAL_FORMS": "0",
-    "contracts-TOTAL_MIN_NUM_FORMS": "0",
-    "contracts-TOTAL_MAX_NUM_FORMS": "0",
-    "geiq_eligibility_diagnoses-TOTAL_FORMS": "0",
-    "geiq_eligibility_diagnoses-INITIAL_FORMS": "0",
-    "geiq_eligibility_diagnoses-MIN_NUM_FORMS": "0",
-    "geiq_eligibility_diagnoses-MAX_NUM_FORMS": "0",
-    "job_applications-TOTAL_FORMS": "0",
-    "job_applications-INITIAL_FORMS": "0",
-    "job_applications-MIN_NUM_FORMS": "0",
-    "job_applications-MAX_NUM_FORMS": "0",
-    "orientations-TOTAL_FORMS": "0",
-    "orientations-INITIAL_FORMS": "0",
-    "orientations-MIN_NUM_FORMS": "0",
-    "orientations-MAX_NUM_FORMS": "0",
-    "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
-    "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
-    "utils-pksupportremark-content_type-object_id-MIN_NUM_FORMS": "0",
-    "utils-pksupportremark-content_type-object_id-MAX_NUM_FORMS": "1",
-    "utils-pksupportremark-content_type-object_id-0-remark": "",
-    "utils-pksupportremark-content_type-object_id-0-id": "",
-    "utils-pksupportremark-content_type-object_id-__prefix__-remark": "",
-    "utils-pksupportremark-content_type-object_id-__prefix__-id": "",
-}
+def test_staff_cannot_create_superuser_email(client):
+    """If staff can create (missing) superuser email address, then
+    staff can takeover a superuser account by first creating its email
+    (in case he has none in the EmailAddress model) and do a password
+    reset.
+
+    Hopefully the superuser has 2FA and this takeover is not that easy.
+    """
+    client.force_login(ItouStaffFactory(is_superuser=False, group="itou-admin"))
+    superuser = ItouStaffFactory(is_superuser=True)
+    assert not superuser.emailaddress_set.count()
+    response = client.post(
+        reverse("admin:account_emailaddress_add"),
+        {"user": superuser.pk, "email": "malveillant@example.com", "verified": "on", "primary": "on"}
+        | NO_SUPPORTREMARK,
+    )
+    assertContains(response, "Vous n’êtes pas autorisé·e à créer ou modifier l’adresse e-mail de cet utilisateur.")
+    assert not superuser.emailaddress_set.exists()
+
+
+def test_staff_can_change_user_email(client):
+    client.force_login(ItouStaffFactory(is_superuser=False, group="itou-admin"))
+
+    professional = ProfessionalFactory(with_verified_email=True)
+    professional_email = professional.emailaddress_set.get()
+
+    # Nice support helps professional updating its email:
+    new_address = "new.prof.email@inclusion.gouv.fr"
+    client.post(
+        reverse("admin:account_emailaddress_change", kwargs={"object_id": professional_email.pk}),
+        {"user": professional.pk, "email": new_address, "verified": "on", "primary": "on"} | NO_SUPPORTREMARK,
+    )
+    assert professional.emailaddress_set.get().email == new_address
+
+
+@pytest.mark.parametrize("target_is_superuser", [True, False])
+def test_staff_cannot_change_other_staff_email(client, target_is_superuser):
+    """It seems not legit for a staff to change some other staff email address.
+
+    In case a staff account is compromised, a bad actor could try to
+    escalate by compromising another staff account that has more
+    rights by changing the target account email and initiating a
+    password reset.
+
+    It's actually not that easy thanks to 2FA.
+    """
+    client.force_login(ItouStaffFactory(is_superuser=False, group="itou-admin"))
+    target = ItouStaffFactory(is_superuser=target_is_superuser, with_verified_email=True)
+    target_email = target.emailaddress_set.get()
+
+    # bad_actor tries to change superuser email via the admin interface:
+    bad_actor = "malveillant@example.com"
+    response = client.post(
+        reverse("admin:account_emailaddress_change", kwargs={"object_id": target_email.pk}),
+        {"user": target.pk, "email": bad_actor, "verified": "on", "primary": "on"} | NO_SUPPORTREMARK,
+    )
+    assert response.status_code == 403
+    emails_after = {emailaddress.email for emailaddress in target.emailaddress_set.all()}
+    assert bad_actor not in emails_after
+
+
+@pytest.mark.parametrize("target_is_superuser", [True, False])
+def test_staff_cannot_delete_other_staff_email(client, target_is_superuser):
+    """See test_staff_cannot_change_other_staff_email.
+
+    Deleting and re-creating an email would be a way to change it so
+    we block that too.
+    """
+    client.force_login(ItouStaffFactory(is_superuser=False, group="itou-admin"))
+    target = ItouStaffFactory(is_superuser=target_is_superuser, with_verified_email=True)
+    target_email = target.emailaddress_set.get()
+
+    emails_before = {emailaddress.email for emailaddress in target.emailaddress_set.all()}
+    response = client.post(
+        reverse("admin:account_emailaddress_delete", kwargs={"object_id": target_email.pk}), {"post": "yes"}
+    )
+    assert response.status_code == 403
+    emails_after = {emailaddress.email for emailaddress in target.emailaddress_set.all()}
+    assert emails_before == emails_after
 
 
 def test_change_email(admin_client, caplog):
     user = JobSeekerFactory(with_verified_email=True)
     response = admin_client.post(
         reverse("admin:users_user_change", kwargs={"object_id": user.pk}),
-        {
-            "username": user.username,
-            "email": "new@mailinator.com",
-            "last_login_0": "21/02/2025",
-            "last_login_1": "09:46:54",
-            "date_joined_0": "19/02/2025",
-            "date_joined_1": "18:00:47",
-            "initial-date_joined_0": "19/02/2025",
-            "initial-date_joined_1": "18:00:47",
-            "last_checked_at_0": "19/02/2025",
-            "last_checked_at_1": "18:00:47",
-            "initial-last_checked_at_0": "19/02/2025",
-            "initial-last_checked_at_1": "18:00:47",
-            "title": "",
-            "phone": "",
-            "address_line_1": "",
-            "address_line_2": "",
-            "post_code": "",
-            "department": "",
-            "city": "",
-            "created_by": "",
-            "_save": "Enregistrer",
-            **USER_FORMSETS_PAYLOAD,
-        },
+        USERS_USER_CHANGE_PAYLOAD | {"username": user.username, "email": "new@mailinator.com"},
     )
     assertRedirects(response, reverse("admin:users_user_changelist"))
     assert f"Deleted 1 EmailAddress for user pk={user.pk}." in caplog.messages
@@ -315,25 +410,6 @@ def test_external_data_source_history(admin_client):
         " 'source': 'FC', 'value': True}]</code></pre>"
     )
     assertContains(response, code, html=True)
-
-
-JOBSEEKERPROFILE_FORMSETS_PAYLOAD = {
-    "identity_certifications-TOTAL_FORMS": "0",
-    "identity_certifications-INITIAL_FORMS": "0",
-    "identity_certifications-MIN_NUM_FORMS": "0",
-    "identity_certifications-MAX_NUM_FORMS": "0",
-    "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
-    "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
-    "utils-pksupportremark-content_type-object_id-MIN_NUM_FORMS": "0",
-    "utils-pksupportremark-content_type-object_id-MAX_NUM_FORMS": "1",
-    "utils-pksupportremark-content_type-object_id-0-remark": "",
-    "utils-pksupportremark-content_type-object_id-0-id": "",
-    "utils-pksupportremark-content_type-object_id-__prefix__-remark": "",
-    "utils-pksupportremark-content_type-object_id-__prefix__-id": "",
-}
-
-
-DEFAULT_ASP_UID_SENTINEL = object()
 
 
 @pytest.mark.parametrize(
@@ -661,3 +737,34 @@ def test_disable_password_auth_permission(client, with_permission):
     else:
         assertMessages(response, [messages.Message(level=messages.WARNING, message="Aucune action sélectionnée.")])
         assert job_seeker.has_usable_password()
+
+
+def test_staff_cannot_change_other_staff_email_from_user_admin(client):
+    """The User admin is another way to change a staff email: on save,
+    ItouUserAdmin.save_model replaces all its EmailAddress with a
+    primary and verified one, enabling a password reset.
+    """
+    client.force_login(ItouStaffFactory(is_superuser=False, group="itou-admin"))
+    other_staff = ItouStaffFactory(is_superuser=False, with_verified_email=True)
+    original_email = other_staff.email
+    client.post(
+        reverse("admin:users_user_change", kwargs={"object_id": other_staff.pk}),
+        USERS_USER_CHANGE_PAYLOAD | {"username": other_staff.username, "email": "malveillant@inclusion.gouv.fr"},
+    )
+    other_staff.refresh_from_db()
+    assert other_staff.email == original_email
+    assert {emailaddress.email for emailaddress in other_staff.emailaddress_set.all()} == {original_email}
+
+
+def test_staff_cannot_set_other_staff_password(client):
+    client.force_login(ItouStaffFactory(is_superuser=False, group="itou-admin"))
+    other_staff = ItouStaffFactory(is_superuser=False)
+
+    new_password = "Mot-de-passe-choisi-par-l-attaquant-1"
+    response = client.post(
+        reverse("admin:auth_user_password_change", args=(other_staff.pk,)),
+        {"password1": new_password, "password2": new_password, "usable_password": "true"},
+    )
+    assert response.status_code == 403
+    other_staff.refresh_from_db()
+    assert not other_staff.check_password(new_password)

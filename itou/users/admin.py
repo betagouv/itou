@@ -12,6 +12,7 @@ from django.contrib.admin.options import InlineModelAdmin
 from django.contrib.auth.admin import UserAdmin
 from django.core.exceptions import PermissionDenied
 from django.db.models import Exists, OuterRef
+from django.forms import ModelForm, ValidationError
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
@@ -1006,6 +1007,11 @@ class ItouUserAdmin(InconsistencyCheckMixin, CreatedOrUpdatedByMixin, ItouModelM
             EmailAddress.objects.create(user=obj, email=obj.email, primary=True, verified=True)
             logger.info("Created primary, verified EmailAddress for user pk=%d.", obj.pk)
 
+    def has_change_permission(self, request, obj=None):
+        if obj and obj.is_staff and obj != request.user and not request.user.is_superuser:
+            return False
+        return super().has_change_permission(request, obj)
+
 
 class CertifierFilter(admin.SimpleListFilter):
     title = "Identité certifiée par"
@@ -1241,11 +1247,61 @@ class JobSeekerProfileAdmin(DisabledNotificationsMixin, InconsistencyCheckMixin,
         return request.path != reverse("admin:users_jobseekerprofile_change", args=(obj.pk,))
 
 
+class EmailAddressWithRemarkForm(ModelForm):
+    class Meta:
+        model = EmailAddress
+        fields = "__all__"
+
+    def clean_user(self):
+        """Check permission to create this email.
+
+        This prevents staff users from creating email addresses for
+        other staff users, or worse, the superuser. This avoids
+        account takeover if the targeted account has no email address
+        in the EmailAddress model.
+
+        Deletion and modification of email addresses are better handled
+        in has_change_permission and has_delete_permission so it is
+        correctly reflected in the admin (as a read-only page).
+        """
+        user = self.cleaned_data["user"]
+
+        if self.request.user.is_superuser:
+            return user  # Rule does not apply for superuser
+        if self.request.user == user:
+            return user  # Users creating an email for themselves
+        if user.is_staff or user.is_superuser:
+            raise ValidationError(
+                "Vous n’êtes pas autorisé·e à créer ou modifier l’adresse e-mail de cet utilisateur."
+            )
+        return user
+
+
 class EmailAddressWithRemarkAdmin(ItouModelMixin, EmailAddressAdmin):
     list_select_related = ("user",)
     show_full_result_count = False
     paginator = FuzzyCountPaginator
     inlines = (PkSupportRemarkInline,)
+    form = EmailAddressWithRemarkForm
+
+    def get_form(self, request, obj=None, **kwargs):
+        """Here we pass the request to the form so permission validation can be done."""
+        form = super().get_form(request, obj, **kwargs)
+        form.request = request
+        return form
+
+    def has_change_permission(self, request, obj=None):
+        """Prevent staff users from changing or deleting other staff emails.
+
+        This does not prevent staff from trying to create missing emails
+        for other staff or superadmin: the form validation blocks
+        this.
+        """
+        if obj and (obj.user.is_superuser or obj.user.is_staff):
+            return request.user.is_superuser  # Only superuser can change staff email
+        return super().has_change_permission(request, obj)
+
+    has_delete_permission = has_change_permission
 
 
 @admin.register(models.NirModificationRequest)
