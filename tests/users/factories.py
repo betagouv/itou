@@ -5,6 +5,8 @@ import string
 import factory.fuzzy
 from allauth.account import models as allauth_models
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.models import Group
+from django.core.management import call_command
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -126,6 +128,13 @@ class UserFactory(factory.django.DjangoModelFactory):
         if self.kind in (UserKind.JOB_SEEKER, UserKind.PROFESSIONAL):
             return timezone.now()
         return None
+
+    @factory.post_generation
+    def group(obj, create, extracted, **kwargs):
+        if extracted:
+            group, _created = Group.objects.get_or_create(name=extracted)
+            call_command("sync_group_and_perms")
+            obj.groups.add(group)
 
 
 class ItouStaffFactory(UserFactory):

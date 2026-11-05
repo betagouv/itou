@@ -161,6 +161,7 @@ def pytest_configure(config) -> None:
 
 @pytest.fixture
 def admin_client():
+    """Gives a Django admin client logged-in as superuser."""
     from tests.users.factories import ItouStaffFactory
 
     client = ItouClient()
