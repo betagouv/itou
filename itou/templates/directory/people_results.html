@@ -1,5 +1,7 @@
 {% extends "layout/base.html" %}
 {% load components %}
+{% load django_bootstrap5 %}
+{% load static %}
 {% load theme_inclusion %}
 
 {% block title %}Annuaire des professionnels {{ block.super }}{% endblock %}
@@ -38,17 +40,48 @@
     <section class="s-section">
         <div class="s-section__container container">
             <div class="s-section__row row">
-                <div class="col-12">
-                    <div class="d-flex flex-column flex-md-row align-items-md-center mb-3 mb-md-4">
-                        <div class="flex-md-grow-1">
-                            {% include "directory/includes/people_counter.html" with results=results request=request only %}
+                <div class="s-section__col col-12">
+                    {% bootstrap_form_errors filter_form type="all" %}
+                    <form id="people-search-form"
+                          method="get"
+                          hx-get="{% url 'directory:people_results' %}"
+                          hx-trigger="input change delay:300ms"
+                          hx-target="#people-search-results"
+                          hx-swap="outerHTML"
+                          hx-push-url="true"
+                          hx-indicator="#people-search-results">
+                        <div class="c-search mb-3">
+                            <div class="c-search__bar">
+                                <div class="c-search__bar__grid">
+                                    <div class="input-group input-group-search">
+                                        {% bootstrap_field filter_form.q wrapper_class="form-group w-100 mb-0" show_label=False %}
+                                    </div>
+                                    <div class="input-group">
+                                        <button type="submit"
+                                                class="btn btn-block btn-ico btn-link"
+                                                aria-label="Rechercher une personne dans l’annuaire">
+                                            <i class="ri-search-line fw-bold" aria-hidden="true"></i>
+                                            <span class="me-1">Rechercher</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                        <div class="btn-dropdown-filter-group mb-3 mb-md-4">
+                            {% include "includes/btn_dropdown_filter/checkboxes.html" with field=filter_form.kind wide=True only %}
+                            <div class="ms-lg-auto">
+                                {% include "directory/includes/people_list_reset_filters.html" with request=request show_reset=filter_form.has_changed only %}
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
-            <div class="s-section__row row">
-                <div class="col-12">{% include "directory/includes/people_results.html" %}</div>
-            </div>
+            {% include "directory/includes/people_results.html" %}
         </div>
     </section>
+{% endblock %}
+
+{% block script %}
+    {{ block.super }}
+    <script src="{% static 'js/htmx_dropdown_filter.js' %}"></script>
 {% endblock %}
