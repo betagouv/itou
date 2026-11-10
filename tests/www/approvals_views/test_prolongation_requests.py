@@ -400,3 +400,34 @@ class TestProlongationReportFileView:
             assertRedirects(response, file.url(), fetch_redirect_response=False)
         xlsx_file.seek(0)
         assert storage_http_client.get(response.url).content == xlsx_file.read()
+
+
+def test_grant_view_access_from_unauthorized_prescriber(client):
+    request = approvals_factories.ProlongationRequestFactory(prescriber_organization__authorized=False)
+    client.force_login(request.assigned_to)
+    response = client.post(
+        reverse("approvals:prolongation_request_show", kwargs={"prolongation_request_id": request.pk}),
+    )
+    assert response.status_code == 404
+
+
+def test_grant_view_access_granting_from_unauthorized_prescriber(client):
+    request = approvals_factories.ProlongationRequestFactory(prescriber_organization__authorized=False)
+    client.force_login(request.assigned_to)
+    response = client.post(
+        reverse("approvals:prolongation_request_grant", kwargs={"prolongation_request_id": request.pk}),
+    )
+    assert response.status_code == 404
+    request.refresh_from_db()
+    assert request.status == ProlongationRequestStatus.PENDING
+
+
+def test_grant_view_access_denying_from_unauthorized_prescriber(client):
+    request = approvals_factories.ProlongationRequestFactory(prescriber_organization__authorized=False)
+    client.force_login(request.assigned_to)
+    response = client.post(
+        reverse("approvals:prolongation_request_deny", kwargs={"prolongation_request_id": request.pk}),
+    )
+    assert response.status_code == 404
+    request.refresh_from_db()
+    assert request.status == ProlongationRequestStatus.PENDING
