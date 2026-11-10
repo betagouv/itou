@@ -302,4 +302,3 @@ def test_send_end_of_contract_monthly_recaps(snapshot, mailoutbox, django_captur
     assert mail.subject == snapshot(name="email subject")
     assert mail.body.startswith("Bonjour Camille DUPONT,\n")
     assert remove_greetings(mail.body) == snapshot(name="email body")
-    assert '<a href="https://tally.so/r/kdDjod?mail=1&amp;role=siae">' in mail.alternatives[0][0]

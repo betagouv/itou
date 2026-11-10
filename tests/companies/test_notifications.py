@@ -2,6 +2,7 @@ from datetime import date
 from functools import partial
 
 import pytest
+from bs4 import BeautifulSoup
 from freezegun import freeze_time
 
 from itou.communications.dispatch import EmailNotification
@@ -12,6 +13,7 @@ from itou.companies.notifications import (
     PrescriberEndOfJourneyNotificationMixin,
 )
 from itou.prescribers.enums import PrescriberAuthorizationStatus
+from tests.approvals.factories import ApprovalFactory
 from tests.companies.factories import CompanyFactory, ContractFactory
 from tests.prescribers.factories import PrescriberOrganizationFactory
 from tests.users.factories import ProfessionalFactory
@@ -85,11 +87,16 @@ class TestEndOfContractMonthlyRecapForEmployerNotification:
     def test_max_contracts(
         self, last_month_count, this_month_count, expected_last_month_count, expected_this_month_count
     ):
-        last_month_contracts = ContractFactory.build_batch(last_month_count, end_date=date(2026, 10, 20))
-        this_month_contracts = ContractFactory.build_batch(this_month_count, end_date=date(2026, 11, 20))
+        company = CompanyFactory()
+        last_month_contracts = ContractFactory.create_batch(
+            last_month_count, company=company, end_date=date(2026, 10, 20)
+        )
+        this_month_contracts = ContractFactory.create_batch(
+            this_month_count, company=company, end_date=date(2026, 11, 20)
+        )
         notification = EndOfContractMonthlyRecapForEmployerNotification(
             ProfessionalFactory.build(),
-            CompanyFactory.build(),
+            company,
             contracts=last_month_contracts + this_month_contracts,
         )
 
@@ -115,3 +122,44 @@ class TestEndOfContractMonthlyRecapForEmployerNotification:
             "Remplir son bilan d’accompagnement permet à son prescripteur de préparer la suite avec lui." in email.body
         )
         assert "**Contrat qui se termine ce mois-ci (1)**" in email.body
+
+    @freeze_time("2026-11-10")
+    def test_html_body(self, snapshot, settings):
+        settings.TALLY_URL = "https://tally.so"
+        contracts = [
+            ContractFactory(
+                job_seeker=ApprovalFactory(
+                    user__first_name="Jeanne",
+                    user__last_name="Martin",
+                    user__public_id="1b4e28ba-2fa1-41d2-883f-0016d3cca427",
+                    end_at=date(2027, 2, 28),
+                ).user,
+                end_date=date(2026, 10, 20),
+            ),
+            ContractFactory(
+                job_seeker=ApprovalFactory(
+                    user__first_name="Paul",
+                    user__last_name="Durand",
+                    user__public_id="9c7f2a3e-5b1d-4e8f-a2c6-7d4b3e1f0a9c",
+                    start_at=date(2024, 11, 1),
+                    end_at=date(2026, 10, 31),
+                ).user,
+                end_date=date(2026, 11, 25),
+            ),
+            ContractFactory(
+                job_seeker__first_name="Lina",
+                job_seeker__last_name="Morel",
+                job_seeker__public_id="4f0d6c2a-8e3b-4b7a-9d15-2c6e8a1f3b07",
+                end_date=date(2026, 11, 30),
+            ),
+        ]
+        notification = EndOfContractMonthlyRecapForEmployerNotification(
+            ProfessionalFactory.build(first_name="Camille", last_name="Dupont"),
+            CompanyFactory.build(name="Les Jardins"),
+            contracts=contracts,
+        )
+
+        [html_attachment] = notification.build().alternatives
+        html = BeautifulSoup(html_attachment.content, "html5lib")
+        assert list(html.body.stripped_strings) == snapshot(name="text")
+        assert [(link.get_text(strip=True), link["href"]) for link in html.find_all("a")] == snapshot(name="links")

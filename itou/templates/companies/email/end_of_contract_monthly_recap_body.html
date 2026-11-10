@@ -1,0 +1,37 @@
+{% extends "layout/email_html/base.html" %}
+{% load str_filters %}
+{% block heading %}
+    Vous avez {{ contracts|length }} salarié{{ contracts|length|pluralizefr }} en fin de contrat chez {{ structure.display_name }}
+{% endblock %}
+{% block body %}
+    {% fragment as text %}Bonjour {{ user.get_full_name }},{% endfragment %}
+    {% include "layout/email_html/text.html" with text=text only %}
+    {% fragment as text %}{{ contracts|length|pluralizefr:"Voici le salarié,Voici les salariés" }} que vous accompagnez chez {{ structure.display_name }} dont le contrat se termine ce mois-ci ou s’est terminé le mois dernier sans suite connue.{% endfragment %}
+    {% include "layout/email_html/text.html" with text=text only %}
+    {% fragment as text %}{{ contracts|length|pluralizefr:"Remplir son bilan d’accompagnement permet à son prescripteur de préparer la suite avec lui.,Remplir leur bilan d’accompagnement permet à leur prescripteur de préparer la suite avec eux." }}{% endfragment %}
+    {% include "layout/email_html/text.html" with text=text only %}
+    {% include "layout/email_html/text.html" with text="Pensez aussi à déclarer à l’ASP les sorties et les renouvellements de contrat dès que possible. Si vous avez prévu de renouveler un salarié, vous pouvez l’ignorer dans cette liste." only %}
+    {% if last_month_contract_lines %}
+        {% fragment as lead_in %}{{ last_month_contracts_count }} salarié{{ last_month_contracts_count|pluralizefr }}{% endfragment %}
+        {% fragment as title %}{{ last_month_contracts_count|pluralizefr:"Contrat terminé,Contrats terminés" }} le mois dernier{% endfragment %}
+        {% include "layout/email_html/section.html" with title=title lead_in=lead_in only %}
+        {% for line in last_month_contract_lines %}
+            {% include "companies/email/end_of_contract_line.html" with line=line only %}
+        {% endfor %}
+    {% endif %}
+    {% if this_month_contract_lines %}
+        {% fragment as lead_in %}{{ this_month_contracts_count }} salarié{{ this_month_contracts_count|pluralizefr }}{% endfragment %}
+        {% fragment as title %}{{ this_month_contracts_count|pluralizefr:"Contrat qui se termine,Contrats qui se terminent" }} ce mois-ci{% endfragment %}
+        {% include "layout/email_html/section.html" with title=title lead_in=lead_in only %}
+        {% for line in this_month_contract_lines %}
+            {% include "companies/email/end_of_contract_line.html" with line=line only %}
+        {% endfor %}
+    {% endif %}
+    {% include "layout/email_html/tertiary_button.html" with url=end_of_journey_list_url label="Voir toute la liste" only %}
+    {% include "layout/email_html/feedback.html" with title="Ce mail récapitulatif vous est-il utile ?" url=feedback_form_url label="Donnez-nous votre avis" only %}
+{% endblock %}
+{% block footer %}
+    Ce mail récapitulatif vous est envoyé une fois par mois en tant que membre de la structure {{ structure.display_name }}.
+    <br>
+    <a href="{{ notification_settings_url }}" target="_blank">Gérer vos notifications</a>
+{% endblock %}

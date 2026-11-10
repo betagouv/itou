@@ -1,0 +1,13 @@
+{% fragment as text %}
+    <strong><a href="{{ line.job_seeker_url }}">{{ line.contract.job_seeker.get_full_name }}</a></strong>
+    {% if line.approval %}
+        <br>
+        {% fragment as badge_text %}PASS IAE {% if line.approval.is_valid %}valide jusqu’au{% else %}expiré le{% endif %} {{ line.approval.end_at|date:"d/m/Y" }}{% endfragment %}
+        {% include "layout/email_html/badge.html" with text=badge_text is_success=line.approval.is_valid only %}
+    {% endif %}
+    <br>
+    Fin{% if not line.contract.has_ended %} prévue{% endif %} le
+    <strong>{{ line.contract.end_date|date:"d/m/Y" }}</strong>
+{% endfragment %}
+{% include "layout/email_html/text_with_button.html" with text=text url=line.pro_support_report_url label="Remplir le bilan" only %}
+{% include "layout/email_html/separator.html" only %}
