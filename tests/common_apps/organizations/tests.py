@@ -144,6 +144,7 @@ class TestOrganizationTransfer:
                 (NotificationSettings, "company"),
             },
             prescribers_models.PrescriberOrganization: {
+                (companies_models.ProSupportReportRequest, "sender_prescriber_organization"),
                 (insertion_models.MobilizationEmail, "sender_prescriber_organization"),
                 (insertion_models.MobilizationEvent, "prescriber_organization"),
                 (users_models.User, "authorization_status_set"),

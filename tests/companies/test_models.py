@@ -33,6 +33,7 @@ from tests.companies.factories import (
     ContractFactory,
     JobDescriptionFactory,
     ProSupportReportFactory,
+    ProSupportReportRequestFactory,
     SiaeConventionFactory,
 )
 from tests.invitations.factories import EmployerInvitationFactory
@@ -911,6 +912,18 @@ class TestProSupportReport:
         )
         with pytest.raises(IntegrityError, match="prosupportreport_contract_end_date_unique"):
             ProSupportReportFactory(contract=report.contract, contract_end_date=report.contract_end_date)
+
+
+class TestProSupportReportRequest:
+    def test_unique_per_contract_end_date(self):
+        report_request = ProSupportReportRequestFactory()
+        ProSupportReportRequestFactory(
+            contract=report_request.contract, contract_end_date=report_request.contract_end_date + timedelta(days=1)
+        )
+        with pytest.raises(IntegrityError, match="prosupportreportrequest_contract_end_date_unique"):
+            ProSupportReportRequestFactory(
+                contract=report_request.contract, contract_end_date=report_request.contract_end_date
+            )
 
 
 class TestContractGetCompanyContacts:
