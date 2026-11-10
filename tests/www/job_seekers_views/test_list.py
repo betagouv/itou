@@ -1688,57 +1688,6 @@ def test_create_pro_support_report_banner_on_job_seeker_card_for_employer(client
     assertContains(response, "Bilan d’accompagnement disponible")
 
 
-@freeze_time("2026-01-15")
-def test_pro_support_request_banner_on_job_seeker_card(client):
-    organization = PrescriberOrganizationWith2MembershipFactory(authorized=True)
-    prescriber = organization.members.first()
-    client.force_login(prescriber)
-    today = datetime.date(2026, 1, 15)
-    job_seeker = IAEEligibilityDiagnosisFactory(
-        from_prescriber=True,
-        author=prescriber,
-        author_prescriber_organization=organization,
-        job_seeker__first_name="Jean",
-        job_seeker__last_name="Dupont",
-        with_job_seeker_assignment=True,
-    ).job_seeker
-    # We rely on the current valid approval's dates to retrieve the last contract
-    ApprovalFactory(
-        user=job_seeker,
-        start_at=today - datetime.timedelta(days=200),
-        end_at=today + datetime.timedelta(days=20),
-    )
-    contract = ContractFactory(
-        job_seeker=job_seeker,
-        company__email="",
-        start_date=today - datetime.timedelta(days=200),
-        end_date=today + datetime.timedelta(days=20),
-    )
-    JobApplicationFactory(
-        job_seeker=job_seeker,
-        sent_by_job_seeker=True,
-        to_company__email="candidature@example.com",
-        state=JobApplicationState.ACCEPTED,
-    )
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-
-    # The employing SIAE has no e-mail: the banner still warns, without the action, even if the SIAE
-    # of an accepted job application has one.
-    response = client.get(url)
-    assertContains(response, "Ce bénéficiaire arrive en fin de contrat de travail")
-    assertContains(response, "04/02/2026")
-    assertNotContains(response, "Demander un bilan d’accompagnement")
-
-    # With an e-mail, the action is offered and the mail is pre-filled.
-    contract.company.email = "siae@example.com"
-    contract.company.save()
-    response = client.get(url)
-    assertContains(response, "Demander un bilan d’accompagnement")
-    assertContains(response, "mailto:siae@example.com?subject=Demande%20de%20bilan%20d%E2%80%99accompagnement")
-    assertContains(response, "Jean%20DUPONT%20arrive")
-    assertNotContains(response, "Remplir le bilan")
-
-
 @pytest.mark.parametrize("url", [reverse("job_seekers_views:list"), reverse("job_seekers_views:list_organization")])
 def test_suspended_approval_info_tooltip(client, url):
     organization = PrescriberOrganizationWith2MembershipFactory()

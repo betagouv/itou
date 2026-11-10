@@ -7013,7 +7013,7 @@
           'Command.execute[itoutils/django/commands.py]',
           'Command.execute[utils/command.py]',
         ]),
-        'sql': 'COMMENT ON COLUMN "z_new_affectations_candidats_v0"."dernière_action" IS \'Dernière action du professionnel pour le candidat\xa0: CREATE (création du compte usager), APPLY (envoi de candidature), HIRE (déclaration d\'\'embauche), ACCEPT (acceptation de candidature), IAE_ELIGIBILITY (validation de l\'\'éligibilité IAE), GEIQ_ELIGIBILITY (validation de l\'\'éligibilité GEIQ), SELF_ASSIGN (se positionner comme accompagnateur), ORIENT (orientation vers un service), FILL_REPORT (saisie d\'\'un bilan d\'\'accompagnement)\'',
+        'sql': 'COMMENT ON COLUMN "z_new_affectations_candidats_v0"."dernière_action" IS \'Dernière action du professionnel pour le candidat\xa0: CREATE (création du compte usager), APPLY (envoi de candidature), HIRE (déclaration d\'\'embauche), ACCEPT (acceptation de candidature), IAE_ELIGIBILITY (validation de l\'\'éligibilité IAE), GEIQ_ELIGIBILITY (validation de l\'\'éligibilité GEIQ), SELF_ASSIGN (se positionner comme accompagnateur), ORIENT (orientation vers un service), FILL_REPORT (saisie d\'\'un bilan d\'\'accompagnement), REQUEST_REPORT (demande de bilan d’accompagnement)\'',
       }),
       dict({
         'origin': list([

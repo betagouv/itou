@@ -33,11 +33,27 @@
                    href="{{ create_pro_support_report_url }}"
                    {% matomo_event "employeurs" "clic" "remplir-bilan-fiche" %}>Remplir le bilan</a>
             {% endfragment %}
-        {% elif pro_support_request_mailto %}
+        {% elif pro_support_report_request_contract %}
             {% fragment as call_to_action %}
-                <a class="btn btn-sm btn-primary"
-                   href="{{ pro_support_request_mailto }}"
-                   {% matomo_event "candidat" "clic" "demande-bilan-accompagnement-fiche" %}>Demander un bilan d’accompagnement</a>
+                {% if pro_support_report_request_contract.pro_support_report_request_sent_at %}
+                    <span class="badge badge-sm rounded-pill bg-success-lighter text-success">Demande envoyée le {{ pro_support_report_request_contract.pro_support_report_request_sent_at|date:"d/m/Y" }}</span>
+                {% elif pro_support_report_request_contract.company_contacts %}
+                    <form method="post"
+                          action="{% url "job_seekers_views:request_pro_support_report" public_id=job_seeker.public_id %}?back_url={{ request.get_full_path|urlencode }}"
+                          class="js-prevent-multiple-submit">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="btn btn-sm btn-primary"
+                                {% matomo_event "candidat" "clic" "demande-bilan-accompagnement-fiche" %}>
+                            Demander un bilan
+                        </button>
+                    </form>
+                {% else %}
+                    <span class="btn btn-sm btn-primary disabled"
+                          tabindex="0"
+                          data-bs-toggle="tooltip"
+                          data-bs-title="Vous ne pouvez pas demander de bilan : nous n’avons pas de contact pour cette structure.">Demander un bilan</span>
+                {% endif %}
             {% endfragment %}
         {% else %}
             {% fragment as call_to_action %}

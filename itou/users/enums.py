@@ -76,6 +76,7 @@ class ActionKind(models.TextChoices):
     SELF_ASSIGN = "SELF_ASSIGN", "se positionner comme accompagnateur"
     ORIENT = "ORIENT", "orientation vers un service"
     FILL_REPORT = "FILL_REPORT", "saisie d'un bilan d'accompagnement"
+    REQUEST_REPORT = "REQUEST_REPORT", "demande de bilan d’accompagnement"
 
 
 class AssignmentEndReason(models.TextChoices):
