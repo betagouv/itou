@@ -555,17 +555,36 @@ def prolongation_request_report_file(request, prolongation_request_id):
     return HttpResponseRedirect(prolongation_request.report_file.url())
 
 
-class ProlongationRequestViewMixin:
+class ProlongationRequestPermissionMixin(View):
+    """Expose a get_prolongation_request_queryset giving only
+    prolongation requests viewable by the currently logged-in user.
+    """
+
     def setup(self, request, *args, **kwargs):
         super().setup(request, *args, **kwargs)
+        self.authorized_orgs = [org for org in request.organizations if org.is_authorized]
+        if not self.authorized_orgs:
+            raise Http404
 
-        self.prolongation_request = get_object_or_404(
-            ProlongationRequest.objects.filter(prescriber_organization=get_current_org_or_404(request)).select_related(
-                "approval__user",
-                "deny_information",
-            ),
-            pk=kwargs["prolongation_request_id"],
+    def get_prolongation_request_queryset(self):
+        """Filter to only prolongation request the current logged-in use is allowed to view/edit."""
+        return ProlongationRequest.objects.filter(prescriber_organization__in=self.authorized_orgs).select_related(
+            "approval__user"
         )
+
+
+class ProlongationRequestViewMixin(ProlongationRequestPermissionMixin):
+    """Mixin for prolongation request view targeting a specific prolongation request.
+
+    For a mixin that can handle list of prolongation requests see ProlongationRequestPermissionMixin.
+    """
+
+    def setup(self, request, *args, prolongation_request_id, **kwargs):
+        super().setup(request, *args, **kwargs)
+        self.prolongation_request = self.get_prolongation_request(prolongation_request_id)
+
+    def get_prolongation_request(self, prolongation_request_id):
+        return get_object_or_404(self.get_prolongation_request_queryset(), pk=prolongation_request_id)
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(**kwargs) | {
@@ -636,6 +655,9 @@ class ProlongationRequestDenyView(ProlongationRequestViewMixin, NamedUrlSessionW
         if step == "reason":
             return {"employee": self.prolongation_request.approval.user}
         return {}
+
+    def get_prolongation_request_queryset(self):
+        return super().get_prolongation_request_queryset().select_related("deny_information")
 
     def done(self, form_list, *args, **kwargs):
         self.prolongation_request.deny(
