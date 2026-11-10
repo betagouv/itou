@@ -243,6 +243,12 @@ class TestEmailNotification:
         assert email.to == [self.user.email]
         assert "Cet email est envoyé depuis un environnement de démonstration" in email.body
 
+    def test_method_build_with_html_body(self, email_notification):
+        email_notification.html_body_template = "body.html"
+        email = email_notification(self.user, self.organization).build()
+        [html_attachment] = email.alternatives
+        assert html_attachment.content == f"<p>Bonjour {self.user.get_full_name()}</p> "
+
     def test_method_send(self, email_notification, django_capture_on_commit_callbacks, mailoutbox):
         with django_capture_on_commit_callbacks(execute=True):
             email_notification(self.user, self.organization).send()

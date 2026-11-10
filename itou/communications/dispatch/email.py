@@ -11,6 +11,7 @@ logger = logging.getLogger(__name__)
 
 class EmailNotification(BaseNotification):
     REQUIRED = BaseNotification.REQUIRED + ["subject_template", "body_template"]
+    html_body_template = None
 
     def build(self):
         return get_email_message(
@@ -18,6 +19,7 @@ class EmailNotification(BaseNotification):
             self.get_context(),
             self.subject_template,
             self.body_template,
+            html_body=self.html_body_template,
             **self.get_build_extra(),
         )
 

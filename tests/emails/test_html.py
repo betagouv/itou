@@ -30,3 +30,11 @@ def test_html_markup_removed(snapshot, template_dir_fixture):
     [html_attachment] = email.alternatives
     html = parse_html(html_attachment.content)
     assert html.prettify() == snapshot()
+
+
+def test_renders_html_template(template_dir_fixture):
+    email = get_email_message(
+        ["manuel@calavera.me"], {"name": "<b>Manuel</b>"}, "subject.txt", "markdown_body.md", html_body="body.html"
+    )
+    [html_attachment] = email.alternatives
+    assert html_attachment.content == "<p> Bonjour &lt;b&gt;Manuel&lt;/b&gt; ! </p> "

@@ -46,7 +46,15 @@ def generate_html_alternative(plain_text_body):
 
 
 def get_email_message(
-    to, context, subject, body, from_email=settings.DEFAULT_FROM_EMAIL, bcc=None, cc=None, reply_to=None
+    to,
+    context,
+    subject,
+    body,
+    from_email=settings.DEFAULT_FROM_EMAIL,
+    bcc=None,
+    cc=None,
+    reply_to=None,
+    html_body=None,
 ):
     email_context = copy.deepcopy(context)
     email_context["itou_help_center_url"] = global_constants.ITOU_HELP_CENTER_URL
@@ -65,7 +73,12 @@ def get_email_message(
         subject=subject,
         body=body_text,
     )
-    email.attach_alternative(generate_html_alternative(body_text), "text/html")
+    if html_body:
+        # HTML emails are made of indented tables, and Gmail clips emails over 102 kB.
+        body_html = re.sub(r"\s+", " ", get_template(html_body).render(email_context), flags=re.ASCII)
+    else:
+        body_html = generate_html_alternative(body_text)
+    email.attach_alternative(body_html, "text/html")
     if not to and not cc and not bcc:
         # EmailMessage.send() just returns 0 if there are no recipients, we need to alert before.
         logger.error("Trying to send an email without recipients, ignoring.", stack_info=True)
