@@ -1,0 +1,4 @@
+{% extends "layout/base_email_text_subject.txt" %}
+{% block subject %}
+{{ pro_support_report_request.sender_prescriber_organization.display_name }} vous demande un bilan d’accompagnement pour un de vos salariés
+{% endblock %}

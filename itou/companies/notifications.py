@@ -13,11 +13,15 @@ class EndOfJourneyNotificationMixin:
     """Provide what the footer of the end of journey emails needs, children define `feedback_mail`"""
 
     category = NotificationCategory.END_OF_JOURNEY
+    is_monthly_recap = False
 
     def get_context(self):
         context = super().get_context()
+        context["is_monthly_recap"] = self.is_monthly_recap
         context["feedback_form_url"] = get_tally_form_url("kdDjod", mail=self.feedback_mail, role=self.feedback_role)
-        context["notification_settings_url"] = get_absolute_url(reverse("dashboard:edit_user_notifications"))
+        context["notification_settings_url"] = (
+            get_absolute_url(reverse("dashboard:edit_user_notifications")) if self.can_be_disabled else None
+        )
         return context
 
 
@@ -47,6 +51,7 @@ class EndOfContractMonthlyRecapForEmployerNotification(
     subject_template = "companies/email/end_of_contract_monthly_recap_subject.txt"
     body_template = "companies/email/end_of_contract_monthly_recap_body.md"
     feedback_mail = 1
+    is_monthly_recap = True
 
     @staticmethod
     def get_contract_line(contract):
@@ -106,3 +111,26 @@ class SpontaneousJobApplicationsDeactivationNotification(EmailNotification, Prof
     category = NotificationCategory.JOB_APPLICATION
     subject_template = "companies/email/spontaneous_jobapps_deactivated_subject.txt"
     body_template = "companies/email/spontaneous_jobapps_deactivated_body.md"
+
+
+@notifications_registry.register
+class ProSupportReportRequestNotification(
+    SiaeEndOfJourneyNotificationMixin, ProfessionalNotification, EmailNotification
+):
+    """Notification sent to the SIAE contacts of an employee when an authorized prescriber requests their report"""
+
+    name = "Demande de bilan d’accompagnement"
+    can_be_disabled = False
+    feedback_mail = 3
+    subject_template = "companies/email/pro_support_report_request_subject.txt"
+    body_template = "companies/email/pro_support_report_request_body.md"
+
+    def get_context(self):
+        context = super().get_context()
+        context["create_pro_support_report_url"] = get_absolute_url(
+            reverse(
+                "job_seekers_views:create_pro_support_report",
+                kwargs={"public_id": context["pro_support_report_request"].contract.job_seeker.public_id},
+            )
+        )
+        return context
