@@ -160,10 +160,21 @@
                                                    class="dropdown-item"
                                                    {% matomo_event "candidat" "clic" "create-assignment-from-list" %}>Ajouter mon intervention</a>
                                             {% endif %}
-                                            {% if job_seeker.pro_support_request_mailto %}
-                                                <a href="{{ job_seeker.pro_support_request_mailto }}"
-                                                   class="dropdown-item"
-                                                   {% matomo_event "candidat" "clic" "demande_bilan_accompagnement" %}>Demander un bilan d’accompagnement à la SIAE</a>
+                                            {% if job_seeker.pro_support_report_request_contract %}
+                                                {% if job_seeker.pro_support_report_request_contract.pro_support_report_request_sent_at %}
+                                                    <span class="dropdown-item disabled">Demande de bilan envoyée le {{ job_seeker.pro_support_report_request_contract.pro_support_report_request_sent_at|date:"d/m/Y" }}</span>
+                                                {% elif job_seeker.pro_support_report_request_contract.company_contacts %}
+                                                    <form method="post"
+                                                          action="{% url "job_seekers_views:request_pro_support_report" public_id=job_seeker.public_id %}?back_url={{ request.get_full_path|urlencode }}"
+                                                          class="js-prevent-multiple-submit">
+                                                        {% csrf_token %}
+                                                        <button type="submit"
+                                                                class="dropdown-item"
+                                                                {% matomo_event "candidat" "clic" "demande_bilan_accompagnement" %}>
+                                                            Demander un bilan
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
                                             {% endif %}
                                         </div>
                                     {% endif %}

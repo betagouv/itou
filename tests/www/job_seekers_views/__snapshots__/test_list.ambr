@@ -4084,6 +4084,1143 @@
   
   '''
 # ---
+# name: test_filtered_by_end_of_journey_for_authorized_prescriber[SQL queries]
+  dict({
+    'num_queries': 21,
+    'queries': list([
+      dict({
+        'origin': list([
+          'SessionStore._get_session_from_db[<site-packages>/django/contrib/sessions/backends/db.py]',
+        ]),
+        'sql': '''
+          SELECT "django_session"."session_key",
+                 "django_session"."session_data",
+                 "django_session"."expire_date"
+          FROM "django_session"
+          WHERE ("django_session"."expire_date" > %s
+                 AND "django_session"."session_key" = %s)
+          LIMIT 21
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'ItouCurrentOrganizationMiddleware.__call__[utils/perms/middleware.py]',
+        ]),
+        'sql': '''
+          SELECT "users_user"."id",
+                 "users_user"."password",
+                 "users_user"."last_login",
+                 "users_user"."is_superuser",
+                 "users_user"."username",
+                 "users_user"."first_name",
+                 "users_user"."last_name",
+                 "users_user"."is_staff",
+                 "users_user"."is_active",
+                 "users_user"."date_joined",
+                 "users_user"."fields_history",
+                 "users_user"."address_line_1",
+                 "users_user"."address_line_2",
+                 "users_user"."post_code",
+                 "users_user"."city",
+                 "users_user"."department",
+                 "users_user"."coords",
+                 "users_user"."geocoding_score",
+                 "users_user"."geocoding_updated_at",
+                 "users_user"."ban_api_resolved_address",
+                 "users_user"."insee_city_id",
+                 "users_user"."title",
+                 "users_user"."full_name_search_vector",
+                 "users_user"."email",
+                 "users_user"."phone",
+                 "users_user"."kind",
+                 "users_user"."identity_provider",
+                 "users_user"."has_completed_welcoming_tour",
+                 "users_user"."created_by_id",
+                 "users_user"."external_data_source_history",
+                 "users_user"."last_checked_at",
+                 "users_user"."terms_accepted_at",
+                 "users_user"."email_tracking_consent",
+                 "users_user"."email_tracking_consent_updated_at",
+                 "users_user"."public_id",
+                 "users_user"."address_filled_at",
+                 "users_user"."first_login",
+                 "users_user"."upcoming_deletion_notified_at",
+                 "users_user"."allow_next_sso_sub_update"
+          FROM "users_user"
+          WHERE "users_user"."id" = %s
+          LIMIT 21
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'get_active_company_memberships[utils/perms/middleware.py]',
+          'ItouCurrentOrganizationMiddleware.__call__[utils/perms/middleware.py]',
+        ]),
+        'sql': '''
+          SELECT "companies_companymembership"."id",
+                 "companies_companymembership"."user_id",
+                 "companies_companymembership"."joined_at",
+                 "companies_companymembership"."is_admin",
+                 "companies_companymembership"."is_active",
+                 "companies_companymembership"."created_at",
+                 "companies_companymembership"."updated_at",
+                 "companies_companymembership"."company_id",
+                 "companies_companymembership"."updated_by_id",
+                 "companies_companymembership"."function"
+          FROM "companies_companymembership"
+          WHERE ("companies_companymembership"."is_active"
+                 AND "companies_companymembership"."user_id" = %s)
+          ORDER BY RANDOM() ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'get_active_prescriber_memberships[utils/perms/middleware.py]',
+          'ItouCurrentOrganizationMiddleware.__call__[utils/perms/middleware.py]',
+        ]),
+        'sql': '''
+          SELECT "prescribers_prescribermembership"."id",
+                 "prescribers_prescribermembership"."user_id",
+                 "prescribers_prescribermembership"."joined_at",
+                 "prescribers_prescribermembership"."is_admin",
+                 "prescribers_prescribermembership"."is_active",
+                 "prescribers_prescribermembership"."created_at",
+                 "prescribers_prescribermembership"."updated_at",
+                 "prescribers_prescribermembership"."organization_id",
+                 "prescribers_prescribermembership"."updated_by_id",
+                 "prescribers_prescribermembership"."function",
+                 "prescribers_prescriberorganization"."id",
+                 "prescribers_prescriberorganization"."address_line_1",
+                 "prescribers_prescriberorganization"."address_line_2",
+                 "prescribers_prescriberorganization"."post_code",
+                 "prescribers_prescriberorganization"."city",
+                 "prescribers_prescriberorganization"."department",
+                 "prescribers_prescriberorganization"."coords",
+                 "prescribers_prescriberorganization"."geocoding_score",
+                 "prescribers_prescriberorganization"."geocoding_updated_at",
+                 "prescribers_prescriberorganization"."ban_api_resolved_address",
+                 "prescribers_prescriberorganization"."insee_city_id",
+                 "prescribers_prescriberorganization"."name",
+                 "prescribers_prescriberorganization"."created_at",
+                 "prescribers_prescriberorganization"."updated_at",
+                 "prescribers_prescriberorganization"."uid",
+                 "prescribers_prescriberorganization"."active_members_email_reminder_last_sent_at",
+                 "prescribers_prescriberorganization"."automatic_geocoding_update",
+                 "prescribers_prescriberorganization"."siret",
+                 "prescribers_prescriberorganization"."kind",
+                 "prescribers_prescriberorganization"."is_brsa",
+                 "prescribers_prescriberorganization"."phone",
+                 "prescribers_prescriberorganization"."email",
+                 "prescribers_prescriberorganization"."website",
+                 "prescribers_prescriberorganization"."description",
+                 "prescribers_prescriberorganization"."code_safir_pole_emploi",
+                 "prescribers_prescriberorganization"."created_by_id",
+                 "prescribers_prescriberorganization"."authorization_status",
+                 "prescribers_prescriberorganization"."authorization_updated_at",
+                 "prescribers_prescriberorganization"."authorization_updated_by_id",
+                 "prescribers_prescriberorganization"."is_searchable"
+          FROM "prescribers_prescribermembership"
+          INNER JOIN "prescribers_prescriberorganization" ON ("prescribers_prescribermembership"."organization_id" = "prescribers_prescriberorganization"."id")
+          WHERE ("prescribers_prescribermembership"."is_active"
+                 AND "prescribers_prescribermembership"."user_id" = %s)
+          ORDER BY "prescribers_prescribermembership"."joined_at" ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'get_active_institution_memberships[utils/perms/middleware.py]',
+          'ItouCurrentOrganizationMiddleware.__call__[utils/perms/middleware.py]',
+        ]),
+        'sql': '''
+          SELECT "institutions_institutionmembership"."id",
+                 "institutions_institutionmembership"."user_id",
+                 "institutions_institutionmembership"."joined_at",
+                 "institutions_institutionmembership"."is_admin",
+                 "institutions_institutionmembership"."is_active",
+                 "institutions_institutionmembership"."created_at",
+                 "institutions_institutionmembership"."updated_at",
+                 "institutions_institutionmembership"."institution_id",
+                 "institutions_institutionmembership"."updated_by_id",
+                 "institutions_institution"."id",
+                 "institutions_institution"."address_line_1",
+                 "institutions_institution"."address_line_2",
+                 "institutions_institution"."post_code",
+                 "institutions_institution"."city",
+                 "institutions_institution"."department",
+                 "institutions_institution"."coords",
+                 "institutions_institution"."geocoding_score",
+                 "institutions_institution"."geocoding_updated_at",
+                 "institutions_institution"."ban_api_resolved_address",
+                 "institutions_institution"."insee_city_id",
+                 "institutions_institution"."name",
+                 "institutions_institution"."created_at",
+                 "institutions_institution"."updated_at",
+                 "institutions_institution"."uid",
+                 "institutions_institution"."active_members_email_reminder_last_sent_at",
+                 "institutions_institution"."automatic_geocoding_update",
+                 "institutions_institution"."kind"
+          FROM "institutions_institutionmembership"
+          INNER JOIN "institutions_institution" ON ("institutions_institutionmembership"."institution_id" = "institutions_institution"."id")
+          WHERE ("institutions_institutionmembership"."is_active"
+                 AND "institutions_institutionmembership"."user_id" = %s)
+          ORDER BY "institutions_institutionmembership"."joined_at" ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'FilterForm._get_choices_for_job_seeker[www/job_seekers_views/forms.py]',
+          'FilterForm.__init__[www/job_seekers_views/forms.py]',
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "users_user"."id",
+                 "users_user"."password",
+                 "users_user"."last_login",
+                 "users_user"."is_superuser",
+                 "users_user"."username",
+                 "users_user"."first_name",
+                 "users_user"."last_name",
+                 "users_user"."is_staff",
+                 "users_user"."is_active",
+                 "users_user"."date_joined",
+                 "users_user"."fields_history",
+                 "users_user"."address_line_1",
+                 "users_user"."address_line_2",
+                 "users_user"."post_code",
+                 "users_user"."city",
+                 "users_user"."department",
+                 "users_user"."coords",
+                 "users_user"."geocoding_score",
+                 "users_user"."geocoding_updated_at",
+                 "users_user"."ban_api_resolved_address",
+                 "users_user"."insee_city_id",
+                 "users_user"."title",
+                 "users_user"."full_name_search_vector",
+                 "users_user"."email",
+                 "users_user"."phone",
+                 "users_user"."kind",
+                 "users_user"."identity_provider",
+                 "users_user"."has_completed_welcoming_tour",
+                 "users_user"."created_by_id",
+                 "users_user"."external_data_source_history",
+                 "users_user"."last_checked_at",
+                 "users_user"."terms_accepted_at",
+                 "users_user"."email_tracking_consent",
+                 "users_user"."email_tracking_consent_updated_at",
+                 "users_user"."public_id",
+                 "users_user"."address_filled_at",
+                 "users_user"."first_login",
+                 "users_user"."upcoming_deletion_notified_at",
+                 "users_user"."allow_next_sso_sub_update",
+                 (COUNT(DISTINCT "users_jobseekerassignment"."professional_id") FILTER (
+                                                                                        WHERE (NOT "users_jobseekerassignment"."assigned_to_unknown_advisor"
+                                                                                               AND "users_jobseekerassignment"."ended_at" IS NULL)) + COUNT("users_jobseekerassignment"."assigned_to_unknown_advisor") FILTER (
+                                                                                                                                                                                                                               WHERE ("users_jobseekerassignment"."assigned_to_unknown_advisor"
+                                                                                                                                                                                                                                      AND "users_jobseekerassignment"."ended_at" IS NULL))) AS "active_advisors_nb"
+          FROM "users_user"
+          LEFT OUTER JOIN "users_jobseekerassignment" ON ("users_user"."id" = "users_jobseekerassignment"."job_seeker_id")
+          WHERE ("users_user"."kind" = %s
+                 AND "users_user"."id" IN
+                   (SELECT DISTINCT "U0"."job_seeker_id" AS "job_seeker_id"
+                    FROM "users_jobseekerassignment" "U0"
+                    WHERE (("U0"."company_id" IS NULL
+                            AND "U0"."prescriber_organization_id" IS NULL
+                            AND "U0"."professional_id" = %s)
+                           OR ("U0"."company_id" IS NULL
+                               AND "U0"."prescriber_organization_id" = %s
+                               AND "U0"."professional_id" = %s))))
+          GROUP BY "users_user"."id"
+          ORDER BY "users_user"."last_name" ASC,
+                   "users_user"."first_name" ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'FilterForm._get_choices_for_organization_members[www/job_seekers_views/forms.py]',
+          'FilterForm.__init__[www/job_seekers_views/forms.py]',
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "users_user"."id",
+                 "users_user"."password",
+                 "users_user"."last_login",
+                 "users_user"."is_superuser",
+                 "users_user"."username",
+                 "users_user"."first_name",
+                 "users_user"."last_name",
+                 "users_user"."is_staff",
+                 "users_user"."is_active",
+                 "users_user"."date_joined",
+                 "users_user"."fields_history",
+                 "users_user"."address_line_1",
+                 "users_user"."address_line_2",
+                 "users_user"."post_code",
+                 "users_user"."city",
+                 "users_user"."department",
+                 "users_user"."coords",
+                 "users_user"."geocoding_score",
+                 "users_user"."geocoding_updated_at",
+                 "users_user"."ban_api_resolved_address",
+                 "users_user"."insee_city_id",
+                 "users_user"."title",
+                 "users_user"."full_name_search_vector",
+                 "users_user"."email",
+                 "users_user"."phone",
+                 "users_user"."kind",
+                 "users_user"."identity_provider",
+                 "users_user"."has_completed_welcoming_tour",
+                 "users_user"."created_by_id",
+                 "users_user"."external_data_source_history",
+                 "users_user"."last_checked_at",
+                 "users_user"."terms_accepted_at",
+                 "users_user"."email_tracking_consent",
+                 "users_user"."email_tracking_consent_updated_at",
+                 "users_user"."public_id",
+                 "users_user"."address_filled_at",
+                 "users_user"."first_login",
+                 "users_user"."upcoming_deletion_notified_at",
+                 "users_user"."allow_next_sso_sub_update"
+          FROM "users_user"
+          INNER JOIN "prescribers_prescribermembership" ON ("users_user"."id" = "prescribers_prescribermembership"."user_id")
+          WHERE ("prescribers_prescribermembership"."organization_id" = %s
+                 AND "users_user"."id" IN
+                   (SELECT "V1"."professional_id" AS "job_seeker_assignments__professional"
+                    FROM "users_user" "V0"
+                    LEFT OUTER JOIN "users_jobseekerassignment" "V1" ON ("V0"."id" = "V1"."job_seeker_id")
+                    WHERE ("V0"."kind" = %s
+                           AND "V0"."id" IN
+                             (SELECT DISTINCT "U0"."job_seeker_id" AS "job_seeker_id"
+                              FROM "users_jobseekerassignment" "U0"
+                              WHERE (("U0"."company_id" IS NULL
+                                      AND "U0"."prescriber_organization_id" IS NULL
+                                      AND "U0"."professional_id" = %s)
+                                     OR ("U0"."company_id" IS NULL
+                                         AND "U0"."prescriber_organization_id" = %s
+                                         AND "U0"."professional_id" = %s))))
+                    GROUP BY "V0"."id",
+                             1))
+          ORDER BY RANDOM() ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'ItouPaginator.count[<site-packages>/django/core/paginator.py]',
+          'pager[utils/pagination.py]',
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT COUNT(*)
+          FROM
+            (SELECT NOT EXISTS
+               (SELECT %s AS "a"
+                FROM "users_jobseekerassignment" "U0"
+                WHERE ((("U0"."company_id" IS NULL
+                         AND "U0"."prescriber_organization_id" IS NULL
+                         AND "U0"."professional_id" = %s)
+                        OR ("U0"."company_id" IS NULL
+                            AND "U0"."prescriber_organization_id" = %s
+                            AND "U0"."professional_id" = %s))
+                       AND "U0"."ended_at" IS NULL
+                       AND "U0"."job_seeker_id" = ("users_user"."id")
+                       AND "U0"."ended_at" IS NULL)
+                LIMIT 1) AS "archived",
+                        EXISTS
+               (SELECT %s AS "a"
+                FROM "companies_contract" "U0"
+                WHERE ("U0"."end_date" BETWEEN %s AND %s
+                       AND "U0"."job_seeker_id" = ("users_user"."id"))
+                LIMIT 1) AS "contract_ending_soon",
+                        (EXISTS
+                           (SELECT %s AS "a"
+                            FROM "companies_contract" "V0"
+                            WHERE ("V0"."end_date" < %s
+                                   AND "V0"."id" =
+                                     (SELECT "U0"."id" AS "pk"
+                                      FROM "companies_contract" "U0"
+                                      WHERE "U0"."job_seeker_id" = ("users_user"."id")
+                                      ORDER BY "U0"."start_date" DESC, 1 DESC
+                                      LIMIT 1))
+                            LIMIT 1)
+                         AND EXISTS
+                           (SELECT %s AS "a"
+                            FROM "approvals_approval" "U0"
+                            WHERE ("U0"."user_id" = ("users_user"."id")
+                                   AND "U0"."end_at" >= %s)
+                            LIMIT 1)) AS "last_contract_ended_with_valid_approval",
+                        (COALESCE(LOWER("users_user"."last_name"), %s) || COALESCE((COALESCE(%s, %s) || COALESCE(LOWER("users_user"."first_name"), %s)), %s)) AS "full_name",
+                        COALESCE(
+                                   (SELECT COUNT("U0"."id") AS "count"
+                                    FROM "job_applications_jobapplication" "U0"
+                                    WHERE ((("U0"."sender_id" = %s
+                                             AND "U0"."sender_prescriber_organization_id" IS NULL)
+                                            OR "U0"."sender_prescriber_organization_id" = %s)
+                                           AND "U0"."job_seeker_id" = ("users_user"."id"))
+                                    GROUP BY "U0"."job_seeker_id"), %s) AS "job_applications_nb",
+          
+               (SELECT "U0"."last_action_at" AS "last_action_at"
+                FROM "users_jobseekerassignment" "U0"
+                WHERE ((("U0"."company_id" IS NULL
+                         AND "U0"."prescriber_organization_id" IS NULL
+                         AND "U0"."professional_id" = %s)
+                        OR ("U0"."company_id" IS NULL
+                            AND "U0"."prescriber_organization_id" = %s
+                            AND "U0"."professional_id" = %s))
+                       AND "U0"."job_seeker_id" = ("users_user"."id"))
+                ORDER BY 1 DESC
+                LIMIT 1) AS "last_action_at",
+          
+               (SELECT "U0"."id" AS "id"
+                FROM "eligibility_eligibilitydiagnosis" "U0"
+                WHERE ("U0"."expires_at" > %s
+                       AND "U0"."author_kind" = %s
+                       AND "U0"."job_seeker_id" = ("users_user"."id"))
+                ORDER BY "U0"."created_at" DESC
+                LIMIT 1) AS "valid_eligibility_diagnosis",
+          
+               (SELECT "U0"."id" AS "id"
+                FROM "users_jobseekerassignment" "U0"
+                WHERE ((("U0"."company_id" IS NULL
+                         AND "U0"."prescriber_organization_id" IS NULL
+                         AND "U0"."professional_id" = %s)
+                        OR ("U0"."company_id" IS NULL
+                            AND "U0"."prescriber_organization_id" = %s
+                            AND "U0"."professional_id" = %s))
+                       AND NOT "U0"."assigned_to_unknown_advisor"
+                       AND "U0"."job_seeker_id" = ("users_user"."id")
+                       AND "U0"."professional_id" = %s
+                       AND NOT ("U0"."company_id" IS NULL
+                                AND "U0"."prescriber_organization_id" IS NULL))
+                ORDER BY "U0"."updated_at" DESC
+                LIMIT 1) AS "active_assignment"
+             FROM "users_user"
+             LEFT OUTER JOIN "users_jobseekerassignment" ON ("users_user"."id" = "users_jobseekerassignment"."job_seeker_id")
+             WHERE ("users_user"."kind" = %s
+                    AND "users_user"."id" IN
+                      (SELECT DISTINCT "U0"."job_seeker_id" AS "job_seeker_id"
+                       FROM "users_jobseekerassignment" "U0"
+                       WHERE (("U0"."company_id" IS NULL
+                               AND "U0"."prescriber_organization_id" IS NULL
+                               AND "U0"."professional_id" = %s)
+                              OR ("U0"."company_id" IS NULL
+                                  AND "U0"."prescriber_organization_id" = %s
+                                  AND "U0"."professional_id" = %s)))
+                    AND (EXISTS
+                           (SELECT %s AS "a"
+                            FROM "companies_contract" "U0"
+                            WHERE ("U0"."end_date" BETWEEN %s AND %s
+                                   AND "U0"."job_seeker_id" = ("users_user"."id"))
+                            LIMIT 1)
+                         OR (EXISTS
+                               (SELECT %s AS "a"
+                                FROM "companies_contract" "V0"
+                                WHERE ("V0"."end_date" < %s
+                                       AND "V0"."id" =
+                                         (SELECT "U0"."id" AS "pk"
+                                          FROM "companies_contract" "U0"
+                                          WHERE "U0"."job_seeker_id" = ("users_user"."id")
+                                          ORDER BY "U0"."start_date" DESC, 1 DESC
+                                          LIMIT 1))
+                                LIMIT 1)
+                             AND EXISTS
+                               (SELECT %s AS "a"
+                                FROM "approvals_approval" "U0"
+                                WHERE ("U0"."user_id" = ("users_user"."id")
+                                       AND "U0"."end_at" >= %s)
+                                LIMIT 1)))
+                    AND "users_user"."id" IN
+                      (SELECT "U0"."job_seeker_id" AS "job_seeker_id"
+                       FROM "users_jobseekerassignment" "U0"
+                       WHERE ((("U0"."company_id" IS NULL
+                                AND "U0"."prescriber_organization_id" IS NULL
+                                AND "U0"."professional_id" = %s)
+                               OR ("U0"."company_id" IS NULL
+                                   AND "U0"."prescriber_organization_id" = %s
+                                   AND "U0"."professional_id" = %s))
+                              AND "U0"."ended_at" IS NULL)))
+             GROUP BY "users_user"."id",
+                      1,
+                      4,
+                      5,
+                      7,
+                      8) subquery
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "users_user"."id",
+                 "users_user"."password",
+                 "users_user"."last_login",
+                 "users_user"."is_superuser",
+                 "users_user"."username",
+                 "users_user"."first_name",
+                 "users_user"."last_name",
+                 "users_user"."is_staff",
+                 "users_user"."is_active",
+                 "users_user"."date_joined",
+                 "users_user"."fields_history",
+                 "users_user"."address_line_1",
+                 "users_user"."address_line_2",
+                 "users_user"."post_code",
+                 "users_user"."city",
+                 "users_user"."department",
+                 "users_user"."coords",
+                 "users_user"."geocoding_score",
+                 "users_user"."geocoding_updated_at",
+                 "users_user"."ban_api_resolved_address",
+                 "users_user"."insee_city_id",
+                 "users_user"."title",
+                 "users_user"."full_name_search_vector",
+                 "users_user"."email",
+                 "users_user"."phone",
+                 "users_user"."kind",
+                 "users_user"."identity_provider",
+                 "users_user"."has_completed_welcoming_tour",
+                 "users_user"."created_by_id",
+                 "users_user"."external_data_source_history",
+                 "users_user"."last_checked_at",
+                 "users_user"."terms_accepted_at",
+                 "users_user"."email_tracking_consent",
+                 "users_user"."email_tracking_consent_updated_at",
+                 "users_user"."public_id",
+                 "users_user"."address_filled_at",
+                 "users_user"."first_login",
+                 "users_user"."upcoming_deletion_notified_at",
+                 "users_user"."allow_next_sso_sub_update",
+                 (COUNT(DISTINCT "users_jobseekerassignment"."professional_id") FILTER (
+                                                                                        WHERE (NOT "users_jobseekerassignment"."assigned_to_unknown_advisor"
+                                                                                               AND "users_jobseekerassignment"."ended_at" IS NULL)) + COUNT("users_jobseekerassignment"."assigned_to_unknown_advisor") FILTER (
+                                                                                                                                                                                                                               WHERE ("users_jobseekerassignment"."assigned_to_unknown_advisor"
+                                                                                                                                                                                                                                      AND "users_jobseekerassignment"."ended_at" IS NULL))) AS "active_advisors_nb",
+                 ARRAY_AGG(DISTINCT "users_jobseekerassignment"."professional_id") AS "advisors",
+                 NOT EXISTS
+            (SELECT %s AS "a"
+             FROM "users_jobseekerassignment" "U0"
+             WHERE ((("U0"."company_id" IS NULL
+                      AND "U0"."prescriber_organization_id" IS NULL
+                      AND "U0"."professional_id" = %s)
+                     OR ("U0"."company_id" IS NULL
+                         AND "U0"."prescriber_organization_id" = %s
+                         AND "U0"."professional_id" = %s))
+                    AND "U0"."ended_at" IS NULL
+                    AND "U0"."job_seeker_id" = ("users_user"."id")
+                    AND "U0"."ended_at" IS NULL)
+             LIMIT 1) AS "archived",
+                     EXISTS
+            (SELECT %s AS "a"
+             FROM "companies_contract" "U0"
+             WHERE ("U0"."end_date" BETWEEN %s AND %s
+                    AND "U0"."job_seeker_id" = ("users_user"."id"))
+             LIMIT 1) AS "contract_ending_soon",
+                     (EXISTS
+                        (SELECT %s AS "a"
+                         FROM "companies_contract" "V0"
+                         WHERE ("V0"."end_date" < %s
+                                AND "V0"."id" =
+                                  (SELECT "U0"."id" AS "pk"
+                                   FROM "companies_contract" "U0"
+                                   WHERE "U0"."job_seeker_id" = ("users_user"."id")
+                                   ORDER BY "U0"."start_date" DESC, 1 DESC
+                                   LIMIT 1))
+                         LIMIT 1)
+                      AND EXISTS
+                        (SELECT %s AS "a"
+                         FROM "approvals_approval" "U0"
+                         WHERE ("U0"."user_id" = ("users_user"."id")
+                                AND "U0"."end_at" >= %s)
+                         LIMIT 1)) AS "last_contract_ended_with_valid_approval",
+                     (COALESCE(LOWER("users_user"."last_name"), %s) || COALESCE((COALESCE(%s, %s) || COALESCE(LOWER("users_user"."first_name"), %s)), %s)) AS "full_name",
+                     COALESCE(
+                                (SELECT COUNT("U0"."id") AS "count"
+                                 FROM "job_applications_jobapplication" "U0"
+                                 WHERE ((("U0"."sender_id" = %s
+                                          AND "U0"."sender_prescriber_organization_id" IS NULL)
+                                         OR "U0"."sender_prescriber_organization_id" = %s)
+                                        AND "U0"."job_seeker_id" = ("users_user"."id"))
+                                 GROUP BY "U0"."job_seeker_id"), %s) AS "job_applications_nb",
+          
+            (SELECT "U0"."last_action_at" AS "last_action_at"
+             FROM "users_jobseekerassignment" "U0"
+             WHERE ((("U0"."company_id" IS NULL
+                      AND "U0"."prescriber_organization_id" IS NULL
+                      AND "U0"."professional_id" = %s)
+                     OR ("U0"."company_id" IS NULL
+                         AND "U0"."prescriber_organization_id" = %s
+                         AND "U0"."professional_id" = %s))
+                    AND "U0"."job_seeker_id" = ("users_user"."id"))
+             ORDER BY 1 DESC
+             LIMIT 1) AS "last_action_at",
+          
+            (SELECT "U0"."id" AS "id"
+             FROM "eligibility_eligibilitydiagnosis" "U0"
+             WHERE ("U0"."expires_at" > %s
+                    AND "U0"."author_kind" = %s
+                    AND "U0"."job_seeker_id" = ("users_user"."id"))
+             ORDER BY "U0"."created_at" DESC
+             LIMIT 1) AS "valid_eligibility_diagnosis",
+          
+            (SELECT "U0"."id" AS "id"
+             FROM "users_jobseekerassignment" "U0"
+             WHERE ((("U0"."company_id" IS NULL
+                      AND "U0"."prescriber_organization_id" IS NULL
+                      AND "U0"."professional_id" = %s)
+                     OR ("U0"."company_id" IS NULL
+                         AND "U0"."prescriber_organization_id" = %s
+                         AND "U0"."professional_id" = %s))
+                    AND NOT "U0"."assigned_to_unknown_advisor"
+                    AND "U0"."job_seeker_id" = ("users_user"."id")
+                    AND "U0"."professional_id" = %s
+                    AND NOT ("U0"."company_id" IS NULL
+                             AND "U0"."prescriber_organization_id" IS NULL))
+             ORDER BY "U0"."updated_at" DESC
+             LIMIT 1) AS "active_assignment",
+                     "users_jobseekerprofile"."fields_history",
+                     "users_jobseekerprofile"."user_id",
+                     "users_jobseekerprofile"."birthdate",
+                     "users_jobseekerprofile"."birth_place_id",
+                     "users_jobseekerprofile"."birth_country_id",
+                     "users_jobseekerprofile"."nationality",
+                     "users_jobseekerprofile"."nir",
+                     "users_jobseekerprofile"."lack_of_nir_reason",
+                     "users_jobseekerprofile"."pole_emploi_id",
+                     "users_jobseekerprofile"."lack_of_pole_emploi_id_reason",
+                     "users_jobseekerprofile"."asp_uid",
+                     "users_jobseekerprofile"."education_level",
+                     "users_jobseekerprofile"."resourceless",
+                     "users_jobseekerprofile"."rqth_employee",
+                     "users_jobseekerprofile"."oeth_employee",
+                     "users_jobseekerprofile"."pole_emploi_since",
+                     "users_jobseekerprofile"."unemployed_since",
+                     "users_jobseekerprofile"."has_rsa_allocation",
+                     "users_jobseekerprofile"."rsa_allocation_since",
+                     "users_jobseekerprofile"."rsa_certified_beneficiary",
+                     "users_jobseekerprofile"."rsa_certified_start_date",
+                     "users_jobseekerprofile"."rsa_certification_checked_at",
+                     "users_jobseekerprofile"."rsa_last_certification_attempt_at",
+                     "users_jobseekerprofile"."ass_allocation_since",
+                     "users_jobseekerprofile"."aah_allocation_since",
+                     "users_jobseekerprofile"."are_allocation_since",
+                     "users_jobseekerprofile"."activity_bonus_since",
+                     "users_jobseekerprofile"."cape_freelance",
+                     "users_jobseekerprofile"."cesa_freelance",
+                     "users_jobseekerprofile"."actor_met_for_business_creation",
+                     "users_jobseekerprofile"."mean_monthly_income_before_process",
+                     "users_jobseekerprofile"."eiti_contributions",
+                     "users_jobseekerprofile"."ase_exit",
+                     "users_jobseekerprofile"."isolated_parent",
+                     "users_jobseekerprofile"."housing_issue",
+                     "users_jobseekerprofile"."refugee",
+                     "users_jobseekerprofile"."detention_exit_or_ppsmj",
+                     "users_jobseekerprofile"."low_level_in_french",
+                     "users_jobseekerprofile"."mobility_issue",
+                     "users_jobseekerprofile"."hexa_lane_number",
+                     "users_jobseekerprofile"."hexa_std_extension",
+                     "users_jobseekerprofile"."hexa_non_std_extension",
+                     "users_jobseekerprofile"."hexa_lane_type",
+                     "users_jobseekerprofile"."hexa_lane_name",
+                     "users_jobseekerprofile"."hexa_additional_address",
+                     "users_jobseekerprofile"."hexa_post_code",
+                     "users_jobseekerprofile"."hexa_commune_id",
+                     "users_jobseekerprofile"."pe_obfuscated_nir",
+                     "users_jobseekerprofile"."pe_last_certification_attempt_at",
+                     "users_jobseekerprofile"."is_stalled",
+                     "users_jobseekerprofile"."is_not_stalled_anymore",
+                     "users_jobseekerprofile"."creation_source"
+          FROM "users_user"
+          LEFT OUTER JOIN "users_jobseekerassignment" ON ("users_user"."id" = "users_jobseekerassignment"."job_seeker_id")
+          LEFT OUTER JOIN "users_jobseekerprofile" ON ("users_user"."id" = "users_jobseekerprofile"."user_id")
+          WHERE ("users_user"."kind" = %s
+                 AND "users_user"."id" IN
+                   (SELECT DISTINCT "U0"."job_seeker_id" AS "job_seeker_id"
+                    FROM "users_jobseekerassignment" "U0"
+                    WHERE (("U0"."company_id" IS NULL
+                            AND "U0"."prescriber_organization_id" IS NULL
+                            AND "U0"."professional_id" = %s)
+                           OR ("U0"."company_id" IS NULL
+                               AND "U0"."prescriber_organization_id" = %s
+                               AND "U0"."professional_id" = %s)))
+                 AND (EXISTS
+                        (SELECT %s AS "a"
+                         FROM "companies_contract" "U0"
+                         WHERE ("U0"."end_date" BETWEEN %s AND %s
+                                AND "U0"."job_seeker_id" = ("users_user"."id"))
+                         LIMIT 1)
+                      OR (EXISTS
+                            (SELECT %s AS "a"
+                             FROM "companies_contract" "V0"
+                             WHERE ("V0"."end_date" < %s
+                                    AND "V0"."id" =
+                                      (SELECT "U0"."id" AS "pk"
+                                       FROM "companies_contract" "U0"
+                                       WHERE "U0"."job_seeker_id" = ("users_user"."id")
+                                       ORDER BY "U0"."start_date" DESC, 1 DESC
+                                       LIMIT 1))
+                             LIMIT 1)
+                          AND EXISTS
+                            (SELECT %s AS "a"
+                             FROM "approvals_approval" "U0"
+                             WHERE ("U0"."user_id" = ("users_user"."id")
+                                    AND "U0"."end_at" >= %s)
+                             LIMIT 1)))
+                 AND "users_user"."id" IN
+                   (SELECT "U0"."job_seeker_id" AS "job_seeker_id"
+                    FROM "users_jobseekerassignment" "U0"
+                    WHERE ((("U0"."company_id" IS NULL
+                             AND "U0"."prescriber_organization_id" IS NULL
+                             AND "U0"."professional_id" = %s)
+                            OR ("U0"."company_id" IS NULL
+                                AND "U0"."prescriber_organization_id" = %s
+                                AND "U0"."professional_id" = %s))
+                           AND "U0"."ended_at" IS NULL)))
+          GROUP BY "users_user"."id",
+                   42,
+                   45,
+                   46,
+                   48,
+                   49,
+                   "users_jobseekerprofile"."user_id"
+          ORDER BY 47 DESC,
+                   "users_user"."id" DESC
+          LIMIT 2
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "approvals_approval"."id",
+                 "approvals_approval"."start_at",
+                 "approvals_approval"."end_at",
+                 "approvals_approval"."created_at",
+                 "approvals_approval"."number",
+                 "approvals_approval"."pe_notification_status",
+                 "approvals_approval"."pe_notification_time",
+                 "approvals_approval"."pe_notification_endpoint",
+                 "approvals_approval"."pe_notification_exit_code",
+                 "approvals_approval"."user_id",
+                 "approvals_approval"."created_by_id",
+                 "approvals_approval"."origin",
+                 "approvals_approval"."eligibility_diagnosis_id",
+                 "approvals_approval"."updated_at",
+                 "approvals_approval"."origin_siae_siret",
+                 "approvals_approval"."origin_siae_kind",
+                 "approvals_approval"."origin_sender_kind",
+                 "approvals_approval"."origin_prescriber_organization_kind",
+                 "approvals_approval"."public_id"
+          FROM "approvals_approval"
+          WHERE "approvals_approval"."user_id" IN (%s,
+                                                   %s)
+          ORDER BY "approvals_approval"."id" DESC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "approvals_suspension"."id",
+                 "approvals_suspension"."approval_id",
+                 "approvals_suspension"."start_at",
+                 "approvals_suspension"."end_at",
+                 "approvals_suspension"."siae_id",
+                 "approvals_suspension"."prescriber_organization_id",
+                 "approvals_suspension"."reason",
+                 "approvals_suspension"."reason_explanation",
+                 "approvals_suspension"."created_at",
+                 "approvals_suspension"."created_by_id",
+                 "approvals_suspension"."updated_at",
+                 "approvals_suspension"."updated_by_id"
+          FROM "approvals_suspension"
+          WHERE "approvals_suspension"."approval_id" IN (%s,
+                                                         %s)
+          ORDER BY "approvals_suspension"."start_at" DESC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "users_jobseekerassignment"."id",
+                 "users_jobseekerassignment"."created_at",
+                 "users_jobseekerassignment"."updated_at",
+                 "users_jobseekerassignment"."job_seeker_id",
+                 "users_jobseekerassignment"."professional_id",
+                 "users_jobseekerassignment"."prescriber_organization_id",
+                 "users_jobseekerassignment"."company_id",
+                 "users_jobseekerassignment"."last_action_kind",
+                 "users_jobseekerassignment"."last_action_at",
+                 "users_jobseekerassignment"."assigned_to_unknown_advisor",
+                 "users_jobseekerassignment"."reason",
+                 "users_jobseekerassignment"."ended_at",
+                 "users_jobseekerassignment"."end_reason",
+                 "T3"."id",
+                 "T3"."password",
+                 "T3"."last_login",
+                 "T3"."is_superuser",
+                 "T3"."username",
+                 "T3"."first_name",
+                 "T3"."last_name",
+                 "T3"."is_staff",
+                 "T3"."is_active",
+                 "T3"."date_joined",
+                 "T3"."fields_history",
+                 "T3"."address_line_1",
+                 "T3"."address_line_2",
+                 "T3"."post_code",
+                 "T3"."city",
+                 "T3"."department",
+                 "T3"."coords",
+                 "T3"."geocoding_score",
+                 "T3"."geocoding_updated_at",
+                 "T3"."ban_api_resolved_address",
+                 "T3"."insee_city_id",
+                 "T3"."title",
+                 "T3"."full_name_search_vector",
+                 "T3"."email",
+                 "T3"."phone",
+                 "T3"."kind",
+                 "T3"."identity_provider",
+                 "T3"."has_completed_welcoming_tour",
+                 "T3"."created_by_id",
+                 "T3"."external_data_source_history",
+                 "T3"."last_checked_at",
+                 "T3"."terms_accepted_at",
+                 "T3"."email_tracking_consent",
+                 "T3"."email_tracking_consent_updated_at",
+                 "T3"."public_id",
+                 "T3"."address_filled_at",
+                 "T3"."first_login",
+                 "T3"."upcoming_deletion_notified_at",
+                 "T3"."allow_next_sso_sub_update",
+                 "prescribers_prescriberorganization"."id",
+                 "prescribers_prescriberorganization"."address_line_1",
+                 "prescribers_prescriberorganization"."address_line_2",
+                 "prescribers_prescriberorganization"."post_code",
+                 "prescribers_prescriberorganization"."city",
+                 "prescribers_prescriberorganization"."department",
+                 "prescribers_prescriberorganization"."coords",
+                 "prescribers_prescriberorganization"."geocoding_score",
+                 "prescribers_prescriberorganization"."geocoding_updated_at",
+                 "prescribers_prescriberorganization"."ban_api_resolved_address",
+                 "prescribers_prescriberorganization"."insee_city_id",
+                 "prescribers_prescriberorganization"."name",
+                 "prescribers_prescriberorganization"."created_at",
+                 "prescribers_prescriberorganization"."updated_at",
+                 "prescribers_prescriberorganization"."uid",
+                 "prescribers_prescriberorganization"."active_members_email_reminder_last_sent_at",
+                 "prescribers_prescriberorganization"."automatic_geocoding_update",
+                 "prescribers_prescriberorganization"."siret",
+                 "prescribers_prescriberorganization"."kind",
+                 "prescribers_prescriberorganization"."is_brsa",
+                 "prescribers_prescriberorganization"."phone",
+                 "prescribers_prescriberorganization"."email",
+                 "prescribers_prescriberorganization"."website",
+                 "prescribers_prescriberorganization"."description",
+                 "prescribers_prescriberorganization"."code_safir_pole_emploi",
+                 "prescribers_prescriberorganization"."created_by_id",
+                 "prescribers_prescriberorganization"."authorization_status",
+                 "prescribers_prescriberorganization"."authorization_updated_at",
+                 "prescribers_prescriberorganization"."authorization_updated_by_id",
+                 "prescribers_prescriberorganization"."is_searchable",
+                 "companies_company"."id",
+                 "companies_company"."fields_history",
+                 "companies_company"."address_line_1",
+                 "companies_company"."address_line_2",
+                 "companies_company"."post_code",
+                 "companies_company"."city",
+                 "companies_company"."department",
+                 "companies_company"."coords",
+                 "companies_company"."geocoding_score",
+                 "companies_company"."geocoding_updated_at",
+                 "companies_company"."ban_api_resolved_address",
+                 "companies_company"."insee_city_id",
+                 "companies_company"."name",
+                 "companies_company"."created_at",
+                 "companies_company"."updated_at",
+                 "companies_company"."uid",
+                 "companies_company"."active_members_email_reminder_last_sent_at",
+                 "companies_company"."automatic_geocoding_update",
+                 "companies_company"."siret",
+                 "companies_company"."naf",
+                 "companies_company"."kind",
+                 "companies_company"."brand",
+                 "companies_company"."phone",
+                 "companies_company"."email",
+                 "companies_company"."auth_email",
+                 "companies_company"."website",
+                 "companies_company"."description",
+                 "companies_company"."provided_support",
+                 "companies_company"."source",
+                 "companies_company"."created_by_id",
+                 "companies_company"."block_job_applications",
+                 "companies_company"."job_applications_blocked_at",
+                 "companies_company"."spontaneous_applications_open_since",
+                 "companies_company"."convention_id",
+                 "companies_company"."job_app_score",
+                 "companies_company"."is_searchable",
+                 "companies_company"."rdv_solidarites_id"
+          FROM "users_jobseekerassignment"
+          INNER JOIN "users_user" "T3" ON ("users_jobseekerassignment"."professional_id" = "T3"."id")
+          LEFT OUTER JOIN "prescribers_prescriberorganization" ON ("users_jobseekerassignment"."prescriber_organization_id" = "prescribers_prescriberorganization"."id")
+          LEFT OUTER JOIN "companies_company" ON ("users_jobseekerassignment"."company_id" = "companies_company"."id")
+          WHERE "users_jobseekerassignment"."job_seeker_id" IN (%s,
+                                                                %s)
+          ORDER BY "users_jobseekerassignment"."last_action_at" DESC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'ContractQuerySet.get_company_contacts[companies/models.py]',
+          '_get_contracts_ending_last[www/job_seekers_views/views.py]',
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "companies_contract"."id" AS "pk",
+                 "companies_contract"."job_seeker_id" AS "job_seeker_id",
+                 "companies_contract"."company_id" AS "company_id"
+          FROM "companies_contract"
+          WHERE ("companies_contract"."end_date" <= %s
+                 AND "companies_contract"."job_seeker_id" IN (%s,
+                                                              %s)
+                 AND "companies_contract"."id" =
+                   (SELECT "U0"."id" AS "pk"
+                    FROM "companies_contract" "U0"
+                    WHERE "U0"."job_seeker_id" = ("companies_contract"."job_seeker_id")
+                    ORDER BY "U0"."end_date" DESC,
+                             "U0"."start_date" DESC,
+                             1 DESC
+                    LIMIT 1))
+          ORDER BY RANDOM() ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'ContractQuerySet.get_company_contacts[companies/models.py]',
+          '_get_contracts_ending_last[www/job_seekers_views/views.py]',
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "companies_companymembership"."id",
+                 "companies_companymembership"."user_id",
+                 "companies_companymembership"."joined_at",
+                 "companies_companymembership"."is_admin",
+                 "companies_companymembership"."is_active",
+                 "companies_companymembership"."created_at",
+                 "companies_companymembership"."updated_at",
+                 "companies_companymembership"."company_id",
+                 "companies_companymembership"."updated_by_id",
+                 "companies_companymembership"."function",
+                 "users_user"."id",
+                 "users_user"."password",
+                 "users_user"."last_login",
+                 "users_user"."is_superuser",
+                 "users_user"."username",
+                 "users_user"."first_name",
+                 "users_user"."last_name",
+                 "users_user"."is_staff",
+                 "users_user"."is_active",
+                 "users_user"."date_joined",
+                 "users_user"."fields_history",
+                 "users_user"."address_line_1",
+                 "users_user"."address_line_2",
+                 "users_user"."post_code",
+                 "users_user"."city",
+                 "users_user"."department",
+                 "users_user"."coords",
+                 "users_user"."geocoding_score",
+                 "users_user"."geocoding_updated_at",
+                 "users_user"."ban_api_resolved_address",
+                 "users_user"."insee_city_id",
+                 "users_user"."title",
+                 "users_user"."full_name_search_vector",
+                 "users_user"."email",
+                 "users_user"."phone",
+                 "users_user"."kind",
+                 "users_user"."identity_provider",
+                 "users_user"."has_completed_welcoming_tour",
+                 "users_user"."created_by_id",
+                 "users_user"."external_data_source_history",
+                 "users_user"."last_checked_at",
+                 "users_user"."terms_accepted_at",
+                 "users_user"."email_tracking_consent",
+                 "users_user"."email_tracking_consent_updated_at",
+                 "users_user"."public_id",
+                 "users_user"."address_filled_at",
+                 "users_user"."first_login",
+                 "users_user"."upcoming_deletion_notified_at",
+                 "users_user"."allow_next_sso_sub_update"
+          FROM "companies_companymembership"
+          INNER JOIN "users_user" ON ("companies_companymembership"."user_id" = "users_user"."id")
+          WHERE ("users_user"."is_active"
+                 AND "companies_companymembership"."is_active"
+                 AND "companies_companymembership"."company_id" IN (%s,
+                                                                    %s))
+          ORDER BY RANDOM() ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'ContractQuerySet.get_company_contacts[companies/models.py]',
+          '_get_contracts_ending_last[www/job_seekers_views/views.py]',
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "users_jobseekerassignment"."job_seeker_id" AS "job_seeker_id",
+                 "users_jobseekerassignment"."company_id" AS "company_id",
+                 "users_jobseekerassignment"."professional_id" AS "professional_id"
+          FROM "users_jobseekerassignment"
+          WHERE (NOT "users_jobseekerassignment"."assigned_to_unknown_advisor"
+                 AND "users_jobseekerassignment"."company_id" IN (%s,
+                                                                  %s)
+                 AND "users_jobseekerassignment"."ended_at" IS NULL
+                 AND "users_jobseekerassignment"."job_seeker_id" IN (%s,
+                                                                     %s))
+          ORDER BY "users_jobseekerassignment"."last_action_at" ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'ContractQuerySet.get_company_contacts[companies/models.py]',
+          '_get_contracts_ending_last[www/job_seekers_views/views.py]',
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "job_applications_jobapplication"."job_seeker_id" AS "job_application__job_seeker_id",
+                 "job_applications_jobapplication"."to_company_id" AS "job_application__to_company_id",
+                 "job_applications_jobapplicationtransitionlog"."user_id" AS "user_id"
+          FROM "job_applications_jobapplicationtransitionlog"
+          INNER JOIN "job_applications_jobapplication" ON ("job_applications_jobapplicationtransitionlog"."job_application_id" = "job_applications_jobapplication"."id")
+          WHERE ("job_applications_jobapplicationtransitionlog"."job_application_id" IN
+                   (SELECT "U0"."id"
+                    FROM "job_applications_jobapplication" "U0"
+                    WHERE ("U0"."state" = %s
+                           AND "U0"."job_seeker_id" IN (%s,
+                                                        %s)
+                           AND "U0"."to_company_id" IN (%s,
+                                                        %s)))
+                 AND "job_applications_jobapplicationtransitionlog"."transition" = %s)
+          ORDER BY "job_applications_jobapplicationtransitionlog"."timestamp" ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          '_get_contracts_ending_last[www/job_seekers_views/views.py]',
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "companies_contract"."id",
+                 "companies_contract"."job_seeker_id",
+                 "companies_contract"."company_id",
+                 "companies_contract"."start_date",
+                 "companies_contract"."end_date",
+                 "companies_contract"."details",
+                 "companies_contract"."updated_at",
+                 EXISTS
+            (SELECT %s AS "a"
+             FROM "companies_prosupportreport" "U0"
+             INNER JOIN "companies_contract" "U1" ON ("U0"."contract_id" = "U1"."id")
+             WHERE ("U0"."contract_id" = ("companies_contract"."id")
+                    AND "U0"."contract_end_date" >= ("U1"."end_date"))
+             LIMIT 1) AS "has_covering_pro_support_report",
+          
+            (SELECT "U0"."created_at" AS "created_at"
+             FROM "companies_prosupportreportrequest" "U0"
+             WHERE ("U0"."contract_id" = ("companies_contract"."id")
+                    AND "U0"."contract_end_date" >= ("companies_contract"."end_date"))
+             ORDER BY 1 DESC
+             LIMIT 1) AS "pro_support_report_request_sent_at"
+          FROM "companies_contract"
+          WHERE ("companies_contract"."end_date" <= %s
+                 AND "companies_contract"."job_seeker_id" IN (%s,
+                                                              %s)
+                 AND "companies_contract"."id" =
+                   (SELECT "U0"."id" AS "pk"
+                    FROM "companies_contract" "U0"
+                    WHERE "U0"."job_seeker_id" = ("companies_contract"."job_seeker_id")
+                    ORDER BY "U0"."end_date" DESC,
+                             "U0"."start_date" DESC,
+                             1 DESC
+                    LIMIT 1))
+          ORDER BY RANDOM() ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'IfNode[job_seekers_views/includes/assignments_nav_tabs.html]',
+          'IfNode[job_seekers_views/includes/assignments_nav_tabs.html]',
+          'IncludeNode[job_seekers_views/list.html]',
+          'BlockNode[layout/base.html]',
+          'ExtendsNode[job_seekers_views/list.html]',
+          'list_job_seekers[www/job_seekers_views/views.py]',
+          '_check_request_view_wrapper[utils/auth.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT COUNT(*) AS "__count"
+          FROM "prescribers_prescribermembership"
+          INNER JOIN "users_user" ON ("prescribers_prescribermembership"."user_id" = "users_user"."id")
+          WHERE ("users_user"."is_active"
+                 AND "prescribers_prescribermembership"."is_active"
+                 AND "prescribers_prescribermembership"."organization_id" = %s)
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'Atomic.__enter__[<site-packages>/django/db/transaction.py]',
+          'SessionStore.save[<site-packages>/django/contrib/sessions/backends/db.py]',
+        ]),
+        'sql': 'SAVEPOINT "<snapshot>"',
+      }),
+      dict({
+        'origin': list([
+          'Session.save[<site-packages>/django/db/models/base.py]',
+          'SessionStore.save[<site-packages>/django/contrib/sessions/backends/db.py]',
+        ]),
+        'sql': '''
+          UPDATE "django_session"
+          SET "session_data" = %s,
+              "expire_date" = %s
+          WHERE "django_session"."session_key" = %s
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'Atomic.__exit__[<site-packages>/django/db/transaction.py]',
+          'SessionStore.save[<site-packages>/django/contrib/sessions/backends/db.py]',
+        ]),
+        'sql': 'RELEASE SAVEPOINT "<snapshot>"',
+      }),
+    ]),
+  })
+# ---
 # name: test_filtered_by_end_of_journey_for_siae[SQL queries]
   dict({
     'num_queries': 19,
