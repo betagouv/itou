@@ -1,0 +1,6 @@
+{% extends "layout/email_html/base.html" %}
+{% block heading %}Titre{% endblock %}
+{% block body %}
+    {% include "layout/email_html/text.html" with text=user.get_full_name only %}
+{% endblock %}
+{% block footer %}Pied de page{% endblock %}
