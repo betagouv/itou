@@ -130,6 +130,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"
@@ -504,6 +505,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"
@@ -878,6 +880,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"
@@ -1104,7 +1107,8 @@
                              "T3"."convention_id",
                              "T3"."job_app_score",
                              "T3"."is_searchable",
-                             "T3"."rdv_solidarites_id"
+                             "T3"."rdv_solidarites_id",
+                             "T3"."allow_rdv_service_public"
           FROM "job_applications_jobapplication"
           INNER JOIN "companies_company" "T3" ON ("job_applications_jobapplication"."to_company_id" = "T3"."id")
           WHERE ("job_applications_jobapplication"."sender_company_id" = %s
@@ -1249,6 +1253,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"
@@ -2238,7 +2243,8 @@
                              "companies_company"."convention_id",
                              "companies_company"."job_app_score",
                              "companies_company"."is_searchable",
-                             "companies_company"."rdv_solidarites_id"
+                             "companies_company"."rdv_solidarites_id",
+                             "companies_company"."allow_rdv_service_public"
           FROM "job_applications_jobapplication"
           INNER JOIN "companies_company" ON ("job_applications_jobapplication"."to_company_id" = "companies_company"."id")
           WHERE ((("job_applications_jobapplication"."sender_id" = %s
@@ -3035,6 +3041,7 @@
                  "T10"."job_app_score",
                  "T10"."is_searchable",
                  "T10"."rdv_solidarites_id",
+                 "T10"."allow_rdv_service_public",
                  "prescribers_prescriberorganization"."id",
                  "prescribers_prescriberorganization"."address_line_1",
                  "prescribers_prescriberorganization"."address_line_2",
@@ -3102,6 +3109,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  "companies_siaeconvention"."id",
                  "companies_siaeconvention"."kind",
                  "companies_siaeconvention"."siret_signature",
@@ -3830,6 +3838,7 @@
                  "T9"."job_app_score",
                  "T9"."is_searchable",
                  "T9"."rdv_solidarites_id",
+                 "T9"."allow_rdv_service_public",
                  "prescribers_prescriberorganization"."id",
                  "prescribers_prescriberorganization"."address_line_1",
                  "prescribers_prescriberorganization"."address_line_2",
@@ -3897,6 +3906,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  "companies_siaeconvention"."id",
                  "companies_siaeconvention"."kind",
                  "companies_siaeconvention"."siret_signature",
@@ -4168,7 +4178,8 @@
                  "companies_company"."convention_id",
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
-                 "companies_company"."rdv_solidarites_id"
+                 "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public"
           FROM "eligibility_eligibilitydiagnosis"
           INNER JOIN "users_user" "T3" ON ("eligibility_eligibilitydiagnosis"."author_id" = "T3"."id")
           LEFT OUTER JOIN "prescribers_prescriberorganization" ON ("eligibility_eligibilitydiagnosis"."author_prescriber_organization_id" = "prescribers_prescriberorganization"."id")
@@ -4312,7 +4323,8 @@
                  "companies_company"."convention_id",
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
-                 "companies_company"."rdv_solidarites_id"
+                 "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public"
           FROM "eligibility_eligibilitydiagnosis"
           INNER JOIN "users_user" "T3" ON ("eligibility_eligibilitydiagnosis"."author_id" = "T3"."id")
           LEFT OUTER JOIN "prescribers_prescriberorganization" ON ("eligibility_eligibilitydiagnosis"."author_prescriber_organization_id" = "prescribers_prescriberorganization"."id")
@@ -5352,6 +5364,7 @@
                  "T10"."job_app_score",
                  "T10"."is_searchable",
                  "T10"."rdv_solidarites_id",
+                 "T10"."allow_rdv_service_public",
                  "prescribers_prescriberorganization"."id",
                  "prescribers_prescriberorganization"."address_line_1",
                  "prescribers_prescriberorganization"."address_line_2",
@@ -5419,6 +5432,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  "companies_siaeconvention"."id",
                  "companies_siaeconvention"."kind",
                  "companies_siaeconvention"."siret_signature",

@@ -139,6 +139,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  "cities_city"."id",
                  "cities_city"."name",
                  "cities_city"."normalized_name",
@@ -236,6 +237,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  "cities_city"."id",
                  "cities_city"."name",
                  "cities_city"."normalized_name",
@@ -544,6 +546,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  "cities_city"."id",
                  "cities_city"."name",
                  "cities_city"."normalized_name",
@@ -641,6 +644,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  "cities_city"."id",
                  "cities_city"."name",
                  "cities_city"."normalized_name",
@@ -825,6 +829,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"
@@ -1123,6 +1128,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  "cities_city"."id",
                  "cities_city"."name",
                  "cities_city"."normalized_name",
