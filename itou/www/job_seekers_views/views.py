@@ -22,6 +22,7 @@ from django.utils.decorators import method_decorator
 from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, TemplateView, View
+from django_htmx.http import HttpResponseClientRefresh
 
 from itou.approvals.constants import APPROVAL_ENDING_SOON_DAYS
 from itou.approvals.enums import ProlongationRequestStatus
@@ -73,6 +74,7 @@ from itou.www.job_seekers_views.forms import (
     JobSeekerExistsForm,
     NirModificationRequestForm,
     ProSupportReportForm,
+    ProSupportReportIntroductionForm,
     SwitchStalledStatusForm,
 )
 
@@ -670,7 +672,9 @@ def reload_pro_support_report_recipient(
 @check_request(lambda request: request.from_prescriber or request.from_employer)
 def pro_support_report(request, public_id, template_name="job_seekers_views/pro_support_report.html"):
     report = get_object_or_404(
-        ProSupportReport.objects.select_related("job_seeker", "company", "author", "notified_prescriber_organization"),
+        ProSupportReport.objects.select_related(
+            "job_seeker", "company", "author", "notified_prescriber_organization", "introduction_email_recipient"
+        ),
         public_id=public_id,
     )
     if not can_view_pro_support_report(request, report):
@@ -689,9 +693,16 @@ def pro_support_report(request, public_id, template_name="job_seekers_views/pro_
                 },
             )
         raise Http404
+    introduction_contact = report.get_introduction_contact() if request.from_authorized_prescriber else None
     context = {
         "report": report,
         "contract_has_ended": report.contract_end_date < timezone.localdate(),
+        "introduction_contact": introduction_contact,
+        "introduction_form": (
+            ProSupportReportIntroductionForm(instance=request.user)
+            if introduction_contact and report.introduction_email_sent_at is None
+            else None
+        ),
         "back_url": get_safe_url(
             request,
             "back_url",
@@ -700,6 +711,43 @@ def pro_support_report(request, public_id, template_name="job_seekers_views/pro_
         "matomo_custom_title": "Bilan d’accompagnement",
     }
     return render(request, template_name, context)
+
+
+@http_methods(db_write=["POST"])
+@check_request(lambda request: request.from_authorized_prescriber)
+@with_triggers_context
+def send_pro_support_report_introduction(
+    request, public_id, template_name="job_seekers_views/includes/pro_support_report_introduction_modal.html"
+):
+    # Two readers sending at the same time (two tabs, two coworkers) send a single email:
+    # once the lock is released, the second request no longer finds the report.
+    report = get_object_or_404(
+        ProSupportReport.objects.select_related("job_seeker", "company", "author").select_for_update(
+            of=("self",), no_key=True
+        ),
+        public_id=public_id,
+        introduction_email_sent_at=None,
+    )
+    if not can_view_pro_support_report(request, report):
+        raise Http404
+    contact = report.get_introduction_contact()
+    if contact is None:
+        raise Http404
+
+    form = ProSupportReportIntroductionForm(instance=request.user, data=request.POST)
+    if form.is_valid():
+        form.save()
+        report.introduction_email_sent_at = timezone.now()
+        report.introduction_email_recipient = contact
+        report.save(update_fields=["introduction_email_sent_at", "introduction_email_recipient"])
+        report.introduction_email(contact, request.user, request.current_organization).send()
+        messages.success(
+            request, "E-mail de mise en relation envoyé", extra_tags="modal pro_support_report_introduction"
+        )
+        # Reloads the page with its back_url.
+        return HttpResponseClientRefresh()
+    context = {"form": form, "report": report, "contact": contact}
+    return render(request, template_name + "#pro-support-report-introduction-form", context)
 
 
 @http_methods(db_write=["POST"])

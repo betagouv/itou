@@ -836,3 +836,18 @@ class ProSupportReportForm(forms.ModelForm):
         else:
             source = ProSupportReportRecipientSource.CHOSEN
         self.cleaned_data |= {"prescriber": prescriber, "organization": organization, "source": source}
+
+
+class ProSupportReportIntroductionForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ["phone"]
+        labels = {"phone": "Votre téléphone professionnel"}
+        help_texts = {"phone": "Ce numéro sera enregistré dans votre profil, modifiable à tout moment."}
+        widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}
+        error_messages = {"phone": {"required": "Renseignez votre téléphone professionnel."}}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Both phone numbers are given in the introduction email.
+        self.fields["phone"].required = True
