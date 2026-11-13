@@ -11,6 +11,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, DateTimeField, Exists, F, IntegerField, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce, Concat, Lower
+from django.db.models.lookups import IsNull
 from django.db.models.query import Prefetch
 from django.forms import ValidationError
 from django.http import Http404, HttpResponseRedirect
@@ -896,8 +897,10 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         from_all_coworkers=list_organization,
     )
 
+    request_from_siae = request.from_iae_actor and request.from_employer
     filters_counter = 0
     end_of_journey_filter_active = False
+    show_pro_support_report_status = False
     if form.is_valid():
         queryset = form.filter(queryset)
         filters_counter = form.get_filters_counter()
@@ -906,6 +909,8 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
             or form.cleaned_data.get("contract_ending_soon")
             or form.cleaned_data.get("end_of_journey")
         )
+        # Only in the view behind the dashboard tile and the banners, not with the ending soon filters.
+        show_pro_support_report_status = request_from_siae and form.cleaned_data.get("end_of_journey")
         if end_of_journey_filter_active and request.from_authorized_prescriber:
             queryset = queryset.with_end_of_journey().annotate(
                 pro_support_request_company_email=_pro_support_request_company_email()
@@ -931,7 +936,6 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         )
     )
 
-    request_from_siae = request.from_iae_actor and request.from_employer
     # Authorized prescribers get the same banners, pointing to the support request instead of the pro support report.
     show_end_of_contracts_banner = request_from_siae or request.from_authorized_prescriber
 
@@ -955,11 +959,17 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         order = JobSeekerOrder(request.GET.get("order"))
     except ValueError:
         order = JobSeekerOrder.LAST_ACTION_AT_DESC
-    queryset = queryset.order_by(*order.order_by)
     if request_from_siae:
         queryset = queryset.with_end_of_journey(
             siae=request.current_organization
         ).with_last_contract_pro_support_report_public_id(siae=request.current_organization)
+    if show_pro_support_report_status:
+        # The reports still to fill come first, on every page.
+        queryset = queryset.order_by(
+            IsNull(F("last_contract_pro_support_report_public_id"), True).desc(), *order.order_by
+        )
+    else:
+        queryset = queryset.order_by(*order.order_by)
 
     page_obj = pager(queryset, request.GET.get("page"), items_per_page=settings.PAGE_SIZE_LARGE)
     has_job_seekers_with_more_actions = False
@@ -1008,6 +1018,7 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         "page_obj": page_obj,
         "show_end_of_contracts_banner": show_end_of_contracts_banner,
         "end_of_journey_filter_active": end_of_journey_filter_active,
+        "show_pro_support_report_status": show_pro_support_report_status,
         "contracts_ending_soon_count": contracts_ending_soon_count,
         "last_contract_ended_count": last_contract_ended_count,
         "end_of_journey_count": contracts_ending_soon_count + last_contract_ended_count,
