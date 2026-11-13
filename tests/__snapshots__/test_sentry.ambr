@@ -279,6 +279,7 @@
     'first_login': False,
     'first_name': True,
     'first_opened_at': False,
+    'first_read_at': False,
     'from_email': True,
     'from_state': False,
     'full_name_search_vector': True,
