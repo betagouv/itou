@@ -188,6 +188,10 @@ NON_SENSITIVE_KEYS = {
     "email_tracking_consent_updated_at",
     "had_nir",  # a boolean kept on anonymized job seekers
     "had_pole_emploi_id",  # a boolean kept on anonymized job seekers
+    # The introduction email of a pro support report, see itou.companies.models.ProSupportReport,
+    # whose recipient (a user) stays redacted
+    "introduction_email_recipient_id",
+    "introduction_email_sent_at",
     "lack_of_nir_reason",  # why a job seeker has no NIR, not a NIR
     "lack_of_pole_emploi_id_reason",  # why a job seeker has no France Travail ID, not an ID
     "last_reminder_email_sent_at",  # when an orientation was last reminded, see itou.insertion.models

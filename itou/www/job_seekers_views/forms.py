@@ -836,3 +836,13 @@ class ProSupportReportForm(forms.ModelForm):
         else:
             source = ProSupportReportRecipientSource.CHOSEN
         self.cleaned_data |= {"prescriber": prescriber, "organization": organization, "source": source}
+
+
+class ProSupportReportIntroductionForm(forms.ModelForm):
+    save_phone = forms.BooleanField(label="Enregistrer ce numéro dans mon profil", required=False, initial=True)
+
+    class Meta:
+        model = User
+        fields = ["phone"]
+        labels = {"phone": "Téléphone professionnel"}
+        widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}

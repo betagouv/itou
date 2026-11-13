@@ -1163,6 +1163,11 @@
                               LIMIT 1)
                            OR EXISTS
                              (SELECT %s AS "a"
+                              FROM "companies_prosupportreport" "U0"
+                              WHERE "U0"."introduction_email_recipient_id" = ("users_user"."id")
+                              LIMIT 1)
+                           OR EXISTS
+                             (SELECT %s AS "a"
                               FROM "users_user" "U0"
                               WHERE "U0"."created_by_id" = ("users_user"."id")
                               LIMIT 1)
@@ -1952,7 +1957,9 @@
                  "companies_prosupportreport"."other_barrier",
                  "companies_prosupportreport"."autonomy",
                  "companies_prosupportreport"."solution",
-                 "companies_prosupportreport"."orientation"
+                 "companies_prosupportreport"."orientation",
+                 "companies_prosupportreport"."introduction_email_sent_at",
+                 "companies_prosupportreport"."introduction_email_recipient_id"
           FROM "companies_prosupportreport"
           WHERE "companies_prosupportreport"."author_id" IN (%s,
                                                              %s,
@@ -3913,6 +3920,31 @@
                                                                           %s,
                                                                           %s,
                                                                           %s)
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'anonymize_and_delete_professionals[archive/anonymize.py]',
+          'Command.anonymize_professionals_after_grace_period[archive/management/commands/anonymize_professionals.py]',
+          'Command.handle[archive/management/commands/anonymize_professionals.py]',
+          'wrapper[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+        ]),
+        'sql': '''
+          UPDATE "companies_prosupportreport"
+          SET "introduction_email_recipient_id" = %s
+          WHERE "companies_prosupportreport"."introduction_email_recipient_id" IN (%s,
+                                                                                   %s,
+                                                                                   %s,
+                                                                                   %s,
+                                                                                   %s,
+                                                                                   %s,
+                                                                                   %s,
+                                                                                   %s,
+                                                                                   %s)
         ''',
       }),
       dict({
