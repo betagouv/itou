@@ -1955,7 +1955,8 @@
                  "companies_prosupportreport"."orientation",
                  "companies_prosupportreport"."introduction_email_sent_at",
                  "companies_prosupportreport"."introduction_email_recipient_id",
-                 "companies_prosupportreport"."first_read_at"
+                 "companies_prosupportreport"."first_read_at",
+                 "companies_prosupportreport"."read_email_sent_at"
           FROM "companies_prosupportreport"
           WHERE "companies_prosupportreport"."author_id" IN (%s,
                                                              %s,
