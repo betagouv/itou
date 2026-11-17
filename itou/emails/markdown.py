@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.utils.http import url_has_allowed_host_and_scheme
+from justhtml.dom import Text
 
 
 def known_domains():
@@ -12,8 +13,7 @@ def known_domains():
     )
 
 
-def markdown_url_trusted_location(attrs, new=False):
-    if href := attrs.get((None, "href")):
+def markdown_url_trusted_location(node):
+    if href := node.attrs.get("href"):
         if not url_has_allowed_host_and_scheme(href, allowed_hosts=known_domains(), require_https=True):
-            return None
-    return attrs
+            node.parent.replace_child(Text(node.to_text()), node)

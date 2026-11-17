@@ -1,4 +1,4 @@
-from markdownify.templatetags.markdownify import markdownify
+from django_markdownify.templatetags.markdownify import markdownify
 
 
 def test_markdown_render_default():

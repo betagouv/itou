@@ -64,7 +64,7 @@ INSTALLED_APPS = [
     "django_select2",
     "formtools",
     "huey.contrib.djhuey",
-    "markdownify",
+    "django_markdownify",
     "rest_framework",
     "rest_framework.authtoken",
     "drf_spectacular",
@@ -729,7 +729,9 @@ MARKDOWNIFY = {
         "MARKDOWN_EXTENSIONS": ["nl2br", "sane_lists"],
         "LINKIFY_TEXT": {
             "PARSE_URLS": True,
-            "CALLBACKS": [markdown_url_trusted_location],
+            "TRANSFORMS": [
+                Edit("a", markdown_url_trusted_location),
+            ],
             "PARSE_EMAIL": True,
         },
     },

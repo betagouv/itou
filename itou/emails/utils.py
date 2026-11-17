@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core import mail
 from django.template.loader import get_template
 from django.urls import reverse
-from markdownify.templatetags.markdownify import markdownify
+from django_markdownify.templatetags.markdownify import markdownify
 
 from itou.utils import constants as global_constants
 from itou.utils.enums import ItouEnvironment
