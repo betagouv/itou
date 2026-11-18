@@ -3828,6 +3828,30 @@
         ]),
         'sql': '''
           DELETE
+          FROM "rdv_service_public_oauthtoken"
+          WHERE "rdv_service_public_oauthtoken"."user_id" IN (%s,
+                                                              %s,
+                                                              %s,
+                                                              %s,
+                                                              %s,
+                                                              %s,
+                                                              %s,
+                                                              %s,
+                                                              %s)
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'anonymize_and_delete_professionals[archive/anonymize.py]',
+          'Command.anonymize_professionals_after_grace_period[archive/management/commands/anonymize_professionals.py]',
+          'Command.handle[archive/management/commands/anonymize_professionals.py]',
+          'wrapper[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+        ]),
+        'sql': '''
+          DELETE
           FROM "insertion_mobilizationemail"
           WHERE "insertion_mobilizationemail"."sender_id" IN (%s,
                                                               %s,
