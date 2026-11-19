@@ -9024,7 +9024,7 @@
           'Command.execute[itoutils/django/commands.py]',
           'Command.execute[utils/command.py]',
         ]),
-        'sql': 'COMMENT ON COLUMN "z_new_mer_mail_v0"."imer_id" IS \'ID de l’iMER enregistrée au clic sur \'\'Voir les coordonnées\'\'\'',
+        'sql': 'COMMENT ON COLUMN "z_new_mer_mail_v0"."imer_id" IS \'ID de l’iMER enregistrée au clic sur « Envoyer un email »\'',
       }),
       dict({
         'origin': list([
