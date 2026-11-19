@@ -1,0 +1,42 @@
+{% load django_bootstrap5 %}
+{% load enums %}
+{% load format_filters %}
+{% enums "insertion" "OrientationContactKind" as OrientationContactKind %}
+<div class="modal fade"
+     id="service-contact-phone-modal"
+     tabindex="-1"
+     aria-labelledby="service-contact-phone-modal-label"
+     aria-modal="true"
+     role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="service-contact-phone-modal-label">
+                    Contacter {% if service.contact_full_name %}{{ service.contact_full_name }}{% else %}le service{% endif %} par téléphone au {{ service.contact_phone|format_phone }}
+                    {% if show_phone_number_copy_button %}
+                        {% include "includes/copy_to_clipboard.html" with content=service.contact_phone css_classes="mx-sm-2" only_icon=True in_modal=True only %}
+                    {% endif %}
+                </h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <form method="post" action="{{ start_contact_orientation_url }}">
+                <div class="modal-body">
+                    {% if can_orient_towards_insertion_service %}
+                        {% csrf_token %}
+                        <input type="hidden" name="kind" value="{{ OrientationContactKind.PHONE }}">
+                        {% bootstrap_field contact_orientation_form.notes %}
+                    {% endif %}
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-primary"
+                            data-bs-dismiss="modal"
+                            aria-label="Fermer"
+                            type="button">Fermer</button>
+                    {% if can_orient_towards_insertion_service %}
+                        <button class="btn btn-primary" type="submit">Enregistrer dans le tableau de suivi</button>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

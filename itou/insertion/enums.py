@@ -52,6 +52,13 @@ class OrientationContactKind(models.TextChoices):
     EMAIL = "email", "e-mail"
 
 
+# The iMER registered when the sender clicks "Appeler" / "Envoyer un email" on the service card.
+CONTACT_KIND_TO_MOBILIZATION_EVENT_KIND = {
+    OrientationContactKind.PHONE: MobilizationEventKind.SERVICE_CONTACT_PHONE,
+    OrientationContactKind.EMAIL: MobilizationEventKind.SERVICE_CONTACT_EMAIL,
+}
+
+
 class OrientationTransition(enum.StrEnum):
     ACCEPT = "accept"
     REFUSE = "refuse"
