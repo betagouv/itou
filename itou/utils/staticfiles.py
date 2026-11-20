@@ -197,11 +197,11 @@ ASSET_INFOS = {
     },
     "theme-inclusion": {
         "download": {
-            "url": "https://github.com/gip-inclusion/itou-theme/archive/refs/tags/v3.6.3.zip",
-            "sha256": "b61306e0bafd44778eeece729d1af9e1b44c64bc385b2c6496b60315e7b58492",
+            "url": "https://github.com/gip-inclusion/itou-theme/archive/refs/tags/v3.6.9.zip",
+            "sha256": "6586a4b1a33962555fdce087efa8100342c36378c80ad50100a02303e1069bb5",
         },
         "extract": {
-            "origin": "itou-theme-3.6.3/dist",
+            "origin": "itou-theme-3.6.9/dist",
             "destination": "vendor/theme-inclusion/",
             "files": [
                 "javascripts/app.js",
