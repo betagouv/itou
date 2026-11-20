@@ -146,7 +146,7 @@
         {% component_alert content=content variant="warning" dismissible=True %}
             {% fragment as content %}
                 <p class="mb-0">
-                    Votre habilitation à valider l'éligibilité d'une personne candidate au dispositif d'Insertion par l'Activité Économique est en cours de vérification par nos équipes. Vous ne pouvez pas encore réaliser le diagnostic d'éligibilité des usagers.
+                    Votre habilitation à valider l'éligibilité d'une personne candidate au dispositif d'Insertion par l'Activité Économique est en cours de vérification par {{ request.current_organization.authorization_validator }}. Vous ne pouvez pas encore réaliser le diagnostic d'éligibilité des usagers.
                 </p>
                 {% if request.current_organization.requires_authorization_proof %}
                     <p class="mb-0">
