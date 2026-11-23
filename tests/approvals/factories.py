@@ -6,6 +6,7 @@ from django.utils import timezone
 from faker import Faker
 
 from itou.approvals.enums import (
+    ApprovalStatus,
     Origin,
     ProlongationReason,
     ProlongationRequestDenyProposedAction,
@@ -106,6 +107,27 @@ class ApprovalFactory(AutoNowOverrideMixin, factory.django.DjangoModelFactory):
                 end_date=end_date,
                 **kwargs,
             )
+
+    @factory.post_generation
+    def with_status(obj, create, extracted, **kwargs):
+        if extracted:
+            match extracted:
+                case ApprovalStatus.VALID:
+                    obj.start_at = timezone.localdate()
+                    obj.end_at = Approval.get_default_end_date(obj.start_at)
+                case ApprovalStatus.FUTURE:
+                    obj.start_at = timezone.localdate() + datetime.timedelta(days=30)
+                    obj.end_at = Approval.get_default_end_date(obj.start_at)
+                case ApprovalStatus.SUSPENDED:
+                    obj.start_at = timezone.localdate() - datetime.timedelta(Approval.DEFAULT_APPROVAL_DAYS / 2)
+                    suspension = SuspensionFactory(approval=obj, start_at=timezone.localdate())
+                    obj.end_at = suspension.end_at + datetime.timedelta(Approval.DEFAULT_APPROVAL_DAYS / 2)
+                case ApprovalStatus.EXPIRED:
+                    obj.start_at = timezone.localdate() - datetime.timedelta(Approval.DEFAULT_APPROVAL_DAYS + 1)
+                    obj.end_at = Approval.get_default_end_date(obj.start_at)
+                case _:
+                    raise ValueError(f"Invalid status={extracted}")
+            obj.save()
 
 
 class CancelledApprovalFactory(factory.django.DjangoModelFactory):
