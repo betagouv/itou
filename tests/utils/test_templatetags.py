@@ -29,6 +29,7 @@ from itou.utils.templatetags.demo_accounts import (
     prescribers_accounts_tag,
 )
 from itou.utils.templatetags.nav import NAV_ENTRIES
+from itou.utils.templatetags.progress_bar import progress_bar
 from itou.utils.templatetags.str_filters import urlize_new_tab
 from itou.utils.types import InclusiveDateRange
 from tests.eligibility.factories import IAESelectedAdministrativeCriteriaFactory
@@ -440,3 +441,19 @@ def test_participation_status_badge(status, start_at, expected_classes, expected
     assert participation_status_badge(status, start_at) == (
         f'<span class="badge badge-sm rounded-pill {expected_classes}">{expected_label}</span>'
     )
+
+
+@freeze_time("2026-12-02")
+@pytest.mark.parametrize("status", ["ongoing", "finished", "future"])
+@pytest.mark.parametrize("without_end_date", (True, False))
+def test_progress_bar(snapshot, status, without_end_date):
+    match status:
+        case "ongoing":
+            start, end = date(2026, 1, 1), date(2026, 12, 31)
+        case "finished":
+            start, end = date(2026, 1, 1), date(2026, 12, 1)
+        case _:
+            start, end = date(2026, 12, 3), date(2026, 12, 31)
+    if without_end_date:
+        end = None
+    assert progress_bar(start, end) == snapshot
