@@ -62,7 +62,7 @@ class OrientationsView(LoginNotRequiredMixin, generics.GenericAPIView):
     permission_classes = (DoraPermission,)
     serializer_class = OrientationSerializer
     queryset = (
-        Orientation.objects.all()
+        Orientation.objects.exclude(status=OrientationStatus.DIRECT_CONTACT)
         .select_related(
             "beneficiary",
             "beneficiary__jobseeker_profile",
@@ -140,7 +140,7 @@ class OrientationsCountView(LoginNotRequiredMixin, generics.GenericAPIView):
     authentication_classes = (ServiceTokenAuthentication,)
     permission_classes = (DoraPermission,)
     serializer_class = OrientationCountSerializer
-    queryset = Orientation.objects.all()
+    queryset = Orientation.objects.exclude(status=OrientationStatus.DIRECT_CONTACT)
 
     def get(self, request, *args, **kwargs):
         """
