@@ -64,12 +64,7 @@
             {% else %}
                 {% url 'job_seekers_views:list' as url_list %}
             {% endif %}
-            {# The experiment's switch, on the filters' right: outside their form, which reloads the results on change. #}
-            {% if next_steps_prescriber %}
-                <div class="d-flex flex-column-reverse flex-md-row align-items-md-start gap-md-3">
-            {% endif %}
-            <form {% if next_steps_prescriber %}class="flex-grow-1"{% endif %}
-                  hx-get="{{ url_list }}"
+            <form hx-get="{{ url_list }}"
                   hx-trigger="change from:#id_order, change delay:.5s, change from:#id_job_seeker delay:.5s{% if list_organization %}, change from:#id_organization_members delay:.5s{% endif %}"
                   hx-indicator="#job-seekers-section"
                   hx-target="#job-seekers-section"
@@ -80,20 +75,16 @@
                 <input id="id_order" type="hidden" name="order" value="{{ order }}">
                 {% if filters_form.end_of_journey %}{{ filters_form.end_of_journey }}{% endif %}
             </form>
-            {% if next_steps_prescriber %}
-                {% if request.current_organization.memberships.count > 1 %}
-                    <div class="flex-shrink-0 mb-3 mb-md-0 pt-md-2">
-                        {% include "job_seekers_views/includes/structure_switch.html" with list_organization=list_organization only %}
-                    </div>
-                {% endif %}
-                </div>
-            {% endif %}
             {% include "job_seekers_views/includes/end_of_contracts_banner.html" with show_end_of_contracts_banner=show_end_of_contracts_banner end_of_journey_filter_active=end_of_journey_filter_active contracts_ending_soon_count=contracts_ending_soon_count last_contract_ended_count=last_contract_ended_count end_of_journey_count=end_of_journey_count request=request only %}
             <div class="s-section__row row">
                 <div class="col-12">
                     <div class="d-flex flex-column flex-md-row align-items-md-center mb-3 mb-md-4">
-                        <div class="flex-md-grow-1">
+                        <div class="flex-md-grow-1{% if next_steps_prescriber %} d-flex flex-wrap align-items-center gap-3{% endif %}">
                             {% include "job_seekers_views/includes/list_counter.html" with paginator=page_obj.paginator request=request only %}
+                            {# The "Prochaines étapes" experiment: the structure's job seekers, or the user's, in place of the tabs. #}
+                            {% if next_steps_prescriber and request.current_organization.memberships.count > 1 %}
+                                {% include "job_seekers_views/includes/structure_switch.html" with list_organization=list_organization only %}
+                            {% endif %}
                         </div>
                         <div class="flex-column flex-md-row mt-3 mt-md-0">{% bootstrap_field filters_form.job_seeker wrapper_class="w-lg-400px" show_label=False %}</div>
                     </div>
