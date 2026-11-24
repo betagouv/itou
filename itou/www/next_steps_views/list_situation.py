@@ -2,9 +2,10 @@
 
 One badge per job seeker that says why to act and by when, beside the button that says what to do
 (ActionForJobSeeker, as in gip-inclusion/les-emplois#9357). The due dates and their wording are the queue's
-(actions.py), so the list, the queue and the job seeker's page say the same: the colour is the urgency, red when
-late, orange today or within the week, grey otherwise. Without any action expected, the badge says where the person
-stands, in grey.
+(actions.py), so the list, the queue and the job seeker's page say the same. An action expected from the user is
+orange, red once late: the button beside it asks for it, whatever its due date. Without any action expected, the
+badge says where the person stands, in the platform's usual colours: green when all is well, blue when on hold, grey
+otherwise.
 """
 
 import dataclasses
@@ -29,14 +30,11 @@ from itou.www.next_steps_views.actions import (
 )
 
 
-TONES = {Group.LATE: "danger", Group.TODAY: "warning", Group.WEEK: "warning", Group.WATCH: ""}
-
-
 @dataclasses.dataclass
 class Situation:
     label: str
     detail: str = ""
-    # "danger" or "warning" for an action due soon or late, "" for grey.
+    # "danger" for a late action, "warning" for another, "success" or "info" for a situation, "" for grey.
     tone: str = ""
 
     @property
@@ -57,7 +55,7 @@ def _date(value):
 def _due(label, kind, since, due):
     """An action expected, as the queue words its due date and sets its group."""
     action = Action(kind=kind, job_seeker=None, title=label, reason="", since=since, due=due)
-    return Situation(label, action.due_display, TONES[action.group])
+    return Situation(label, action.due_display, "danger" if action.group == Group.LATE else "warning")
 
 
 def _can_view_contracts(request):
@@ -83,20 +81,20 @@ def _state(job_seeker, contract):
     approval = job_seeker.latest_approval
     if approval is None:
         if job_seeker.valid_eligibility_diagnosis:
-            return Situation("Éligible à l’IAE", "Sans PASS IAE")
+            return Situation("Éligible à l’IAE", "Sans PASS IAE", "success")
         return Situation("Sans PASS IAE")
     match approval.state:
         case ApprovalStatus.SUSPENDED:
             suspension = approval.ongoing_suspension
-            return Situation("PASS IAE suspendu", f"Jusqu’au {_fr(suspension.end_at)}" if suspension else "")
+            return Situation("PASS IAE suspendu", f"Jusqu’au {_fr(suspension.end_at)}" if suspension else "", "info")
         case ApprovalStatus.FUTURE:
-            return Situation("PASS IAE à venir", f"À partir du {_fr(approval.start_at)}")
+            return Situation("PASS IAE à venir", f"À partir du {_fr(approval.start_at)}", "success")
         case ApprovalStatus.VALID:
             if contract:
                 where = contract.company.display_name if contract.company else "en structure d’insertion"
                 until = f", jusqu’au {_fr(contract.end_date)}" if contract.end_date else ""
-                return Situation("En contrat", f"Chez {where}{until}")
-            return Situation("PASS IAE valide", f"Jusqu’au {_fr(approval.end_at)}")
+                return Situation("En contrat", f"Chez {where}{until}", "success")
+            return Situation("PASS IAE valide", f"Jusqu’au {_fr(approval.end_at)}", "success")
     if approval.is_in_waiting_period:
         return Situation("PASS IAE expiré", f"Carence jusqu’au {_fr(approval.waiting_period_end)}")
     return Situation("PASS IAE expiré", f"Le {_fr(approval.end_at)}")
@@ -160,7 +158,7 @@ def describe_situations(request, job_seekers):
                         _date(applied_at) + datetime.timedelta(days=JOB_APPLICATION_ANSWER_DAYS),
                     )
                 else:
-                    situation = Situation("Éligibilité à valider", "Aucune candidature en attente")
+                    situation = Situation("Éligibilité à valider", "Aucune candidature en attente", "warning")
             case _:
                 situation = _state(job_seeker, contracts.get(job_seeker.pk))
         job_seeker.situation = situation

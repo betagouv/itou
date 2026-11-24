@@ -309,7 +309,7 @@ def test_the_situation_says_why_and_by_when(client, settings, membership):
         state=JobApplicationState.NEW,
         created_at=timezone.now() - datetime.timedelta(days=3),
     )
-    # Nothing expected: where the person stands, in grey.
+    # Nothing expected: where the person stands, in the platform's usual colours.
     with_approval = followed(ApprovalFactory(end_at=today + datetime.timedelta(days=100)).user)
     client.force_login(membership.user)
 
@@ -320,14 +320,15 @@ def test_the_situation_says_why_and_by_when(client, settings, membership):
         to_ask: (
             f"Fin de contrat le {end_date:%d/%m/%Y}",
             f"À faire d’ici le {end_date + datetime.timedelta(days=30):%d/%m/%Y}",
-            "",
+            # Not due before long, but expected: the button asks for it.
+            "warning",
         ),
         to_evaluate: (
             "Éligibilité à valider",
             f"À faire d’ici le {today + datetime.timedelta(days=4):%d/%m/%Y}",
             "warning",
         ),
-        with_approval: ("PASS IAE valide", f"Jusqu’au {today + datetime.timedelta(days=100):%d/%m/%Y}", ""),
+        with_approval: ("PASS IAE valide", f"Jusqu’au {today + datetime.timedelta(days=100):%d/%m/%Y}", "success"),
     }
     assertContains(response, '<th scope="col">Situation</th>', html=True)
     assertContains(response, "bg-danger-lighter text-danger")
