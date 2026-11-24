@@ -76,7 +76,21 @@
                                     </div>
                                 </td>
                             {% endif %}
-                            <td>{{ job_seeker.last_action_at|date:"d/m/Y" }}</td>
+                            {% if next_steps_prescriber %}
+                                {# The last action of the last known advisor, the next column, and its date. #}
+                                <td>
+                                    {% with last_assignment=job_seeker.last_assignment %}
+                                        {% if last_assignment %}
+                                            <span class="d-block">{{ last_assignment.get_last_action_kind_display|capfirst }}</span>
+                                            <span class="d-block fs-sm text-muted">Le {{ last_assignment.last_action_at|date:"d/m/Y" }}</span>
+                                        {% else %}
+                                            <span class="text-muted">Aucune</span>
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                            {% else %}
+                                <td>{{ job_seeker.last_action_at|date:"d/m/Y" }}</td>
+                            {% endif %}
                             {% if not next_steps_prescriber %}
                                 <td>{{ job_seeker.job_applications_nb }}</td>
                                 <td>{{ job_seeker.active_advisors_nb }}</td>

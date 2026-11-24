@@ -8,6 +8,7 @@ from django.utils import timezone
 from pytest_django.asserts import assertContains, assertNotContains
 
 from itou.approvals.enums import ProlongationRequestStatus
+from itou.users.enums import ActionKind
 from tests.approvals.factories import ApprovalFactory, ProlongationRequestFactory
 from tests.companies.factories import ContractFactory
 from tests.prescribers.factories import PrescriberMembershipFactory
@@ -202,3 +203,32 @@ def test_without_the_applications_and_advisors_counts(client, settings, membersh
     response = client.get(LIST_URL)
     for column in columns:
         assertNotContains(response, column)
+
+
+def test_the_last_action_of_the_last_known_advisor(client, settings, membership, coworker):
+    organization = membership.organization
+    job_seeker = JobSeekerFactory()
+    JobSeekerAssignmentFactory(
+        job_seeker=job_seeker,
+        professional=membership.user,
+        prescriber_organization=organization,
+        last_action_kind=ActionKind.CREATE,
+        last_action_at=timezone.make_aware(datetime.datetime(2026, 9, 1)),
+    )
+    # The coworker acted last.
+    JobSeekerAssignmentFactory(
+        job_seeker=job_seeker,
+        professional=coworker,
+        prescriber_organization=organization,
+        last_action_kind=ActionKind.APPLY,
+        last_action_at=timezone.make_aware(datetime.datetime(2026, 11, 3)),
+    )
+    client.force_login(membership.user)
+
+    response = client.get(LIST_URL)
+    assertNotContains(response, "Envoi de candidature")
+
+    experiment_on(settings, membership)
+    response = client.get(LIST_URL)
+    assertContains(response, '<span class="d-block">Envoi de candidature</span>', html=True)
+    assertContains(response, '<span class="d-block fs-sm text-muted">Le 03/11/2026</span>', html=True)
