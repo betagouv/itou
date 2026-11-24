@@ -20,7 +20,7 @@
                 <thead>
                     <tr>
                         {% include "common/tables/th_with_sort.html" with order=order ascending_value=order.FULL_NAME_ASC name="Nom Prénom" only %}
-                        {% if request.from_iae_actor %}<th scope="col">Situation IAE</th>{% endif %}
+                        {% if request.from_iae_actor %}<th scope="col">{{ next_steps_prescriber|yesno:"Situation,Situation IAE" }}</th>{% endif %}
                         {% include "common/tables/th_with_sort.html" with order=order ascending_value=order.LAST_ACTION_AT_ASC name="Dernière action" only %}
                         {# Not within the "Prochaines étapes" experiment. #}
                         {% if not next_steps_prescriber %}
@@ -57,11 +57,14 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         {# The "Prochaines étapes" experiment, as gip-inclusion/les-emplois#9357. #}
-                                        {% if next_steps_prescriber and job_seeker.action_for_job_seeker == ActionForJobSeeker.PROLONG_IAE_PASS %}
-                                            <span class="badge badge-sm rounded-pill bg-warning text-white">
-                                                <i class="ri-error-warning-line" aria-hidden="true"></i>
-                                                Prolongation demandée
-                                            </span>
+                                        {% if next_steps_prescriber %}
+                                            {# Why to act and by when, beside the button saying what to do (next_steps_views.list_situation). #}
+                                            <div>
+                                                <span class="badge badge-sm rounded-pill {{ job_seeker.situation.badge_class }}">{{ job_seeker.situation.label }}</span>
+                                                {% if job_seeker.situation.detail %}
+                                                    <span class="d-block fs-sm text-muted mt-1">{{ job_seeker.situation.detail }}</span>
+                                                {% endif %}
+                                            </div>
                                         {% else %}
                                             {% include "eligibility/includes/iae/eligibility_badge.html" with job_seeker=job_seeker eligibility_diagnosis=job_seeker.valid_eligibility_diagnosis force_valid_approval=False badge_size="badge-sm" only %}
                                             {% if job_seeker.has_valid_approval and job_seeker.latest_approval.state == "SUSPENDED" %}

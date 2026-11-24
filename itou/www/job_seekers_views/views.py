@@ -873,7 +873,11 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
             actions_for_job_seeker.append(
                 When(pending_prolongation_request__isnull=False, then=ActionForJobSeeker.PROLONG_IAE_PASS)
             )
-            queryset = queryset.with_end_of_journey().with_last_contract_has_pro_support_report(siae=None)
+            queryset = (
+                queryset.with_end_of_journey()
+                .with_last_contract_has_pro_support_report(siae=None)
+                .with_last_contract_end_date(siae=None)
+            )
             end_of_journey_without_report_filter = Q(last_contract_has_pro_support_report=False) & (
                 Q(contract_ending_soon=True) | Q(last_contract_ended_with_valid_approval=True)
             )
@@ -904,6 +908,7 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         request=request,
         from_all_coworkers=list_organization,
         prolongation_requests=prolongation_requests,
+        expected_actions=next_steps_prescriber,
     )
 
     filters_counter = 0
@@ -974,6 +979,8 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
                 *sorted(actions_for_job_seeker, key=lambda w: w.result.value), default=ActionForJobSeeker.APPLY
             )
         ).order_by("action_for_job_seeker", *order.order_by)
+        if form.is_valid() and (expected := form.cleaned_data.get("expected_action")):
+            queryset = queryset.filter(action_for_job_seeker__in=[int(value) for value in expected])
     else:
         queryset = queryset.order_by(*order.order_by)
     if request_from_siae:
@@ -1032,6 +1039,11 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
             if job_seeker.action_for_job_seeker != ActionForJobSeeker.APPLY:
                 job_seeker.show_more_actions = True
                 has_job_seekers_with_more_actions = True
+    if actions_for_job_seeker is not None:
+        # Imported here: the experiment's rules import this module.
+        from itou.www.next_steps_views.list_situation import describe_situations
+
+        describe_situations(request, page_obj)
 
     context = {
         "back_url": get_safe_url(request, "back_url"),

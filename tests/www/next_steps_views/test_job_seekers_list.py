@@ -5,12 +5,17 @@ import datetime
 import pytest
 from django.urls import reverse
 from django.utils import timezone
+from freezegun import freeze_time
 from pytest_django.asserts import assertContains, assertNotContains
 
 from itou.approvals.enums import ProlongationRequestStatus
+from itou.companies.enums import CompanyKind
+from itou.job_applications.enums import JobApplicationState
 from itou.users.enums import ActionKind
+from itou.www.job_seekers_views.enums import ActionForJobSeeker
 from tests.approvals.factories import ApprovalFactory, ProlongationRequestFactory
 from tests.companies.factories import ContractFactory
+from tests.job_applications.factories import JobApplicationFactory
 from tests.prescribers.factories import PrescriberMembershipFactory
 from tests.users.factories import JobSeekerAssignmentFactory, JobSeekerFactory
 
@@ -19,7 +24,8 @@ LIST_URL = reverse("job_seekers_views:list")
 ORGANIZATION_LIST_URL = reverse("job_seekers_views:list_organization")
 TABS = "s-tabs-01__nav"
 SWITCH = 'id="job-seekers-structure-switch"'
-BADGE = "Prolongation demandée"
+# The « Situation » badge, not the filter's label.
+BADGE = ">Prolongation à traiter</span>"
 
 
 @pytest.fixture(autouse=True)
@@ -261,3 +267,85 @@ def test_the_main_actions_in_primary(client, settings, membership):
     assertContains(response, "<span>Valider l’éligibilité IAE</span>", html=True)
     assertContains(response, "btn btn-sm btn-primary btn-ico text-nowrap")
     assertNotContains(response, "btn-warning")
+
+
+def situations(response):
+    return {
+        job_seeker: (job_seeker.situation.label, job_seeker.situation.detail, job_seeker.situation.tone)
+        for job_seeker in response.context["page_obj"].object_list
+    }
+
+
+@freeze_time("2026-11-24")
+def test_the_situation_says_why_and_by_when(client, settings, membership):
+    organization = membership.organization
+
+    def followed(job_seeker):
+        JobSeekerAssignmentFactory(
+            job_seeker=job_seeker, professional=membership.user, prescriber_organization=organization
+        )
+        return job_seeker
+
+    today = timezone.localdate()
+    # A PASS IAE extension asked 12 days ago: late, as the platform's reminder after 10 days.
+    to_prolong = followed(
+        ProlongationRequestFactory(
+            prescriber_organization=organization,
+            created_at=timezone.now() - datetime.timedelta(days=12),
+            approval__end_at=today + datetime.timedelta(days=60),
+        ).approval.user
+    )
+    # A contract ending in 10 days: the report is due 30 days after, nothing urgent yet.
+    end_date = today + datetime.timedelta(days=10)
+    contract = ContractFactory(start_date=end_date - datetime.timedelta(days=200), end_date=end_date)
+    ApprovalFactory(user=contract.job_seeker, start_at=contract.start_date)
+    to_ask = followed(contract.job_seeker)
+    # An eligibility awaited by an SIAE for a job application sent 3 days ago: due this week.
+    to_evaluate = followed(JobSeekerFactory())
+    JobApplicationFactory(
+        job_seeker=to_evaluate,
+        to_company__kind=CompanyKind.EI,
+        sent_by_job_seeker=True,
+        state=JobApplicationState.NEW,
+        created_at=timezone.now() - datetime.timedelta(days=3),
+    )
+    # Nothing expected: where the person stands, in grey.
+    with_approval = followed(ApprovalFactory(end_at=today + datetime.timedelta(days=100)).user)
+    client.force_login(membership.user)
+
+    experiment_on(settings, membership)
+    response = client.get(LIST_URL)
+    assert situations(response) == {
+        to_prolong: ("Prolongation à traiter", "En retard de 2 jours", "danger"),
+        to_ask: (
+            f"Fin de contrat le {end_date:%d/%m/%Y}",
+            f"À faire d’ici le {end_date + datetime.timedelta(days=30):%d/%m/%Y}",
+            "",
+        ),
+        to_evaluate: (
+            "Éligibilité à valider",
+            f"À faire d’ici le {today + datetime.timedelta(days=4):%d/%m/%Y}",
+            "warning",
+        ),
+        with_approval: ("PASS IAE valide", f"Jusqu’au {today + datetime.timedelta(days=100):%d/%m/%Y}", ""),
+    }
+    assertContains(response, '<th scope="col">Situation</th>', html=True)
+    assertContains(response, "bg-danger-lighter text-danger")
+
+    # The « Action attendue » filter, in place of « Situation IAE ».
+    response = client.get(LIST_URL, {"expected_action": [ActionForJobSeeker.ASK_FOR_REPORT.value]})
+    assert list(response.context["page_obj"].object_list) == [to_ask]
+    response = client.get(
+        LIST_URL,
+        {"expected_action": [ActionForJobSeeker.PROLONG_IAE_PASS.value, ActionForJobSeeker.APPLY.value]},
+    )
+    assert list(response.context["page_obj"].object_list) == [to_prolong, with_approval]
+    assert response.context["filters_counter"] == 1
+
+
+def test_no_expected_action_filter_without_the_experiment(client, membership):
+    JobSeekerAssignmentFactory(professional=membership.user, prescriber_organization=membership.organization)
+    client.force_login(membership.user)
+    response = client.get(LIST_URL)
+    assertContains(response, '<th scope="col">Situation IAE</th>', html=True)
+    assertNotContains(response, "Action attendue")

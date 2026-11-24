@@ -37,6 +37,7 @@ from itou.utils.perms.utils import can_view_personal_information
 from itou.utils.templatetags.str_filters import mask_unless
 from itou.utils.validators import validate_nir
 from itou.utils.widgets import DuetDatePickerWidget, RadioSelectWithHelpTexts
+from itou.www.job_seekers_views.enums import EXPECTED_ACTION_CHOICES
 
 
 class AssignmentsChoices(TextChoices):
@@ -81,8 +82,26 @@ class FilterForm(forms.Form):
         required=False,
     )
 
-    def __init__(self, job_seeker_qs, data, *args, request, from_all_coworkers, prolongation_requests=None, **kwargs):
+    def __init__(
+        self,
+        job_seeker_qs,
+        data,
+        *args,
+        request,
+        from_all_coworkers,
+        prolongation_requests=None,
+        expected_actions=False,
+        **kwargs,
+    ):
         super().__init__(data, *args, **kwargs)
+        # The "Prochaines étapes" experiment filters on the action expected, applied by the view once computed.
+        if expected_actions:
+            self.fields["expected_action"] = forms.MultipleChoiceField(
+                label="Action attendue",
+                choices=EXPECTED_ACTION_CHOICES,
+                widget=forms.CheckboxSelectMultiple,
+                required=False,
+            )
         # The "Prochaines étapes" experiment lists the people whose PASS IAE extension awaits a decision, followed
         # or not: these pending requests.
         self.prolongation_requests = prolongation_requests

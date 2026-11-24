@@ -4,7 +4,19 @@
     <div class="col-12">
         <div>{% bootstrap_form_errors filters_form %}</div>
         <div class="btn-dropdown-filter-group mb-3 mb-md-4">
-            {% if request.from_iae_actor %}
+            {% if filters_form.expected_action %}
+                {# The "Prochaines étapes" experiment: the action expected, as the « Situation » column says. #}
+                <div class="dropdown">
+                    <button type="button"
+                            class="btn btn-dropdown-filter dropdown-toggle"
+                            data-bs-toggle="dropdown"
+                            data-bs-auto-close="outside"
+                            aria-expanded="false">Action attendue</button>
+                    <ul class="dropdown-menu">
+                        <li>{% bootstrap_field filters_form.expected_action wrapper_class="dropdown-item" show_label=False %}</li>
+                    </ul>
+                </div>
+            {% elif request.from_iae_actor %}
                 {% include "job_seekers_views/includes/job_seekers_filters/approval_state.html" with filters_form=filters_form btn_dropdown_filter=True only %}
             {% endif %}
             <div class="dropdown">

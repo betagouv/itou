@@ -34,3 +34,12 @@ class ActionForJobSeeker(enum.IntEnum):
     # - https://docs.djangoproject.com/en/dev/ref/templates/api/#variables-and-lookups
     # - https://github.com/django/django/pull/12304
     do_not_call_in_templates = enum.nonmember(True)
+
+
+# The experiment's « Action attendue » filter, on ActionForJobSeeker: the prescribers' actions.
+EXPECTED_ACTION_CHOICES = [
+    (str(ActionForJobSeeker.PROLONG_IAE_PASS.value), "Prolongation à traiter"),
+    (str(ActionForJobSeeker.ASK_FOR_REPORT.value), "Bilan à demander"),
+    (str(ActionForJobSeeker.EVALUATE_IAE_ELIGIBILITY.value), "Éligibilité à valider"),
+    (str(ActionForJobSeeker.APPLY.value), "Rien d’urgent"),
+]
