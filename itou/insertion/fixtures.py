@@ -2,7 +2,7 @@ import datetime
 
 from django.utils import timezone
 
-from itou.insertion.models import Orientation
+from itou.insertion.models import Orientation, Service
 from itou.users.enums import ActionKind
 from itou.users.models import JobSeekerAssignment
 
@@ -58,3 +58,7 @@ def update_orientation_dates():
                 last_action_at=last_orientation.created_at,
                 updated_at=last_orientation.created_at,
             )
+
+
+def build_service_search_index():
+    Service.include_inactive.update_search_index()

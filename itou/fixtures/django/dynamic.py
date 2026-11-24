@@ -8,4 +8,5 @@ def load_dynamic():
     siae_evaluations_fixtures.load_data()
     geiq_assessments_fixtures.update_campaign_dates()
     insertion_fixtures.update_orientation_dates()
+    insertion_fixtures.build_service_search_index()
     companies_fixtures.update_contract_end_dates()
