@@ -416,6 +416,12 @@ table.table td > .modal .modal-content {
     height: 2.5rem;
 }
 
+/* The list of the job seekers followed: every column header on the left, the sortable ones too. */
+.next-steps-table thead th,
+.next-steps-table thead th button {
+    text-align: left;
+}
+
 /* A small icon tile, as on the barriers: the theme's tiles are 50px. */
 .next-step__tile {
     width: 2rem;

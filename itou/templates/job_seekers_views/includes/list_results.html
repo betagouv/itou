@@ -13,7 +13,7 @@
         </div>
     {% else %}
         <div class="table-responsive mt-3 mt-md-4">
-            <table class="table table-hover table-sortable">
+            <table class="table table-hover table-sortable{% if next_steps_prescriber %} next-steps-table{% endif %}">
                 <caption class="visually-hidden">
                     Liste des usagers (les colonnes disposant d’un bouton dans leur entête peuvent être triées en cliquant sur le bouton)
                 </caption>
@@ -26,7 +26,7 @@
                         {% include "common/tables/th_with_sort.html" with order=order ascending_value=order.ADVISORS_NB_ASC name="Nbr d’accompagnateurs" only %}
                         <th scope="col">Dernier accompagnateur connu</th>
                         <th scope="col"
-                            class="text-end {% if has_job_seekers_with_more_actions %}w-100px{% else %}w-50px{% endif %}">
+                            class="{% if not next_steps_prescriber %}text-end {% endif %}{% if has_job_seekers_with_more_actions %}w-100px{% else %}w-50px{% endif %}">
                             <span class="visually-hidden">Actions possibles sur les usagers</span>
                         </th>
                     </tr>
