@@ -187,3 +187,18 @@ def test_the_most_relevant_action_first(client, settings, membership):
     assertContains(response, "<span>Postuler</span>", html=True, count=1)
     # « Postuler » stays in the menu of the others.
     assert response.content.decode().count(">Postuler</a>") == 3
+
+
+def test_without_the_applications_and_advisors_counts(client, settings, membership):
+    JobSeekerAssignmentFactory(professional=membership.user, prescriber_organization=membership.organization)
+    client.force_login(membership.user)
+    columns = ["Nbr de candidatures", "Nbr d’accompagnateurs"]
+
+    response = client.get(LIST_URL)
+    for column in columns:
+        assertContains(response, column)
+
+    experiment_on(settings, membership)
+    response = client.get(LIST_URL)
+    for column in columns:
+        assertNotContains(response, column)
