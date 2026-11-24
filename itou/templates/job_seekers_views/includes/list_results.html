@@ -27,7 +27,7 @@
                             {% include "common/tables/th_with_sort.html" with order=order ascending_value=order.JOB_APPLICATIONS_NB_ASC name="Nbr de candidatures" only %}
                             {% include "common/tables/th_with_sort.html" with order=order ascending_value=order.ADVISORS_NB_ASC name="Nbr d’accompagnateurs" only %}
                         {% endif %}
-                        <th scope="col">Dernier accompagnateur connu</th>
+                        {% if not next_steps_prescriber %}<th scope="col">Dernier accompagnateur connu</th>{% endif %}
                         <th scope="col"
                             class="{% if not next_steps_prescriber %}text-end {% endif %}{% if has_job_seekers_with_more_actions %}w-100px{% else %}w-50px{% endif %}">
                             <span class="visually-hidden">Actions possibles sur les usagers</span>
@@ -77,7 +77,7 @@
                                 </td>
                             {% endif %}
                             {% if next_steps_prescriber %}
-                                {# The last action of the last known advisor, the next column, and its date. #}
+                                {# The last action of the last known advisor: what, who and when. #}
                                 <td>
                                     {% with last_assignment=job_seeker.last_assignment %}
                                         {% if last_assignment %}
@@ -95,7 +95,9 @@
                                 <td>{{ job_seeker.job_applications_nb }}</td>
                                 <td>{{ job_seeker.active_advisors_nb }}</td>
                             {% endif %}
-                            <td>{{ job_seeker.last_assignment.advisor.get_inverted_full_name|default:"Non précisé" }} ({{ job_seeker.last_assignment.organization.display_name|default:"Non précisé" }})</td>
+                            {% if not next_steps_prescriber %}
+                                <td>{{ job_seeker.last_assignment.advisor.get_inverted_full_name|default:"Non précisé" }} ({{ job_seeker.last_assignment.organization.display_name|default:"Non précisé" }})</td>
+                            {% endif %}
                             <td class="text-end {% if job_seeker.show_more_actions %}w-100px{% else %}w-50px{% endif %}">
                                 {% url "search:employers_results" as search_url %}
                                 {% if job_seeker.user_can_view_personal_information %}

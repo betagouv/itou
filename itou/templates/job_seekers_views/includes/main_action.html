@@ -2,7 +2,7 @@
 {% load str_filters %}
 {# The "Prochaines étapes" experiment: the most relevant action for the job seeker, as gip-inclusion/les-emplois#9357. #}
 {% if job_seeker.action_for_job_seeker == ActionForJobSeeker.PROLONG_IAE_PASS %}
-    <a class="btn btn-sm btn-warning btn-ico text-nowrap"
+    <a class="btn btn-sm btn-primary btn-ico text-nowrap"
        href="{% url "approvals:prolongation_request_show" prolongation_request_id=job_seeker.pending_prolongation_request %}"
        data-bs-toggle="tooltip"
        data-bs-title="Traiter la demande de prolongation de PASS IAE"
@@ -12,7 +12,7 @@
         <span>Traiter la demande</span>
     </a>
 {% elif job_seeker.action_for_job_seeker == ActionForJobSeeker.EVALUATE_IAE_ELIGIBILITY %}
-    <a class="btn btn-sm btn-warning btn-ico text-nowrap"
+    <a class="btn btn-sm btn-primary btn-ico text-nowrap"
        href="{% url "eligibility_views:update_iae" job_seeker_public_id=job_seeker.public_id %}?back_url={{ request.get_full_path|urlencode }}"
        data-bs-toggle="tooltip"
        data-bs-title="Valider l’éligibilité IAE de {{ job_seeker.get_inverted_full_name|mask_unless:job_seeker.user_can_view_personal_information }}"
@@ -23,7 +23,7 @@
     </a>
 {% elif job_seeker.action_for_job_seeker == ActionForJobSeeker.ASK_FOR_REPORT %}
     {# Only when the job seeker's name may be seen: the view falls back on « Postuler » otherwise. #}
-    <a class="btn btn-sm btn-warning btn-ico text-nowrap"
+    <a class="btn btn-sm btn-primary btn-ico text-nowrap"
        href="{{ job_seeker.pro_support_request_mailto }}"
        data-bs-toggle="tooltip"
        data-bs-title="Demander un bilan d’accompagnement pour {{ job_seeker.get_inverted_full_name }}"

@@ -190,10 +190,10 @@ def test_the_most_relevant_action_first(client, settings, membership):
     assert response.content.decode().count(">Postuler</a>") == 3
 
 
-def test_without_the_applications_and_advisors_counts(client, settings, membership):
+def test_without_the_counts_nor_the_last_advisor(client, settings, membership):
     JobSeekerAssignmentFactory(professional=membership.user, prescriber_organization=membership.organization)
     client.force_login(membership.user)
-    columns = ["Nbr de candidatures", "Nbr d’accompagnateurs"]
+    columns = ["Nbr de candidatures", "Nbr d’accompagnateurs", "Dernier accompagnateur connu"]
 
     response = client.get(LIST_URL)
     for column in columns:
@@ -250,3 +250,14 @@ def test_the_last_action_of_the_last_known_advisor(client, settings, membership,
         f'<span class="d-block fs-sm text-muted">Par {other.user.get_full_name()}, le 09/11/2026</span>',
         html=True,
     )
+
+
+def test_the_main_actions_in_primary(client, settings, membership):
+    JobSeekerAssignmentFactory(professional=membership.user, prescriber_organization=membership.organization)
+    experiment_on(settings, membership)
+    client.force_login(membership.user)
+    response = client.get(LIST_URL)
+    # A job seeker without eligibility nor PASS IAE: validate their eligibility.
+    assertContains(response, "<span>Valider l’éligibilité IAE</span>", html=True)
+    assertContains(response, "btn btn-sm btn-primary btn-ico text-nowrap")
+    assertNotContains(response, "btn-warning")
