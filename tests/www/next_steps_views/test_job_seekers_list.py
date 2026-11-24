@@ -207,28 +207,46 @@ def test_without_the_applications_and_advisors_counts(client, settings, membersh
 
 def test_the_last_action_of_the_last_known_advisor(client, settings, membership, coworker):
     organization = membership.organization
-    job_seeker = JobSeekerFactory()
-    JobSeekerAssignmentFactory(
-        job_seeker=job_seeker,
-        professional=membership.user,
-        prescriber_organization=organization,
-        last_action_kind=ActionKind.CREATE,
-        last_action_at=timezone.make_aware(datetime.datetime(2026, 9, 1)),
-    )
-    # The coworker acted last.
-    JobSeekerAssignmentFactory(
-        job_seeker=job_seeker,
-        professional=coworker,
-        prescriber_organization=organization,
-        last_action_kind=ActionKind.APPLY,
-        last_action_at=timezone.make_aware(datetime.datetime(2026, 11, 3)),
-    )
+
+    def assign(job_seeker, professional, kind, day, organization=organization):
+        JobSeekerAssignmentFactory(
+            job_seeker=job_seeker,
+            professional=professional,
+            prescriber_organization=organization,
+            last_action_kind=kind,
+            last_action_at=timezone.make_aware(datetime.datetime(2026, 11, day)),
+        )
+
+    # The user acted first, a coworker last.
+    by_coworker = JobSeekerFactory()
+    assign(by_coworker, membership.user, ActionKind.CREATE, 1)
+    assign(by_coworker, coworker, ActionKind.APPLY, 3)
+    # The user acted last.
+    by_the_user = JobSeekerFactory()
+    assign(by_the_user, membership.user, ActionKind.ORIENT, 5)
+    # The user acted first, then an advisor of another organization: the list sorts by the latter's date.
+    elsewhere = JobSeekerFactory()
+    assign(elsewhere, membership.user, ActionKind.CREATE, 2)
+    other = PrescriberMembershipFactory()
+    assign(elsewhere, other.user, ActionKind.IAE_ELIGIBILITY, 9, organization=other.organization)
     client.force_login(membership.user)
 
     response = client.get(LIST_URL)
     assertNotContains(response, "Envoi de candidature")
 
     experiment_on(settings, membership)
-    response = client.get(LIST_URL)
+    response = client.get(LIST_URL, {"order": "-last_action_at"})
+    assert list(response.context["page_obj"].object_list) == [elsewhere, by_the_user, by_coworker]
     assertContains(response, '<span class="d-block">Envoi de candidature</span>', html=True)
-    assertContains(response, '<span class="d-block fs-sm text-muted">Le 03/11/2026</span>', html=True)
+    assertContains(
+        response,
+        f'<span class="d-block fs-sm text-muted">Par {coworker.get_full_name()}, le 03/11/2026</span>',
+        html=True,
+    )
+    assertContains(response, '<span class="d-block">Orientation vers un service</span>', html=True)
+    assertContains(response, '<span class="d-block fs-sm text-muted">Par vous, le 05/11/2026</span>', html=True)
+    assertContains(
+        response,
+        f'<span class="d-block fs-sm text-muted">Par {other.user.get_full_name()}, le 09/11/2026</span>',
+        html=True,
+    )

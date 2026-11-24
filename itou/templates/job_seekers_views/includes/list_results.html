@@ -82,7 +82,7 @@
                                     {% with last_assignment=job_seeker.last_assignment %}
                                         {% if last_assignment %}
                                             <span class="d-block">{{ last_assignment.get_last_action_kind_display|capfirst }}</span>
-                                            <span class="d-block fs-sm text-muted">Le {{ last_assignment.last_action_at|date:"d/m/Y" }}</span>
+                                            <span class="d-block fs-sm text-muted">Par {{ job_seeker.last_action_by }}, le {{ last_assignment.last_action_at|date:"d/m/Y" }}</span>
                                         {% else %}
                                             <span class="text-muted">Aucune</span>
                                         {% endif %}
