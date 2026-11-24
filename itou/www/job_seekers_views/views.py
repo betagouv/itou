@@ -9,7 +9,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Count, DateTimeField, Exists, F, IntegerField, OuterRef, Q, Subquery, Value
+from django.db.models import Case, Count, DateTimeField, Exists, F, IntegerField, OuterRef, Q, Subquery, Value, When
 from django.db.models.functions import Coalesce, Concat, Lower
 from django.db.models.query import Prefetch
 from django.forms import ValidationError
@@ -24,7 +24,7 @@ from django.views.generic import DetailView, TemplateView, View
 
 from itou.approvals.constants import APPROVAL_ENDING_SOON_DAYS
 from itou.approvals.enums import ProlongationRequestStatus
-from itou.approvals.models import ProlongationRequest
+from itou.approvals.models import Approval, ProlongationRequest
 from itou.approvals.utils import get_contracts
 from itou.asp.models import Country
 from itou.asp.utils import guess_birth_place_from_nir
@@ -58,7 +58,7 @@ from itou.utils.urls import get_safe_url
 from itou.utils.views import with_triggers_context
 from itou.www.apply.views.hire_views import HIRE_SESSION_KIND, HireWizardMixin
 from itou.www.apply.views.submit_views import APPLY_SESSION_KIND, ApplicationBaseView
-from itou.www.job_seekers_views.enums import JobSeekerOrder, JobSeekerSessionKinds
+from itou.www.job_seekers_views.enums import ActionForJobSeeker, JobSeekerOrder, JobSeekerSessionKinds
 from itou.www.job_seekers_views.forms import (
     CheckJobSeekerInfoForm,
     CheckJobSeekerNirForm,
@@ -850,6 +850,50 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
     )
     queryset = User.objects.with_advisors_count().filter(Q(kind=UserKind.JOB_SEEKER) & in_scope)
 
+    # The experiment, as gip-inclusion/les-emplois#9357: the most relevant action for each job seeker, first in the
+    # list whatever the order. The PASS IAE extensions are those to the structure, for the job seekers listed.
+    actions_for_job_seeker = None
+    if next_steps_prescriber:
+        actions_for_job_seeker = []
+        if request.from_authorized_prescriber:
+            queryset = queryset.annotate(
+                pending_prolongation_request=Subquery(
+                    ProlongationRequest.objects.filter(
+                        approval__user=OuterRef("pk"),
+                        prescriber_organization=request.current_organization,
+                        status=ProlongationRequestStatus.PENDING,
+                    ).values("id")[:1],
+                    output_field=IntegerField(),
+                )
+            )
+            actions_for_job_seeker.append(
+                When(pending_prolongation_request__isnull=False, then=ActionForJobSeeker.PROLONG_IAE_PASS)
+            )
+            queryset = queryset.with_end_of_journey().with_last_contract_has_pro_support_report(siae=None)
+            end_of_journey_without_report_filter = Q(last_contract_has_pro_support_report=False) & (
+                Q(contract_ending_soon=True) | Q(last_contract_ended_with_valid_approval=True)
+            )
+            queryset = queryset.annotate(
+                pro_support_request_company_email=Case(
+                    When(end_of_journey_without_report_filter, then=_pro_support_request_company_email()),
+                    default=None,
+                )
+            )
+            # Only ask for a report if the company's email address is known
+            actions_for_job_seeker.append(
+                When(
+                    end_of_journey_without_report_filter & Q(pro_support_request_company_email__isnull=False),
+                    then=ActionForJobSeeker.ASK_FOR_REPORT,
+                )
+            )
+            actions_for_job_seeker.append(
+                When(
+                    Q(valid_eligibility_diagnosis__isnull=True)
+                    & ~Exists(Approval.objects.valid().filter(user=OuterRef("pk"))),
+                    then=ActionForJobSeeker.EVALUATE_IAE_ELIGIBILITY,
+                )
+            )
+
     form = FilterForm(
         queryset,
         request.GET,
@@ -868,7 +912,7 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
             or form.cleaned_data.get("contract_ending_soon")
             or form.cleaned_data.get("end_of_journey")
         )
-        if end_of_journey_filter_active and request.from_authorized_prescriber:
+        if end_of_journey_filter_active and request.from_authorized_prescriber and not next_steps_prescriber:
             queryset = queryset.with_end_of_journey().annotate(
                 pro_support_request_company_email=_pro_support_request_company_email()
             )
@@ -920,13 +964,14 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         order = JobSeekerOrder(request.GET.get("order"))
     except ValueError:
         order = JobSeekerOrder.LAST_ACTION_AT_DESC
-    queryset = queryset.order_by(*order.order_by)
-    if prolongation_requests is not None:
+    if actions_for_job_seeker is not None:
         queryset = queryset.annotate(
-            pending_prolongation_request_id=Subquery(
-                prolongation_requests.filter(approval__user=OuterRef("pk")).order_by("created_at").values("pk")[:1]
+            action_for_job_seeker=Case(
+                *sorted(actions_for_job_seeker, key=lambda w: w.result.value), default=ActionForJobSeeker.APPLY
             )
-        )
+        ).order_by("action_for_job_seeker", *order.order_by)
+    else:
+        queryset = queryset.order_by(*order.order_by)
     if request_from_siae:
         queryset = queryset.with_end_of_journey(
             siae=request.current_organization
@@ -938,7 +983,7 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         job_seeker.user_can_view_personal_information = can_view_personal_information(request, job_seeker)
         job_seeker.pro_support_request_mailto = None
         if (
-            end_of_journey_filter_active
+            (end_of_journey_filter_active or actions_for_job_seeker is not None)
             and getattr(job_seeker, "pro_support_request_company_email", None)
             # This last condition avoid the job seeker's name to leak
             # to unauthorized users.
@@ -963,13 +1008,23 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         )
         has_job_seekers_with_more_actions = has_job_seekers_with_more_actions or job_seeker.show_more_actions
         job_seeker.services_search_url = build_services_search_url(request, job_seeker)
-        job_seeker.pending_prolongation_request_id = getattr(job_seeker, "pending_prolongation_request_id", None)
+        if actions_for_job_seeker is not None:
+            # The report is asked by e-mail, naming the job seeker: never to whom may not see their name.
+            if job_seeker.action_for_job_seeker == ActionForJobSeeker.ASK_FOR_REPORT and not (
+                job_seeker.pro_support_request_mailto
+            ):
+                job_seeker.action_for_job_seeker = ActionForJobSeeker.APPLY
+            # « Postuler » moves to the menu when another action comes first.
+            if job_seeker.action_for_job_seeker != ActionForJobSeeker.APPLY:
+                job_seeker.show_more_actions = True
+                has_job_seekers_with_more_actions = True
 
     context = {
         "back_url": get_safe_url(request, "back_url"),
         "can_orient_towards_insertion_service": can_orient_towards_insertion_service(request),
         "list_organization": list_organization,
         "next_steps_prescriber": next_steps_prescriber,
+        "ActionForJobSeeker": ActionForJobSeeker,
         "filters_form": form,
         "filters_counter": filters_counter,
         "has_job_seekers_with_more_actions": has_job_seekers_with_more_actions,

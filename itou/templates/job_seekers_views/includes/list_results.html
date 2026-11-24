@@ -53,18 +53,22 @@
                             {% if request.from_iae_actor %}
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        {% include "eligibility/includes/iae/eligibility_badge.html" with job_seeker=job_seeker eligibility_diagnosis=job_seeker.valid_eligibility_diagnosis force_valid_approval=False badge_size="badge-sm" only %}
-                                        {% if job_seeker.has_valid_approval and job_seeker.latest_approval.state == "SUSPENDED" %}
-                                            <i class="ms-1 ri-information-line text-info"
-                                               aria-label="Le PASS IAE est valide, en pause entre deux contrats. Vous pouvez orienter cet usager sans restriction."
-                                               data-bs-toggle="tooltip"
-                                               data-bs-title="Le PASS IAE est valide, en pause entre deux contrats. Vous pouvez orienter cet usager sans restriction."
-                                               role="button"
-                                               tabindex="0"></i>
-                                        {% endif %}
-                                        {% if next_steps_prescriber and job_seeker.pending_prolongation_request_id %}
-                                            <a href="{% url "approvals:prolongation_request_show" prolongation_request_id=job_seeker.pending_prolongation_request_id %}"
-                                               class="badge badge-sm rounded-pill bg-warning text-white text-decoration-none ms-1">Demande de prolongation</a>
+                                        {# The "Prochaines étapes" experiment, as gip-inclusion/les-emplois#9357. #}
+                                        {% if next_steps_prescriber and job_seeker.action_for_job_seeker == ActionForJobSeeker.PROLONG_IAE_PASS %}
+                                            <span class="badge badge-sm rounded-pill bg-warning text-white">
+                                                <i class="ri-error-warning-line" aria-hidden="true"></i>
+                                                Prolongation demandée
+                                            </span>
+                                        {% else %}
+                                            {% include "eligibility/includes/iae/eligibility_badge.html" with job_seeker=job_seeker eligibility_diagnosis=job_seeker.valid_eligibility_diagnosis force_valid_approval=False badge_size="badge-sm" only %}
+                                            {% if job_seeker.has_valid_approval and job_seeker.latest_approval.state == "SUSPENDED" %}
+                                                <i class="ms-1 ri-information-line text-info"
+                                                   aria-label="Le PASS IAE est valide, en pause entre deux contrats. Vous pouvez orienter cet usager sans restriction."
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-title="Le PASS IAE est valide, en pause entre deux contrats. Vous pouvez orienter cet usager sans restriction."
+                                                   role="button"
+                                                   tabindex="0"></i>
+                                            {% endif %}
                                         {% endif %}
                                     </div>
                                 </td>
@@ -83,14 +87,18 @@
                                 <div class="d-flex justify-content-end gap-2"
                                      role="group"
                                      aria-label="Actions rapides sur les usagers">
-                                    <a class="btn btn-sm btn-secondary btn-ico-only"
-                                       href="{{ url_query }}"
-                                       data-bs-toggle="tooltip"
-                                       data-bs-title="Postuler pour cet usager"
-                                       {% matomo_event "candidature" "clic" "postuler-pour-ce-candidat" %}>
-                                        <i class="ri-draft-line"
-                                           aria-label="Postuler pour {{ job_seeker.get_inverted_full_name|mask_unless:job_seeker.user_can_view_personal_information }}"></i>
-                                    </a>
+                                    {% if next_steps_prescriber %}
+                                        {% include "job_seekers_views/includes/main_action.html" with job_seeker=job_seeker url_query=url_query request=request ActionForJobSeeker=ActionForJobSeeker only %}
+                                    {% else %}
+                                        <a class="btn btn-sm btn-secondary btn-ico-only"
+                                           href="{{ url_query }}"
+                                           data-bs-toggle="tooltip"
+                                           data-bs-title="Postuler pour cet usager"
+                                           {% matomo_event "candidature" "clic" "postuler-pour-ce-candidat" %}>
+                                            <i class="ri-draft-line"
+                                               aria-label="Postuler pour {{ job_seeker.get_inverted_full_name|mask_unless:job_seeker.user_can_view_personal_information }}"></i>
+                                        </a>
+                                    {% endif %}
                                     {% if job_seeker.show_more_actions %}
                                         <button id="dropdown_{{ forloop.counter }}_action_menu"
                                                 class="btn btn-sm btn-secondary btn-ico-only"
@@ -103,13 +111,18 @@
                                         </button>
                                         <div class="dropdown-menu"
                                              aria-labelledby="dropdown_{{ forloop.counter }}_action_menu">
+                                            {% if next_steps_prescriber and job_seeker.action_for_job_seeker != ActionForJobSeeker.APPLY %}
+                                                <a href="{{ url_query }}"
+                                                   class="dropdown-item"
+                                                   {% matomo_event "candidature" "clic" "postuler-pour-ce-candidat" %}>Postuler</a>
+                                            {% endif %}
                                             {% if job_seeker.show_create_pro_support_report %}
                                                 <a href="{% url 'job_seekers_views:create_pro_support_report' public_id=job_seeker.public_id %}?back_url={{ request.get_full_path|urlencode }}"
                                                    class="dropdown-item"
                                                    {% matomo_event "employeurs" "clic" "remplir-bilan-liste" %}>Remplir le bilan</a>
                                             {% endif %}
                                             {% if request.current_organization.is_authorized %}
-                                                {% if not job_seeker.has_valid_approval %}
+                                                {% if not job_seeker.has_valid_approval and not next_steps_prescriber or not job_seeker.has_valid_approval and job_seeker.action_for_job_seeker != ActionForJobSeeker.EVALUATE_IAE_ELIGIBILITY %}
                                                     <a href="{% url 'eligibility_views:update_iae' job_seeker_public_id=job_seeker.public_id %}?back_url={{ request.get_full_path|urlencode }}"
                                                        class="dropdown-item">
                                                         {% if job_seeker.valid_eligibility_diagnosis %}
@@ -150,7 +163,7 @@
                                                    class="dropdown-item"
                                                    {% matomo_event "candidat" "clic" "create-assignment-from-list" %}>Ajouter mon intervention</a>
                                             {% endif %}
-                                            {% if job_seeker.pro_support_request_mailto %}
+                                            {% if job_seeker.pro_support_request_mailto and not next_steps_prescriber or job_seeker.pro_support_request_mailto and job_seeker.action_for_job_seeker != ActionForJobSeeker.ASK_FOR_REPORT %}
                                                 <a href="{{ job_seeker.pro_support_request_mailto }}"
                                                    class="dropdown-item"
                                                    {% matomo_event "candidat" "clic" "demande_bilan_accompagnement" %}>Demander un bilan d’accompagnement à la SIAE</a>

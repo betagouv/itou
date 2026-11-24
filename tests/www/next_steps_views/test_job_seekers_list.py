@@ -1,11 +1,15 @@
 """The list of the job seekers followed by a prescriber, within the "Prochaines étapes" experiment."""
 
+import datetime
+
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from pytest_django.asserts import assertContains, assertNotContains
 
 from itou.approvals.enums import ProlongationRequestStatus
-from tests.approvals.factories import ProlongationRequestFactory
+from tests.approvals.factories import ApprovalFactory, ProlongationRequestFactory
+from tests.companies.factories import ContractFactory
 from tests.prescribers.factories import PrescriberMembershipFactory
 from tests.users.factories import JobSeekerAssignmentFactory, JobSeekerFactory
 
@@ -14,7 +18,7 @@ LIST_URL = reverse("job_seekers_views:list")
 ORGANIZATION_LIST_URL = reverse("job_seekers_views:list_organization")
 TABS = "s-tabs-01__nav"
 SWITCH = 'id="job-seekers-structure-switch"'
-BADGE = "Demande de prolongation"
+BADGE = "Prolongation demandée"
 
 
 @pytest.fixture(autouse=True)
@@ -141,3 +145,45 @@ def test_titled_as_its_menu_entry_without_banner(client, settings, membership):
     assertContains(response, "<h1>Usagers accompagnés</h1>", html=True)
     assertNotContains(response, "<h2")
     assert response.context["show_end_of_contracts_banner"] is False
+
+
+def test_the_most_relevant_action_first(client, settings, membership):
+    """As gip-inclusion/les-emplois#9357: one action per job seeker, the most urgent first whatever the order."""
+    organization = membership.organization
+
+    def followed(job_seeker):
+        JobSeekerAssignmentFactory(
+            job_seeker=job_seeker, professional=membership.user, prescriber_organization=organization
+        )
+        return job_seeker
+
+    to_apply = followed(ApprovalFactory().user)
+    to_evaluate = followed(JobSeekerFactory())
+    end_date = timezone.localdate() + datetime.timedelta(days=10)
+    contract = ContractFactory(start_date=end_date - datetime.timedelta(days=200), end_date=end_date)
+    ApprovalFactory(user=contract.job_seeker, start_at=contract.start_date)
+    to_ask_for_a_report = followed(contract.job_seeker)
+    to_prolong = followed(ProlongationRequestFactory(prescriber_organization=organization).approval.user)
+    client.force_login(membership.user)
+
+    # Without the experiment: no main action, the job seekers in the order chosen.
+    response = client.get(LIST_URL, {"order": "full_name"})
+    assertNotContains(response, "Traiter la demande")
+    assertNotContains(response, "<span>Postuler</span>", html=True)
+
+    experiment_on(settings, membership)
+    for order in ["full_name", "-full_name"]:
+        response = client.get(LIST_URL, {"order": order})
+        assert list(response.context["page_obj"].object_list) == [
+            to_prolong,
+            to_ask_for_a_report,
+            to_evaluate,
+            to_apply,
+        ]
+    assertContains(response, BADGE, count=1)
+    assertContains(response, "<span>Traiter la demande</span>", html=True, count=1)
+    assertContains(response, "<span>Demander un bilan</span>", html=True, count=1)
+    assertContains(response, "<span>Valider l’éligibilité IAE</span>", html=True, count=1)
+    assertContains(response, "<span>Postuler</span>", html=True, count=1)
+    # « Postuler » stays in the menu of the others.
+    assert response.content.decode().count(">Postuler</a>") == 3
