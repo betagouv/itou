@@ -431,3 +431,17 @@ def test_grant_view_access_denying_from_unauthorized_prescriber(client):
     assert response.status_code == 404
     request.refresh_from_db()
     assert request.status == ProlongationRequestStatus.PENDING
+
+
+@pytest.mark.usefixtures("temporary_bucket")
+def test_request_report_file_denied_to_unauthorized_prescribers(client, xlsx_file):
+    key = default_storage.save("prolongation_report/empty.xlsx", xlsx_file)
+    file = FileFactory(key=key)
+    request = approvals_factories.ProlongationRequestFactory(
+        prescriber_organization__authorized=False, reason=ProlongationReason.RQTH, report_file=file
+    )
+    client.force_login(request.assigned_to)
+    response = client.get(
+        reverse("approvals:prolongation_request_report_file", kwargs={"prolongation_request_id": request.pk})
+    )
+    assert response.status_code == 404
