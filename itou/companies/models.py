@@ -376,6 +376,17 @@ class Company(AddressMixin, OrganizationAbstract, AbstractFieldsHistoryModel):
         db_default=False,
         help_text="Autoriser les employeurs à proposer un RDV via RDV Service Public (phase pilote).",
     )
+    rdv_service_public_organisation_id = models.IntegerField(
+        verbose_name="identifiant d'organisation RDV Service Public",
+        blank=True,
+        null=True,
+        unique=True,
+        help_text=(
+            "Renseigné à l'ouverture de l'espace RDV Service Public, au premier RDV proposé par un employeur. "
+            "Le support peut le saisir pour rattacher un espace déjà ouvert dans RDV Service Public."
+        ),
+        error_messages={"unique": "Une entreprise avec cet ID d'organisation RDV Service Public existe déjà."},
+    )
 
     # Use the generic relation to let NotificationSettings being collected on deletion
     notification_settings = GenericRelation(

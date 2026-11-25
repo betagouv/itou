@@ -163,6 +163,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "cities_city"."id",
                  "cities_city"."name",
                  "cities_city"."normalized_name",
@@ -495,6 +496,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "cities_city"."id",
                  "cities_city"."name",
                  "cities_city"."normalized_name",
@@ -734,6 +736,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  (ST_Distance("companies_company"."coords", %s) / %s) AS "distance"
           FROM "companies_company"
           WHERE (NOT ("companies_company"."siret" = %s)
@@ -905,6 +908,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  (ST_Distance("companies_company"."coords", %s) / %s) AS "distance",
                  COALESCE(
                             (SELECT COUNT("U0"."id") AS "count"
@@ -956,8 +960,8 @@
                       OR ST_DWithin("companies_company"."coords", %s, %s))
                  AND "companies_company"."is_searchable"
                  AND "companies_company"."id" = %s)
-          ORDER BY 41 DESC,
-                   40 DESC,
+          ORDER BY 42 DESC,
+                   41 DESC,
                    "companies_company"."job_app_score" ASC,
                    "companies_company"."id" ASC
           LIMIT 1
@@ -1050,6 +1054,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "cities_city"."id",
                  "cities_city"."name",
                  "cities_city"."normalized_name",
@@ -1172,6 +1177,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  (ST_Distance("companies_company"."coords", %s) / %s) AS "distance"
           FROM "companies_company"
           WHERE (NOT ("companies_company"."siret" = %s)
@@ -1342,6 +1348,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  (ST_Distance("companies_company"."coords", %s) / %s) AS "distance",
                  COALESCE(
                             (SELECT COUNT("U0"."id") AS "count"
@@ -1392,8 +1399,8 @@
                  AND ("companies_company"."insee_city_id" = %s
                       OR ST_DWithin("companies_company"."coords", %s, %s))
                  AND "companies_company"."is_searchable")
-          ORDER BY 41 DESC,
-                   40 DESC,
+          ORDER BY 42 DESC,
+                   41 DESC,
                    "companies_company"."job_app_score" ASC,
                    "companies_company"."id" ASC
           LIMIT 3
@@ -1486,6 +1493,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "cities_city"."id",
                  "cities_city"."name",
                  "cities_city"."normalized_name",
@@ -1609,6 +1617,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  (ST_Distance("companies_company"."coords", %s) / %s) AS "distance"
           FROM "companies_company"
           WHERE (NOT ("companies_company"."siret" = %s)
@@ -1779,6 +1788,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  (ST_Distance("companies_company"."coords", %s) / %s) AS "distance",
                  COALESCE(
                             (SELECT COUNT("U0"."id") AS "count"
@@ -1829,8 +1839,8 @@
                  AND ("companies_company"."insee_city_id" = %s
                       OR ST_DWithin("companies_company"."coords", %s, %s))
                  AND "companies_company"."is_searchable")
-          ORDER BY 41 DESC,
-                   40 DESC,
+          ORDER BY 42 DESC,
+                   41 DESC,
                    "companies_company"."job_app_score" ASC,
                    "companies_company"."id" ASC
           LIMIT 2
@@ -1923,6 +1933,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "cities_city"."id",
                  "cities_city"."name",
                  "cities_city"."normalized_name",
@@ -2080,6 +2091,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  (ST_Distance("companies_company"."coords", %s) / %s) AS "distance"
           FROM "companies_company"
           WHERE (NOT ("companies_company"."siret" = %s)
@@ -2250,6 +2262,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  (ST_Distance("companies_company"."coords", %s) / %s) AS "distance",
                  COALESCE(
                             (SELECT COUNT("U0"."id") AS "count"
@@ -2300,8 +2313,8 @@
                  AND ("companies_company"."insee_city_id" = %s
                       OR ST_DWithin("companies_company"."coords", %s, %s))
                  AND "companies_company"."is_searchable")
-          ORDER BY 41 DESC,
-                   40 DESC,
+          ORDER BY 42 DESC,
+                   41 DESC,
                    "companies_company"."job_app_score" ASC,
                    "companies_company"."id" ASC
           LIMIT 5
@@ -2394,6 +2407,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "cities_city"."id",
                  "cities_city"."name",
                  "cities_city"."normalized_name",

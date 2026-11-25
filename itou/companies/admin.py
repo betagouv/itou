@@ -157,6 +157,7 @@ class CompanyAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, OrganizationAdmin):
                     "approvals_list",
                     "rdv_solidarites_id",
                     "allow_rdv_service_public",
+                    "rdv_service_public_organisation_id",
                 )
             },
         ),

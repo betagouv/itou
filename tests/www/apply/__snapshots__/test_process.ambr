@@ -1415,6 +1415,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"
@@ -1922,6 +1923,7 @@
                  "T10"."is_searchable",
                  "T10"."rdv_solidarites_id",
                  "T10"."allow_rdv_service_public",
+                 "T10"."rdv_service_public_organisation_id",
                  "eligibility_geiqeligibilitydiagnosis"."id",
                  "eligibility_geiqeligibilitydiagnosis"."author_id",
                  "eligibility_geiqeligibilitydiagnosis"."author_kind",
@@ -2008,6 +2010,7 @@
                  "T13"."is_searchable",
                  "T13"."rdv_solidarites_id",
                  "T13"."allow_rdv_service_public",
+                 "T13"."rdv_service_public_organisation_id",
                  "T14"."id",
                  "T14"."address_line_1",
                  "T14"."address_line_2",
@@ -2076,6 +2079,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "T15"."id",
                  "T15"."password",
                  "T15"."last_login",
@@ -2805,7 +2809,8 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
-                 "companies_company"."allow_rdv_service_public"
+                 "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id"
           FROM "users_jobseekerassignment"
           INNER JOIN "users_user" "T3" ON ("users_jobseekerassignment"."professional_id" = "T3"."id")
           LEFT OUTER JOIN "prescribers_prescriberorganization" ON ("users_jobseekerassignment"."prescriber_organization_id" = "prescribers_prescriberorganization"."id")
@@ -3046,6 +3051,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"
@@ -3553,6 +3559,7 @@
                  "T10"."is_searchable",
                  "T10"."rdv_solidarites_id",
                  "T10"."allow_rdv_service_public",
+                 "T10"."rdv_service_public_organisation_id",
                  "eligibility_geiqeligibilitydiagnosis"."id",
                  "eligibility_geiqeligibilitydiagnosis"."author_id",
                  "eligibility_geiqeligibilitydiagnosis"."author_kind",
@@ -3639,6 +3646,7 @@
                  "T13"."is_searchable",
                  "T13"."rdv_solidarites_id",
                  "T13"."allow_rdv_service_public",
+                 "T13"."rdv_service_public_organisation_id",
                  "T14"."id",
                  "T14"."address_line_1",
                  "T14"."address_line_2",
@@ -3707,6 +3715,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "T15"."id",
                  "T15"."password",
                  "T15"."last_login",
@@ -4456,7 +4465,8 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
-                 "companies_company"."allow_rdv_service_public"
+                 "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id"
           FROM "users_jobseekerassignment"
           INNER JOIN "users_user" "T3" ON ("users_jobseekerassignment"."professional_id" = "T3"."id")
           LEFT OUTER JOIN "prescribers_prescriberorganization" ON ("users_jobseekerassignment"."prescriber_organization_id" = "prescribers_prescriberorganization"."id")
@@ -5052,6 +5062,7 @@
                  "T10"."is_searchable",
                  "T10"."rdv_solidarites_id",
                  "T10"."allow_rdv_service_public",
+                 "T10"."rdv_service_public_organisation_id",
                  "files_file"."id",
                  "files_file"."key",
                  "files_file"."last_modified",
@@ -5131,7 +5142,8 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
-                 "companies_company"."allow_rdv_service_public"
+                 "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id"
           FROM "job_applications_jobapplication"
           INNER JOIN "companies_company" ON ("job_applications_jobapplication"."to_company_id" = "companies_company"."id")
           INNER JOIN "users_user" ON ("job_applications_jobapplication"."job_seeker_id" = "users_user"."id")
@@ -5352,7 +5364,8 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
-                 "companies_company"."allow_rdv_service_public"
+                 "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id"
           FROM "eligibility_eligibilitydiagnosis"
           LEFT OUTER JOIN "companies_company" ON ("eligibility_eligibilitydiagnosis"."author_siae_id" = "companies_company"."id")
           INNER JOIN "users_user" "T4" ON ("eligibility_eligibilitydiagnosis"."author_id" = "T4"."id")
@@ -5493,7 +5506,8 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
-                 "companies_company"."allow_rdv_service_public"
+                 "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id"
           FROM "eligibility_eligibilitydiagnosis"
           LEFT OUTER JOIN "companies_company" ON ("eligibility_eligibilitydiagnosis"."author_siae_id" = "companies_company"."id")
           INNER JOIN "users_user" "T4" ON ("eligibility_eligibilitydiagnosis"."author_id" = "T4"."id")
@@ -5751,7 +5765,8 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
-                 "companies_company"."allow_rdv_service_public"
+                 "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id"
           FROM "users_jobseekerassignment"
           INNER JOIN "users_user" "T3" ON ("users_jobseekerassignment"."professional_id" = "T3"."id")
           LEFT OUTER JOIN "prescribers_prescriberorganization" ON ("users_jobseekerassignment"."prescriber_organization_id" = "prescribers_prescriberorganization"."id")

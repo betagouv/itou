@@ -158,7 +158,8 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
-                 "companies_company"."allow_rdv_service_public"
+                 "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id"
           FROM "companies_companymembership"
           INNER JOIN "users_user" ON ("companies_companymembership"."user_id" = "users_user"."id")
           INNER JOIN "companies_company" ON ("companies_companymembership"."company_id" = "companies_company"."id")
@@ -821,6 +822,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "prescribers_prescriberorganization"."id",
                  "prescribers_prescriberorganization"."address_line_1",
                  "prescribers_prescriberorganization"."address_line_2",
@@ -889,6 +891,7 @@
                  "T9"."is_searchable",
                  "T9"."rdv_solidarites_id",
                  "T9"."allow_rdv_service_public",
+                 "T9"."rdv_service_public_organisation_id",
                  "companies_jobdescription"."id",
                  "companies_jobdescription"."appellation_id",
                  "companies_jobdescription"."company_id",
@@ -1475,6 +1478,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "prescribers_prescriberorganization"."id",
                  "prescribers_prescriberorganization"."address_line_1",
                  "prescribers_prescriberorganization"."address_line_2",
@@ -1543,6 +1547,7 @@
                  "T9"."is_searchable",
                  "T9"."rdv_solidarites_id",
                  "T9"."allow_rdv_service_public",
+                 "T9"."rdv_service_public_organisation_id",
                  "companies_jobdescription"."id",
                  "companies_jobdescription"."appellation_id",
                  "companies_jobdescription"."company_id",
@@ -2129,6 +2134,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "prescribers_prescriberorganization"."id",
                  "prescribers_prescriberorganization"."address_line_1",
                  "prescribers_prescriberorganization"."address_line_2",
@@ -2197,6 +2203,7 @@
                  "T9"."is_searchable",
                  "T9"."rdv_solidarites_id",
                  "T9"."allow_rdv_service_public",
+                 "T9"."rdv_service_public_organisation_id",
                  "companies_jobdescription"."id",
                  "companies_jobdescription"."appellation_id",
                  "companies_jobdescription"."company_id",

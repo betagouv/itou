@@ -46,7 +46,8 @@
                              "companies_company"."job_app_score" AS "col34",
                              "companies_company"."is_searchable" AS "col35",
                              "companies_company"."rdv_solidarites_id" AS "col36",
-                             "companies_company"."allow_rdv_service_public" AS "col37"
+                             "companies_company"."allow_rdv_service_public" AS "col37",
+                             "companies_company"."rdv_service_public_organisation_id" AS "col38"
              FROM "companies_company"
              WHERE (NOT ("companies_company"."siret" = %s)
                     AND NOT ("companies_company"."kind" IN (%s,
@@ -110,7 +111,8 @@
                              "companies_company"."job_app_score" AS "col34",
                              "companies_company"."is_searchable" AS "col35",
                              "companies_company"."rdv_solidarites_id" AS "col36",
-                             "companies_company"."allow_rdv_service_public" AS "col37"
+                             "companies_company"."allow_rdv_service_public" AS "col37",
+                             "companies_company"."rdv_service_public_organisation_id" AS "col38"
              FROM "companies_company"
              WHERE (NOT ("companies_company"."siret" = %s)
                     AND NOT ("companies_company"."kind" IN (%s,
@@ -174,7 +176,8 @@
                              "companies_company"."job_app_score" AS "col34",
                              "companies_company"."is_searchable" AS "col35",
                              "companies_company"."rdv_solidarites_id" AS "col36",
-                             "companies_company"."allow_rdv_service_public" AS "col37"
+                             "companies_company"."allow_rdv_service_public" AS "col37",
+                             "companies_company"."rdv_service_public_organisation_id" AS "col38"
              FROM "companies_company"
              WHERE (NOT ("companies_company"."siret" = %s)
                     AND NOT ("companies_company"."kind" IN (%s,
@@ -238,7 +241,8 @@
                              "companies_company"."job_app_score" AS "col34",
                              "companies_company"."is_searchable" AS "col35",
                              "companies_company"."rdv_solidarites_id" AS "col36",
-                             "companies_company"."allow_rdv_service_public" AS "col37"
+                             "companies_company"."allow_rdv_service_public" AS "col37",
+                             "companies_company"."rdv_service_public_organisation_id" AS "col38"
              FROM "companies_company"
              WHERE (NOT ("companies_company"."siret" = %s)
                     AND NOT ("companies_company"."kind" IN (%s,
@@ -302,7 +306,8 @@
                              "companies_company"."job_app_score" AS "col34",
                              "companies_company"."is_searchable" AS "col35",
                              "companies_company"."rdv_solidarites_id" AS "col36",
-                             "companies_company"."allow_rdv_service_public" AS "col37"
+                             "companies_company"."allow_rdv_service_public" AS "col37",
+                             "companies_company"."rdv_service_public_organisation_id" AS "col38"
              FROM "companies_company"
              WHERE (NOT ("companies_company"."siret" = %s)
                     AND NOT ("companies_company"."kind" IN (%s,

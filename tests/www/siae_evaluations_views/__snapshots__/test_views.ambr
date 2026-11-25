@@ -622,7 +622,8 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
-                 "companies_company"."allow_rdv_service_public"
+                 "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id"
           FROM "companies_company"
           WHERE "companies_company"."id" = %s
           LIMIT 21
@@ -1455,7 +1456,8 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
-                 "companies_company"."allow_rdv_service_public"
+                 "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id"
           FROM "companies_company"
           WHERE "companies_company"."id" = %s
           LIMIT 21
@@ -2111,7 +2113,8 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
-                 "companies_company"."allow_rdv_service_public"
+                 "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id"
           FROM "companies_company"
           WHERE "companies_company"."id" = %s
           LIMIT 21
