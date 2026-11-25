@@ -41,7 +41,6 @@ from itou.files.models import save_file
 from itou.job_applications.enums import JobApplicationState
 from itou.job_applications.models import JobApplication
 from itou.utils import constants as global_constants
-from itou.utils.auth import check_request
 from itou.utils.db import (
     ExclusionViolationError,
     UniqueViolationError,
@@ -542,19 +541,6 @@ def prolongation_requests_list(request, template_name="approvals/prolongation_re
     return render(request, template_name, context)
 
 
-@readonly_view
-@check_request(lambda request: request.from_prescriber)
-def prolongation_request_report_file(request, prolongation_request_id):
-    prolongation_request = get_object_or_404(
-        ProlongationRequest.objects.select_related("report_file"),
-        pk=prolongation_request_id,
-        report_file__isnull=False,
-    )
-    if prolongation_request.prescriber_organization_id not in [org.pk for org in request.organizations]:
-        raise Http404
-    return HttpResponseRedirect(prolongation_request.report_file.url())
-
-
 class ProlongationRequestPermissionMixin(View):
     """Expose a get_prolongation_request_queryset giving only
     prolongation requests viewable by the currently logged-in user.
@@ -592,6 +578,16 @@ class ProlongationRequestViewMixin(ProlongationRequestPermissionMixin):
             "matomo_custom_title": "Demande de prolongation",
             "back_url": reverse("approvals:prolongation_requests_list", query={"only_pending": "on"}),
         }
+
+
+class ProlongationRequestReportFileView(ProlongationRequestViewMixin, ReadonlyViewMixin, View):
+    def get_prolongation_request_queryset(self):
+        return (
+            super().get_prolongation_request_queryset().select_related("report_file").filter(report_file__isnull=False)
+        )
+
+    def get(self, request, prolongation_request_id):
+        return HttpResponseRedirect(self.get_prolongation_request(prolongation_request_id).report_file.url())
 
 
 class ProlongationRequestShowView(ReadonlyViewMixin, ProlongationRequestViewMixin, TemplateView):

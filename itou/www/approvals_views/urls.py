@@ -40,7 +40,7 @@ urlpatterns = [
     ),
     path(
         "prolongation/request/<int:prolongation_request_id>/report-file/",
-        views.prolongation_request_report_file,
+        views.ProlongationRequestReportFileView.as_view(),
         name="prolongation_request_report_file",
     ),
     path(
