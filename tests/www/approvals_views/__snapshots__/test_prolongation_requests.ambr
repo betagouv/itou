@@ -918,13 +918,14 @@
         'origin': list([
           'ItouPaginator.count[<site-packages>/django/core/paginator.py]',
           'pager[utils/pagination.py]',
-          'prolongation_requests_list[www/approvals_views/views.py]',
+          'ProlongationRequestsList.get_context_data[www/approvals_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
           SELECT COUNT(*) AS "__count"
           FROM "approvals_prolongationrequest"
-          WHERE "approvals_prolongationrequest"."prescriber_organization_id" = %s
+          WHERE ("approvals_prolongationrequest"."prescriber_organization_id" IN (%s)
+                 AND "approvals_prolongationrequest"."prescriber_organization_id" = %s)
         ''',
       }),
       dict({
@@ -934,8 +935,6 @@
           'IncludeNode[approvals/prolongation_requests/list.html]',
           'BlockNode[layout/base.html]',
           'ExtendsNode[approvals/prolongation_requests/list.html]',
-          'prolongation_requests_list[www/approvals_views/views.py]',
-          'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
           SELECT COUNT(*) AS "__count"
@@ -1321,13 +1320,14 @@
         'origin': list([
           'ItouPaginator.count[<site-packages>/django/core/paginator.py]',
           'pager[utils/pagination.py]',
-          'prolongation_requests_list[www/approvals_views/views.py]',
+          'ProlongationRequestsList.get_context_data[www/approvals_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
           SELECT COUNT(*) AS "__count"
           FROM "approvals_prolongationrequest"
-          WHERE "approvals_prolongationrequest"."prescriber_organization_id" = %s
+          WHERE ("approvals_prolongationrequest"."prescriber_organization_id" IN (%s)
+                 AND "approvals_prolongationrequest"."prescriber_organization_id" = %s)
         ''',
       }),
       dict({
@@ -1337,8 +1337,6 @@
           'IncludeNode[approvals/prolongation_requests/list.html]',
           'BlockNode[layout/base.html]',
           'ExtendsNode[approvals/prolongation_requests/list.html]',
-          'prolongation_requests_list[www/approvals_views/views.py]',
-          'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
           SELECT COUNT(*) AS "__count"
@@ -1354,8 +1352,6 @@
           'IfNode[approvals/prolongation_requests/list.html]',
           'BlockNode[layout/base.html]',
           'ExtendsNode[approvals/prolongation_requests/list.html]',
-          'prolongation_requests_list[www/approvals_views/views.py]',
-          'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
           SELECT "approvals_prolongationrequest"."id",
@@ -1519,7 +1515,8 @@
           INNER JOIN "users_user" ON ("approvals_approval"."user_id" = "users_user"."id")
           LEFT OUTER JOIN "companies_company" ON ("approvals_prolongationrequest"."declared_by_siae_id" = "companies_company"."id")
           INNER JOIN "users_user" "T6" ON ("approvals_prolongationrequest"."assigned_to_id" = "T6"."id")
-          WHERE "approvals_prolongationrequest"."prescriber_organization_id" = %s
+          WHERE ("approvals_prolongationrequest"."prescriber_organization_id" IN (%s)
+                 AND "approvals_prolongationrequest"."prescriber_organization_id" = %s)
           ORDER BY "approvals_prolongationrequest"."created_at" DESC
           LIMIT 1
         ''',

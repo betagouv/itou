@@ -51,7 +51,7 @@ from itou.utils.pagination import ItouPaginator, pager
 from itou.utils.perms.company import get_current_company_or_404
 from itou.utils.perms.prescriber import get_current_org_or_404, is_authorized_ft_prescriber
 from itou.utils.perms.utils import can_view_personal_information
-from itou.utils.readonly import ReadonlyViewMixin, http_methods, readonly_view
+from itou.utils.readonly import ReadonlyViewMixin, http_methods
 from itou.utils.storage.s3 import TEMPORARY_STORAGE_PREFIX
 from itou.utils.tokens import prolongation_derogation_token_generator
 from itou.utils.urls import get_safe_url
@@ -519,28 +519,6 @@ class CheckContactDetailsView(DeclareProlongationHTMXFragmentView):
     clear_errors = ("contact_email", "contact_phone")
 
 
-@readonly_view
-def prolongation_requests_list(request, template_name="approvals/prolongation_requests/list.html"):
-    current_organization = get_current_org_or_404(request)
-    if not current_organization.is_authorized:
-        raise Http404()
-
-    queryset = ProlongationRequest.objects.filter(prescriber_organization=current_organization).select_related(
-        "approval__user", "declared_by_siae", "assigned_to"
-    )
-
-    form = ProlongationRequestFilterForm(data=request.GET)
-    if form.is_valid() and form.cleaned_data["only_pending"]:
-        queryset = queryset.filter(status=approvals_enums.ProlongationRequestStatus.PENDING)
-
-    context = {
-        "form": form,
-        "pager": pager(queryset, request.GET.get("page"), items_per_page=settings.PAGE_SIZE_DEFAULT),
-        "back_url": reverse("dashboard:index"),
-    }
-    return render(request, template_name, context)
-
-
 class ProlongationRequestPermissionMixin(View):
     """Expose a get_prolongation_request_queryset giving only
     prolongation requests viewable by the currently logged-in user.
@@ -577,6 +555,29 @@ class ProlongationRequestViewMixin(ProlongationRequestPermissionMixin):
             "prolongation_request": self.prolongation_request,
             "matomo_custom_title": "Demande de prolongation",
             "back_url": reverse("approvals:prolongation_requests_list", query={"only_pending": "on"}),
+        }
+
+
+class ProlongationRequestsList(ProlongationRequestPermissionMixin, ReadonlyViewMixin, TemplateView):
+    template_name = "approvals/prolongation_requests/list.html"
+
+    def get_prolongation_request_queryset(self):
+        return (
+            super()
+            .get_prolongation_request_queryset()
+            .select_related("declared_by_siae", "assigned_to")
+            .filter(prescriber_organization=get_current_org_or_404(self.request))
+        )
+
+    def get_context_data(self, **kwargs):
+        queryset = self.get_prolongation_request_queryset()
+        form = ProlongationRequestFilterForm(data=self.request.GET)
+        if form.is_valid() and form.cleaned_data["only_pending"]:
+            queryset = queryset.filter(status=approvals_enums.ProlongationRequestStatus.PENDING)
+        return {
+            "form": form,
+            "pager": pager(queryset, self.request.GET.get("page"), items_per_page=settings.PAGE_SIZE_DEFAULT),
+            "back_url": reverse("dashboard:index"),
         }
 
 
