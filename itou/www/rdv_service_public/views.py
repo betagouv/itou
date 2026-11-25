@@ -132,10 +132,11 @@ def _propose_appointment(request, job_application, api_client):
 
 
 def _set_up_organisation_and_propose_appointment(request, job_application, api_client):
-    """Outside of any transaction, so that the organisation is recorded even if the proposal fails."""
+    """Outside of any transaction, so that the organisation and the refreshed tokens of colleagues are recorded
+    even if the proposal fails."""
     company = job_application.to_company
     try:
-        ensure_organisation_is_set_up(company, api_client)
+        ensure_organisation_is_set_up(company, request.user, api_client)
     except CannotCreateOrganisationError:
         return _redirect_with_error(
             request,
@@ -148,8 +149,9 @@ def _set_up_organisation_and_propose_appointment(request, job_application, api_c
         return _redirect_with_error(
             request,
             job_application,
-            "Un collègue a déjà ouvert l’espace RDV Service Public de votre structure. "
-            "Vous pourrez bientôt l’utiliser.",
+            "Nous ne pouvons pas vous ajouter à l’espace RDV Service Public de votre structure. "
+            "Demandez à un collègue qui l’utilise de vous y ajouter depuis RDV Service Public, "
+            "ou contactez le support.",
         )
     except RdvServicePublicApiError as exc:
         return _redirect_after_api_error(request, job_application, exc)
