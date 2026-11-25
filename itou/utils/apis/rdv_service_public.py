@@ -162,6 +162,24 @@ class RdvServicePublicApiClient:
             json={**lieu_attributes, "external_reference": {"external_id": external_id}},
         )
 
+    def add_agent_to_organisation(self, *, email: str, organisation_id: int) -> None:
+        """Add an agent to the organisation, as admin.
+
+        The agent must already have an account, otherwise RDV Service Public invites them by email.
+        Refused (403) if the owner of the token isn't an admin of the organisation, (422) if the agent is already
+        a member.
+        """
+        self._request(
+            "POST",
+            "api/v1/agents",
+            json={
+                "email": email,
+                "organisation_ids": [organisation_id],
+                # Admin, so that every member can add motifs and lieux
+                "access_level": "admin",
+            },
+        )
+
     def create_rdv_plan(self, *, user: dict, return_url: str, dossier_url: str) -> RdvPlan:
         """Create a rdv_plan for this job seeker: the agent then books the appointment by following its url.
 
