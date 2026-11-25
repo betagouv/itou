@@ -32,7 +32,11 @@ urlpatterns = [
         views.UpdateFormForReasonView.as_view(),
         name="prolongation_form_for_reason",
     ),
-    path("prolongation/requests", views.prolongation_requests_list, name="prolongation_requests_list"),
+    path(
+        "prolongation/requests",
+        views.ProlongationRequestsList.as_view(),
+        name="prolongation_requests_list",
+    ),
     path(
         "prolongation/request/<int:prolongation_request_id>",
         views.ProlongationRequestShowView.as_view(),
