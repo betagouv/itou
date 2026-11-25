@@ -316,4 +316,8 @@
             </div>
         </div>
     {% endif %}
+    {# Opened by the "Proposer un RDV" buttons, on the first proposal of the company #}
+    {% if job_application.to_company.allow_rdv_service_public and job_application.job_seeker.email and not job_application.to_company.has_rdv_service_public_organisation %}
+        {% include "apply/includes/rdv_service_public_organisation_modal.html" with job_application=job_application csrf_token=csrf_token only %}
+    {% endif %}
 {% endblock %}

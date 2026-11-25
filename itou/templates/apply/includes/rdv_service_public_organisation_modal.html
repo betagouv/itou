@@ -1,0 +1,36 @@
+{% load matomo %}
+
+<div id="rdv_service_public_organisation_modal"
+     class="modal"
+     tabindex="-1"
+     aria-labelledby="rdv_service_public_organisation_modal_title"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="rdv_service_public_organisation_modal_title">Inscrire mon organisation</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p>
+                    <strong>Vous allez créer un espace de prise de rendez-vous pour votre organisation.</strong>
+                </p>
+                <p>{{ job_application.to_company.display_name }}</p>
+                <p>Les membres de votre organisation y seront rattachés automatiquement dès qu’ils proposeront un rendez-vous.</p>
+            </div>
+            <div class="modal-footer">
+                <form method="post"
+                      action="{% url "rdv_service_public:propose_appointment" job_application_id=job_application.pk %}"
+                      class="js-prevent-multiple-submit">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="btn btn-sm btn-primary"
+                            {% matomo_event "candidature" "submit" "inscrire-organisation-rdv-service-public" %}>
+                        Confirmer
+                    </button>
+                </form>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-dismiss="modal">Annuler</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -13,6 +13,7 @@ RDV_INSERTION_INVITATIONS_ID = ' id="rdvi-invitation-requests"'
 NO_EMAIL_TOOLTIP_TITLE = (
     ' data-bs-title="Vous ne pouvez pas proposer de rendez-vous : le candidat n’a pas d’adresse e-mail."'
 )
+ORGANISATION_MODAL_ID = ' id="rdv_service_public_organisation_modal"'
 
 
 class TestProposeAppointmentButton:
@@ -29,6 +30,7 @@ class TestProposeAppointmentButton:
     def test_buttons(self, client, state):
         job_application = JobApplicationFactory(
             to_company__allow_rdv_service_public=True,
+            to_company__rdv_service_public_organisation_id=812,
             sent_by_authorized_prescriber=True,
             state=state,
         )
@@ -44,6 +46,21 @@ class TestProposeAppointmentButton:
             response, "Cette candidature vous intéresse ? Proposez un entretien ou une réunion d’information."
         )
         assertNotContains(response, RDV_INSERTION_INVITATIONS_ID)
+        assertNotContains(response, ORGANISATION_MODAL_ID)
+
+    def test_first_proposal_of_the_company(self, client):
+        job_application = JobApplicationFactory(
+            to_company__allow_rdv_service_public=True,
+            sent_by_authorized_prescriber=True,
+        )
+        client.force_login(job_application.to_company.members.get())
+
+        response = client.get(self.details_url(job_application))
+        # Both buttons open the modal, whose form creates the organisation
+        assertContains(response, ' data-bs-target="#rdv_service_public_organisation_modal"', count=2)
+        assertContains(response, ORGANISATION_MODAL_ID)
+        assertContains(response, ' id="rdv_service_public_organisation_modal_title">Inscrire mon organisation</h3>')
+        assertContains(response, self.propose_form_action(job_application), count=1)
 
     def test_job_seeker_without_email(self, client):
         job_application = JobApplicationFactory(
