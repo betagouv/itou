@@ -1277,6 +1277,12 @@ class JobSeekerProfileAdmin(DisabledNotificationsMixin, InconsistencyCheckMixin,
             return False
         return request.path != reverse("admin:users_jobseekerprofile_change", args=(obj.pk,))
 
+    def save_model(self, request, obj, form, change):
+        if new_last_name := getattr(obj, "new_last_name", None):
+            obj.user.last_name = new_last_name
+            obj.user.save(update_fields=["last_name"])
+        super().save_model(request, obj, form, change)
+
 
 class EmailAddressWithRemarkForm(ModelForm):
     class Meta:
