@@ -319,16 +319,16 @@ def test_the_situation_says_why_and_by_when(client, settings, membership):
     experiment_on(settings, membership)
     response = client.get(LIST_URL)
     assert situations(response) == {
-        to_prolong: ("Prolongation à traiter", "En retard de 2 jours", "danger"),
+        to_prolong: ("Prolongation à traiter", "Décision à rendre, en retard de 2 jours", "danger"),
         to_ask: (
             f"Fin de contrat le {end_date:%d/%m/%Y}",
-            f"À faire d’ici le {end_date + datetime.timedelta(days=30):%d/%m/%Y}",
+            f"Bilan à demander à la SIAE d’ici le {end_date + datetime.timedelta(days=30):%d/%m/%Y}",
             # Not due before long, but expected: the button asks for it.
             "warning",
         ),
         to_evaluate: (
             "Éligibilité à valider",
-            f"À faire d’ici le {today + datetime.timedelta(days=4):%d/%m/%Y}",
+            f"Candidature en attente, à valider d’ici le {today + datetime.timedelta(days=4):%d/%m/%Y}",
             "warning",
         ),
         with_approval: ("PASS IAE valide", f"Jusqu’au {today + datetime.timedelta(days=100):%d/%m/%Y}", "success"),
@@ -394,7 +394,7 @@ def test_a_pass_iae_running_without_contract_is_never_green(client, settings, wi
     # Ended 10 days ago, not suspended: late after a week, whether the report can be asked for or not.
     assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
         "Sans contrat depuis le 14/11/2026",
-        f"PASS{NBSP}IAE non suspendu · En retard de 3{NBSP}jours",
+        f"Suspension du PASS{NBSP}IAE à demander à la SIAE, en retard de 3{NBSP}jours",
         "danger",
     )
 
@@ -410,7 +410,7 @@ def test_a_suspended_pass_iae_without_contract(client, settings):
     # The SIAE's report is due 30 days after the end.
     assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
         "Sans contrat depuis le 14/11/2026",
-        "À faire d’ici le 14/12/2026",
+        "Bilan à demander à la SIAE d’ici le 14/12/2026",
         "warning",
     )
 
@@ -430,7 +430,7 @@ def test_an_early_exit(client, settings):
     ApprovalFactory(user=job_seeker, start_at=datetime.date(2026, 6, 1), end_at=TODAY + datetime.timedelta(days=300))
     assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
         "Sortie anticipée le 22/11/2026",
-        f"Motif à demander à la SIAE · PASS{NBSP}IAE non suspendu · À faire d’ici le 29/11/2026",
+        f"Motif de sortie à demander à la SIAE · Suspension du PASS{NBSP}IAE à demander à la SIAE d’ici le 29/11/2026",
         "warning",
     )
 
@@ -510,7 +510,7 @@ def test_a_pass_iae_expired_during_the_contract(client, settings, end_at, next_s
             "12345678",
             (
                 f"PASS{NBSP}IAE jusqu’à la même date, prolongation possible si la SIAE renouvelle"
-                " · Prévenir France Travail avant cette date · À faire d’ici le 04/12/2026"
+                " · France Travail à prévenir d’ici le 04/12/2026"
             ),
         ),
         # France Travail itself, or no identifier: the SIAE's report, 30 days after the end.
@@ -519,7 +519,7 @@ def test_a_pass_iae_expired_during_the_contract(client, settings, end_at, next_s
             "12345678",
             (
                 f"PASS{NBSP}IAE jusqu’à la même date, prolongation possible si la SIAE renouvelle"
-                " · À faire d’ici le 03/01/2027"
+                " · Bilan à demander à la SIAE d’ici le 03/01/2027"
             ),
         ),
         (
@@ -527,7 +527,7 @@ def test_a_pass_iae_expired_during_the_contract(client, settings, end_at, next_s
             "",
             (
                 f"PASS{NBSP}IAE jusqu’à la même date, prolongation possible si la SIAE renouvelle"
-                " · À faire d’ici le 03/01/2027"
+                " · Bilan à demander à la SIAE d’ici le 03/01/2027"
             ),
         ),
     ],

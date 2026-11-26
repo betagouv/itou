@@ -39,13 +39,14 @@ from itou.www.next_steps_views.actions import (
     JOB_APPLICATION_ANSWER_DAYS,
     PRO_SUPPORT_REPORT_FILL_DAYS,
     PROLONGATION_REQUEST_ANSWER_DAYS,
-    Action,
     Group,
-    Kind,
+    due_group,
+    elapsed_display,
 )
 
 
 PASS_IAE = "PASS IAE"
+REPORT = "Bilan à demander à la SIAE"
 
 
 @dataclasses.dataclass
@@ -70,12 +71,16 @@ def _date(value):
     return timezone.localdate(value) if isinstance(value, datetime.datetime) else value
 
 
-def _due(label, kind, since, due, details=()):
-    """An action expected, as the queue words its due date and sets its group, after the details given."""
-    action = Action(kind=kind, job_seeker=None, title=label, reason="", since=since, due=due)
-    return Situation(
-        label, " · ".join([*details, action.due_display]), "danger" if action.group == Group.LATE else "warning"
-    )
+def _due(label, what, due, details=()):
+    """An action expected: what is to be done and by when, after the details given; red once late, as the queue."""
+    today = timezone.localdate()
+    if due < today:
+        when = f"{what}, en retard de {elapsed_display(due)}"
+    elif due == today:
+        when = f"{what} aujourd’hui"
+    else:
+        when = f"{what} d’ici le {_fr(due)}"
+    return Situation(label, " · ".join([*details, when]), "danger" if due_group(due) == Group.LATE else "warning")
 
 
 def _can_view_contracts(request):
@@ -140,17 +145,16 @@ def _end_of_journey(request, job_seeker, contract):
         # A PASS IAE running without contract: the riskiest case, to stop it from being counted.
         early = is_early_exit(contract)
         suspended = approval.is_suspended
-        details = []
-        if early:
-            details.append("Motif à demander à la SIAE")
-        if not suspended:
-            details.append(f"{PASS_IAE} non suspendu")
+        details = ["Motif de sortie à demander à la SIAE"] if early else []
+        label = f"Sortie anticipée le {_fr(end)}" if early else f"Sans contrat depuis le {_fr(end)}"
+        if suspended:
+            # The SIAE's report, as the queue.
+            return _due(label, REPORT, end + datetime.timedelta(days=PRO_SUPPORT_REPORT_FILL_DAYS), details)
+        # Not suspended, its days are counted for nothing: as urgent as the employer's suspension.
         return _due(
-            f"Sortie anticipée le {_fr(end)}" if early else f"Sans contrat depuis le {_fr(end)}",
-            Kind.PRO_SUPPORT_REPORT_REQUEST,
-            end,
-            # Not suspended, it is as urgent as the employer's suspension; else, the SIAE's report.
-            end + datetime.timedelta(days=PRO_SUPPORT_REPORT_FILL_DAYS if suspended else APPROVAL_SUSPENSION_DAYS),
+            label,
+            f"Suspension du {PASS_IAE} à demander à la SIAE",
+            end + datetime.timedelta(days=APPROVAL_SUSPENSION_DAYS),
             details,
         )
 
@@ -186,13 +190,9 @@ def _end_of_journey(request, job_seeker, contract):
     )
     if warn_france_travail:
         # Before the end, against a removal from France Travail's list the day after.
-        details.append("Prévenir France Travail avant cette date")
+        return _due(f"Fin de contrat le {_fr(end)}", "France Travail à prévenir", end, details)
     return _due(
-        f"Fin de contrat le {_fr(end)}",
-        Kind.PRO_SUPPORT_REPORT_REQUEST,
-        today,
-        end if warn_france_travail else end + datetime.timedelta(days=PRO_SUPPORT_REPORT_FILL_DAYS),
-        details,
+        f"Fin de contrat le {_fr(end)}", REPORT, end + datetime.timedelta(days=PRO_SUPPORT_REPORT_FILL_DAYS), details
     )
 
 
@@ -256,8 +256,7 @@ def describe_situations(request, job_seekers):
                 prolongation_request = prolongation_requests[job_seeker.pending_prolongation_request]
                 situation = _due(
                     "Prolongation à traiter",
-                    Kind.PROLONGATION_REQUEST,
-                    _date(prolongation_request.created_at),
+                    "Décision à rendre",
                     min(
                         _date(prolongation_request.created_at)
                         + datetime.timedelta(days=PROLONGATION_REQUEST_ANSWER_DAYS),
@@ -273,18 +272,13 @@ def describe_situations(request, job_seekers):
                     else f"Fin de contrat le {_fr(end_date)}"
                 )
                 # The SIAE's due date for the report, as the queue.
-                situation = _due(
-                    label,
-                    Kind.PRO_SUPPORT_REPORT_REQUEST,
-                    end_date,
-                    end_date + datetime.timedelta(days=PRO_SUPPORT_REPORT_FILL_DAYS),
-                )
+                situation = _due(label, REPORT, end_date + datetime.timedelta(days=PRO_SUPPORT_REPORT_FILL_DAYS))
             case ActionForJobSeeker.EVALUATE_IAE_ELIGIBILITY:
                 if applied_at := pending_applications.get(job_seeker.pk):
+                    # The SIAE waits for it to answer the job application.
                     situation = _due(
                         "Éligibilité à valider",
-                        Kind.ELIGIBILITY,
-                        _date(applied_at),
+                        "Candidature en attente, à valider",
                         _date(applied_at) + datetime.timedelta(days=JOB_APPLICATION_ANSWER_DAYS),
                     )
                 else:
