@@ -27,7 +27,7 @@ ORGANIZATION_LIST_URL = reverse("job_seekers_views:list_organization")
 TABS = "s-tabs-01__nav"
 SWITCH = 'id="job-seekers-structure-switch"'
 # The « Situation » badge, not the filter's label.
-BADGE = ">Prolongation à traiter</span>"
+BADGE = '">Prolongation demandée le '
 NBSP = " "
 
 
@@ -305,7 +305,7 @@ def test_the_situation_says_why_and_by_when(client, settings, membership):
     to_ask = followed(contract.job_seeker)
     # An eligibility awaited by an SIAE for a job application sent 3 days ago: due this week.
     to_evaluate = followed(JobSeekerFactory())
-    JobApplicationFactory(
+    job_application = JobApplicationFactory(
         job_seeker=to_evaluate,
         to_company__kind=CompanyKind.EI,
         sent_by_job_seeker=True,
@@ -319,7 +319,7 @@ def test_the_situation_says_why_and_by_when(client, settings, membership):
     experiment_on(settings, membership)
     response = client.get(LIST_URL)
     assert situations(response) == {
-        to_prolong: ("Prolongation à traiter", "Décision à rendre, en retard de 2 jours", "danger"),
+        to_prolong: ("Prolongation demandée le 12/11/2026", "Décision à rendre, en retard de 2 jours", "danger"),
         to_ask: (
             f"Fin de contrat le {end_date:%d/%m/%Y}",
             f"Bilan à demander à la SIAE d’ici le {end_date + datetime.timedelta(days=30):%d/%m/%Y}",
@@ -327,8 +327,8 @@ def test_the_situation_says_why_and_by_when(client, settings, membership):
             "warning",
         ),
         to_evaluate: (
-            "Éligibilité à valider",
-            f"Candidature en attente, à valider d’ici le {today + datetime.timedelta(days=4):%d/%m/%Y}",
+            f"Candidature en attente chez {job_application.to_company.display_name}",
+            f"Éligibilité à valider d’ici le {today + datetime.timedelta(days=4):%d/%m/%Y}",
             "warning",
         ),
         with_approval: ("PASS IAE valide", f"Jusqu’au {today + datetime.timedelta(days=100):%d/%m/%Y}", "success"),
@@ -442,7 +442,8 @@ def test_a_pass_iae_ending_before_the_contract(client, settings):
     ApprovalFactory(user=job_seeker, start_at=contract.start_date, end_at=datetime.date(2027, 2, 28))
     assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
         f"PASS{NBSP}IAE jusqu’au 28/02/2027",
-        f"Contrat chez {contract.company.display_name} jusqu’au 30/06/2027 · prolongation à prévoir",
+        "Prolongation à demander par la SIAE avant le 28/02/2027"
+        f" (contrat chez {contract.company.display_name} jusqu’au 30/06/2027)",
         "warning",
     )
 
@@ -452,8 +453,8 @@ def test_a_contract_without_pass_iae(client, settings):
     job_seeker = JobSeekerFactory()
     contract = contract_for(job_seeker, TODAY - datetime.timedelta(days=100), datetime.date(2027, 6, 30))
     assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
-        f"Sans PASS{NBSP}IAE",
-        f"Contrat chez {contract.company.display_name} jusqu’au 30/06/2027 · éligibilité à valider",
+        f"En contrat sans PASS{NBSP}IAE",
+        f"Éligibilité à valider (contrat chez {contract.company.display_name} jusqu’au 30/06/2027)",
         "danger",
     )
 
@@ -464,9 +465,9 @@ def test_a_contract_without_pass_iae_but_eligible(client, settings):
     IAEEligibilityDiagnosisFactory(job_seeker=job_seeker, from_prescriber=True)
     contract = contract_for(job_seeker, TODAY - datetime.timedelta(days=100), datetime.date(2027, 6, 30))
     assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
-        f"Sans PASS{NBSP}IAE",
-        f"Contrat chez {contract.company.display_name} jusqu’au 30/06/2027"
-        f" · PASS{NBSP}IAE délivré à l’embauche déclarée par la SIAE",
+        f"En contrat sans PASS{NBSP}IAE",
+        f"PASS{NBSP}IAE délivré à l’embauche déclarée par la SIAE"
+        f" (contrat chez {contract.company.display_name} jusqu’au 30/06/2027)",
         "danger",
     )
 
@@ -478,11 +479,11 @@ def test_a_contract_without_pass_iae_but_eligible(client, settings):
         # Within 6 months of its end: the SIAE may still declare an extension.
         (
             datetime.date(2026, 10, 31),
-            "prolongation possible par la SIAE jusqu’au 30/04/2027,"
+            "Prolongation possible par la SIAE jusqu’au 30/04/2027,"
             " ou éligibilité à revalider, carence jusqu’au 31/10/2028",
         ),
         # Beyond: the waiting period, which only an authorized prescriber's eligibility lifts.
-        (datetime.date(2026, 3, 31), "éligibilité à revalider, carence jusqu’au 31/03/2028"),
+        (datetime.date(2026, 3, 31), "Éligibilité à revalider, carence jusqu’au 31/03/2028"),
     ],
     ids=["extension_still_possible", "waiting_period"],
 )
@@ -495,7 +496,7 @@ def test_a_pass_iae_expired_during_the_contract(client, settings, end_at, next_s
     )
     assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
         f"PASS{NBSP}IAE expiré le {end_at:%d/%m/%Y}",
-        f"Contrat chez {contract.company.display_name} jusqu’au 30/06/2027 · {next_step}",
+        f"{next_step} (contrat chez {contract.company.display_name} jusqu’au 30/06/2027)",
         "danger",
     )
 
@@ -567,7 +568,7 @@ def test_a_pass_iae_expired_during_the_contract_but_eligible_again(client, setti
     ApprovalFactory(user=job_seeker, start_at=datetime.date(2024, 4, 1), end_at=datetime.date(2026, 3, 31))
     assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
         f"PASS{NBSP}IAE expiré le 31/03/2026",
-        f"Contrat chez {contract.company.display_name} jusqu’au 30/06/2027"
-        f" · nouveau PASS{NBSP}IAE à l’embauche déclarée par la SIAE",
+        f"Nouveau PASS{NBSP}IAE à l’embauche déclarée par la SIAE"
+        f" (contrat chez {contract.company.display_name} jusqu’au 30/06/2027)",
         "danger",
     )

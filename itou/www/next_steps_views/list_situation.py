@@ -1,7 +1,8 @@
 """The « Situation » column of the job seekers' list, within the "Prochaines étapes" experiment.
 
-One badge per job seeker that says why to act and by when, beside the button that says what to do
-(ActionForJobSeeker, as in gip-inclusion/les-emplois#9357). The due dates and their wording are the queue's
+One rule for every job seeker: the badge says the fact, with its date when it matters (why); the line beneath says
+what follows, the action expected and its due date, else the useful context (what next); the button beside says how
+to do it on the platform (ActionForJobSeeker, as in gip-inclusion/les-emplois#9357). The due dates are the queue's
 (actions.py), so the list, the queue and the job seeker's page say the same. An action expected from the user is
 orange, red once late: the button beside it asks for it, whatever its due date. Without any action expected, the
 badge says where the person stands, in the platform's usual colours: green when all is well, blue when on hold, grey
@@ -23,7 +24,6 @@ import dataclasses
 import datetime
 
 from dateutil.relativedelta import relativedelta
-from django.db.models import Min
 from django.utils import timezone
 
 from itou.approvals.enums import ApprovalStatus
@@ -65,6 +65,10 @@ class Situation:
 
 def _fr(value):
     return f"{value:%d/%m/%Y}"
+
+
+def _capfirst(text):
+    return text[:1].upper() + text[1:]
 
 
 def _date(value):
@@ -158,27 +162,30 @@ def _end_of_journey(request, job_seeker, contract):
             details,
         )
 
-    where = contract.company.display_name if contract.company else "en structure d’insertion"
+    where = contract.company.display_name if contract.company else "une structure d’insertion"
     if not approval_valid or approval.end_at < end:
         # The PASS IAE will not cover the contract.
+        until = f"(contrat chez {where} jusqu’au {_fr(end)})"
         if approval_valid:
             # The SIAE declares an extension, from 12 months before the end; an authorized prescriber decides.
-            label, tone, next_step = f"{PASS_IAE} jusqu’au {_fr(approval.end_at)}", "warning", "prolongation à prévoir"
-        elif approval is not None:
-            label, tone, next_step = (
+            return Situation(
+                f"{PASS_IAE} jusqu’au {_fr(approval.end_at)}",
+                f"Prolongation à demander par la SIAE avant le {_fr(approval.end_at)} {until}",
+                "warning",
+            )
+        if approval is not None:
+            return Situation(
                 f"{PASS_IAE} expiré le {_fr(approval.end_at)}",
+                f"{_capfirst(_after_expiry(job_seeker, approval))} {until}",
                 "danger",
-                _after_expiry(job_seeker, approval),
             )
-        else:
-            # A PASS IAE is issued when the SIAE declares the hiring, on a valid eligibility.
-            label, tone = f"Sans {PASS_IAE}", "danger"
-            next_step = (
-                f"{PASS_IAE} délivré à l’embauche déclarée par la SIAE"
-                if job_seeker.valid_eligibility_diagnosis
-                else "éligibilité à valider"
-            )
-        return Situation(label, f"Contrat chez {where} jusqu’au {_fr(end)} · {next_step}", tone)
+        # A PASS IAE is issued when the SIAE declares the hiring, on a valid eligibility.
+        next_step = (
+            f"{PASS_IAE} délivré à l’embauche déclarée par la SIAE"
+            if job_seeker.valid_eligibility_diagnosis
+            else "Éligibilité à valider"
+        )
+        return Situation(f"En contrat sans {PASS_IAE}", f"{next_step} {until}", "danger")
     if end > today + datetime.timedelta(days=IAE_CONTRACT_ENDING_SOON_DAYS):
         return None
 
@@ -230,17 +237,18 @@ def describe_situations(request, job_seekers):
         # Only annotated for authorized prescribers, the only ones to process them.
         [pk for job_seeker in job_seekers if (pk := getattr(job_seeker, "pending_prolongation_request", None))]
     )
-    # As the queue: the eligibility awaited by an SIAE to answer a pending job application.
-    pending_applications = dict(
+    # As the queue: the eligibility awaited by an SIAE to answer a pending job application, the oldest.
+    pending_applications = {}
+    for job_application in (
         JobApplication.objects.filter(
             job_seeker__in=ids,
             state__in=JobApplicationWorkflow.PENDING_STATES,
             to_company__kind__in=CompanyKind.siae_kinds(),
         )
-        .values("job_seeker")
-        .annotate(first=Min("created_at"))
-        .values_list("job_seeker", "first")
-    )
+        .select_related("to_company")
+        .order_by("created_at")
+    ):
+        pending_applications.setdefault(job_application.job_seeker_id, job_application)
     contracts = _last_contracts(request, ids)
 
     for job_seeker in job_seekers:
@@ -255,7 +263,7 @@ def describe_situations(request, job_seekers):
             case ActionForJobSeeker.PROLONG_IAE_PASS:
                 prolongation_request = prolongation_requests[job_seeker.pending_prolongation_request]
                 situation = _due(
-                    "Prolongation à traiter",
+                    f"Prolongation demandée le {_fr(_date(prolongation_request.created_at))}",
                     "Décision à rendre",
                     min(
                         _date(prolongation_request.created_at)
@@ -274,15 +282,17 @@ def describe_situations(request, job_seekers):
                 # The SIAE's due date for the report, as the queue.
                 situation = _due(label, REPORT, end_date + datetime.timedelta(days=PRO_SUPPORT_REPORT_FILL_DAYS))
             case ActionForJobSeeker.EVALUATE_IAE_ELIGIBILITY:
-                if applied_at := pending_applications.get(job_seeker.pk):
+                if job_application := pending_applications.get(job_seeker.pk):
                     # The SIAE waits for it to answer the job application.
                     situation = _due(
+                        f"Candidature en attente chez {job_application.to_company.display_name}",
                         "Éligibilité à valider",
-                        "Candidature en attente, à valider",
-                        _date(applied_at) + datetime.timedelta(days=JOB_APPLICATION_ANSWER_DAYS),
+                        _date(job_application.created_at) + datetime.timedelta(days=JOB_APPLICATION_ANSWER_DAYS),
                     )
                 else:
-                    situation = Situation("Éligibilité à valider", "Aucune candidature en attente", "warning")
+                    situation = Situation(
+                        "Sans éligibilité IAE", "Éligibilité à valider avant une candidature", "warning"
+                    )
             case _:
                 ongoing = contract if contract and not contract.has_ended else None
                 situation = _state(job_seeker, ongoing)
