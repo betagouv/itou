@@ -11,7 +11,9 @@ At the end of a contract or of a PASS IAE (the team's « Actions possibles en fi
 case it is, from the last contract (any company's) and the PASS IAE:
 - a PASS IAE running without contract, the riskiest: never green, red after a week while not suspended;
 - an early exit, told by the ASP's actual exit date before the planned end: its reason is to ask the SIAE;
-- a PASS IAE ending before the contract, or a contract without PASS IAE: an extension to plan;
+- a PASS IAE ending before the contract: an extension to plan; expired during the contract: an extension still
+  possible up to 6 months after its end, else an eligibility to validate again; no PASS IAE: an eligibility to
+  validate, the PASS IAE coming with the hiring the SIAE declares;
 - a PASS IAE ending the same day as the contract: an extension possible if the SIAE renews;
 - a contract ending within 30 days: France Travail to warn before its end, for a person with a France Travail
   identifier (a hint of registration, until the France Travail API tells), unless the user is France Travail.
@@ -20,6 +22,7 @@ case it is, from the last contract (any company's) and the PASS IAE:
 import dataclasses
 import datetime
 
+from dateutil.relativedelta import relativedelta
 from django.db.models import Min
 from django.utils import timezone
 
@@ -104,6 +107,24 @@ def is_early_exit(contract):
     return bool(exits and planned_ends and max(exits) < max(planned_ends))
 
 
+def _after_expiry(job_seeker, approval):
+    """What may follow an expired PASS IAE, as Approval and User.new_approval_blocked_by_waiting_period rule it.
+
+    The waiting period is lifted by a valid eligibility diagnosis, from an authorized prescriber.
+    """
+    if job_seeker.valid_eligibility_diagnosis:
+        new_approval = f"nouveau {PASS_IAE} à l’embauche déclarée par la SIAE"
+    elif approval.is_in_waiting_period:
+        new_approval = f"éligibilité à revalider, carence jusqu’au {_fr(approval.waiting_period_end)}"
+    else:
+        new_approval = "éligibilité à valider"
+    if approval.can_be_prolonged:
+        # Up to 6 months after its end, the SIAE may still declare an extension.
+        closes = approval.end_at + relativedelta(months=approval.PROLONGATION_CLOSES_MONTHS_AFTER_END)
+        return f"prolongation possible par la SIAE jusqu’au {_fr(closes)}, ou {new_approval}"
+    return new_approval
+
+
 def _end_of_journey(request, job_seeker, contract):
     """The end of a contract or of a PASS IAE, as the team's cases; None when none applies."""
     if contract is None or contract.end_date is None:
@@ -135,17 +156,24 @@ def _end_of_journey(request, job_seeker, contract):
 
     where = contract.company.display_name if contract.company else "en structure d’insertion"
     if not approval_valid or approval.end_at < end:
-        # The PASS IAE will not cover the contract: the SIAE is to ask for an extension, or a new PASS IAE.
+        # The PASS IAE will not cover the contract.
         if approval_valid:
+            # The SIAE declares an extension, from 12 months before the end; an authorized prescriber decides.
             label, tone, next_step = f"{PASS_IAE} jusqu’au {_fr(approval.end_at)}", "warning", "prolongation à prévoir"
         elif approval is not None:
             label, tone, next_step = (
                 f"{PASS_IAE} expiré le {_fr(approval.end_at)}",
                 "danger",
-                "nouveau PASS à demander",
+                _after_expiry(job_seeker, approval),
             )
         else:
-            label, tone, next_step = f"Sans {PASS_IAE}", "danger", f"{PASS_IAE} à demander"
+            # A PASS IAE is issued when the SIAE declares the hiring, on a valid eligibility.
+            label, tone = f"Sans {PASS_IAE}", "danger"
+            next_step = (
+                f"{PASS_IAE} délivré à l’embauche déclarée par la SIAE"
+                if job_seeker.valid_eligibility_diagnosis
+                else "éligibilité à valider"
+            )
         return Situation(label, f"Contrat chez {where} jusqu’au {_fr(end)} · {next_step}", tone)
     if end > today + datetime.timedelta(days=IAE_CONTRACT_ENDING_SOON_DAYS):
         return None
