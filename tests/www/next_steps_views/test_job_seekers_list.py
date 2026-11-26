@@ -391,11 +391,12 @@ def test_a_pass_iae_running_without_contract_is_never_green(client, settings, wi
         contract.company.email = ""
         contract.company.save()
     ApprovalFactory(user=job_seeker, start_at=contract.start_date, end_at=TODAY + datetime.timedelta(days=300))
-    # Ended 10 days ago, not suspended: late after a week, whether the report can be asked for or not.
+    # Ended 10 days ago, not suspended: the suspension to ask the SIAE for, without due date (it may be retroactive),
+    # whether the report can be asked for or not.
     assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
         "Sans contrat depuis le 14/11/2026",
-        f"Suspension du PASS{NBSP}IAE à demander à la SIAE, en retard de 3{NBSP}jours",
-        "danger",
+        f"Suspension du PASS{NBSP}IAE à demander à la SIAE",
+        "warning",
     )
 
 
@@ -430,7 +431,7 @@ def test_an_early_exit(client, settings):
     ApprovalFactory(user=job_seeker, start_at=datetime.date(2026, 6, 1), end_at=TODAY + datetime.timedelta(days=300))
     assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
         "Sortie anticipée le 22/11/2026",
-        f"Motif de sortie à demander à la SIAE · Suspension du PASS{NBSP}IAE à demander à la SIAE d’ici le 29/11/2026",
+        f"Motif de sortie à demander à la SIAE · Suspension du PASS{NBSP}IAE à demander à la SIAE",
         "warning",
     )
 

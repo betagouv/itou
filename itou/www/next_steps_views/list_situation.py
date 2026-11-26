@@ -10,7 +10,8 @@ otherwise.
 
 At the end of a contract or of a PASS IAE (the team's « Actions possibles en fin de contrat »), the badge says which
 case it is, from the last contract (any company's) and the PASS IAE:
-- a PASS IAE running without contract, the riskiest: never green, red after a week while not suspended;
+- a PASS IAE running without contract, the riskiest: never green; orange while not suspended, the suspension to ask
+  the SIAE for, without due date;
 - an early exit, told by the ASP's actual exit date before the planned end: its reason is to ask the SIAE;
 - a PASS IAE ending before the contract: an extension to plan; expired during the contract: an extension still
   possible up to 6 months after its end, else an eligibility to validate again; no PASS IAE: an eligibility to
@@ -35,7 +36,6 @@ from itou.job_applications.models import JobApplication, JobApplicationWorkflow
 from itou.prescribers.enums import PrescriberOrganizationKind
 from itou.www.job_seekers_views.enums import ActionForJobSeeker
 from itou.www.next_steps_views.actions import (
-    APPROVAL_SUSPENSION_DAYS,
     JOB_APPLICATION_ANSWER_DAYS,
     PRO_SUPPORT_REPORT_FILL_DAYS,
     PROLONGATION_REQUEST_ANSWER_DAYS,
@@ -154,13 +154,10 @@ def _end_of_journey(request, job_seeker, contract):
         if suspended:
             # The SIAE's report, as the queue.
             return _due(label, REPORT, end + datetime.timedelta(days=PRO_SUPPORT_REPORT_FILL_DAYS), details)
-        # Not suspended, its days are counted for nothing: as urgent as the employer's suspension.
-        return _due(
-            label,
-            f"Suspension du {PASS_IAE} à demander à la SIAE",
-            end + datetime.timedelta(days=APPROVAL_SUSPENSION_DAYS),
-            details,
-        )
+        # Not suspended, its days are counted for nothing. No due date: only the SIAE that hired can suspend it, up to
+        # a year back (Suspension.MAX_RETROACTIVITY_DURATION_DAYS), and nothing lets the prescriber ask for it but a
+        # call or an e-mail. Orange: an action expected, never late.
+        return Situation(label, " · ".join([*details, f"Suspension du {PASS_IAE} à demander à la SIAE"]), "warning")
 
     where = contract.company.display_name if contract.company else "une structure d’insertion"
     if not approval_valid or approval.end_at < end:
