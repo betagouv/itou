@@ -11,9 +11,10 @@ from pytest_django.asserts import assertContains, assertNotContains
 from itou.approvals.enums import ProlongationRequestStatus
 from itou.companies.enums import CompanyKind
 from itou.job_applications.enums import JobApplicationState
+from itou.prescribers.enums import PrescriberOrganizationKind
 from itou.users.enums import ActionKind
 from itou.www.job_seekers_views.enums import ActionForJobSeeker
-from tests.approvals.factories import ApprovalFactory, ProlongationRequestFactory
+from tests.approvals.factories import ApprovalFactory, ProlongationRequestFactory, SuspensionFactory
 from tests.companies.factories import ContractFactory
 from tests.job_applications.factories import JobApplicationFactory
 from tests.prescribers.factories import PrescriberMembershipFactory
@@ -26,6 +27,7 @@ TABS = "s-tabs-01__nav"
 SWITCH = 'id="job-seekers-structure-switch"'
 # The « Situation » badge, not the filter's label.
 BADGE = ">Prolongation à traiter</span>"
+NBSP = " "
 
 
 @pytest.fixture(autouse=True)
@@ -350,3 +352,176 @@ def test_no_expected_action_filter_without_the_experiment(client, membership):
     response = client.get(LIST_URL)
     assertContains(response, '<th scope="col">Situation IAE</th>', html=True)
     assertNotContains(response, "Action attendue")
+
+
+# End of a contract or of a PASS IAE
+# ------------------------------------------------------------------------------
+
+
+def end_of_journey_situation(client, settings, kind, job_seeker):
+    membership = PrescriberMembershipFactory(organization__authorized=True, organization__kind=kind)
+    JobSeekerAssignmentFactory(
+        job_seeker=job_seeker, professional=membership.user, prescriber_organization=membership.organization
+    )
+    experiment_on(settings, membership)
+    client.force_login(membership.user)
+    [situation] = situations(client.get(LIST_URL)).values()
+    return situation
+
+
+def contract_for(job_seeker, start_date, end_date, details=None):
+    return ContractFactory(
+        job_seeker=job_seeker,
+        start_date=start_date,
+        end_date=end_date,
+        **({"details": details} if details is not None else {}),
+    )
+
+
+TODAY = datetime.date(2026, 11, 24)
+
+
+@freeze_time("2026-11-24")
+@pytest.mark.parametrize("with_company_email", [True, False])
+def test_a_pass_iae_running_without_contract_is_never_green(client, settings, with_company_email):
+    job_seeker = JobSeekerFactory()
+    contract = contract_for(job_seeker, TODAY - datetime.timedelta(days=200), TODAY - datetime.timedelta(days=10))
+    if not with_company_email:
+        contract.company.email = ""
+        contract.company.save()
+    ApprovalFactory(user=job_seeker, start_at=contract.start_date, end_at=TODAY + datetime.timedelta(days=300))
+    # Ended 10 days ago, not suspended: late after a week, whether the report can be asked for or not.
+    assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
+        "Sans contrat depuis le 14/11/2026",
+        f"PASS{NBSP}IAE non suspendu · En retard de 3{NBSP}jours",
+        "danger",
+    )
+
+
+@freeze_time("2026-11-24")
+def test_a_suspended_pass_iae_without_contract(client, settings):
+    job_seeker = JobSeekerFactory()
+    contract = contract_for(job_seeker, TODAY - datetime.timedelta(days=200), TODAY - datetime.timedelta(days=10))
+    approval = ApprovalFactory(
+        user=job_seeker, start_at=contract.start_date, end_at=TODAY + datetime.timedelta(days=300)
+    )
+    SuspensionFactory(approval=approval, start_at=contract.end_date, end_at=TODAY + datetime.timedelta(days=60))
+    # The SIAE's report is due 30 days after the end.
+    assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
+        "Sans contrat depuis le 14/11/2026",
+        "À faire d’ici le 14/12/2026",
+        "warning",
+    )
+
+
+@freeze_time("2026-11-24")
+def test_an_early_exit(client, settings):
+    job_seeker = JobSeekerFactory()
+    exit_date = TODAY - datetime.timedelta(days=2)
+    details = [
+        {
+            "Contrat Date Embauche": "2026-06-01",
+            "Contrat Date Fin Contrat": "2027-05-31",
+            "Contrat Date Sortie Definitive": exit_date.isoformat(),
+        }
+    ]
+    contract_for(job_seeker, datetime.date(2026, 6, 1), exit_date, details=details)
+    ApprovalFactory(user=job_seeker, start_at=datetime.date(2026, 6, 1), end_at=TODAY + datetime.timedelta(days=300))
+    assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
+        "Sortie anticipée le 22/11/2026",
+        f"Motif à demander à la SIAE · PASS{NBSP}IAE non suspendu · À faire d’ici le 29/11/2026",
+        "warning",
+    )
+
+
+@freeze_time("2026-11-24")
+def test_a_pass_iae_ending_before_the_contract(client, settings):
+    job_seeker = JobSeekerFactory()
+    contract = contract_for(job_seeker, TODAY - datetime.timedelta(days=100), datetime.date(2027, 6, 30))
+    ApprovalFactory(user=job_seeker, start_at=contract.start_date, end_at=datetime.date(2027, 2, 28))
+    assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
+        f"PASS{NBSP}IAE jusqu’au 28/02/2027",
+        f"Contrat chez {contract.company.display_name} jusqu’au 30/06/2027 · prolongation à prévoir",
+        "warning",
+    )
+
+
+@freeze_time("2026-11-24")
+def test_a_contract_without_pass_iae(client, settings):
+    job_seeker = JobSeekerFactory()
+    contract = contract_for(job_seeker, TODAY - datetime.timedelta(days=100), datetime.date(2027, 6, 30))
+    assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
+        f"Sans PASS{NBSP}IAE",
+        f"Contrat chez {contract.company.display_name} jusqu’au 30/06/2027 · PASS{NBSP}IAE à demander",
+        "danger",
+    )
+
+
+@freeze_time("2026-11-24")
+def test_a_pass_iae_expired_during_the_contract(client, settings):
+    job_seeker = JobSeekerFactory()
+    contract = contract_for(job_seeker, datetime.date(2025, 6, 1), datetime.date(2027, 6, 30))
+    ApprovalFactory(user=job_seeker, start_at=datetime.date(2024, 11, 1), end_at=datetime.date(2026, 10, 31))
+    assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
+        f"PASS{NBSP}IAE expiré le 31/10/2026",
+        f"Contrat chez {contract.company.display_name} jusqu’au 30/06/2027 · nouveau PASS à demander",
+        "danger",
+    )
+
+
+@freeze_time("2026-11-24")
+@pytest.mark.parametrize(
+    "kind,pole_emploi_id,expected",
+    [
+        # Registered with France Travail, as its identifier hints: to warn before the end.
+        (
+            PrescriberOrganizationKind.CAP_EMPLOI,
+            "12345678",
+            (
+                f"PASS{NBSP}IAE jusqu’à la même date, prolongation possible si la SIAE renouvelle"
+                " · Prévenir France Travail avant cette date · À faire d’ici le 04/12/2026"
+            ),
+        ),
+        # France Travail itself, or no identifier: the SIAE's report, 30 days after the end.
+        (
+            PrescriberOrganizationKind.FT,
+            "12345678",
+            (
+                f"PASS{NBSP}IAE jusqu’à la même date, prolongation possible si la SIAE renouvelle"
+                " · À faire d’ici le 03/01/2027"
+            ),
+        ),
+        (
+            PrescriberOrganizationKind.CAP_EMPLOI,
+            "",
+            (
+                f"PASS{NBSP}IAE jusqu’à la même date, prolongation possible si la SIAE renouvelle"
+                " · À faire d’ici le 03/01/2027"
+            ),
+        ),
+    ],
+    ids=["france_travail_to_warn", "user_from_france_travail", "without_identifier"],
+)
+def test_a_contract_ending_with_its_pass_iae(client, settings, kind, pole_emploi_id, expected):
+    job_seeker = JobSeekerFactory(jobseeker_profile__pole_emploi_id=pole_emploi_id)
+    end = TODAY + datetime.timedelta(days=10)
+    contract = contract_for(job_seeker, TODAY - datetime.timedelta(days=200), end)
+    ApprovalFactory(user=job_seeker, start_at=contract.start_date, end_at=end)
+    assert end_of_journey_situation(client, settings, kind, job_seeker) == (
+        "Fin de contrat le 04/12/2026",
+        expected,
+        "warning",
+    )
+
+
+@freeze_time("2026-11-24")
+def test_a_new_contract_elsewhere(client, settings):
+    job_seeker = JobSeekerFactory()
+    contract_for(job_seeker, datetime.date(2026, 1, 1), datetime.date(2026, 10, 31))
+    new = contract_for(job_seeker, datetime.date(2026, 11, 2), datetime.date(2027, 5, 31))
+    ApprovalFactory(user=job_seeker, start_at=datetime.date(2026, 1, 1), end_at=datetime.date(2027, 12, 31))
+    assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker) == (
+        "En contrat",
+        f"Chez {new.company.display_name}, jusqu’au 31/05/2027",
+        "success",
+    )

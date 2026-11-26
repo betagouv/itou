@@ -6,21 +6,33 @@ One badge per job seeker that says why to act and by when, beside the button tha
 orange, red once late: the button beside it asks for it, whatever its due date. Without any action expected, the
 badge says where the person stands, in the platform's usual colours: green when all is well, blue when on hold, grey
 otherwise.
+
+At the end of a contract or of a PASS IAE (the team's « Actions possibles en fin de contrat »), the badge says which
+case it is, from the last contract (any company's) and the PASS IAE:
+- a PASS IAE running without contract, the riskiest: never green, red after a week while not suspended;
+- an early exit, told by the ASP's actual exit date before the planned end: its reason is to ask the SIAE;
+- a PASS IAE ending before the contract, or a contract without PASS IAE: an extension to plan;
+- a PASS IAE ending the same day as the contract: an extension possible if the SIAE renews;
+- a contract ending within 30 days: France Travail to warn before its end, for a person with a France Travail
+  identifier (a hint of registration, until the France Travail API tells), unless the user is France Travail.
 """
 
 import dataclasses
 import datetime
 
-from django.db.models import Min, Q
+from django.db.models import Min
 from django.utils import timezone
 
 from itou.approvals.enums import ApprovalStatus
 from itou.approvals.models import ProlongationRequest
+from itou.companies.constants import IAE_CONTRACT_ENDING_SOON_DAYS
 from itou.companies.enums import CompanyKind
 from itou.companies.models import Contract
 from itou.job_applications.models import JobApplication, JobApplicationWorkflow
+from itou.prescribers.enums import PrescriberOrganizationKind
 from itou.www.job_seekers_views.enums import ActionForJobSeeker
 from itou.www.next_steps_views.actions import (
+    APPROVAL_SUSPENSION_DAYS,
     JOB_APPLICATION_ANSWER_DAYS,
     PRO_SUPPORT_REPORT_FILL_DAYS,
     PROLONGATION_REQUEST_ANSWER_DAYS,
@@ -28,6 +40,9 @@ from itou.www.next_steps_views.actions import (
     Group,
     Kind,
 )
+
+
+PASS_IAE = "PASS IAE"
 
 
 @dataclasses.dataclass
@@ -52,10 +67,12 @@ def _date(value):
     return timezone.localdate(value) if isinstance(value, datetime.datetime) else value
 
 
-def _due(label, kind, since, due):
-    """An action expected, as the queue words its due date and sets its group."""
+def _due(label, kind, since, due, details=()):
+    """An action expected, as the queue words its due date and sets its group, after the details given."""
     action = Action(kind=kind, job_seeker=None, title=label, reason="", since=since, due=due)
-    return Situation(label, action.due_display, "danger" if action.group == Group.LATE else "warning")
+    return Situation(
+        label, " · ".join([*details, action.due_display]), "danger" if action.group == Group.LATE else "warning"
+    )
 
 
 def _can_view_contracts(request):
@@ -63,17 +80,92 @@ def _can_view_contracts(request):
     return request.from_authorized_prescriber or (request.from_employer and request.from_iae_actor)
 
 
-def _ongoing_contracts(request, job_seeker_ids):
+def _last_contracts(request, job_seeker_ids):
+    """The last contract of each job seeker, any company's, as the end of journey lookups."""
     if not _can_view_contracts(request):
         return {}
+    contracts = {}
+    for contract in (
+        Contract.objects.filter(job_seeker__in=job_seeker_ids).select_related("company").order_by("-start_date", "-pk")
+    ):
+        contracts.setdefault(contract.job_seeker_id, contract)
+    return contracts
+
+
+def _iso_dates(rows, key):
+    return [datetime.date.fromisoformat(row[key]) for row in rows if row.get(key)]
+
+
+def is_early_exit(contract):
+    """The ASP's actual exit date (« sortie définitive ») before the contract's planned end: an early exit."""
+    rows = contract.details if isinstance(contract.details, list) else [contract.details or {}]
+    exits = _iso_dates(rows, "Contrat Date Sortie Definitive")
+    planned_ends = _iso_dates(rows, "Contrat Date Fin Contrat")
+    return bool(exits and planned_ends and max(exits) < max(planned_ends))
+
+
+def _end_of_journey(request, job_seeker, contract):
+    """The end of a contract or of a PASS IAE, as the team's cases; None when none applies."""
+    if contract is None or contract.end_date is None:
+        return None
     today = timezone.localdate()
-    contracts = (
-        Contract.objects.filter(job_seeker__in=job_seeker_ids, start_date__lte=today)
-        .filter(Q(end_date=None) | Q(end_date__gte=today))
-        .select_related("company")
-        .order_by("start_date")
+    end = contract.end_date
+    approval = job_seeker.latest_approval
+    approval_valid = approval is not None and approval.is_valid
+
+    if contract.has_ended:
+        if not approval_valid:
+            return None
+        # A PASS IAE running without contract: the riskiest case, to stop it from being counted.
+        early = is_early_exit(contract)
+        suspended = approval.is_suspended
+        details = []
+        if early:
+            details.append("Motif à demander à la SIAE")
+        if not suspended:
+            details.append(f"{PASS_IAE} non suspendu")
+        return _due(
+            f"Sortie anticipée le {_fr(end)}" if early else f"Sans contrat depuis le {_fr(end)}",
+            Kind.PRO_SUPPORT_REPORT_REQUEST,
+            end,
+            # Not suspended, it is as urgent as the employer's suspension; else, the SIAE's report.
+            end + datetime.timedelta(days=PRO_SUPPORT_REPORT_FILL_DAYS if suspended else APPROVAL_SUSPENSION_DAYS),
+            details,
+        )
+
+    where = contract.company.display_name if contract.company else "en structure d’insertion"
+    if not approval_valid or approval.end_at < end:
+        # The PASS IAE will not cover the contract: the SIAE is to ask for an extension, or a new PASS IAE.
+        if approval_valid:
+            label, tone, next_step = f"{PASS_IAE} jusqu’au {_fr(approval.end_at)}", "warning", "prolongation à prévoir"
+        elif approval is not None:
+            label, tone, next_step = (
+                f"{PASS_IAE} expiré le {_fr(approval.end_at)}",
+                "danger",
+                "nouveau PASS à demander",
+            )
+        else:
+            label, tone, next_step = f"Sans {PASS_IAE}", "danger", f"{PASS_IAE} à demander"
+        return Situation(label, f"Contrat chez {where} jusqu’au {_fr(end)} · {next_step}", tone)
+    if end > today + datetime.timedelta(days=IAE_CONTRACT_ENDING_SOON_DAYS):
+        return None
+
+    details = []
+    if approval.end_at == end:
+        details.append(f"{PASS_IAE} jusqu’à la même date, prolongation possible si la SIAE renouvelle")
+    warn_france_travail = bool(job_seeker.jobseeker_profile.pole_emploi_id) and (
+        getattr(request.current_organization, "kind", None) != PrescriberOrganizationKind.FT
     )
-    return {contract.job_seeker_id: contract for contract in contracts if not contract.has_ended}
+    if warn_france_travail:
+        # Before the end, against a removal from France Travail's list the day after.
+        details.append("Prévenir France Travail avant cette date")
+    return _due(
+        f"Fin de contrat le {_fr(end)}",
+        Kind.PRO_SUPPORT_REPORT_REQUEST,
+        today,
+        end if warn_france_travail else end + datetime.timedelta(days=PRO_SUPPORT_REPORT_FILL_DAYS),
+        details,
+    )
 
 
 def _state(job_seeker, contract):
@@ -81,23 +173,25 @@ def _state(job_seeker, contract):
     approval = job_seeker.latest_approval
     if approval is None:
         if job_seeker.valid_eligibility_diagnosis:
-            return Situation("Éligible à l’IAE", "Sans PASS IAE", "success")
-        return Situation("Sans PASS IAE")
+            return Situation("Éligible à l’IAE", f"Sans {PASS_IAE}", "success")
+        return Situation(f"Sans {PASS_IAE}")
     match approval.state:
         case ApprovalStatus.SUSPENDED:
             suspension = approval.ongoing_suspension
-            return Situation("PASS IAE suspendu", f"Jusqu’au {_fr(suspension.end_at)}" if suspension else "", "info")
+            return Situation(
+                f"{PASS_IAE} suspendu", f"Jusqu’au {_fr(suspension.end_at)}" if suspension else "", "info"
+            )
         case ApprovalStatus.FUTURE:
-            return Situation("PASS IAE à venir", f"À partir du {_fr(approval.start_at)}", "success")
+            return Situation(f"{PASS_IAE} à venir", f"À partir du {_fr(approval.start_at)}", "success")
         case ApprovalStatus.VALID:
             if contract:
                 where = contract.company.display_name if contract.company else "en structure d’insertion"
                 until = f", jusqu’au {_fr(contract.end_date)}" if contract.end_date else ""
                 return Situation("En contrat", f"Chez {where}{until}", "success")
-            return Situation("PASS IAE valide", f"Jusqu’au {_fr(approval.end_at)}", "success")
+            return Situation(f"{PASS_IAE} valide", f"Jusqu’au {_fr(approval.end_at)}", "success")
     if approval.is_in_waiting_period:
-        return Situation("PASS IAE expiré", f"Carence jusqu’au {_fr(approval.waiting_period_end)}")
-    return Situation("PASS IAE expiré", f"Le {_fr(approval.end_at)}")
+        return Situation(f"{PASS_IAE} expiré", f"Carence jusqu’au {_fr(approval.waiting_period_end)}")
+    return Situation(f"{PASS_IAE} expiré", f"Le {_fr(approval.end_at)}")
 
 
 def describe_situations(request, job_seekers):
@@ -119,9 +213,16 @@ def describe_situations(request, job_seekers):
         .annotate(first=Min("created_at"))
         .values_list("job_seeker", "first")
     )
-    contracts = _ongoing_contracts(request, ids)
+    contracts = _last_contracts(request, ids)
 
     for job_seeker in job_seekers:
+        contract = contracts.get(job_seeker.pk)
+        # The extension to process comes first; then the end of a contract or of a PASS IAE.
+        if job_seeker.action_for_job_seeker != ActionForJobSeeker.PROLONG_IAE_PASS and (
+            end_of_journey := _end_of_journey(request, job_seeker, contract)
+        ):
+            job_seeker.situation = end_of_journey
+            continue
         match job_seeker.action_for_job_seeker:
             case ActionForJobSeeker.PROLONG_IAE_PASS:
                 prolongation_request = prolongation_requests[job_seeker.pending_prolongation_request]
@@ -136,6 +237,7 @@ def describe_situations(request, job_seekers):
                     ),
                 )
             case ActionForJobSeeker.ASK_FOR_REPORT:
+                # Seen by the end of journey above, unless the contracts may not be seen.
                 end_date = job_seeker.last_contract_end_date
                 label = (
                     f"Sans contrat depuis le {_fr(end_date)}"
@@ -160,5 +262,6 @@ def describe_situations(request, job_seekers):
                 else:
                     situation = Situation("Éligibilité à valider", "Aucune candidature en attente", "warning")
             case _:
-                situation = _state(job_seeker, contracts.get(job_seeker.pk))
+                ongoing = contract if contract and not contract.has_ended else None
+                situation = _state(job_seeker, ongoing)
         job_seeker.situation = situation
