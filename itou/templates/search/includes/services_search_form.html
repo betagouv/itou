@@ -17,7 +17,15 @@
             <i class="ri-compass-3-line fw-medium ri-xl {% if is_home %}text-tertiary{% else %}text-disabled{% endif %}"
                aria-hidden="true"></i>
         </label>
-        {% bootstrap_field form.keyword show_label=False wrapper_class="w-100" %}
+        <div class="w-100">
+            <label class="visually-hidden" for="{{ form.keyword.id_for_label }}">{{ form.keyword.label }}</label>
+            <input type="text"
+                   name="keyword"
+                   value="{{ form.keyword.value }}"
+                   placeholder="{{ form.keyword.field.widget.attrs.placeholder }}"
+                   class="form-control"
+                   id="{{ form.keyword.id_for_label }}">
+        </div>
     </div>
     <div class="input-group {% if is_home %}input-group-lg{% else %}input-group-xl{% endif %}">
         <button type="submit"

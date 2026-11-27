@@ -440,7 +440,7 @@
          <label class="visually-hidden" for="id_services_keyword">
           Entrez un mot-clé
          </label>
-         <input class="form-control" id="id_services_keyword" name="keyword" placeholder="Mot-clé, nom de structure, thématique" type="text"/>
+         <input class="form-control" id="id_services_keyword" name="keyword" placeholder="Mot-clé, nom de structure, thématique" type="text" value="None"/>
         </div>
        </div>
        <div class="input-group input-group-lg">
