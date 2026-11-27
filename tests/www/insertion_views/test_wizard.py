@@ -35,6 +35,7 @@ from tests.insertion.factories import GenericReferenceItemFactory, MobilizationE
 from tests.prescribers.factories import PrescriberMembershipFactory
 from tests.users.factories import JobSeekerAssignmentFactory, JobSeekerFactory, PrescriberFactory
 from tests.utils.testing import get_session_name, parse_response_to_soup, pretty_indented
+from tests.www.insertion_views.test_views import CONTACT_ORIENTATION_BANNER
 
 
 @pytest.mark.usefixtures("temporary_bucket")
@@ -93,6 +94,8 @@ def test_orientation_wizard_happy_path(client, snapshot, mailoutbox):
 
     response = client.get(select_job_seeker_url)
     assert pretty_indented(parse_response_to_soup(response, "#main .s-section")) == snapshot(name="select-job-seeker")
+    # The "prise de contact" banner is reserved for direct contact orientations.
+    assertNotContains(response, CONTACT_ORIENTATION_BANNER)
 
     response = client.post(select_job_seeker_url, data={"job_seeker": job_seeker.public_id}, follow=True)
     session_uuid = get_session_name(client.session, OrientationWizardView.expected_session_kind)
