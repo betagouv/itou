@@ -48,6 +48,7 @@ from itou.users.models import JobSeekerAssignment, JobSeekerProfile, User
 from itou.users.perms import (
     can_fill_pro_support_report,
     can_orient_towards_insertion_service,
+    can_see_cnav_certification_infos,
     can_view_pro_support_report,
 )
 from itou.utils.apis import rdv_insertion
@@ -1742,6 +1743,15 @@ class CreateJobSeekerStepEndForSenderView(CreateJobSeekerForSenderBaseView):
                 pass
             else:
                 user.save()
+
+            if (
+                can_see_cnav_certification_infos(self.request)
+                and cnav_record
+                and cnav_record.result
+                and not match(profile=self.profile, cnav_record=cnav_record)
+            ):
+                # TODO: redirect to new matching step
+                pass
 
             url = self.get_exit_url(self.profile.user, created=True)
             self.job_seeker_session.delete()
