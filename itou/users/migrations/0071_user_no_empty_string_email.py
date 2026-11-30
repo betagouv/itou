@@ -2,8 +2,10 @@
 
 from django.db import migrations, models
 
+from itou.utils.triggers.migration import TriggerContextMigration
 
-class Migration(migrations.Migration):
+
+class Migration(TriggerContextMigration):
     dependencies = [
         ("auth", "0012_alter_user_first_name_max_length"),
         ("cities", "0004_directoryactivecity"),
