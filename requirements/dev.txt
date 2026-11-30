@@ -1252,9 +1252,9 @@ jsonschema-specifications==2025.9.1 \
     # via
     #   -r test.txt
     #   jsonschema
-jwcrypto==1.6.1 \
-    --hash=sha256:77e856818e514cb3d64a1043b6885a7d52f5cc37773f5e944de02103c8d3a54f \
-    --hash=sha256:a1e1570da5c2e35dbcd375ec1d2891a24de8eb35ee2c1fe8e91978efb72cfe90
+jwcrypto==1.6.2 \
+    --hash=sha256:3fb14515fd2ee51cb35842154d358cc15138219c1e829e97ab510066e74dc464 \
+    --hash=sha256:47f3a880a0321ceefaab3e24c7b79e8c661beeaa47bdedc2ce686e9d9e440d8f
     # via
     #   -r test.txt
     #   itoutils
