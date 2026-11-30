@@ -78,7 +78,7 @@ The summary comment counts the findings with the same badges, the count written 
 2. **Always one summary comment**, last, with `gh pr comment <N> --body-file -` (or `--body`). It is as short as possible and only lists what could be improved or is missing. Never summarize what was reviewed and looks good. Its parts are separated by a horizontal rule.
 
 ````markdown
-## ✴️ Revue de <code | sécurité> automatique - Claude <model> medium
+## ✴️ Revue de <code | sécurité> automatique
 
 <une phrase, voir plus bas>
 
@@ -113,8 +113,6 @@ The first sentence counts every finding, including the ones of "Problèmes hors 
 
 - No finding: the sentence given by the command, starting with `✅`.
 - Otherwise: `<N> remarque(s) : ` followed by one count badge per severity found, from the most to the least severe, separated by a space. For example: `4 remarques : <badge 1 critique> <badge 1 moyenne> <badge 2 faibles>`. No emoji before it.
-
-`<model>` is the model family of the session (`Opus`, `Sonnet`).
 
 **Permalinks.** Links to code, in the text or alone on their line, follow this exact format, otherwise GitHub does not render them: `https://github.com/gip-inclusion/les-emplois/blob/<full head SHA>/path/to/file.py#L10-L15`. Use the full 40-character SHA written literally (never a shell substitution), and include at least one line of context before and after the lines you discuss. A permalink alone on its line is rendered as a code snippet: use that form in "Problèmes hors de la diff".
 
