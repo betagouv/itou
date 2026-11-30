@@ -1,116 +1,70 @@
 ---
-allowed-tools: Bash(gh issue view:*), Bash(gh search:*), Bash(gh issue list:*), Bash(gh pr comment:*), Bash(gh pr diff:*), Bash(gh pr view:*), Bash(gh pr list:*), mcp__github_inline_comment__create_inline_comment
-description: Code review a pull request
-disable-model-invocation: false
+allowed-tools: Agent, Read(./**), Glob, Grep, Bash(gh pr view:*), Bash(gh pr diff:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git grep:*), Bash(git blame:*)
+description: Code review of a pull request of Les Emplois de l’inclusion (correctness and written conventions), comments in French
+argument-hint: "[PR number] [head SHA]"
 ---
 
-<!--
-Adapted from the `code-review` plugin of anthropics/claude-plugins-official (Apache-2.0),
-plugins/code-review/commands/code-review.md at commit 65adb96f26deb662f6a993f74347d0ccd1a61a52.
-Changes: draft PRs and PRs already commented by Claude are reviewed anyway (the review is requested
-explicitly with a label); comments are written in French.
--->
+# Code review of a pull request
 
-Provide a code review for the given pull request.
+You review the pull request given in `$ARGUMENTS` (its number, optionally the full SHA of its head commit). Prompts are in English, but everything you post on GitHub is in French.
 
-**Agent assumptions (applies to all agents and subagents):**
-- All tools are functional and will work without error. Do not test tools or make exploratory calls. Make sure this is clear to every subagent that is launched.
-- Only call a tool if it is required to complete the task. Every tool call should have a clear purpose.
+Read `.claude/review-common.md` first and follow it: it holds the rules, steps and posting format shared by the review commands. Sections C1 to C5 refer to it.
 
-To do this, follow these steps precisely:
+## 1. Mandate
 
-1. Launch a haiku agent to check if any of the following are true:
-   - The pull request is closed
-   - The pull request does not need code review (e.g. automated PR, trivial change that is obviously correct)
+A finding reports one of two things, in the lines the pull request adds or changes (or, for a pre-existing high or critical defect, in the code it touches or relies on):
 
-   If any condition is true, stop and do not proceed.
+- **A correctness defect**: for an input or a state the application can reach, the changed code crashes, returns a wrong result, loses or corrupts data, or breaks a flow that worked before.
+- **A departure from a written convention**, quoting the convention and its file. Conventions live in `docs/coding-style.md`, and in `AGENTS.md`, `CLAUDE.md` and `.claude/rules/` when they exist (apply a rule only to the files it covers). Nothing else counts as a convention: do not infer one from the surrounding code.
 
-Note: Still review Claude generated PR's, draft PR's, and PR's on which Claude has already commented.
+Every finding is one the author should fix before merging. A remark that does not need a fix is for the human reviewers, not a finding. A sound pull request gets no finding: silence is the right review for it.
 
-2. Launch a haiku agent to return a list of file paths (not their contents) for all relevant CLAUDE.md files including:
-   - The root CLAUDE.md file, if it exists
-   - Any CLAUDE.md files in directories containing files modified by the pull request
+## 2. Intent
 
-3. Launch a sonnet agent to view the pull request and return a summary of the changes
+The title and description state the author’s intent. A behaviour they ask for is intended: report it only when it breaks something the description does not account for.
 
-4. Launch 4 agents in parallel to independently review the changes. Each agent should return the list of issues, where each issue includes a description and the reason it was flagged (e.g. "CLAUDE.md adherence", "bug"). The agents should do the following:
+## 3. Back every claim with the code you read
 
-   Agents 1 + 2: CLAUDE.md compliance sonnet agents
-   Audit changes for CLAUDE.md compliance in parallel. Note: When evaluating CLAUDE.md compliance for a file, you should only consider CLAUDE.md files that share a file path with the file or parents.
+- Report a defect once the code you read shows it. A suspicion is not a finding and not a reason to drop the matter: it tells you where to read further. Follow the code it depends on (callers, managers and querysets, decorators, mixins, forms, templates, tasks, migrations) until it shows the defect or clears it.
+- Before stating what a function, method, queryset, decorator, template tag or library does, open its definition and quote the lines your claim rests on, with their file. What a name suggests is a hypothesis. Library versions are pinned in `requirements/`.
+- When the pull request removes or alters a guard (a filter, a validation, a permission check, a transaction, a lock, a constraint), read the code that depends on it before concluding.
+- Read the tests the pull request adds or changes: they show what the author intends. Tests pass in CI: a claim that a test fails, or passes for the wrong reason, needs the line that shows it.
+- `git log`, `git blame` and `git show` are available to understand why the changed code was written the way it was.
 
-   Agent 3: Opus bug agent (parallel subagent with agent 4)
-   Scan for obvious bugs. Focus only on the diff itself without reading extra context. Flag only significant bugs; ignore nitpicks and likely false positives. Do not flag issues that you cannot validate without looking at context outside of the git diff.
+## 4. Leave the rest to other owners
 
-   Agent 4: Opus bug agent (parallel subagent with agent 3)
-   Look for problems that exist in the introduced code. This could be security issues, incorrect logic, etc. Only look for issues that fall within the changed code.
+- Formatting, linting, import order, template formatting: the pre-commit hooks of `.pre-commit-config.yaml` (ruff, djlint...) run in CI.
+- Missing migrations: CI runs `makemigrations --check` (`make quality`).
+- Style, naming, refactoring, design, architecture, performance, test coverage, robustness against states the application never reaches: the human reviewers discuss them. When one of them causes a correctness defect, report that defect.
+- Business rules: what the product should do is decided with the team. Report only where the code contradicts the intent the pull request states.
 
-   **CRITICAL: We only want HIGH SIGNAL issues.** Flag issues where:
-   - The code will fail to compile or parse (syntax errors, type errors, missing imports, unresolved references)
-   - The code will definitely produce wrong results regardless of inputs (clear logic errors)
-   - Clear, unambiguous CLAUDE.md violations where you can quote the exact rule being broken
+## 5. Process
 
-   Do NOT flag:
-   - Code style or quality concerns
-   - Potential issues that depend on specific inputs or state
-   - Subjective suggestions or improvements
+1. **Context**: C2.
+2. **Review.**
+   - **Small PR** (under about 300 changed lines of application code, excluding tests, migrations and fixtures): review it yourself following sections 1 to 4.
+   - **Larger PR**: launch two or three subagents (C3), each given sections 1 to 4 of this file:
+     1. *Changed logic*: wrong results, unhandled reachable states and values, transactions and locks, data written or lost, query and queryset semantics, task and email side effects.
+     2. *Integration*: everything that uses or is used by the changed code and was not updated with it (callers, templates and their context variables, forms, URLs, admin, management commands, tasks, API serializers, migrations versus models).
+     3. *Written conventions*, only if at least one convention file of section 1 exists besides `docs/coding-style.md`, or if the changed code is covered by `docs/coding-style.md`.
 
-   If you are not certain an issue is real, do not flag it. False positives erode trust and waste reviewer time.
+     Each one returns, for each candidate, the defect and the input or state that triggers it.
+3. **Verify** (C3). Use a refutation subagent, given sections 1 to 4, for a larger PR or for any candidate you found yourself that depends on code outside the diff. Drop a candidate intended by the description, handled elsewhere, in an unreachable state, out of mandate, or pre-existing and not high or critical.
+4. **Post** (C4).
 
-   In addition to the above, each subagent should be told the PR title and description. This will help provide context regarding the author's intent.
+## 6. Severity
 
-5. For each issue found in the previous step by agents 3 and 4, launch parallel subagents to validate the issue. These subagents should get the PR title and description along with a description of the issue. The agent's job is to review the issue to validate that the stated issue is truly an issue with high confidence. For example, if an issue such as "variable is not defined" was flagged, the subagent's job would be to validate that is actually true in the code. Another example would be CLAUDE.md issues. The agent should validate that the CLAUDE.md rule that was violated is scoped for this file and is actually violated. Use Opus subagents for bugs and logic issues, and sonnet agents for CLAUDE.md violations.
+Each correctness defect gets one severity:
 
-6. Filter out any issues that were not validated in step 5. This step will give us our list of high signal issues for our review.
+- **Critique**: data loss or corruption, or a main flow broken for every user.
+- **Élevée**: a crash or a wrong result in a common flow.
+- **Moyenne**: a crash or a wrong result in a rare but reachable flow, or a secondary flow broken.
+- **Faible**: a wrong result with limited effect, easy to notice and correct by hand.
 
-7. Output a summary of the review findings to the terminal:
-   - If issues were found, list each issue with a brief description.
-   - If no issues were found, state: "No issues found. Checked for bugs and CLAUDE.md compliance."
+A departure from a written convention has no severity. A defect that the pull request does not introduce is reported only if it is **Élevée** or **Critique**.
 
-   If `--comment` argument was NOT provided, stop here. Do not post any GitHub comments.
+## 7. Comments
 
-   If `--comment` argument IS provided and NO issues were found, post a summary comment using `gh pr comment` and stop.
-
-   If `--comment` argument IS provided and issues were found, continue to step 8.
-
-8. Create a list of all comments that you plan on leaving. This is only for you to make sure you are comfortable with the comments. Do not post this list anywhere.
-
-9. Post inline comments for each issue using `mcp__github_inline_comment__create_inline_comment` with `confirmed: true`. For each comment:
-   - Provide a brief description of the issue
-   - For small, self-contained fixes, include a committable suggestion block
-   - For larger fixes (6+ lines, structural changes, or changes spanning multiple locations), describe the issue and suggested fix without a suggestion block
-   - Never post a committable suggestion UNLESS committing the suggestion fixes the issue entirely. If follow up steps are required, do not leave a committable suggestion.
-
-   **IMPORTANT: Only post ONE comment per unique issue. Do not post duplicate comments.**
-
-Use this list when evaluating issues in Steps 4 and 5 (these are false positives, do NOT flag):
-
-- Pre-existing issues
-- Something that appears to be a bug but is actually correct
-- Pedantic nitpicks that a senior engineer would not flag
-- Issues that a linter will catch (do not run the linter to verify)
-- General code quality concerns (e.g., lack of test coverage, general security issues) unless explicitly required in CLAUDE.md
-- Issues mentioned in CLAUDE.md but explicitly silenced in the code (e.g., via a lint ignore comment)
-
-Notes:
-
-- Write every comment posted on the pull request in French.
-- Use gh CLI to interact with GitHub (e.g., fetch pull requests, create comments). Do not use web fetch.
-- Create a todo list before starting.
-- You must cite and link each issue in inline comments (e.g., if referring to a CLAUDE.md, include a link to it).
-- If no issues are found and `--comment` argument is provided, post a comment with the following format:
-
----
-
-## Revue de code
-
-Aucun problème trouvé. Vérification des bugs et de la conformité au CLAUDE.md effectuée.
-
----
-
-- When linking to code in inline comments, follow the following format precisely, otherwise the Markdown preview won't render correctly: https://github.com/anthropics/claude-code/blob/c21d3c10bc8e898b7ac1a2d745bdc9bc4e423afe/package.json#L10-L15
-  - Requires full git sha
-  - You must provide the full sha. Commands like `https://github.com/owner/repo/blob/$(git rev-parse HEAD)/foo/bar` will not work, since your comment will be directly rendered in Markdown.
-  - Repo name must match the repo you're code reviewing
-  - # sign after the file name
-  - Line range format is L[start]-L[end]
-  - Provide at least 1 line of context before and after, centered on the line you are commenting about (eg. if you are commenting about lines 5-6, you should link to `L4-7`)
+- Summary title: `Revue de code automatique`. No finding: `✅ Aucun problème identifié.`
+- Inline fields: first `**Type** : <défaut de correction, ou convention non respectée avec la convention citée et son fichier>`, then on the next line `**Ce qui ne va pas** : <l’entrée ou l’état qui le déclenche, avec le code cité et lié>`.
+- A departure from a convention: the `Convention` badge, no test. It counts as a convention, not as a severity, in the first sentence of the summary.
