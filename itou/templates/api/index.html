@@ -4,44 +4,49 @@
 
 {% block title %}API {% brand "de" %}{% endblock %}
 
+{% block title_content %}
+    {% component_title c_title__main=c_title__main c_title__secondary=c_title__secondary %}
+        {% fragment as c_title__main %}
+            <h1>API {% brand "de" %}</h1>
+            <p>L'API {% brand "de" %} met à disposition des données de la plateforme.</p>
+        {% endfragment %}
+        {% fragment as c_title__secondary %}
+            <p><strong>Cette documentation est générée automatiquement à partir du code.</strong></p>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock %}
+
+
 {% block content %}
     <section class="s-section">
         <div class="s-section__container container">
-            <div class="row">
-                <div class="col-12 p-3">
-                    <h1 class="h1-hero-c1">API {% brand "de" %}</h1>
-                    <p>L'API {% brand "de" %} met à disposition des données de la plateforme.</p>
-                    <p>Cette documentation est générée automatiquement à partir du code.</p>
-                </div>
-            </div>
-            {% component_info c_info__summary=c_info__summary c_info__detail=c_info__detail extra_classes="mb-3" %}
-                {% fragment as c_info__summary %}
-                    Comment utiliser cette API ?
-                {% endfragment %}
-                {% fragment as c_info__detail %}
-                    L’accès à certaines ressources peut nécessiter une authentification avec des droits particuliers (voir la documentation de chaque ressource ci-dessous).
-                    <br />
-                    Si vous désirez obtenir de l’aide pour utiliser l’API, merci de
-                    <a class="fw-bold text-decoration-none stretched-link"
-                       href="mailto:{{ API_EMAIL_CONTACT }}"
-                       aria-label="Nous contacter par e-mail">nous contacter</a>
-                    <i class="ri-external-link-line" aria-hidden="true"></i>.
-                {% endfragment %}
-            {% endcomponent_info %}
-            <div class="row mt-5">
-                <div class="col-12">
+            <div class="s-section__row row">
+                <div class="s-section__col col-12">
                     <h2>Documentation</h2>
-                    {% for documentation in documentations %}
-                        <p>
-                            <a href="{% url 'v1:documentation' slug=documentation.slug %}" class="btn btn-primary">
-                                {{ documentation.title }}
-                            </a>
-                        </p>
-                    {% endfor %}
+                    {% component_info c_info__summary=c_info__summary c_info__detail=c_info__detail extra_classes="mb-3 mb-md-4" %}
+                        {% fragment as c_info__summary %}
+                            Comment utiliser cette API ?
+                        {% endfragment %}
+                        {% fragment as c_info__detail %}
+                            L’accès à certaines ressources peut nécessiter une authentification avec des droits particuliers (voir la documentation de chaque ressource ci-dessous).
+                            <br />
+                            Si vous désirez obtenir de l’aide pour utiliser l’API, merci de
+                            <a class="fw-bold text-decoration-none stretched-link"
+                               href="mailto:{{ API_EMAIL_CONTACT }}"
+                               aria-label="Nous contacter par e-mail">nous contacter</a>
+                            <i class="ri-external-link-line" aria-hidden="true"></i>.
+                        {% endfragment %}
+                    {% endcomponent_info %}
+                    <div class="d-flex flex-column flex-md-row gap-3">
+                        {% for documentation in documentations %}
+                            <a href="{% url 'v1:documentation' slug=documentation.slug %}"
+                               class="btn btn-block btn-primary">{{ documentation.title }}</a>
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
-            <div class="row mt-5">
-                <div class="col-md-12">
+            <div class="s-section__row row mt-5">
+                <div class="s-section__col col-12">
                     <h2>Changelog</h2>
                     {{ changelog|markdownify:"api_changelog" }}
                 </div>

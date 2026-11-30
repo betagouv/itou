@@ -3,64 +3,45 @@
   '''
   <section class="s-section">
       <div class="s-section__container container">
-          <div class="row">
-              <div class="col-12 p-3">
-                  <h1 class="h1-hero-c1">
-                      API de La plateforme de l’inclusion
-                  </h1>
-                  <p>
-                      L'API de La plateforme de l’inclusion met à disposition des données de la plateforme.
-                  </p>
-                  <p>
-                      Cette documentation est générée automatiquement à partir du code.
-                  </p>
-              </div>
-          </div>
-          <div class="c-info mb-3">
-              <span class="c-info__summary">
-                  Comment utiliser cette API ?
-              </span>
-              <div class="c-info__detail">
-                  L’accès à certaines ressources peut nécessiter une authentification avec des droits particuliers (voir la documentation de chaque ressource ci-dessous).
-                  <br/>
-                  Si vous désirez obtenir de l’aide pour utiliser l’API, merci de
-                  <a aria-label="Nous contacter par e-mail" class="fw-bold text-decoration-none stretched-link" href="mailto:api.emplois@inclusion.gouv.fr">
-                      nous contacter
-                  </a>
-                  <i aria-hidden="true" class="ri-external-link-line">
-                  </i>
-                  .
-              </div>
-          </div>
-          <div class="row mt-5">
-              <div class="col-12">
+          <div class="s-section__row row">
+              <div class="s-section__col col-12">
                   <h2>
                       Documentation
                   </h2>
-                  <p>
-                      <a class="btn btn-primary" href="/api/v1/documentation/employeurs/">
+                  <div class="c-info mb-3 mb-md-4">
+                      <span class="c-info__summary">
+                          Comment utiliser cette API ?
+                      </span>
+                      <div class="c-info__detail">
+                          L’accès à certaines ressources peut nécessiter une authentification avec des droits particuliers (voir la documentation de chaque ressource ci-dessous).
+                          <br/>
+                          Si vous désirez obtenir de l’aide pour utiliser l’API, merci de
+                          <a aria-label="Nous contacter par e-mail" class="fw-bold text-decoration-none stretched-link" href="mailto:api.emplois@inclusion.gouv.fr">
+                              nous contacter
+                          </a>
+                          <i aria-hidden="true" class="ri-external-link-line">
+                          </i>
+                          .
+                      </div>
+                  </div>
+                  <div class="d-flex flex-column flex-md-row gap-3">
+                      <a class="btn btn-block btn-primary" href="/api/v1/documentation/employeurs/">
                           API employeurs
                       </a>
-                  </p>
-                  <p>
-                      <a class="btn btn-primary" href="/api/v1/documentation/conseils-departementaux/">
+                      <a class="btn btn-block btn-primary" href="/api/v1/documentation/conseils-departementaux/">
                           API conseils départementaux
                       </a>
-                  </p>
-                  <p>
-                      <a class="btn btn-primary" href="/api/v1/documentation/siae/">
+                      <a class="btn btn-block btn-primary" href="/api/v1/documentation/siae/">
                           API publique
                       </a>
-                  </p>
-                  <p>
-                      <a class="btn btn-primary" href="/api/v1/documentation/interne/">
+                      <a class="btn btn-block btn-primary" href="/api/v1/documentation/interne/">
                           APIs internes
                       </a>
-                  </p>
+                  </div>
               </div>
           </div>
-          <div class="row mt-5">
-              <div class="col-md-12">
+          <div class="s-section__row row mt-5">
+              <div class="s-section__col col-12">
                   <h2>
                       Changelog
                   </h2>
