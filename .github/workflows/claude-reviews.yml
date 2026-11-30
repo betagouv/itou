@@ -22,6 +22,12 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      - name: 👀 React to the pull request description
+        # Informative only: a failure does not stop the review.
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions" --field content=eyes --silent || echo "::warning::Could not add the 👀 reaction"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -75,6 +81,12 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      - name: 👀 React to the pull request description
+        # Informative only: a failure does not stop the review.
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions" --field content=eyes --silent || echo "::warning::Could not add the 👀 reaction"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
