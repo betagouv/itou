@@ -1,6 +1,6 @@
 # Common part of the pull request reviews
 
-This file is read by `/review-pr`. The command gives the mandate, the severity scale and the fields of its comments. This file gives the rest. Its sections are named C1 to C5.
+This file is read by `/review-pr` and `/security-review-pr`. The command gives the mandate, the severity scale and the fields of its comments. This file gives the rest. Its sections are named C1 to C5.
 
 ## C1. Rules
 

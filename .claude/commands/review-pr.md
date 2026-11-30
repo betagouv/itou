@@ -8,7 +8,7 @@ argument-hint: "[PR number] [head SHA]"
 
 You review the pull request given in `$ARGUMENTS` (its number, optionally the full SHA of its head commit). Prompts are in English, but everything you post on GitHub is in French.
 
-Read `.claude/review-common.md` first and follow it: it holds the rules, steps and posting format shared by the review commands. Sections C1 to C5 refer to it.
+Read `.claude/review-common.md` first and follow it: it holds the rules, steps and posting format shared with `/security-review-pr`. Sections C1 to C5 refer to it.
 
 ## 1. Mandate
 
