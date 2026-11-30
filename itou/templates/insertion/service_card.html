@@ -48,7 +48,7 @@
                                    {% matomo_event "fiche-service" "clic" "orienter-un-bénéficiaire" %}> <span>Orienter votre usager en ligne</span> </a>
                             {% else %}
                                 <a class="btn btn-lg btn-white btn-block btn-ico justify-content-center"
-                                   href="{% url 'login:existing_user' %}?next={{ request.get_full_path|urlencode }}"
+                                   href="{% url 'account_login' %}?next={{ request.get_full_path|urlencode }}"
                                    {% matomo_event "fiche-service" "clic" "orienter-un-bénéficiaire" %}> <span>Orienter votre usager en ligne</span> </a>
                             {% endif %}
                         </div>
@@ -68,7 +68,7 @@
                             </button>
                         {% else %}
                             <a class="btn btn-lg btn-outline-white btn-block justify-content-center"
-                               href="{% url 'login:existing_user' %}?next={{ request.get_full_path|urlencode }}"
+                               href="{% url 'account_login' %}?next={{ request.get_full_path|urlencode }}"
                                {% matomo_event "fiche-service" "clic" "voir-coordonnees-contact" %}> {{ contact_button_label }} </a>
                         {% endif %}
                     </div>

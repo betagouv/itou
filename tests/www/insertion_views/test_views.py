@@ -312,7 +312,7 @@ class TestStructures:
 
 
 class TestServices:
-    LOGIN_URL = reverse("login:existing_user")
+    LOGIN_URL = reverse("account_login")
     ORIENT_BTN_LABEL = "Orienter votre usager en ligne"
     DISPLAY_SERVICE_CONTACT_BTN = """
     <button class="btn btn-lg btn-outline-white btn-block justify-content-center" type="button" data-bs-toggle="modal"
