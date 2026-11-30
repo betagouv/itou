@@ -5,6 +5,7 @@ from rest_framework.authtoken import views as drf_authtoken_views
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.serializers import AuthTokenSerializer
 from rest_framework.response import Response
+from rest_framework.serializers import ValidationError
 
 from itou.api import AUTH_TOKEN_EXPLANATION_TEXT
 from itou.utils.auth import LoginNotRequiredMixin
@@ -27,6 +28,16 @@ class ItouAuthTokenSerializer(AuthTokenSerializer):
 
 
 class ObtainAuthToken(LoginNotRequiredMixin, drf_authtoken_views.ObtainAuthToken):
+    """Endpoint for backward compatibility only.
+
+    Historical third-party software consuming our API can only be
+    configured to use a login/password pair. They use this API to get a
+    token.
+
+    Now, most users are using tokens, so we tell them to set username
+    to `__token__` and password to their token as a workaround.
+    """
+
     serializer_class = ItouAuthTokenSerializer
 
     def post(self, request, *args, **kwargs):
@@ -44,8 +55,20 @@ class ObtainAuthToken(LoginNotRequiredMixin, drf_authtoken_views.ObtainAuthToken
                 raise serializers.ValidationError(
                     "Impossible de se connecter avec le token fourni.", code="authorization"
                 )
-
+        logger.info("User %r uses /api/v1/token-auth/ with a real username!", self.get_redacted_username(request))
         return super().post(request, *args, **kwargs)
+
+    def get_redacted_username(self, request):
+        username = request.data.get("username")
+        if not username:
+            return ""
+        try:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            user = serializer.validated_data["user"]
+            return user.pk
+        except ValidationError:
+            return username[:3] + "…" + username[-3:]
 
 
 ObtainAuthToken.__doc__ = f"""\
