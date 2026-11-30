@@ -15,4 +15,4 @@ jobs:
         with:
           mode: exactly
           count: 1
-          labels: "ajouté, modifié, supprimé, tech, dependencies, no-changelog"
+          labels: "ajouté, modifié, supprimé, dependencies, no-changelog"
