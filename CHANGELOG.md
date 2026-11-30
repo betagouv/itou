@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## 2026-11-30
+
+### Ajouté
+
+- [Annuaire pro : Création d'un annuaire des professionnels](https://github.com/gip-inclusion/les-emplois/pull/9239)
+- [Employeur : Permettre de voir à qui part le bilan d’accompagnement avant de l’envoyer](https://github.com/gip-inclusion/les-emplois/pull/9334)
+- [Insertion : Recherche sémantique (base technique)](https://github.com/gip-inclusion/les-emplois/pull/9235)
+
+### Modifié
+
+- [Admin : Permettre le transfert des Contrats IAE dans la fusion des comptes usagers](https://github.com/gip-inclusion/les-emplois/pull/9415)
+- [API : Ajout de l'id dans l'API candidats](https://github.com/gip-inclusion/les-emplois/pull/9374)
+- [Connexion : Permettre l'impression du code de récupération](https://github.com/gip-inclusion/les-emplois/pull/9373)
+- [Employeur : Envoyer le bilan d’accompagnement aux seuls prescripteurs encore membres de leur organisation](https://github.com/gip-inclusion/les-emplois/pull/9295)
+- [Insertion : Recherche par mot-clé (MVP)](https://github.com/gip-inclusion/les-emplois/pull/9358)
+- [Recherche : La distance au centre de la ville recherchée est maintenant ignorée si l'objet recherché est directement lié à cette ville](https://github.com/gip-inclusion/les-emplois/pull/9420)
+
+### Tech
+
+- [Employeur : Préparer le choix du prescripteur qui reçoit le bilan d’accompagnement](https://github.com/gip-inclusion/les-emplois/pull/9354)
+
 ## 2026-11-23
 
 ### Ajouté
