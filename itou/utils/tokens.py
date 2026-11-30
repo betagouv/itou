@@ -40,7 +40,10 @@ class TokenGenerator:
     def _make_token_with_timestamp(self, timestamp, **kwargs):
         timestamp_b36 = int_to_base36(timestamp)
         hash_string = salted_hmac(
-            self.key_salt, self._make_hash_value(timestamp, **kwargs), secret=self.secret
+            self.key_salt,
+            self._make_hash_value(timestamp, **kwargs),
+            secret=self.secret,
+            algorithm="sha1",
         ).hexdigest()[::2]
         return f"{timestamp_b36}-{hash_string}"
 
