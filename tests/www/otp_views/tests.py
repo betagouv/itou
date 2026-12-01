@@ -751,6 +751,11 @@ class TestLogin:
             user=user,
             last_used_at=timezone.make_aware(datetime.datetime(2026, 6, 1, 12, 0)),
         )
+        ItouTOTPDeviceFactory(
+            name="Ordinateur pro",
+            user=user,
+            last_used_at=timezone.make_aware(datetime.datetime(2026, 5, 1, 9, 30)),
+        )
 
         response = pro_connect.mock_oauth_dance(client)
         response = client.get(response.url, follow=True)

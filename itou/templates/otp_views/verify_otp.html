@@ -2,6 +2,7 @@
 {% load buttons_form %}
 {% load components %}
 {% load django_bootstrap5 %}
+{% load static %}
 
 {% block title %}Connexion {{ block.super }}{% endblock %}
 
@@ -23,44 +24,60 @@
 
                         {% component_alert title=title content=content variant="info" %}
                             {% fragment as title %}
-                                Ouvrez l’un de vos appareils configurés et recopiez le code affiché 
+                                Ouvrez l’un des appareils configurés et recopiez le code affiché
                             {% endfragment %}
                             {% fragment as content %}
-                                <ol class="list-unstyled">
+                                <ul class="mb-0">
                                     {% for device in devices %}
                                         <li>
                                             <em>{{ device.name }}</em>
                                             {% if device.last_used_at %}
                                                 –
-                                                Dernière utilisation le
-                                                {{ device.last_used_at|date:"d F Y à H\hi" }}
+                                                dernière utilisation le
+                                                {{ device.last_used_at|date:"d/m/Y à G\hi" }}
                                             {% endif %}
                                         </li>
                                     {% endfor %}
-                                </ol>
-                                <p>
-                                    <strong>Vous n’avez plus accès à votre appareil ?</strong>
-                                    <a href="{% url "otp_views:login_with_backup_code" %}"
-                                       class="btn-link">Cliquez ici pour utiliser votre code de récupération</a>.
-                                </p>
-                                <h5>Où trouver mon code ?</h5>
-                                <p>Lors de l’activation de la double authentification, vous avez associé votre compte à une <strong>application d’authentification</strong> installée sur votre téléphone ou votre ordinateur.</p>
-                                <p>Il s’agit peut-être de l’une des <a href="{% url 'otp_views:enrollment_step_2_download_app_for_phones' %}" target="_blank" aria-label="Ouverture dans un nouvel onglet">applications recommandées</a>, comme Google Authenticator, Aegis, Microsoft Authenticator, Authy, ou un gestionnaire de mots de passe comme Bitwarden.</p>
-                                <p class="mb-0">Elle affiche automatiquement un <strong>code à 6 chiffres</strong> à recopier ci-dessous.</p>
+                                </ul>
                             {% endfragment %}
                         {% endcomponent_alert %}
 
                         <form method="post" class="js-prevent-multiple-submit">
                             {% csrf_token %}
-                            <fieldset>
-                                {% bootstrap_form_errors form type="all" %}
-                                {% bootstrap_field form.otp_token %}
-                            </fieldset>
-                            {% itou_buttons_form primary_label="Valider" reset_url=None %}
+                            {% bootstrap_form_errors form type="all" %}
+                            <div class="form-group form-group-required">
+                                <label for="code-auth-1"
+                                       id="code-auth-label"
+                                       class="form-label">{{ form.otp_token.label }}</label>
+                                <div class="input-group-auth"
+                                     data-it-code="group"
+                                     role="group"
+                                     aria-labelledby="code-auth-label"
+                                     aria-describedby="code-auth-helptext">
+                                    {% for digit in "123456" %}
+                                        <input type="text"
+                                               id="code-auth-{{ digit }}"
+                                               name="{{ form.otp_token.html_name }}"
+                                               inputmode="numeric"
+                                               pattern="[0-9]"
+                                               {% if forloop.first %}autocomplete="one-time-code" autofocus{% else %}maxlength="1" autocomplete="off"{% endif %}
+                                               aria-label="Chiffre {{ digit }} sur 6"
+                                               class="form-control{% if form.otp_token.errors %} is-invalid{% endif %}"
+                                               required>
+                                    {% endfor %}
+                                </div>
+                                <div class="form-text" id="code-auth-helptext">{{ form.otp_token.help_text }}</div>
+                            </div>
+                            {% itou_buttons_form primary_label="Valider" primary_aria_label="Valider le code d’authentification" reset_url=None show_mandatory_fields_mention=False %}
                         </form>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+{% endblock %}
+
+{% block script %}
+    {{ block.super }}
+    <script src="{% static "js/otp_code_input.js" %}"></script>
 {% endblock %}

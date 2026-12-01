@@ -297,79 +297,56 @@
               <div class="col">
                   <p class="mb-2">
                       <strong>
-                          Ouvrez l’un de vos appareils configurés et recopiez le code affiché
+                          Ouvrez l’un des appareils configurés et recopiez le code affiché
                       </strong>
                   </p>
-                  <ol class="list-unstyled">
+                  <ul class="mb-0">
                       <li>
                           <em>
                               Mon appareil
                           </em>
                           –
-                                                  Dernière utilisation le
-                                                  01 juin 2026 à 12h00
+                                                  dernière utilisation le
+                                                  01/06/2026 à 12h00
                       </li>
-                  </ol>
-                  <p>
-                      <strong>
-                          Vous n’avez plus accès à votre appareil ?
-                      </strong>
-                      <a class="btn-link" href="/otp/login-with-backup-code">
-                          Cliquez ici pour utiliser votre code de récupération
-                      </a>
-                      .
-                  </p>
-                  <h5>
-                      Où trouver mon code ?
-                  </h5>
-                  <p>
-                      Lors de l’activation de la double authentification, vous avez associé votre compte à une
-                      <strong>
-                          application d’authentification
-                      </strong>
-                      installée sur votre téléphone ou votre ordinateur.
-                  </p>
-                  <p>
-                      Il s’agit peut-être de l’une des
-                      <a aria-label="Ouverture dans un nouvel onglet" href="/otp/enrollment-apps" target="_blank">
-                          applications recommandées
-                      </a>
-                      , comme Google Authenticator, Aegis, Microsoft Authenticator, Authy, ou un gestionnaire de mots de passe comme Bitwarden.
-                  </p>
-                  <p class="mb-0">
-                      Elle affiche automatiquement un
-                      <strong>
-                          code à 6 chiffres
-                      </strong>
-                      à recopier ci-dessous.
-                  </p>
+                      <li>
+                          <em>
+                              Ordinateur pro
+                          </em>
+                          –
+                                                  dernière utilisation le
+                                                  01/05/2026 à 9h30
+                      </li>
+                  </ul>
               </div>
           </div>
       </div>
       <form class="js-prevent-multiple-submit" method="post">
           <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
-          <fieldset>
-              <div class="form-group form-group-required">
-                  <label class="form-label" for="id_otp_token">
-                      Entrez le code de validation unique (OTP)
-                  </label>
-                  <input aria-describedby="id_otp_token_helptext" autocomplete="one-time-code" autofocus="" class="form-control" id="id_otp_token" maxlength="6" name="otp_token" required="" type="text"/>
-                  <div class="form-text" id="id_otp_token_helptext">
-                      Code à 6 chiffres généré par votre application mobile ou votre gestionnaire de mot de passe sur votre ordinateur
-                  </div>
+          <div class="form-group form-group-required">
+              <label class="form-label" for="code-auth-1" id="code-auth-label">
+                  Code d’authentification
+              </label>
+              <div aria-describedby="code-auth-helptext" aria-labelledby="code-auth-label" class="input-group-auth" data-it-code="group" role="group">
+                  <input aria-label="Chiffre 1 sur 6" autocomplete="one-time-code" autofocus="" class="form-control" id="code-auth-1" inputmode="numeric" name="otp_token" pattern="[0-9]" required="" type="text"/>
+                  <input aria-label="Chiffre 2 sur 6" autocomplete="off" class="form-control" id="code-auth-2" inputmode="numeric" maxlength="1" name="otp_token" pattern="[0-9]" required="" type="text"/>
+                  <input aria-label="Chiffre 3 sur 6" autocomplete="off" class="form-control" id="code-auth-3" inputmode="numeric" maxlength="1" name="otp_token" pattern="[0-9]" required="" type="text"/>
+                  <input aria-label="Chiffre 4 sur 6" autocomplete="off" class="form-control" id="code-auth-4" inputmode="numeric" maxlength="1" name="otp_token" pattern="[0-9]" required="" type="text"/>
+                  <input aria-label="Chiffre 5 sur 6" autocomplete="off" class="form-control" id="code-auth-5" inputmode="numeric" maxlength="1" name="otp_token" pattern="[0-9]" required="" type="text"/>
+                  <input aria-label="Chiffre 6 sur 6" autocomplete="off" class="form-control" id="code-auth-6" inputmode="numeric" maxlength="1" name="otp_token" pattern="[0-9]" required="" type="text"/>
               </div>
-          </fieldset>
+              <div class="form-text" id="code-auth-helptext">
+                  Le code est temporaire et change toutes les 30 secondes dans votre application.
+              </div>
+          </div>
           <div class="row">
               <div class="col-12">
                   <hr class="mb-3"/>
-                  <small class="d-inline-block mb-3">
-                      * champs obligatoires
-                  </small>
                   <div class="form-row align-items-center justify-content-end gx-3">
                       <div class="form-group col-12 col-lg order-3 order-lg-1">
                       </div>
                       <div class="form-group col col-lg-auto order-2 order-lg-3">
-                          <button aria-label="Passer à l’étape suivante" class="btn btn-block btn-primary" type="submit">
+                          <button aria-label="Valider le code d’authentification" class="btn btn-block btn-primary" type="submit">
                               <span>
                                   Valider
                               </span>

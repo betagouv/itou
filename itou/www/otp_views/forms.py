@@ -82,22 +82,21 @@ class LoginWithBackupCodeForm(forms.Form):
         return cleaned_data
 
 
+class SplitOTPTokenInput(forms.TextInput):
+    """The token is typed in one input per digit, all of them sharing the same name."""
+
+    def value_from_datadict(self, data, files, name):
+        if hasattr(data, "getlist"):
+            return "".join(value.strip() for value in data.getlist(name))
+        return super().value_from_datadict(data, files, name)
+
+
 class VerifyOTPForm(forms.Form):
     otp_token = forms.CharField(
         required=True,
-        label="Entrez le code de validation unique (OTP)",
-        help_text=(
-            "Code à 6 chiffres généré par votre application mobile "
-            "ou votre gestionnaire de mot de passe sur votre ordinateur"
-        ),
-    )
-
-    otp_token.widget.attrs.update(
-        {
-            "maxlength": 6,
-            "autocomplete": "one-time-code",
-            "autofocus": True,
-        }
+        label="Code d’authentification",
+        help_text="Le code est temporaire et change toutes les 30 secondes dans votre application.",
+        widget=SplitOTPTokenInput,
     )
 
     def __init__(self, *args, user, **kwargs):

@@ -302,7 +302,9 @@ class VerifyOTPView(FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         devices = get_user_devices(self.request.user)
-        return context | {"devices": devices}
+        return context | {
+            "devices": devices,
+        }
 
     def get_form_kwargs(self):
         return super().get_form_kwargs() | {"user": self.request.user}
