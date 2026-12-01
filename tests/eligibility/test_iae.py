@@ -248,7 +248,9 @@ class TestEligibilityDiagnosisManager:
 
     def test_diagnosis_expired_uses_the_most_recent(self):
         date_6m = (
-            timezone.now() - relativedelta(months=EligibilityDiagnosis.EXPIRATION_DELAY_MONTHS) - relativedelta(day=1)
+            timezone.localtime()
+            - relativedelta(months=EligibilityDiagnosis.EXPIRATION_DELAY_MONTHS)
+            - relativedelta(day=1)
         )
         date_12m = date_6m - relativedelta(months=6)
         expired_diagnosis_old = IAEEligibilityDiagnosisFactory(
