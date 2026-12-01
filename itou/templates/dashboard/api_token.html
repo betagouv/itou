@@ -90,7 +90,12 @@
                         <div class="c-box mb-3 mb-md-4">
                             <h3>Connexion à l’API</h3>
                             <p>
-                                Pour vous connecter à l’API vous devez utiliser l’identifiant "<strong>{{ login_string }}</strong>" et comme mot de passe votre token.
+                                Pour vous connecter à l’API vous devez ajouter l’en-tête HTTP suivant à vos requêtes :
+                                <br>
+                                <code>Authorization: Token &lt;votre_token&gt;</code>
+                            </p>
+                            <p>
+                                Si vous utilisez un logiciel tiers pour consommer notre API et qu'il vous de demande de renseigner un identifiant et un mot de passe pour communiquer avec l'API vous devez utiliser l’identifiant "<strong>{{ login_string }}</strong>" et comme mot de passe votre token.
                             </p>
                             {% if not token_key %}
                                 <form method="post" action="{% url 'dashboard:api_token' %}">
