@@ -63,6 +63,9 @@ class OrientationTransition(enum.StrEnum):
     ACCEPT = "accept"
     REFUSE = "refuse"
     EXPIRE = "expire"
+    # A "prise de contact" is processed by its sender, not by the service: no e-mail is sent.
+    CONTACT_ACCEPT = "contact_accept"
+    CONTACT_REFUSE = "contact_refuse"
 
 
 class OrientationRefusalReason(models.TextChoices):

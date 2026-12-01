@@ -40,6 +40,11 @@ urlpatterns = [
         name="orientation_details_for_sender",
     ),
     path(
+        "orientations/<uuid:orientation_id>/contact/process/",
+        views.process_contact_orientation,
+        name="process_contact_orientation",
+    ),
+    path(
         "orientations/document/<uuid:document_id>/",
         views.document_download,
         name="document_download",

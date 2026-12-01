@@ -1,0 +1,28 @@
+{% load enums %}
+{% enums "insertion" "OrientationContactKind" as OrientationContactKind %}
+{% include "insertion/includes/orientations/contact_banner.html" with orientation=orientation collapse_id=collapse_id only %}
+
+<div class="d-flex align-items-start">
+    <div class="c-box c-box--vertical flex-shrink-0 d-flex align-items-center justify-content-center me-3 p-3">
+        {% if orientation.contact_kind == OrientationContactKind.PHONE %}
+            <i class="ri-phone-line text-info fw-medium" aria-hidden="true"></i>
+        {% else %}
+            <i class="ri-mail-line text-info fw-medium" aria-hidden="true"></i>
+        {% endif %}
+    </div>
+    <div class="flex-grow-1">
+        <p class="fs-sm text-muted mb-1">Le {{ orientation.created_at|date:"j F Y" }} à {{ orientation.created_at|date:"H:i" }}</p>
+        <p class="fw-bold mb-2">
+            {% if orientation.contact_kind == OrientationContactKind.PHONE %}
+                Vous avez appelé {{ orientation.service.contact_full_name|default:"le contact référent du service" }}
+            {% else %}
+                Vous avez envoyé un e-mail {% if orientation.service.contact_full_name %}à {{ orientation.service.contact_full_name }}{% else %}au contact référent du service{% endif %}
+            {% endif %}
+        </p>
+        {% if orientation.referent_notes %}
+            <blockquote class="blockquote c-box bg-light fst-italic mb-0 p-3">
+                {{ orientation.referent_notes|linebreaksbr }}
+            </blockquote>
+        {% endif %}
+    </div>
+</div>

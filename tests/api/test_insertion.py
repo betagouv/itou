@@ -8,7 +8,7 @@ from itou.insertion.enums import OrientationStatus
 from itou.insertion.models import OrientationProcessLink
 from itou.job_applications.enums import SenderKind
 from tests.companies.factories import CompanyFactory
-from tests.insertion.factories import OrientationFactory, StructureFactory
+from tests.insertion.factories import OrientationFactory
 
 
 class TestOrientationAPI:

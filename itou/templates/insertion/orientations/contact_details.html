@@ -1,0 +1,101 @@
+{% extends "layout/base.html" %}
+{% load badges %}
+{% load components %}
+{% load matomo %}
+{% load str_filters %}
+
+{% block meta_robots %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block title %}
+    Demande d’orientation : {{ orientation.beneficiary.get_inverted_full_name|mask_unless:can_view_personal_information }} {{ block.super }}
+{% endblock %}
+
+{% block title_navinfo %}
+    {% component_navinfo c_navinfo__back_url=back_url c_navinfo__info=c_navinfo__info|default:"" %}
+        {% fragment as c_navinfo__info %}
+            Mise à jour le {{ orientation.updated_at|date:"d/m/Y" }}
+        {% endfragment %}
+    {% endcomponent_navinfo %}
+{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main c_title__cta=c_title__cta %}
+        {% fragment as c_title__main %}
+            <h1>
+                {{ orientation.service.name }}
+                {% orientation_state_badge orientation extra_classes="badge-base" %}
+            </h1>
+            <p>Demande d’orientation - Émise le {{ orientation.created_at|date:"d/m/Y" }}</p>
+        {% endfragment %}
+        {% fragment as c_title__cta %}
+            {% if orientation.service.is_active %}
+                <a href="{% url "insertion_views:service_detail" service_uid=orientation.service.uid %}?back_url={{ request.get_full_path|urlencode }}"
+                   class="btn btn-lg btn-secondary"
+                   {% matomo_event "orientation-detail" "clic" "voir-service" %}>
+                    <span>Accéder au détail du service</span>
+                </a>
+            {% endif %}
+        {% endfragment %}
+    {% endcomponent_title %}
+    {% if has_actions %}
+        {% include "insertion/includes/orientations/contact_sender_actions.html" with orientation=orientation csrf_token=csrf_token only %}
+    {% endif %}
+{% endblock %}
+
+{% block title_extra %}
+    <ul class="s-tabs-01__nav nav nav-tabs mb-0" role="tablist" data-it-sliding-tabs="true">
+        <li class="nav-item" role="presentation">
+            <a class="nav-link active"
+               id="liaison-sheet-tab"
+               data-bs-toggle="tab"
+               href="#liaison-sheet"
+               role="tab"
+               aria-controls="liaison-sheet"
+               aria-selected="true"
+               {% matomo_event "orientation-detail" "clic-onglet" "fiche-de-liaison" %}>Fiche de liaison</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link"
+               id="contact-log-tab"
+               data-bs-toggle="tab"
+               href="#contact-log"
+               role="tab"
+               aria-controls="contact-log"
+               aria-selected="false"
+               {% matomo_event "orientation-detail" "clic-onglet" "prises-de-contact" %}>Prises de contact</a>
+        </li>
+    </ul>
+{% endblock %}
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="tab-content">
+                <div class="tab-pane fade show active"
+                     id="liaison-sheet"
+                     role="tabpanel"
+                     aria-labelledby="liaison-sheet-tab">
+                    <div class="s-section__row row">
+                        <div class="s-section__col col-12 col-xxl-8 col-xxxl-9 order-2 order-xxl-1">
+                            {% include "insertion/includes/orientations/contact_banner.html" with orientation=orientation collapse_id="contact-banner-liaison-sheet" only %}
+                            {% include "insertion/includes/orientations/liaison_sheet.html" with orientation=orientation can_view_personal_information=can_view_personal_information can_process=can_process link=link request=request only %}
+                        </div>
+                        {# Sidebar #}
+                        <div class="s-section__col col-12 col-xxl-4 col-xxxl-3 order-1 order-xxl-2">
+                            {% include "insertion/includes/orientation_sidebar_for_sender.html" with service=orientation.service request=request only %}
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="contact-log" role="tabpanel" aria-labelledby="contact-log-tab">
+                    <div class="s-section__row row">
+                        <div class="s-section__col col-12">
+                            {% include "insertion/includes/orientations/contact_log.html" with orientation=orientation collapse_id="contact-banner-log" only %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -23,6 +23,7 @@ from pytest_django.asserts import (
     assertNumQueries,
     assertQuerySetEqual,
     assertRedirects,
+    assertTemplateNotUsed,
     assertTemplateUsed,
 )
 
@@ -3298,3 +3299,191 @@ class TestRegisterMobilizationEvent:
         if message:
             assert json.loads(response.content.decode()) == {"message": message}
         assert MobilizationEvent.objects.exists() is expected_exists
+
+
+class TestContactOrientationDetails:
+    """The detail page of an orientation created through a "prise de contact"."""
+
+    def get_url(self, orientation):
+        return reverse("insertion_views:orientation_details_for_sender", kwargs={"orientation_id": orientation.id})
+
+    def get_process_url(self, orientation):
+        return reverse("insertion_views:process_contact_orientation", kwargs={"orientation_id": orientation.id})
+
+    def create_orientation(self, **kwargs):
+        membership = PrescriberMembershipFactory(organization__authorized=True)
+        orientation = OrientationFactory(
+            sender=membership.user,
+            sender_kind=SenderKind.PRESCRIBER,
+            sender_prescriber_organization=membership.organization,
+            **{
+                "status": OrientationStatus.DIRECT_CONTACT,
+                "contact_kind": OrientationContactKind.PHONE,
+                "referent_notes": "Le service rappellera l’usager lundi.",
+            }
+            | kwargs,
+        )
+        return membership.user, orientation
+
+    def test_contact_orientation_uses_the_contact_template(self, client):
+        user, orientation = self.create_orientation()
+        client.force_login(user)
+
+        response = client.get(self.get_url(orientation))
+
+        assertTemplateUsed(response, "insertion/orientations/contact_details.html")
+        assertTemplateNotUsed(response, "insertion/orientations/details.html")
+        # Both tabs, and the liaison sheet shared with the regular detail page.
+        assertContains(response, "Fiche de liaison")
+        assertContains(response, "Prises de contact")
+        assertContains(response, "Usager")
+
+    def test_plain_orientation_keeps_the_regular_template(self, client):
+        user, orientation = self.create_orientation(contact_kind="", status=OrientationStatus.PENDING)
+        client.force_login(user)
+
+        response = client.get(self.get_url(orientation))
+
+        assertTemplateUsed(response, "insertion/orientations/details.html")
+        assertTemplateNotUsed(response, "insertion/orientations/contact_details.html")
+        assertNotContains(response, "Prises de contact")
+
+    @pytest.mark.parametrize(
+        "contact_kind,expected,not_expected",
+        [
+            (OrientationContactKind.PHONE, "Vous avez appelé", "Vous avez envoyé un e-mail"),
+            (OrientationContactKind.EMAIL, "Vous avez envoyé un e-mail à", "Vous avez appelé"),
+        ],
+    )
+    def test_contact_log_distinguishes_call_from_email(self, client, contact_kind, expected, not_expected):
+        user, orientation = self.create_orientation(
+            contact_kind=contact_kind, service__contact_full_name="Michelle POIREAU"
+        )
+        client.force_login(user)
+
+        response = client.get(self.get_url(orientation))
+
+        assertContains(response, f"{expected} Michelle POIREAU")
+        assertNotContains(response, not_expected)
+        assertContains(response, "Le service rappellera l’usager lundi.")
+
+    @pytest.mark.parametrize(
+        "contact_kind,expected",
+        [
+            (OrientationContactKind.PHONE, "Vous avez appelé le contact référent du service"),
+            # "à le service" would be wrong French.
+            (OrientationContactKind.EMAIL, "Vous avez envoyé un e-mail au contact référent du service"),
+        ],
+    )
+    def test_contact_log_without_a_contact_name(self, client, contact_kind, expected):
+        user, orientation = self.create_orientation(contact_kind=contact_kind, service__contact_full_name="")
+        client.force_login(user)
+
+        response = client.get(self.get_url(orientation))
+
+        assertContains(response, expected)
+
+    def test_banner_is_displayed_in_both_tabs_whatever_the_status(self, client):
+        user, orientation = self.create_orientation(status=OrientationStatus.ACCEPTED)
+        client.force_login(user)
+
+        response = client.get(self.get_url(orientation))
+
+        assertContains(response, "Orientation initiée par téléphone", count=2)
+        assertContains(response, "aucun mail ni lien pour accéder aux détails", count=2)
+        # One banner per tab: their collapse targets must not collide.
+        assertContains(response, 'id="contact-banner-liaison-sheet"', count=1)
+        assertContains(response, 'id="contact-banner-log"', count=1)
+
+    def test_banner_wording_depends_on_the_contact_kind(self, client):
+        """An e-mail did reach the service; a phone call left no trace at all."""
+        user, orientation = self.create_orientation(contact_kind=OrientationContactKind.EMAIL)
+        client.force_login(user)
+
+        response = client.get(self.get_url(orientation))
+
+        assertContains(response, "Orientation initiée par mail", count=2)
+        assertContains(response, "aucun lien pour accéder aux détails", count=2)
+        assertContains(response, "Il a reçu votre message dans sa boîte mail", count=2)
+        assertContains(response, "Les échanges futurs restent confidentiels", count=2)
+        assertNotContains(response, "aucun mail ni lien")
+
+    @pytest.mark.parametrize(
+        "status,assertion",
+        [
+            (OrientationStatus.DIRECT_CONTACT, assertContains),
+            (OrientationStatus.ACCEPTED, assertNotContains),
+            (OrientationStatus.REFUSED, assertNotContains),
+        ],
+    )
+    def test_actions_only_while_untreated(self, client, status, assertion):
+        user, orientation = self.create_orientation(status=status)
+        client.force_login(user)
+
+        response = client.get(self.get_url(orientation))
+
+        assertion(response, "Marquer comme acceptée")
+        assertion(response, "Marquer comme déclinée")
+
+    @pytest.mark.parametrize(
+        "action,expected_status",
+        [("accept", OrientationStatus.ACCEPTED), ("refuse", OrientationStatus.REFUSED)],
+    )
+    def test_process_changes_the_status_without_notifying_anyone(self, client, action, expected_status, mailoutbox):
+        user, orientation = self.create_orientation()
+        client.force_login(user)
+
+        response = client.post(self.get_process_url(orientation), {"action": action})
+
+        assertRedirects(response, self.get_url(orientation))
+        orientation.refresh_from_db()
+        assert orientation.status == expected_status
+        # The service was contacted directly: it has no access link and gets no e-mail.
+        assert mailoutbox == []
+        assert not OrientationProcessLink.objects.filter(orientation=orientation).exists()
+        assert orientation.contact_kind == OrientationContactKind.PHONE
+
+    def test_refuse_fills_in_the_refusal_reasons(self, client):
+        """The sender is not asked for a reason, but the DB constraint requires one."""
+        user, orientation = self.create_orientation()
+        client.force_login(user)
+
+        client.post(self.get_process_url(orientation), {"action": "refuse"})
+
+        orientation.refresh_from_db()
+        assert orientation.refusal_reasons == [OrientationRefusalReason.OTHER]
+        assert "contact direct" in orientation.refusal_details
+
+    def test_process_an_already_treated_orientation(self, client):
+        user, orientation = self.create_orientation(status=OrientationStatus.ACCEPTED)
+        client.force_login(user)
+
+        response = client.post(self.get_process_url(orientation), {"action": "accept"}, follow=True)
+
+        assertContains(response, "Cette demande a déjà été traitée.")
+        orientation.refresh_from_db()
+        assert orientation.status == OrientationStatus.ACCEPTED
+
+    def test_process_rejects_an_unknown_action(self, client):
+        user, orientation = self.create_orientation()
+        client.force_login(user)
+
+        assert client.post(self.get_process_url(orientation), {"action": "expire"}).status_code == 404
+
+    def test_process_rejects_a_plain_orientation(self, client):
+        user, orientation = self.create_orientation(contact_kind="", status=OrientationStatus.PENDING)
+        client.force_login(user)
+
+        assert client.post(self.get_process_url(orientation), {"action": "accept"}).status_code == 404
+
+    def test_process_is_post_only(self, client):
+        user, orientation = self.create_orientation()
+        client.force_login(user)
+
+        assert client.get(self.get_process_url(orientation)).status_code == 405
+
+    def test_process_forbidden_outside_the_sender_organization(self, client):
+        _user, orientation = self.create_orientation()
+        client.force_login(PrescriberFactory())
+
+        assert client.post(self.get_process_url(orientation), {"action": "accept"}).status_code == 404
