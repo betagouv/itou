@@ -189,6 +189,7 @@ class TestThemeInclusion:
 def load_test_users(settings):
     # The passwords of these users are hashed with the default hasher, which the test settings replace
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.PBKDF2PasswordHasher"]
+    call_command("loaddata", "auth__group.json")
     call_command("loaddata", "users__user.json")
     call_command("loaddata", "account__email_address.json")
 

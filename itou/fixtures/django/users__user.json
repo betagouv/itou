@@ -3286,7 +3286,7 @@
       "first_name": "",
       "geocoding_score": null,
       "geocoding_updated_at": null,
-      "groups": [],
+      "groups": [4],
       "has_completed_welcoming_tour": false,
       "identity_provider": "DJANGO",
       "insee_city": null,
