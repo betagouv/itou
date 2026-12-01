@@ -34,9 +34,6 @@ router.register(r"employee-records", EmployeeRecordViewSet, basename="employee-r
 router.register(r"siaes", SiaeViewSet, basename="siaes")
 
 urlpatterns = [
-    # TokenAuthentication endpoint to get token from login/password.
-    path("token-auth/", ObtainAuthToken.as_view(), name="token-auth"),
-    path("embauches-geiq/", GeiqJobApplicationListView.as_view(), name="geiq_jobapplication_list"),
     # OpenAPI
     # See: https://www.django-rest-framework.org/topics/documenting-your-api/
     # OAS 3 YAML schema (downloadable)
@@ -45,6 +42,7 @@ urlpatterns = [
         login_not_required(SpectacularAPIView.as_view()),
         name="openapi_schema",
     ),
+    # API Documentation
     path("documentation/", ScalarView.as_view(), name="documentation"),
     # Legacy URL of the documentation (rendered by Redoc), kept for existing links.
     path(
@@ -52,17 +50,21 @@ urlpatterns = [
         login_not_required(RedirectView.as_view(pattern_name="v1:documentation", permanent=True, query_string=True)),
         name="redoc",
     ),
+    # TokenAuthentication endpoint to get token from login/password.
+    path("token-auth/", ObtainAuthToken.as_view(), name="token-auth"),
+    # API endpoints
     path("candidats/", ApplicantsView.as_view(), name="applicants-list"),
     path("candidatures/recherche/", JobApplicationSearchView.as_view(), name="job-applications-search"),
     path("data-inclusion/", DataInclusionStructureView.as_view(), name="structures-list"),
+    path("embauches-geiq/", GeiqJobApplicationListView.as_view(), name="geiq_jobapplication_list"),
+    path("inbound-parsing/reply-webhook", BrevoInboundParsingView.as_view(), name="reply-webhook"),
+    path("insertion/orientations", OrientationsView.as_view(), name="orientations-list"),
+    path("insertion/orientations-count", OrientationsCountView.as_view(), name="orientations-count"),
     path("marche/", MarcheCompanyView.as_view(), name="marche-company-list"),
     path("nexus/users", UsersView.as_view(), name="nexus-users"),
     path("nexus/structures", StructuresView.as_view(), name="nexus-structures"),
     path("nexus/memberships", MembershipsView.as_view(), name="nexus-memberships"),
     path("nexus/sync-start", SyncStartView.as_view(), name="nexus-sync-start"),
     path("nexus/sync-completed", SyncCompletedView.as_view(), name="nexus-sync-completed"),
-    path("insertion/orientations", OrientationsView.as_view(), name="orientations-list"),
-    path("insertion/orientations-count", OrientationsCountView.as_view(), name="orientations-count"),
-    path("inbound-parsing/reply-webhook", BrevoInboundParsingView.as_view(), name="reply-webhook"),
     *router.urls,
 ]
