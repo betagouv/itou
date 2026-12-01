@@ -99,6 +99,10 @@ jobs:
         done
         $CLEVER_CLI deploy --branch "$BRANCH" --alias "$REVIEW_APP_NAME"
 
+    - name: ✅ Mark fixtures as loaded
+      run:
+        $CLEVER_CLI env set SKIP_POPULATE_DB true
+
     - name: 🍻 Add link to pull request
       run: gh pr comment "$PR_NUMBER" --body "🥁 La recette jetable est prête ! [👉 Je veux tester cette PR !](https://$DEPLOY_URL)"
       env:
@@ -136,6 +140,8 @@ jobs:
         $CLEVER_CLI link $REVIEW_APP_NAME --org $CLEVER_ORG_ID
 
     - name: ⏭ Skip fixtures
+      # TODO(xfernandez): drop this step when all review apps have this environment variable set
+      # (it is now done in the creation workflow)
       run:
         $CLEVER_CLI env set SKIP_POPULATE_DB true
 
