@@ -11,8 +11,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-08-27T09:45:44.834Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 1
@@ -29,8 +28,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-24T12:08:39.650Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 2
@@ -47,8 +45,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": null,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2020-04-09T14:06:40Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 3
@@ -65,8 +62,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 999,
       "professional": 10,
-      "reason": "",
-      "updated_at": "2020-12-01T10:55:25.283Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 4
@@ -83,8 +79,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1004,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-31T13:46:54.959Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 5
@@ -101,8 +96,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2021-05-11T15:59:22.823Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 6
@@ -119,8 +113,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": null,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2021-05-11T15:58:10.924Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 7
@@ -137,8 +130,7 @@
       "last_action_kind": "IAE_ELIGIBILITY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2022-02-08T11:01:48.331Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 8
@@ -155,8 +147,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": null,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2021-05-12T09:10:11Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 9
@@ -173,8 +164,7 @@
       "last_action_kind": "ORIENT",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2026-09-05T14:30:00Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 10
@@ -191,8 +181,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": null,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2021-05-12T09:18:49Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 11
@@ -209,8 +198,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2021-05-12T09:24:56.938Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 12
@@ -227,8 +215,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": null,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2021-05-12T09:23:28Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 13
@@ -245,8 +232,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2021-05-12T09:39:28.064Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 14
@@ -263,8 +249,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": null,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2021-05-12T09:38:59Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 15
@@ -281,8 +266,7 @@
       "last_action_kind": "ORIENT",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2026-09-12T10:25:00Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 16
@@ -299,8 +283,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 121,
       "professional": 7,
-      "reason": "",
-      "updated_at": "2024-10-10T08:22:06.278Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 17
@@ -317,8 +300,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": null,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2024-10-04T05:55:52.147Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 18
@@ -335,8 +317,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": 115,
       "professional": 65,
-      "reason": "",
-      "updated_at": "2025-02-20T13:32:13Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 19
@@ -353,8 +334,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": 115,
       "professional": 65,
-      "reason": "",
-      "updated_at": "2025-02-20T13:34:05Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 20
@@ -371,8 +351,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 67,
-      "reason": "",
-      "updated_at": "2025-02-20T13:46:40.488Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 21
@@ -389,8 +368,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-31T09:06:07.598Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 22
@@ -407,8 +385,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 67,
-      "reason": "",
-      "updated_at": "2025-02-20T13:40:05.729Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 23
@@ -425,8 +402,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 121,
       "professional": 7,
-      "reason": "",
-      "updated_at": "2025-07-24T12:39:15.308Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 24
@@ -443,8 +419,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-24T13:32:18.166Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 25
@@ -461,8 +436,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-31T09:08:45.014Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 26
@@ -479,8 +453,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-24T13:01:09.152Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 27
@@ -497,8 +470,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-31T08:18:16.063Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 28
@@ -515,8 +487,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-24T13:26:42.600Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 29
@@ -533,8 +504,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-24T13:51:31.323Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 30
@@ -551,8 +521,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-24T13:56:25.353Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 31
@@ -569,8 +538,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-24T13:59:29.762Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 32
@@ -587,8 +555,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-24T14:01:56.402Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 33
@@ -605,8 +572,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-24T14:06:20.265Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 34
@@ -623,8 +589,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-24T14:09:57.863Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 35
@@ -641,8 +606,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 121,
       "professional": 7,
-      "reason": "",
-      "updated_at": "2025-07-24T14:19:36.058Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 36
@@ -659,8 +623,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 121,
       "professional": 7,
-      "reason": "",
-      "updated_at": "2025-07-24T14:23:15.677Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 37
@@ -677,8 +640,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-24T14:31:28.834Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 38
@@ -695,8 +657,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 121,
       "professional": 7,
-      "reason": "",
-      "updated_at": "2025-07-28T08:46:12.217Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 39
@@ -713,8 +674,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 121,
       "professional": 7,
-      "reason": "",
-      "updated_at": "2025-07-28T08:50:45.117Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 40
@@ -731,8 +691,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 5,
-      "reason": "",
-      "updated_at": "2025-07-28T08:53:06.231Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 41
@@ -749,8 +708,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-28T08:56:18.340Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 42
@@ -767,8 +725,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-28T08:59:05.563Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 43
@@ -785,8 +742,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-28T09:01:45.225Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 44
@@ -803,8 +759,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-28T09:05:09.542Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 45
@@ -821,8 +776,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1003,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-28T09:37:26.057Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 46
@@ -839,8 +793,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-31T07:11:22.670Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 47
@@ -857,8 +810,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-31T07:14:53.126Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 48
@@ -875,8 +827,7 @@
       "last_action_kind": "ORIENT",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2026-07-27T08:30:00Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 49
@@ -893,8 +844,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-31T07:37:43.282Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 50
@@ -911,8 +861,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-31T08:11:22.187Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 51
@@ -929,8 +878,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1004,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-31T13:29:11.375Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 52
@@ -947,8 +895,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1004,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-31T13:33:43.349Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 53
@@ -965,8 +912,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": 1004,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2025-07-31T13:46:07.674Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 54
@@ -983,8 +929,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 4,
-      "reason": "Utilisateur actif membre d'une organisation",
-      "updated_at": "2020-04-09T16:27:38.718Z"
+      "reason": "Utilisateur actif membre d'une organisation"
     },
     "model": "users.jobseekerassignment",
     "pk": 55
@@ -1001,8 +946,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 4,
-      "reason": "",
-      "updated_at": "2025-07-24T13:46:54.907Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 56
@@ -1019,8 +963,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2020-12-01T10:48:55Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 57
@@ -1037,8 +980,7 @@
       "last_action_kind": "IAE_ELIGIBILITY",
       "prescriber_organization": null,
       "professional": 4,
-      "reason": "",
-      "updated_at": "2022-02-08T11:02:28.172Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 58
@@ -1055,8 +997,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2025-07-28T09:39:44.201Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 59
@@ -1073,8 +1014,7 @@
       "last_action_kind": "IAE_ELIGIBILITY",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2022-02-08T10:57:46.994Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 60
@@ -1091,8 +1031,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 4,
-      "reason": "",
-      "updated_at": "2024-10-04T05:57:12.474Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 61
@@ -1109,8 +1048,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 9,
-      "reason": "",
-      "updated_at": "2025-05-27T13:00:08.761Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 62
@@ -1127,8 +1065,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": null,
       "professional": 9,
-      "reason": "",
-      "updated_at": "2025-05-27T12:58:59.289Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 63
@@ -1145,8 +1082,7 @@
       "last_action_kind": "IAE_ELIGIBILITY",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2025-06-11T13:25:33.675Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 64
@@ -1163,8 +1099,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2025-07-31T08:45:38.413Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 65
@@ -1181,8 +1116,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2025-07-24T14:34:33.135Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 66
@@ -1199,8 +1133,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2025-07-24T14:34:24.845Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 67
@@ -1217,8 +1150,7 @@
       "last_action_kind": "IAE_ELIGIBILITY",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2025-07-28T09:10:08.804Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 68
@@ -1235,8 +1167,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2025-07-31T08:49:35.265Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 69
@@ -1253,8 +1184,7 @@
       "last_action_kind": "CREATE",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2025-07-31T08:48:53.037Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 70
@@ -1271,8 +1201,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 128,
-      "reason": "",
-      "updated_at": "2026-08-12T21:07:40.683Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 71
@@ -1289,8 +1218,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 128,
-      "reason": "",
-      "updated_at": "2026-07-31T09:24:46.495Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 72
@@ -1307,8 +1235,7 @@
       "last_action_kind": "SELF_ASSIGN",
       "prescriber_organization": null,
       "professional": 7,
-      "reason": "Utilisateur actif sans organisation",
-      "updated_at": "2026-01-31T08:48:53.037Z"
+      "reason": "Utilisateur actif sans organisation"
     },
     "model": "users.jobseekerassignment",
     "pk": 73
@@ -1325,8 +1252,7 @@
       "last_action_kind": "HIRE",
       "prescriber_organization": 1,
       "professional": 7,
-      "reason": "Utilisateur actif mais n'est plus membre de son organisation",
-      "updated_at": "2026-01-30T08:48:53.037Z"
+      "reason": "Utilisateur actif mais n'est plus membre de son organisation"
     },
     "model": "users.jobseekerassignment",
     "pk": 74
@@ -1343,8 +1269,7 @@
       "last_action_kind": "GEIQ_ELIGIBILITY",
       "prescriber_organization": 7,
       "professional": 4,
-      "reason": "Assigné à un tier",
-      "updated_at": "2026-01-29T08:48:53.037Z"
+      "reason": "Assigné à un tier"
     },
     "model": "users.jobseekerassignment",
     "pk": 75
@@ -1361,8 +1286,7 @@
       "last_action_kind": "IAE_ELIGIBILITY",
       "prescriber_organization": 1,
       "professional": 130,
-      "reason": "Utilisateur inactif avec organisation",
-      "updated_at": "2026-01-28T08:48:53.037Z"
+      "reason": "Utilisateur inactif avec organisation"
     },
     "model": "users.jobseekerassignment",
     "pk": 76
@@ -1379,8 +1303,7 @@
       "last_action_kind": "APPLY",
       "prescriber_organization": null,
       "professional": 130,
-      "reason": "Utilisateur inactif sans organisation",
-      "updated_at": "2026-01-27T08:48:53.037Z"
+      "reason": "Utilisateur inactif sans organisation"
     },
     "model": "users.jobseekerassignment",
     "pk": 77
@@ -1397,8 +1320,7 @@
       "last_action_kind": "ORIENT",
       "prescriber_organization": 115,
       "professional": 3,
-      "reason": "",
-      "updated_at": "2026-09-13T09:12:00Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 78
@@ -1415,8 +1337,7 @@
       "last_action_kind": "ORIENT",
       "prescriber_organization": 115,
       "professional": 67,
-      "reason": "",
-      "updated_at": "2026-08-21T11:20:00Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 79
@@ -1433,8 +1354,7 @@
       "last_action_kind": "ORIENT",
       "prescriber_organization": 115,
       "professional": 67,
-      "reason": "",
-      "updated_at": "2026-08-01T13:40:00Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 80
@@ -1451,8 +1371,7 @@
       "last_action_kind": "ORIENT",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2026-09-10T15:55:00Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 81
@@ -1469,8 +1388,7 @@
       "last_action_kind": "ORIENT",
       "prescriber_organization": 115,
       "professional": 67,
-      "reason": "",
-      "updated_at": "2026-08-16T09:00:00Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 82
@@ -1487,8 +1405,7 @@
       "last_action_kind": "ORIENT",
       "prescriber_organization": null,
       "professional": 6,
-      "reason": "",
-      "updated_at": "2026-09-03T16:40:00Z"
+      "reason": ""
     },
     "model": "users.jobseekerassignment",
     "pk": 83
