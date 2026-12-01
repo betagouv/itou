@@ -9747,7 +9747,7 @@
 # ---
 # name: test_populate_organizations
   dict({
-    'num_queries': 38,
+    'num_queries': 37,
     'queries': list([
       dict({
         'origin': list([
@@ -9828,7 +9828,7 @@
         ]),
         'sql': '''
           CREATE TABLE IF NOT EXISTS "z_new_organisations_v0" ("id" integer,"uid" UUID,
-                                                                                  "siret" varchar,"nom" varchar,"type" varchar,"type_complet" varchar,"habilitée" integer,"adresse_ligne_1" varchar,"adresse_ligne_2" varchar,"code_postal" varchar,"code_commune" varchar,"ville" varchar,"longitude" double precision,"latitude" double precision,"département" varchar,"nom_département" varchar,"région" varchar,"date_inscription" date,"code_safir" varchar,"total_membres" integer,"total_candidatures" integer,"total_embauches" integer,"date_dernière_candidature" date,"date_dernière_connexion" date,"active" integer,"brsa" integer,"date_mise_à_jour_metabase" date)
+                                                                                  "siret" varchar,"nom" varchar,"type" varchar,"type_complet" varchar,"habilitée" integer,"adresse_ligne_1" varchar,"adresse_ligne_2" varchar,"code_postal" varchar,"code_commune" varchar,"ville" varchar,"longitude" double precision,"latitude" double precision,"département" varchar,"nom_département" varchar,"région" varchar,"date_inscription" date,"code_safir" varchar,"total_membres" integer,"total_candidatures" integer,"total_embauches" integer,"date_dernière_candidature" date,"date_dernière_connexion" date,"active" integer,"date_mise_à_jour_metabase" date)
         ''',
       }),
       dict({
@@ -10167,19 +10167,6 @@
           'Command.execute[itoutils/django/commands.py]',
           'Command.execute[utils/command.py]',
         ]),
-        'sql': 'COMMENT ON COLUMN "z_new_organisations_v0"."brsa" IS \'conventionné pour le suivi des BRSA\'',
-      }),
-      dict({
-        'origin': list([
-          'populate_table[metabase/db.py]',
-          'Command.populate_organizations[metabase/management/commands/populate_metabase_emplois.py]',
-          'Command.populate[metabase/management/commands/populate_metabase_emplois.py]',
-          'Command.handle[metabase/management/commands/populate_metabase_emplois.py]',
-          'Command.execute[utils/command.py]',
-          'Command.execute[itoutils/django/commands.py]',
-          'Command.execute[itoutils/django/commands.py]',
-          'Command.execute[utils/command.py]',
-        ]),
         'sql': 'COMMENT ON COLUMN "z_new_organisations_v0"."date_mise_à_jour_metabase" IS \'Date de dernière mise à jour de Metabase\'',
       }),
       dict({
@@ -10206,7 +10193,6 @@
                  "prescribers_prescriberorganization"."uid",
                  "prescribers_prescriberorganization"."siret",
                  "prescribers_prescriberorganization"."kind",
-                 "prescribers_prescriberorganization"."is_brsa",
                  "prescribers_prescriberorganization"."code_safir_pole_emploi",
                  "prescribers_prescriberorganization"."authorization_status",
                  COUNT(DISTINCT "job_applications_jobapplication"."id") FILTER (
@@ -10361,7 +10347,6 @@
                                          "date_dernière_candidature",
                                          "date_dernière_connexion",
                                          "active",
-                                         "brsa",
                                          "date_mise_à_jour_metabase")
           FROM STDIN WITH (FORMAT BINARY)
         ''',
