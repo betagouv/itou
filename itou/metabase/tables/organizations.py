@@ -80,10 +80,3 @@ TABLE.add_columns(
 
 TABLE.add_columns(get_establishment_last_login_date_column())
 TABLE.add_columns(get_establishment_is_active_column())
-
-
-TABLE.add_columns(
-    [
-        get_column_from_field(get_model_field(PrescriberOrganization, "is_brsa"), name="brsa"),
-    ]
-)

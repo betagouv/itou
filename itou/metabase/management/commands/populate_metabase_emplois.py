@@ -406,7 +406,6 @@ class Command(BaseCommand):
                 "department",  # get_department_and_region_columns
                 "code_safir_pole_emploi",
                 "members__last_login",  # get_establishment_last_login_date_column
-                "is_brsa",
             )
         )
 
