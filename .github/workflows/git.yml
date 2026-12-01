@@ -1,6 +1,8 @@
 name: Git Checks
 
-on: [pull_request]
+on:
+  pull_request:
+  merge_group:
 
 jobs:
   block-fixup:
@@ -8,12 +10,12 @@ jobs:
     permissions: {}
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - name: Detect fixup commits & complain if found
         run: >
-          ! gh pr view ${{ github.event.pull_request.number }} --json commits  --jq ".commits[].messageHeadline"
+          ! gh api "repos/$GH_REPO/compare/$BASE_SHA...$HEAD_SHA" --jq '.commits[].commit.message | split("\n")[0]'
           | grep --regexp '^(amend|fixup|squash)!' --extended-regexp
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
