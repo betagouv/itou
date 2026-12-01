@@ -147,7 +147,14 @@
                                   Connexion à l’API
                               </h3>
                               <p>
-                                  Pour vous connecter à l’API vous devez utiliser l’identifiant "
+                                  Pour vous connecter à l’API vous devez ajouter l’en-tête HTTP suivant à vos requêtes :
+                                  <br/>
+                                  <code>
+                                      Authorization: Token <votre_token>
+                                  </code>
+                              </p>
+                              <p>
+                                  Si vous utilisez un logiciel tiers pour consommer notre API et qu'il vous de demande de renseigner un identifiant et un mot de passe pour communiquer avec l'API vous devez utiliser l’identifiant "
                                   <strong>
                                       __token__
                                   </strong>
