@@ -40,16 +40,24 @@ class TestSettings:
             """
             <tbody>
             <tr>
-                <td>WEB_SERVER_MODE</td>
-                <td>False</td>
-            </tr>
-            <tr>
                 <td>REQUIRE_MFA_ON_COMPANY_IDS</td>
                 <td>set()</td>
             </tr>
             <tr>
                 <td>REQUIRE_MFA_ON_ORGANIZATION_IDS</td>
                 <td>set()</td>
+            </tr>
+            <tr>
+                <td>WEB_SERVER_MODE</td>
+                <td>False</td>
+            </tr>
+            <tr>
+                <td>XP_REF_IAE_DEPARTMENTS</td>
+                <td>{}</td>
+            </tr>
+            <tr>
+                <td>XP_REF_IAE_USER_PKS</td>
+                <td>[]</td>
             </tr>
             </tbody>
             """,

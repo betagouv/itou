@@ -24,9 +24,11 @@ def settings(request):
     settings = {
         key: getattr(_all_settings_do_not_use_all_of_it, key)
         for key in [
-            "WEB_SERVER_MODE",
             "REQUIRE_MFA_ON_COMPANY_IDS",
             "REQUIRE_MFA_ON_ORGANIZATION_IDS",
+            "WEB_SERVER_MODE",
+            "XP_REF_IAE_DEPARTMENTS",
+            "XP_REF_IAE_USER_PKS",
         ]
     }
 
