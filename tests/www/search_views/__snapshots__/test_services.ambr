@@ -226,7 +226,7 @@
       dict({
         'origin': list([
           'RemoteAutocompleteSelect2Widget.optgroups[utils/widgets.py]',
-          'VariableNode[search/includes/services_search_form.html]',
+          'VariableNode[search/services/includes/search_form.html]',
           'IncludeNode[search/services/results.html]',
           'BlockNode[layout/base.html]',
           'ExtendsNode[search/services/results.html]',

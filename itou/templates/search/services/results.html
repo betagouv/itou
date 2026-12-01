@@ -33,7 +33,7 @@
                 {% if job_seeker.public_id %}
                     <input type="hidden" name="job_seeker_public_id" value="{{ job_seeker.public_id }}">
                 {% endif %}
-                {% include "search/includes/services_search_form.html" with form=form is_home=False only %}
+                {% include "search/services/includes/search_form.html" with form=form is_home=False only %}
             </form>
         </div>
     </div>
@@ -41,7 +41,7 @@
 
 {% block global_messages %}
     {{ block.super }}
-    {% include "search/includes/services_orientation_banner.html" %}
+    {% include "search/services/includes/orientation_banner.html" %}
 {% endblock %}
 
 {% block content %}

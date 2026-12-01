@@ -105,7 +105,7 @@
                                     <form action="{% url 'search:services_results' %}"
                                           role="search"
                                           aria-label="Rechercher un service d’insertion">
-                                        {% include "search/includes/services_search_form.html" with form=services_search_form is_home=True only %}
+                                        {% include "search/services/includes/search_form.html" with form=services_search_form is_home=True only %}
                                     </form>
                                 </div>
                             </div>
