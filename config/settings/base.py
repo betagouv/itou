@@ -986,20 +986,7 @@ NEW_DOMAIN = "plateforme.inclusion.gouv.fr"
 
 # Experiment: the France Travail agents of XP_REF_IAE_USER_PKS can view job applications sent to SIAE, and their pro
 # support reports, in the departments associated with the department of their agency, until the end date (inclusive).
-XP_REF_IAE_DEPARTMENTS = {
-    "06": ["06"],
-    "13": ["13"],
-    "30": ["30"],
-    "35": ["35"],
-    "67": ["67", "68"],
-    "81": ["12", "81"],
-    "83": ["83"],
-    "84": ["84"],
-    "89": ["89"],
-    "94": ["75", "91", "92", "93", "94", "95"],
-    "974": ["974"],
-    "978": ["971"],
-}
+XP_REF_IAE_DEPARTMENTS = json.loads(os.getenv("XP_REF_IAE_DEPARTMENTS", "{}"))
 # Kept as a setting to not let User pks in clear in the code.
 XP_REF_IAE_USER_PKS = json.loads(os.getenv("XP_REF_IAE_USER_PKS", "[]"))
 XP_REF_IAE_END_DATE = datetime.date(2026, 12, 31)
