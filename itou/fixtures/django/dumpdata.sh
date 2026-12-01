@@ -1,13 +1,27 @@
 #!/usr/bin/env bash
 #
 # To keep the fixtures up to date:
-# load them (without the dynamic fixtures)
-# $ ./manage.py populate_db reference fixtures
+# Load them from a clean state (without the dynamic fixtures):
+#
+#     ./itou/fixtures/django/dumpdata.sh --prepare
+#
 # Don't use make populate_db or dumpcreate or dumprestore ...
 # Then run the migrations adding fields or modifying the database
-# then run this script
-# $ ./itou/fixtures/django/dumpdata.sh
+# Then run this script again:
+#
+#     ./itou/fixtures/django/dumpdata.sh
 
+if [ "$1" = "--prepare" ]
+then
+    dropdb --if-exists itou
+    createdb itou
+    python manage.py migrate
+    ./manage.py populate_db reference fixtures
+    echo
+    echo "Your DB is now in a clean state, you can run your migrations, modify the data…"
+    echo "Then run $0 again to dump to DB back to the json files."
+    exit 0
+fi
 
 FIXTURES_DIRECTORY=$(dirname "$0")
 
