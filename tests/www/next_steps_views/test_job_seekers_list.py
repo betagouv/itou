@@ -25,7 +25,7 @@ from tests.users.factories import JobSeekerAssignmentFactory, JobSeekerFactory
 LIST_URL = reverse("job_seekers_views:list")
 ORGANIZATION_LIST_URL = reverse("job_seekers_views:list_organization")
 TABS = "s-tabs-01__nav"
-SWITCH = 'id="job-seekers-structure-switch"'
+SWITCH = 'id="job-seekers-scope"'
 # The « Situation » badge, not the filter's label.
 BADGE = '">Prolongation demandée</span>'
 NBSP = " "
@@ -68,14 +68,13 @@ def test_tabs_give_way_to_a_switch(client, settings, membership, coworker):
     experiment_on(settings, membership)
     response = client.get(LIST_URL)
     assertNotContains(response, TABS)
+    # In the page's header: « Mes usagers », current, or « Toute la structure ».
     assertContains(response, SWITCH)
-    # Off on the user's list, it leads to the structure's; on there, back.
-    assertContains(response, f'action="{ORGANIZATION_LIST_URL}"')
-    assertNotContains(response, "checked />")
+    assertContains(response, f'href="{LIST_URL}"\n       aria-current="page">Mes usagers</a>')
+    assertContains(response, f'href="{ORGANIZATION_LIST_URL}"\n       >Toute la structure</a>')
     response = client.get(ORGANIZATION_LIST_URL)
     assertNotContains(response, TABS)
-    assertContains(response, f'action="{LIST_URL}"')
-    assertContains(response, "checked />")
+    assertContains(response, f'href="{ORGANIZATION_LIST_URL}"\n       aria-current="page">Toute la structure</a>')
 
 
 def test_no_switch_alone_in_the_structure(client, settings, membership):

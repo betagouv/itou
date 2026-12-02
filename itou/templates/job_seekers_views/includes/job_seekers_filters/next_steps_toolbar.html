@@ -1,0 +1,54 @@
+{% load django_bootstrap5 %}
+{% load matomo %}
+
+{# The "Prochaines étapes" experiment: one toolbar above the table, search, filters and the results' count. #}
+{# The tiles above it give the main groups; the rarer filters go in « Autres filtres ». #}
+<div class="s-section__row row selection-indicator" data-emplois-elements-visibility-on-selection="hidden">
+    <div class="col-12">
+        <div>{% bootstrap_form_errors filters_form %}</div>
+        <div class="btn-dropdown-filter-group align-items-center mb-3 mb-md-4">
+            <div class="next-steps-search">{% bootstrap_field filters_form.job_seeker show_label=False wrapper_class="mb-0" %}</div>
+            <div class="dropdown">
+                <button type="button"
+                        class="btn btn-dropdown-filter dropdown-toggle"
+                        data-bs-toggle="dropdown"
+                        data-bs-auto-close="outside"
+                        aria-expanded="false">Action attendue</button>
+                <ul class="dropdown-menu">
+                    <li>{% bootstrap_field filters_form.expected_action wrapper_class="dropdown-item" show_label=False %}</li>
+                </ul>
+            </div>
+            {% include "job_seekers_views/includes/job_seekers_filters/assignments.html" with filters_form=filters_form btn_dropdown_filter=True only %}
+            <div class="dropdown">
+                <button type="button"
+                        class="btn btn-dropdown-filter dropdown-toggle"
+                        data-bs-toggle="dropdown"
+                        data-bs-auto-close="outside"
+                        aria-expanded="false">Autres filtres</button>
+                <ul class="dropdown-menu">
+                    <li>{% bootstrap_field filters_form.is_stalled wrapper_class="dropdown-item" %}</li>
+                    {% if filters_form.approval_ending_soon %}
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li {% matomo_event "candidat" "clic" "filtre-fin-de-parcours-pass-iae" %}>{% bootstrap_field filters_form.approval_ending_soon wrapper_class="dropdown-item" %}</li>
+                        <li {% matomo_event "candidat" "clic" "filtre-fin-de-parcours-contrat-iae" %}>{% bootstrap_field filters_form.contract_ending_soon wrapper_class="dropdown-item" %}</li>
+                    {% endif %}
+                </ul>
+            </div>
+            {% if list_organization %}
+                {# The structure's advisors, in the side panel. #}
+                <button type="button"
+                        class="btn btn-ico btn-dropdown-filter"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#offcanvasApplyFilters"
+                        aria-controls="offcanvasApplyFilters">
+                    <i class="ri-sound-module-fill fw-medium" aria-hidden="true"></i>
+                    <span>Tous les filtres <span id="all-filters-btn"></span></span>
+                </button>
+            {% endif %}
+            {% include "job_seekers_views/includes/list_reset_filters.html" with btn_dropdown_filter=True request=request filters_counter=filters_counter list_organization=list_organization order=order only %}
+            {% include "job_seekers_views/includes/list_counter.html" with paginator=paginator request=request only %}
+        </div>
+    </div>
+</div>

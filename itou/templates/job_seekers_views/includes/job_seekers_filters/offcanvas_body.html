@@ -1,13 +1,20 @@
 <div class="offcanvas-body" id="offcanvasApplyFiltersContent"{% if request.htmx %} hx-swap-oob="true"{% endif %}>
-    {% include "job_seekers_views/includes/job_seekers_filters/approval_state.html" with filters_form=filters_form only %}
-    {% if request.from_authorized_prescriber or request.from_employer and request.current_organization.is_subject_to_iae_rules %}
+    {% if filters_form.expected_action %}
+        {# The "Prochaines étapes" experiment: its toolbar has the other filters, the structure's advisors only here. #}
+        {% if list_organization %}
+            {% include "job_seekers_views/includes/job_seekers_filters/organization_members.html" with filters_form=filters_form only %}
+        {% endif %}
+    {% else %}
+        {% include "job_seekers_views/includes/job_seekers_filters/approval_state.html" with filters_form=filters_form only %}
+        {% if request.from_authorized_prescriber or request.from_employer and request.current_organization.is_subject_to_iae_rules %}
+            <hr>
+            {% include "job_seekers_views/includes/job_seekers_filters/end_of_journey.html" with filters_form=filters_form only %}
+        {% endif %}
         <hr>
-        {% include "job_seekers_views/includes/job_seekers_filters/end_of_journey.html" with filters_form=filters_form only %}
-    {% endif %}
-    <hr>
-    {% include "job_seekers_views/includes/job_seekers_filters/assignments.html" with filters_form=filters_form only %}
-    {% if list_organization %}
-        <hr>
-        {% include "job_seekers_views/includes/job_seekers_filters/organization_members.html" with filters_form=filters_form only %}
+        {% include "job_seekers_views/includes/job_seekers_filters/assignments.html" with filters_form=filters_form only %}
+        {% if list_organization %}
+            <hr>
+            {% include "job_seekers_views/includes/job_seekers_filters/organization_members.html" with filters_form=filters_form only %}
+        {% endif %}
     {% endif %}
 </div>

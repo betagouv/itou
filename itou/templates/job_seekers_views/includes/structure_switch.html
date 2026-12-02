@@ -1,16 +1,10 @@
-{# The "Prochaines étapes" experiment: the whole structure's job seekers, or the user's, in place of the tabs. #}
-{% if list_organization %}
-    {% url "job_seekers_views:list" as switch_url %}
-{% else %}
-    {% url "job_seekers_views:list_organization" as switch_url %}
-{% endif %}
-<form method="get" action="{{ switch_url }}" class="submit-on-change" id="job-seekers-structure-switch">
-    <div class="form-check form-switch mb-0">
-        <input type="checkbox"
-               class="form-check-input"
-               role="switch"
-               id="id_structure_job_seekers"
-               {% if list_organization %}checked{% endif %} />
-        <label class="form-check-label" for="id_structure_job_seekers">Tous les usagers de la structure</label>
-    </div>
-</form>
+{# The "Prochaines étapes" experiment: the list's scope, the user's job seekers or the whole structure's, in place of the tabs. #}
+{# In the page's header: it changes everything below, the tiles included. #}
+<nav class="btn-group mt-2" id="job-seekers-scope" aria-label="Usagers affichés">
+    <a class="btn btn-sm {% if list_organization %}btn-outline-primary{% else %}btn-primary{% endif %}"
+       href="{% url "job_seekers_views:list" %}"
+       {% if not list_organization %}aria-current="page"{% endif %}>Mes usagers</a>
+    <a class="btn btn-sm {% if list_organization %}btn-primary{% else %}btn-outline-primary{% endif %}"
+       href="{% url "job_seekers_views:list_organization" %}"
+       {% if list_organization %}aria-current="page"{% endif %}>Toute la structure</a>
+</nav>

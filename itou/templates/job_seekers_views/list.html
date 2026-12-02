@@ -16,6 +16,9 @@
         {% fragment as c_title__main %}
             {# The "Prochaines étapes" experiment: the page is the list of the people followed, its menu entry. #}
             <h1>{{ next_steps_prescriber|yesno:"Usagers accompagnés,Accompagnements" }}</h1>
+            {% if next_steps_prescriber and request.current_organization.memberships.count > 1 %}
+                {% include "job_seekers_views/includes/structure_switch.html" with list_organization=list_organization only %}
+            {% endif %}
         {% endfragment %}
         {% fragment as c_title__cta %}
             {% url "job_seekers_views:get_or_create_start" as get_or_create_url %}
@@ -59,6 +62,10 @@
                     </div>
                 </div>
             {% endif %}
+            {# The experiment: the tiles first, the overview, then one toolbar above the table. #}
+            {% if tiles %}
+                {% include "job_seekers_views/includes/list_tiles.html" with tiles=tiles list_organization=list_organization only %}
+            {% endif %}
             {% if list_organization %}
                 {% url 'job_seekers_views:list_organization' as url_list %}
             {% else %}
@@ -71,27 +78,26 @@
                   hx-swap="outerHTML"
                   hx-push-url="true"
                   hx-include="#id_job_seeker{% if list_organization %},#id_organization_members{% endif %}">
-                {% include "job_seekers_views/includes/job_seekers_filters/top_filters.html" with request=request filters_counter=filters_counter filters_form=filters_form list_organization=list_organization order=order ITOU_HELP_CENTER_URL=ITOU_HELP_CENTER_URL only %}
+                {% if next_steps_prescriber %}
+                    {% include "job_seekers_views/includes/job_seekers_filters/next_steps_toolbar.html" with request=request filters_counter=filters_counter filters_form=filters_form list_organization=list_organization order=order paginator=page_obj.paginator only %}
+                {% else %}
+                    {% include "job_seekers_views/includes/job_seekers_filters/top_filters.html" with request=request filters_counter=filters_counter filters_form=filters_form list_organization=list_organization order=order ITOU_HELP_CENTER_URL=ITOU_HELP_CENTER_URL only %}
+                {% endif %}
                 <input id="id_order" type="hidden" name="order" value="{{ order }}">
                 {% if filters_form.end_of_journey %}{{ filters_form.end_of_journey }}{% endif %}
                 {% if tile %}<input type="hidden" name="groupe" value="{{ tile }}">{% endif %}
             </form>
             {% include "job_seekers_views/includes/end_of_contracts_banner.html" with show_end_of_contracts_banner=show_end_of_contracts_banner end_of_journey_filter_active=end_of_journey_filter_active contracts_ending_soon_count=contracts_ending_soon_count last_contract_ended_count=last_contract_ended_count end_of_journey_count=end_of_journey_count request=request only %}
-            {% if tiles %}
-                {% include "job_seekers_views/includes/list_tiles.html" with tiles=tiles list_organization=list_organization only %}
-            {% endif %}
             <div class="s-section__row row">
                 <div class="col-12">
-                    <div class="d-flex flex-column flex-md-row align-items-md-center mb-3 mb-md-4">
-                        <div class="flex-md-grow-1{% if next_steps_prescriber %} d-flex flex-wrap align-items-center gap-3{% endif %}">
-                            {% include "job_seekers_views/includes/list_counter.html" with paginator=page_obj.paginator request=request only %}
-                            {# The "Prochaines étapes" experiment: the structure's job seekers, or the user's, in place of the tabs. #}
-                            {% if next_steps_prescriber and request.current_organization.memberships.count > 1 %}
-                                {% include "job_seekers_views/includes/structure_switch.html" with list_organization=list_organization only %}
-                            {% endif %}
+                    {% if not next_steps_prescriber %}
+                        <div class="d-flex flex-column flex-md-row align-items-md-center mb-3 mb-md-4">
+                            <div class="flex-md-grow-1">
+                                {% include "job_seekers_views/includes/list_counter.html" with paginator=page_obj.paginator request=request only %}
+                            </div>
+                            <div class="flex-column flex-md-row mt-3 mt-md-0">{% bootstrap_field filters_form.job_seeker wrapper_class="w-lg-400px" show_label=False %}</div>
                         </div>
-                        <div class="flex-column flex-md-row mt-3 mt-md-0">{% bootstrap_field filters_form.job_seeker wrapper_class="w-lg-400px" show_label=False %}</div>
-                    </div>
+                    {% endif %}
                     {% include "job_seekers_views/includes/list_results.html" with page_obj=page_obj request=request csrf_token=csrf_token order=order can_orient_towards_insertion_service=can_orient_towards_insertion_service has_job_seekers_with_more_actions=has_job_seekers_with_more_actions show_end_of_contracts_banner=show_end_of_contracts_banner end_of_journey_filter_active=end_of_journey_filter_active contracts_ending_soon_count=contracts_ending_soon_count last_contract_ended_count=last_contract_ended_count end_of_journey_count=end_of_journey_count list_organization=list_organization next_steps_prescriber=next_steps_prescriber ActionForJobSeeker=ActionForJobSeeker tiles=tiles only %}
                 </div>
             </div>

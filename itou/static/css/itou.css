@@ -422,6 +422,12 @@ table.table td > .modal .modal-content {
     text-align: left;
 }
 
+/* Its search, first in the toolbar, wide enough for a name. */
+.next-steps-search {
+    width: 18rem;
+    max-width: 100%;
+}
+
 /* A small icon tile, as on the barriers: the theme's tiles are 50px. */
 .next-step__tile {
     width: 2rem;
