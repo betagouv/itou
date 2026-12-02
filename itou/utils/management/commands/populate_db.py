@@ -7,6 +7,7 @@ from django.db import connection
 
 from itou.fixtures.django.dynamic import load_dynamic
 from itou.utils.command import BaseCommand
+from itou.utils.db import disable_trigger
 from itou.utils.enums import ItouEnvironment
 
 
@@ -69,7 +70,12 @@ class Command(BaseCommand):
         # loaddata_bulk expects a list of path starting with itou
         json_fixtures = [path.relative_to(settings.ROOT_DIR) for path in django_fixtures_dir.glob("*.json")]
         self.logger.info("Loading %s", ", ".join(sorted(map(str, json_fixtures))))
-        call_command("loaddata_bulk", *json_fixtures)
+        # Disabling pgtrigger_update_approval_end_at_6c264 to avoid
+        # the end_date of approvals to be pushed when the fixtures are
+        # loaded, allowing loaddata/dumpdata to round-trip, see
+        # itou/fixtures/django/dumpdata.sh.
+        with disable_trigger("approvals_suspension", "pgtrigger_update_approval_end_at_6c264"):
+            call_command("loaddata_bulk", *json_fixtures)
 
     def populate_dynamic(self):
         self.logger.info("Loading dynamic fixtures")

@@ -160,5 +160,20 @@ def _maybe_constraint_violation(psycopg_error, exception_class):
     return f
 
 
+@contextlib.contextmanager
+def disable_trigger(table, trigger_name):
+    """Temporarily disable a trigger.
+
+    The trigger_name "ALL" can be used to disable all triggers on the given table.
+    """
+    with connection.cursor() as cursor:
+        cursor.execute(f"ALTER TABLE {table} DISABLE TRIGGER {trigger_name}")
+        try:
+            yield
+        finally:
+            with connection.cursor() as cursor:
+                cursor.execute(f"ALTER TABLE {table} ENABLE TRIGGER {trigger_name}")
+
+
 maybe_exclusion_violation = _maybe_constraint_violation(psycopg.errors.ExclusionViolation, ExclusionViolationError)
 maybe_unique_violation = _maybe_constraint_violation(psycopg.errors.UniqueViolation, UniqueViolationError)

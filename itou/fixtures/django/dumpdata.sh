@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
 #
-# To keep the fixtures up to date:
-# Load them from a clean state (without the dynamic fixtures):
+# How to Keep Fixtures Up to Date
+#
+# 1. Reset the database to a clean state
 #
 #     ./itou/fixtures/django/dumpdata.sh --prepare
 #
 # Don't use make populate_db or dumpcreate or dumprestore ...
-# Then run the migrations adding fields or modifying the database
-# Then run this script again:
+#
+# 2. Run any pending migrations.
+#
+# 3. Run the script to update fixtures:
 #
 #     ./itou/fixtures/django/dumpdata.sh
+#
+# Note: Running both commands below should not modify the fixture files:
+#
+#     ./itou/fixtures/django/dumpdata.sh --prepare && ./itou/fixtures/django/dumpdata.sh
+
 
 if [ "$1" = "--prepare" ]
 then
