@@ -53,7 +53,7 @@ from itou.www.next_steps_views.actions import (
 
 PASS_IAE = "PASS IAE"
 REPORT = "Bilan à demander à la SIAE"
-APPLY = "Candidature à envoyer"
+APPLY = "À positionner"
 
 
 @dataclasses.dataclass
@@ -238,7 +238,10 @@ def _state(job_seeker, contract):
     approval = job_seeker.latest_approval
     if approval is None:
         if job_seeker.valid_eligibility_diagnosis:
-            return Situation("Éligible à l’IAE", f"Sans {PASS_IAE}", APPLY, "success", apply=True)
+            # Eligible, the next step is a job application.
+            return Situation(
+                "En attente de postuler", f"Éligible à l’IAE, sans {PASS_IAE}", APPLY, "success", apply=True
+            )
         return Situation(f"Sans {PASS_IAE}")
     match approval.state:
         case ApprovalStatus.SUSPENDED:
@@ -253,7 +256,10 @@ def _state(job_seeker, contract):
             )
         case ApprovalStatus.FUTURE:
             return Situation(
-                f"{PASS_IAE} à venir", f"À partir du {_fr(approval.start_at)}", APPLY, "success", apply=True
+                # Hired, the contract to start: nothing to apply for.
+                "En attente du début du contrat",
+                f"{PASS_IAE} à partir du {_fr(approval.start_at)}",
+                tone="success",
             )
         case ApprovalStatus.VALID:
             if contract:

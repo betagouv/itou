@@ -328,7 +328,7 @@ def test_the_situation_says_why_and_by_when(client, settings, membership):
             f"PASS{NBSP}IAE valide",
             f"Jusqu’au {today + datetime.timedelta(days=100):%d/%m/%Y}",
             # Eligible, without contract nor job application: to apply.
-            "Candidature à envoyer",
+            "À positionner",
             "success",
         ),
     }
@@ -620,14 +620,18 @@ def test_eligible_people_are_to_apply(client, settings, membership):
     response = client.get(LIST_URL)
     next_steps = {job_seeker: situation[2] for job_seeker, situation in situations(response).items()}
     assert next_steps == {
-        eligible: "Candidature à envoyer",
-        to_come: "Candidature à envoyer",
-        suspended: "Candidature à envoyer",
+        eligible: "À positionner",
+        # Hired, waiting for the contract to start: nothing to apply for.
+        to_come: "",
+        suspended: "À positionner",
         applied: f"Réponse attendue de {job_application.to_company.display_name} à la candidature du 22/11/2026",
     }
-    # « Postuler » put forward for the three, « Voir le dossier » for the one who applied.
-    assertContains(response, "<span>Postuler</span>", html=True, count=3)
-    assertContains(response, "<span>Voir le dossier</span>", html=True, count=1)
+    # « Postuler » put forward for the two to place, « Voir le dossier » for the others.
+    assertContains(response, "<span>Postuler</span>", html=True, count=2)
+    assertContains(response, "<span>Voir le dossier</span>", html=True, count=2)
+    labels = {job_seeker: situation[0] for job_seeker, situation in situations(response).items()}
+    assert labels[eligible] == "En attente de postuler"
+    assert labels[to_come] == "En attente du début du contrat"
 
 
 @freeze_time("2026-11-24")

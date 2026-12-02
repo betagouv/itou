@@ -1,11 +1,11 @@
 """The tiles above the job seekers' list, within the "Prochaines étapes" experiment.
 
 Four groups of the job seekers followed, each a count and a filter, for authorized prescribers, who see contracts:
-- « Freins à lever »: a barrier to work on, as the job seeker's page gathers them (barriers.py);
-- « Candidature à envoyer »: eligible (a valid eligibility diagnosis or PASS IAE), without contract nor job application
-  awaiting an answer from an SIAE, and not at the end of a contract;
-- « En contrat »: a contract under way, not at its end;
-- « En sortie de contrat »: a contract ending within 30 days, or ended with a PASS IAE still valid, as the end of
+- « des freins à lever »: a barrier to work on, as the job seeker's page gathers them (barriers.py);
+- « à positionner »: eligible (a valid eligibility diagnosis or PASS IAE), without contract nor job application
+  awaiting an answer from an SIAE, not at the end of a contract nor waiting for a PASS IAE to start;
+- « en contrat »: a contract under way, not at its end;
+- « en sortie de contrat »: a contract ending within 30 days, or ended with a PASS IAE still valid, as the end of
   journey lookups of the users' queryset.
 
 The counts are over the whole list (the user's or the structure's), whatever the other filters.
@@ -16,6 +16,7 @@ import dataclasses
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
+from itou.approvals.models import Approval
 from itou.companies.enums import CompanyKind
 from itou.companies.models import Contract
 from itou.eligibility.models.iae import EligibilityDiagnosis
@@ -33,10 +34,10 @@ class Tile:
 
 
 TILES = [
-    ("freins", "Freins à lever", "ri-hand-heart-line"),
-    ("candidature", "Candidature à envoyer", "ri-draft-line"),
-    ("contrat", "En contrat", "ri-briefcase-4-line"),
-    ("sortie", "En sortie de contrat", "ri-door-open-line"),
+    ("freins", "des freins à lever", "ri-hand-heart-line"),
+    ("candidature", "à positionner", "ri-draft-line"),
+    ("contrat", "en contrat", "ri-briefcase-4-line"),
+    ("sortie", "en sortie de contrat", "ri-door-open-line"),
 ]
 
 
@@ -71,6 +72,8 @@ def _to_apply(queryset):
         & ~_ongoing_contract()
         & ~pending_application
         & ~_end_of_contract(queryset)
+        # A PASS IAE to come: hired, waiting for the contract to start.
+        & ~Exists(Approval.objects.filter(user=OuterRef("pk"), start_at__gt=timezone.localdate()))
     )
 
 

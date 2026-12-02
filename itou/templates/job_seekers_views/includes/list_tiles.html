@@ -1,3 +1,4 @@
+{% load str_filters %}
 {# The "Prochaines étapes" experiment: four groups of the job seekers listed, each a count and a filter (next_steps_views.list_tiles). #}
 {# The active one, outlined, clears its filter when clicked again. #}
 {% if list_organization %}
@@ -15,7 +16,7 @@
                {% if tile.active %}aria-current="true"{% endif %}>
                 {% include "next_steps/includes/fact_tile.html" with icon=tile.icon only %}
                 <span class="lh-sm">
-                    <span class="d-block h3 mb-0">{{ tile.count }}</span>
+                    <span class="d-block h3 mb-0">{{ tile.count }} usager{{ tile.count|pluralizefr }}</span>
                     <span class="d-block fs-sm{% if tile.active %} fw-bold{% endif %}">{{ tile.label }}</span>
                 </span>
             </a>
