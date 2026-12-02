@@ -21,7 +21,11 @@
                     <tr>
                         {% include "common/tables/th_with_sort.html" with order=order ascending_value=order.FULL_NAME_ASC name="Nom Prénom" only %}
                         {% if request.from_iae_actor %}<th scope="col">{{ next_steps_prescriber|yesno:"Situation,Situation IAE" }}</th>{% endif %}
-                        {% include "common/tables/th_with_sort.html" with order=order ascending_value=order.LAST_ACTION_AT_ASC name="Dernière action" only %}
+                        {% if next_steps_prescriber %}
+                            <th scope="col">Prochaine étape</th>
+                        {% else %}
+                            {% include "common/tables/th_with_sort.html" with order=order ascending_value=order.LAST_ACTION_AT_ASC name="Dernière action" only %}
+                        {% endif %}
                         {# Not within the "Prochaines étapes" experiment. #}
                         {% if not next_steps_prescriber %}
                             {% include "common/tables/th_with_sort.html" with order=order ascending_value=order.JOB_APPLICATIONS_NB_ASC name="Nbr de candidatures" only %}
@@ -58,11 +62,11 @@
                                     <div class="d-flex align-items-center">
                                         {# The "Prochaines étapes" experiment, as gip-inclusion/les-emplois#9357. #}
                                         {% if next_steps_prescriber %}
-                                            {# Why to act and by when, beside the button saying what to do (next_steps_views.list_situation). #}
+                                            {# The fact, then its details (next_steps_views.list_situation). #}
                                             <div>
                                                 <span class="badge badge-sm rounded-pill {{ job_seeker.situation.badge_class }}">{{ job_seeker.situation.label }}</span>
-                                                {% if job_seeker.situation.detail %}
-                                                    <span class="d-block fs-sm text-muted mt-1">{{ job_seeker.situation.detail }}</span>
+                                                {% if job_seeker.situation.info %}
+                                                    <span class="d-block fs-sm text-muted mt-1">{{ job_seeker.situation.info }}</span>
                                                 {% endif %}
                                             </div>
                                         {% else %}
@@ -80,16 +84,13 @@
                                 </td>
                             {% endif %}
                             {% if next_steps_prescriber %}
-                                {# The last action of the last known advisor: what, who and when. #}
+                                {# What follows: the action expected and its due date, beside the button saying how. #}
                                 <td>
-                                    {% with last_assignment=job_seeker.last_assignment %}
-                                        {% if last_assignment %}
-                                            <span class="d-block">{{ last_assignment.get_last_action_kind_display|capfirst }}</span>
-                                            <span class="d-block fs-sm text-muted">Par {{ job_seeker.last_action_by }}, le {{ last_assignment.last_action_at|date:"d/m/Y" }}</span>
-                                        {% else %}
-                                            <span class="text-muted">Aucune</span>
-                                        {% endif %}
-                                    {% endwith %}
+                                    {% if job_seeker.situation.next_step %}
+                                        <span class="fs-sm">{{ job_seeker.situation.next_step }}</span>
+                                    {% else %}
+                                        <span class="fs-sm text-muted">Rien à faire pour le moment</span>
+                                    {% endif %}
                                 </td>
                             {% else %}
                                 <td>{{ job_seeker.last_action_at|date:"d/m/Y" }}</td>

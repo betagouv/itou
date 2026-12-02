@@ -1019,16 +1019,6 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         )
         has_job_seekers_with_more_actions = has_job_seekers_with_more_actions or job_seeker.show_more_actions
         job_seeker.services_search_url = build_services_search_url(request, job_seeker)
-        if next_steps_prescriber and (last_assignment := job_seeker.last_assignment):
-            # Who did the last action shown: « vous », the advisor, or their organization when unknown.
-            if last_assignment.advisor == request.user:
-                job_seeker.last_action_by = "vous"
-            elif last_assignment.advisor:
-                job_seeker.last_action_by = last_assignment.advisor.get_full_name()
-            else:
-                job_seeker.last_action_by = getattr(
-                    last_assignment.organization, "display_name", "un accompagnateur non renseigné"
-                )
         if actions_for_job_seeker is not None:
             # The report is asked by e-mail, naming the job seeker: never to whom may not see their name.
             if job_seeker.action_for_job_seeker == ActionForJobSeeker.ASK_FOR_REPORT and not (
