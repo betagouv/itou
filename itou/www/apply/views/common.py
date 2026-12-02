@@ -7,7 +7,6 @@ from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.safestring import mark_safe
 from django.views.generic import FormView, TemplateView
-from django_htmx.http import HttpResponseClientRedirect
 from django_xworkflows import models as xwf_models
 from itoutils.urls import add_url_params
 
@@ -349,7 +348,7 @@ class BaseConfirmationView(JobSeekerAndContractInfosNeededMixin, TemplateView):
 
         except xwf_models.InvalidTransitionError:
             messages.error(request, "Action déjà effectuée.", extra_tags="toast")
-            return HttpResponseClientRedirect(self.get_error_url())
+            return HttpResponseRedirect(self.get_error_url())
 
         if job_application.to_company.is_subject_to_iae_rules:
             # Automatic approval delivery mode.
