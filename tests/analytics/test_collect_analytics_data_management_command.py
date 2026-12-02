@@ -136,9 +136,7 @@ def test_save_data_with_a_float(command, caplog):
 
 
 @freeze_time("2024-12-03")
-def test_management_command_name_and_that_all_codes_are_saved(
-    datadog_client, sentry_respx_mock, updown_respx_mock, github_respx_mock
-):
+def test_management_command_name_and_that_all_codes_are_saved(datadog_client, updown_respx_mock, github_respx_mock):
     call_command("collect_analytics_data", save=True)
 
     assert Datum.objects.all().count() == len([code for code in DatumCode if not code.name.startswith("OLD")])
