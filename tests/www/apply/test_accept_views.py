@@ -1,11 +1,13 @@
 import datetime
 import random
+import threading
 import uuid
 from itertools import product
 
 import pytest
 from dateutil.relativedelta import relativedelta
 from django.contrib import messages
+from django.db import connection, transaction
 from django.db.models import Exists, OuterRef, Q
 from django.urls import reverse
 from django.utils import timezone
@@ -67,7 +69,7 @@ from tests.jobs.factories import create_test_romes_and_appellations
 from tests.siae_evaluations.factories import EvaluatedSiaeFactory
 from tests.users.factories import JobSeekerFactory, ProfessionalFactory
 from tests.utils.htmx.testing import assertSoupEqual, update_page_with_htmx
-from tests.utils.testing import get_session_name, parse_response_to_soup, pretty_indented
+from tests.utils.testing import ItouClient, get_session_name, parse_response_to_soup, pretty_indented
 from tests.www.apply.test_process import ARCHIVED_MARKUP, UNARCHIVE_BUTTON_MARKUP
 
 
@@ -3350,3 +3352,61 @@ def test_htmx_reload_contract_type_and_options_in_wizard(client):
     response = client.post(contract_url, data=data)
     reloaded_form_soup = parse_response_to_soup(response, selector=".c-form > form")
     assertSoupEqual(form_soup, reloaded_form_soup)
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.xfail(strict=True)
+def test_race_condition_on_pass_creation():
+    """
+    Uses transaction=True that truncates all tables after every test.
+    This way we can appropriately test the select_for_update() behaviour.
+    """
+    # create a first approval out of the blue, to ensure last_number can lock on something
+    with transaction.atomic():
+        ApprovalFactory(user=JobSeekerFactory(), number=None, origin_pe_approval=True)
+    job_seeker = JobSeekerFactory(
+        jobseeker_profile__with_pole_emploi_id=True,
+        with_ban_geoloc_address=True,
+        born_in_france=True,
+    )
+    hiring_start_at = timezone.localdate()
+    company = CompanyFactory(subject_to_iae_rules=True, with_membership=True)
+    IAEEligibilityDiagnosisFactory(from_prescriber=True, job_seeker=job_seeker)
+    job_application = JobApplicationFactory(
+        sent_by_job_seeker=True,
+        state=JobApplicationState.PROCESSING,
+        job_seeker=job_seeker,
+        to_company=company,
+    )
+    user = company.members.first()
+    barrier = threading.Barrier(2)
+
+    def accept_job_application():
+        try:
+            client = ItouClient()
+            client.force_login(user)
+            accept_session = initialize_accept_session(
+                client,
+                {
+                    "job_application_id": job_application.pk,
+                    "reset_url": reverse(
+                        "apply:details_for_company", kwargs={"job_application_id": job_application.pk}
+                    ),
+                    "contract_form_data": {"hiring_start_at": hiring_start_at},
+                },
+            )
+            accept_session.save()
+            with transaction.atomic():
+                barrier.wait()
+                client.post(reverse("apply:accept_confirmation", kwargs={"session_uuid": accept_session.name}))
+        finally:
+            connection.close()
+
+    t1 = threading.Thread(target=accept_job_application)
+    t2 = threading.Thread(target=accept_job_application)
+    t1.start()
+    t2.start()
+    t1.join()
+    t2.join()
+
+    assert Approval.objects.filter(user_id=job_seeker.pk).count() == 1
