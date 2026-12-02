@@ -3571,14 +3571,16 @@
                                   <small>
                                       Thématiques et besoins associés
                                   </small>
-                                  <div>
-                                      <div>
+                                  <ul>
+                                      <li>
                                           <strong>
                                               Mobilité
                                           </strong>
-                                          : Accéder à un véhicule
-                                      </div>
-                                  </div>
+                                          <span class="d-block text-muted fs-sm fw-normal">
+                                              Accéder à un véhicule
+                                          </span>
+                                      </li>
+                                  </ul>
                               </li>
                           </ul>
                       </div>
@@ -3735,14 +3737,16 @@
                                   <small>
                                       Thématiques et besoins associés
                                   </small>
-                                  <div>
-                                      <div>
+                                  <ul>
+                                      <li>
                                           <strong>
                                               Mobilité
                                           </strong>
-                                          : Accéder à un véhicule
-                                      </div>
-                                  </div>
+                                          <span class="d-block text-muted fs-sm fw-normal">
+                                              Accéder à un véhicule
+                                          </span>
+                                      </li>
+                                  </ul>
                               </li>
                           </ul>
                       </div>
@@ -3979,14 +3983,16 @@
                                   <small>
                                       Thématiques et besoins associés
                                   </small>
-                                  <div>
-                                      <div>
+                                  <ul>
+                                      <li>
                                           <strong>
                                               Logement et hébergement
                                           </strong>
-                                          : Louer un logement
-                                      </div>
-                                  </div>
+                                          <span class="d-block text-muted fs-sm fw-normal">
+                                              Louer un logement
+                                          </span>
+                                      </li>
+                                  </ul>
                               </li>
                               <li>
                                   <small>
@@ -4011,9 +4017,9 @@
                                       <strong>
                                           Adultes
                                       </strong>
-                                      <small class="d-block">
+                                      <span class="d-block text-muted fs-sm fw-normal">
                                           Toute personne majeure.
-                                      </small>
+                                      </span>
                                   </div>
                               </li>
                               <hr class="my-4"/>
@@ -4025,11 +4031,9 @@
                                       <strong>
                                           Gratuit
                                       </strong>
-                                      <p>
-                                          <small class="mb-0">
-                                              Sous conditions de ressources.
-                                          </small>
-                                      </p>
+                                      <span class="d-block text-muted fs-sm fw-normal">
+                                          Sous conditions de ressources.
+                                      </span>
                                   </div>
                               </li>
                               <hr class="my-4"/>
@@ -4049,9 +4053,9 @@
                                       <strong>
                                           Par téléphone
                                       </strong>
-                                      <small class="d-block">
+                                      <span class="d-block text-muted fs-sm fw-normal">
                                           Contacter le service par téléphone.
-                                      </small>
+                                      </span>
                                   </div>
                               </li>
                               <hr class="my-4"/>
@@ -4117,46 +4121,23 @@
                                       </i>
                                   </small>
                                   <div>
-                                      <div class="d-flex gap-2">
-                                          <strong>
-                                              Lundi :
-                                          </strong>
-                                          <strong>
-                                              9h00 à 17h00
-                                          </strong>
-                                      </div>
-                                      <div class="d-flex gap-2">
-                                          <strong>
-                                              Mardi :
-                                          </strong>
-                                          <strong>
-                                              9h00 à 17h00
-                                          </strong>
-                                      </div>
-                                      <div class="d-flex gap-2">
-                                          <strong>
-                                              Mercredi :
-                                          </strong>
-                                          <strong>
-                                              9h00 à 17h00
-                                          </strong>
-                                      </div>
-                                      <div class="d-flex gap-2">
-                                          <strong>
-                                              Jeudi :
-                                          </strong>
-                                          <strong>
-                                              9h00 à 17h00
-                                          </strong>
-                                      </div>
-                                      <div class="d-flex gap-2">
-                                          <strong>
-                                              Vendredi :
-                                          </strong>
-                                          <strong>
-                                              9h00 à 17h00
-                                          </strong>
-                                      </div>
+                                      <ul>
+                                          <li>
+                                              Lundi : 9h00 à 17h00
+                                          </li>
+                                          <li>
+                                              Mardi : 9h00 à 17h00
+                                          </li>
+                                          <li>
+                                              Mercredi : 9h00 à 17h00
+                                          </li>
+                                          <li>
+                                              Jeudi : 9h00 à 17h00
+                                          </li>
+                                          <li>
+                                              Vendredi : 9h00 à 17h00
+                                          </li>
+                                      </ul>
                                   </div>
                               </li>
                           </ul>

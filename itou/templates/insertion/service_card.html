@@ -108,7 +108,7 @@
                 {% if not service.lien_mobilisation and not has_contact_to_display %}
                     <div class="form-group col-12 col-lg">
                         <p class="mb-0 fst-italic text-white">
-                            <i class="ri-information-line fw-normal me-1" aria-hidden="true"></i>
+                            <i class="ri-information-line fw-medium me-1" aria-hidden="true"></i>
                             Informations de contact non renseignées
                         </p>
                     </div>
@@ -174,11 +174,14 @@
                             {% if formatted_categories %}
                                 <li>
                                     <small>Thématiques et besoins associés</small>
-                                    <div>
+                                    <ul>
                                         {% for category_label, subcategory_label in formatted_categories %}
-                                            <div><strong>{{ category_label }}</strong> : {{ subcategory_label }}</div>
+                                            <li>
+                                                <strong>{{ category_label }}</strong>
+                                                <span class="d-block text-muted fs-sm fw-normal">{{ subcategory_label }}</span>
+                                            </li>
                                         {% endfor %}
-                                    </div>
+                                    </ul>
                                 </li>
                             {% endif %}
                             {% if service.kind %}
@@ -206,7 +209,7 @@
                                             <strong>{% for public in service.publics.all %}{{ public.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong>
                                         {% endif %}
                                         {% if service.publics_details %}
-                                            <small class="d-block">{{ service.publics_details }}</small>
+                                            <span class="d-block text-muted fs-sm fw-normal">{{ service.publics_details }}</span>
                                         {% endif %}
                                     </div>
                                 </li>
@@ -245,7 +248,7 @@
                                     <div>
                                         <strong>{{ service.fee.label }}</strong>
                                         {% if service.fee_details %}
-                                            <p><small class="mb-0">{{ service.fee_details }}</small></p>
+                                            <span class="d-block text-muted fs-sm fw-normal">{{ service.fee_details }}</span>
                                         {% endif %}
                                     </div>
                                 </li>
@@ -267,7 +270,7 @@
                                             {% for mobilization in service.mobilizations.all %}
                                                 {% if mobilization.value == "utiliser-lien-mobilisation" and service.lien_mobilisation %}
                                                     <a href="{{ service.lien_mobilisation }}"
-                                                       class="has-external-link"
+                                                       class="btn-link has-external-link"
                                                        rel="noopener noreferrer"
                                                        target="_blank"
                                                        data-emplois-mobilization-kind="{{ MobilizationEventKind.SERVICE_EXT_LINK }}">{{ mobilization.label }}</a>
@@ -277,7 +280,7 @@
                                             {% endfor %}
                                         </strong>
                                         {% if service.mobilizations_details %}
-                                            <small class="d-block">{{ service.mobilizations_details }}</small>
+                                            <span class="d-block text-muted fs-sm fw-normal">{{ service.mobilizations_details }}</span>
                                         {% endif %}
                                     </div>
                                 </li>
@@ -357,24 +360,19 @@
                                     </small>
                                     {% if formatted_opening_hours %}
                                         <div>
-                                            {% for entry in formatted_opening_hours.entries %}
-                                                <div class="d-flex gap-2">
-                                                    <strong>{{ entry.label }} :</strong>
-                                                    <strong>{{ entry.hours }}
-                                                        {% if entry.comment %}(<span>{{ entry.comment|lower }}</span>){% endif %}
-                                                    </strong>
-                                                </div>
+                                            <ul>
+                                                {% for entry in formatted_opening_hours.entries %}
+                                                    <li>
+                                                        {{ entry.label }} : {{ entry.hours }} {% if entry.comment %}<i class="text-muted fw-normal">{{ entry.comment|lower }}</i>{% endif %}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                            {% for comment in formatted_opening_hours.comments %}
+                                                <span class="d-block text-muted fs-sm fw-normal">{{ comment }}.</span>
                                             {% endfor %}
-                                            {% if formatted_opening_hours.comments %}
-                                                <div class="mt-2">
-                                                    {% for comment in formatted_opening_hours.comments %}
-                                                        <div class="d-flex"><span class="fst-italic">{{ comment }}.</span></div>
-                                                    {% endfor %}
-                                                </div>
-                                            {% endif %}
                                         </div>
                                     {% else %}
-                                        {{ service.opening_hours }}
+                                        <strong>{{ service.opening_hours }}</strong>
                                     {% endif %}
                                 </li>
                             {% endif %}

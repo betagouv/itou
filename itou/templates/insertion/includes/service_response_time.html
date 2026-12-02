@@ -1,26 +1,26 @@
 {% if days <= 1 %}
-    <p class="fs-sm text-success">
+    <p class="mt-n3 fs-sm text-success">
         <i class="ri-time-line" aria-hidden="true"></i>
-        <strong>Réponse au formulaire : dans les 24h</strong>
+        Réponse au formulaire : dans les 24h
     </p>
 {% elif days <= 3 %}
-    <p class="fs-sm text-success">
+    <p class="mt-n3 fs-sm text-success">
         <i class="ri-time-line" aria-hidden="true"></i>
-        <strong>Réponse au formulaire : sous 3 jours</strong>
+        Réponse au formulaire : sous 3 jours
     </p>
 {% elif days <= 7 %}
-    <p class="text-info fs-sm">
+    <p class="mt-n3 fs-sm text-info">
         <i class="ri-time-line" aria-hidden="true"></i>
-        <strong>Réponse au formulaire : entre 4 et 7 jours</strong>
+        Réponse au formulaire : entre 4 et 7 jours
     </p>
 {% elif days <= 14 %}
-    <p class="fs-sm text-warning">
+    <p class="mt-n3 fs-sm text-warning">
         <i class="ri-time-line" aria-hidden="true"></i>
-        <strong>Réponse au formulaire : entre 8 et 14 jours</strong>
+        Réponse au formulaire : entre 8 et 14 jours
     </p>
 {% else %}
-    <p class="fs-sm text-danger">
+    <p class="mt-n3 fs-sm text-danger">
         <i class="ri-time-line" aria-hidden="true"></i>
-        <strong>Réponse au formulaire : plus de 14 jours</strong>
+        Réponse au formulaire : plus de 14 jours
     </p>
 {% endif %}
