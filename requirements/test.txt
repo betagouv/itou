@@ -709,9 +709,9 @@ cssbeautifier==2.0.3 \
     --hash=sha256:14650d9c8a47adcb80a7697a866a3921fe0332ef74a92e1039d09086aa0c5001 \
     --hash=sha256:2c2fd129342561029de86b1744efa231c9fafe26023dbc988a1deb0ca0f5c845
     # via djlint
-data-inclusion-schema==1.0.11 \
-    --hash=sha256:50efbc5e99591b2de8ce7b63d3b5ce5c28b86d4e8e8caf81f28dfa6baae409d9 \
-    --hash=sha256:d66478c130f77181082d993bee8441368f21665fd4595c882860ef650edbcbf6
+data-inclusion-schema==1.0.12 \
+    --hash=sha256:ccf445c5a204a04387ca0937b19085d51e49a18c92ea2a010a8743ec09b2fd41 \
+    --hash=sha256:de5df7e5b05bcfa5ae4c71c58090c6a9bdd535289e7b8f487793831e3f1296fa
     # via -r base.txt
 django==6.1.3 \
     --hash=sha256:a0530e3fdac55d34ccc5893c36f6c57d7a7083064f3d414537e51473648b3290 \
