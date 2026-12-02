@@ -23,6 +23,10 @@
                     {% if warning == LogoutWarning.FT_NO_FT_ORGANIZATION %}
                         <p>En tant qu’agent France Travail vous devez appartenir à une agence pour vous connecter {% brand "à" %}.</p>
                         <p>Veuillez vous faire inviter par un collaborateur de votre agence afin d’accéder au service.</p>
+                        <p>
+                            Pour demander une invitation, <a href="{% url 'signup:prescriber_search_ft_org' %}"
+                                                             class="btn-link">saisissez le code SAFIR de votre agence</a>.
+                        </p>
                     {% elif warning == LogoutWarning.NO_ORGANIZATION %}
                         <p>Afin de garantir un fonctionnement optimal, l’accès aux fonctionnalités professionnelles est restreint aux comptes associés à une structure active.</p>
 

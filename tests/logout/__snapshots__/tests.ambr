@@ -13,6 +13,13 @@
               <p>
                   Veuillez vous faire inviter par un collaborateur de votre agence afin d’accéder au service.
               </p>
+              <p>
+                  Pour demander une invitation,
+                  <a class="btn-link" href="/signup/prescriber/france-travail/search">
+                      saisissez le code SAFIR de votre agence
+                  </a>
+                  .
+              </p>
               <div class="row">
                   <div class="col-2">
                       <form action="/accounts/logout/" class="js-prevent-multiple-submit" method="post">
