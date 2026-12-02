@@ -304,7 +304,22 @@ class VerifyOTPView(FormView):
         devices = get_user_devices(self.request.user)
         return context | {
             "devices": devices,
+            # Allow linking/displaying help directly, e.g. from a support article: /otp/verify?aide
+            # TODO: Supprimer cette fonctionnalité ou la rendre vraiment utile (en passant le paramètre depuis..?).
+            "show_help": "aide" in self.request.GET,
+            "admin_colleague_names": self._get_admin_colleague_names(),
+            "has_backup_code": ItouStaticDevice.objects.filter(user=self.request.user).exists(),
         }
+
+    def _get_admin_colleague_names(self):
+        # Admins of the current organization can invite the user.
+        organization = getattr(self.request, "current_organization", None)
+        if organization is None:
+            return []
+        admins = organization.active_admin_members.exclude(pk=self.request.user.pk).order_by(
+            "first_name", "last_name"
+        )[:3]
+        return [admin.get_truncated_full_name() for admin in admins]
 
     def get_form_kwargs(self):
         return super().get_form_kwargs() | {"user": self.request.user}

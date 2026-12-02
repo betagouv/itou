@@ -339,20 +339,300 @@
                   Le code est temporaire et change toutes les 30 secondes dans votre application.
               </div>
           </div>
-          <div class="row">
-              <div class="col-12">
-                  <hr class="mb-3"/>
-                  <div class="form-row align-items-center justify-content-end gx-3">
-                      <div class="form-group col-12 col-lg order-3 order-lg-1">
-                      </div>
-                      <div class="form-group col col-lg-auto order-2 order-lg-3">
-                          <button aria-label="Valider le code d’authentification" class="btn btn-block btn-primary" type="submit">
-                              <span>
-                                  Valider
-                              </span>
-                          </button>
+          <div class="collapse otp-help-collapse" id="otp-help">
+              <h3 class="pt-2">
+                  Où trouver mon code ?
+              </h3>
+              <div class="row">
+                  <div class="col-12 col-md-4 mb-3">
+                      <div class="c-box h-100">
+                          <div class="d-flex flex-column align-items-center text-center row-gap-2">
+                              <div class="d-flex align-self-stretch align-items-center">
+                                  <span class="badge badge-xl bg-tertiary text-white fw-bold rounded-circle">
+                                      1
+                                  </span>
+                                  <span class="flex-grow-1">
+                                      <img alt="Illustration : ordinateur ou smartphone." loading="lazy" src="/static/img/otp/etape-1-appareils.svg" width="80"/>
+                                  </span>
+                                  <span aria-hidden="true" class="badge badge-xl rounded-circle invisible">
+                                      1
+                                  </span>
+                              </div>
+                              <p class="mb-0">
+                                  Sur
+                                  <strong>
+                                      mon téléphone
+                                  </strong>
+                                  ou
+                                  <strong>
+                                      mon ordinateur
+                                  </strong>
+                                  , j’ouvre l’
+                                  <strong>
+                                      application que j'ai choisie
+                                  </strong>
+                                  lors de l'activation de la
+                                  <strong>
+                                      double authentification
+                                  </strong>
+                                  .
+                              </p>
+                          </div>
                       </div>
                   </div>
+                  <div class="col-12 col-md-4 mb-3">
+                      <div class="c-box h-100">
+                          <div class="d-flex flex-column align-items-center text-center row-gap-2">
+                              <div class="d-flex align-self-stretch align-items-center">
+                                  <span class="badge badge-xl bg-tertiary text-white fw-bold rounded-circle">
+                                      2
+                                  </span>
+                                  <span class="flex-grow-1">
+                                      <img alt="Illustration : code OTP dans l’application." loading="lazy" src="/static/img/otp/etape-2-code.svg" width="80"/>
+                                  </span>
+                                  <span aria-hidden="true" class="badge badge-xl rounded-circle invisible">
+                                      2
+                                  </span>
+                              </div>
+                              <p class="mb-0">
+                                  Dans cette application, je cherche le
+                                  <strong>
+                                      code temporaire à 6 chiffres
+                                  </strong>
+                                  associé à la
+                                  <strong>
+                                      Plateforme de l’inclusion
+                                  </strong>
+                                  .
+                              </p>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="col-12 col-md-4 mb-3">
+                      <div class="c-box h-100">
+                          <div class="d-flex flex-column align-items-center text-center row-gap-2">
+                              <div class="d-flex align-self-stretch align-items-center">
+                                  <span class="badge badge-xl bg-tertiary text-white fw-bold rounded-circle">
+                                      3
+                                  </span>
+                                  <span class="flex-grow-1">
+                                      <img alt="Illustration : saisie du code OTP." loading="lazy" src="/static/img/otp/etape-3-saisie-validee.svg" width="80"/>
+                                  </span>
+                                  <span aria-hidden="true" class="badge badge-xl rounded-circle invisible">
+                                      3
+                                  </span>
+                              </div>
+                              <p class="mb-0">
+                                  Je le recopie ci-dessus.
+                              </p>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              <div class="accordion" id="otp-help-accordion">
+                  <div class="accordion-item">
+                      <h4 class="accordion-header">
+                          <button aria-controls="otp-help-no-app" aria-expanded="false" class="accordion-button collapsed" data-bs-target="#otp-help-no-app" data-bs-toggle="collapse" type="button">
+                              Je ne me souviens pas d’avoir installé une application d’authentification.
+                          </button>
+                      </h4>
+                      <div class="accordion-collapse collapse" data-bs-parent="#otp-help-accordion" id="otp-help-no-app">
+                          <div class="accordion-body">
+                              <p>
+                                  Ce code ne vous est pas transmis par e-mail ou par SMS : il s’affiche dans une
+                                  <strong>
+                                      application
+                                  </strong>
+                                  .
+                              </p>
+                              <ol class="list-ordered mb-0">
+                                  <li class="mb-3">
+                                      <div>
+                                          <p class="fw-bold mb-2">
+                                              Cherchez « 2FA » ou « Authenticator » sur votre appareil, ou identifiez l’une de ces applications :
+                                          </p>
+                                          <ul class="list-inline mb-0 fs-sm">
+                                              <li class="list-inline-item">
+                                                  Google Authenticator
+                                              </li>
+                                              <li aria-hidden="true" class="list-inline-item text-muted">
+                                                  ·
+                                              </li>
+                                              <li class="list-inline-item">
+                                                  Microsoft Authenticator
+                                              </li>
+                                              <li aria-hidden="true" class="list-inline-item text-muted">
+                                                  ·
+                                              </li>
+                                              <li class="list-inline-item">
+                                                  Proton Authenticator
+                                              </li>
+                                              <li aria-hidden="true" class="list-inline-item text-muted">
+                                                  ·
+                                              </li>
+                                              <li class="list-inline-item">
+                                                  Aegis
+                                              </li>
+                                              <li aria-hidden="true" class="list-inline-item text-muted">
+                                                  ·
+                                              </li>
+                                              <li class="list-inline-item">
+                                                  Authy
+                                              </li>
+                                              <li aria-hidden="true" class="list-inline-item text-muted">
+                                                  ·
+                                              </li>
+                                              <li class="list-inline-item">
+                                                  Bitwarden
+                                              </li>
+                                              <li aria-hidden="true" class="list-inline-item text-muted">
+                                                  ·
+                                              </li>
+                                              <li class="list-inline-item">
+                                                  Dashlane
+                                              </li>
+                                              <li aria-hidden="true" class="list-inline-item text-muted">
+                                                  ·
+                                              </li>
+                                              <li class="list-inline-item">
+                                                  KeePassXC
+                                              </li>
+                                              <li aria-hidden="true" class="list-inline-item text-muted">
+                                                  ·
+                                              </li>
+                                              <li class="list-inline-item">
+                                                  Vaultwarden
+                                              </li>
+                                          </ul>
+                                      </div>
+                                  </li>
+                                  <li>
+                                      <div>
+                                          <p class="fw-bold mb-2">
+                                              Ouvrez l’application, repérez « La plateforme de l’inclusion » et retenez le code à 6 chiffres.
+                                          </p>
+                                          <button class="btn btn-sm btn-outline-primary" data-otp-focus-code="" type="button">
+                                              J’ai le code, je le saisis
+                                          </button>
+                                      </div>
+                                  </li>
+                              </ol>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="accordion-item">
+                      <h4 class="accordion-header">
+                          <button aria-controls="otp-help-shared-account" aria-expanded="false" class="accordion-button collapsed" data-bs-target="#otp-help-shared-account" data-bs-toggle="collapse" type="button">
+                              L’application est sur l’appareil d’un ou une collègue (car nous partageons notre compte).
+                          </button>
+                      </h4>
+                      <div class="accordion-collapse collapse" data-bs-parent="#otp-help-accordion" id="otp-help-shared-account">
+                          <div class="accordion-body">
+                              <p>
+                                  <strong>
+                                      Nous vous recommandons d’avoir un compte par personne
+                                  </strong>
+                                  afin de ne pas dépendre de vos collègues pour vous connecter :
+                              </p>
+                              <ol class="list-ordered">
+                                  <li class="mb-3">
+                                      <p class="fw-bold mb-0">
+                                          Demandez à l’un des administrateurs de votre structure de vous inviter à la rejoindre.
+                                      </p>
+                                  </li>
+                                  <li>
+                                      <p class="fw-bold mb-0">
+                                          Créez votre compte grâce à l’invitation reçue par e-mail, puis configurez une application d’authentification sur votre propre appareil.
+                                      </p>
+                                  </li>
+                              </ol>
+                              <hr class="mb-3"/>
+                              <p class="fw-bold">
+                                  Besoin de vous connecter immédiatement ?
+                              </p>
+                              <ol class="list-ordered mb-0">
+                                  <li class="mb-3">
+                                      <p class="fw-bold mb-0">
+                                          Demandez à votre collègue
+                                                      
+                                                      de vous communiquer le code à 6 chiffres affiché pour « La plateforme de l’inclusion ».
+                                      </p>
+                                  </li>
+                                  <li>
+                                      <div>
+                                          <p class="fw-bold mb-2">
+                                              Saisissez-les rapidement, ce code n'est valable que 30 secondes.
+                                          </p>
+                                          <button class="btn btn-sm btn-outline-primary" data-otp-focus-code="" type="button">
+                                              J’ai le code, je le saisis
+                                          </button>
+                                      </div>
+                                  </li>
+                              </ol>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="accordion-item">
+                      <h4 class="accordion-header">
+                          <button aria-controls="otp-help-lost-device" aria-expanded="false" class="accordion-button collapsed" data-bs-target="#otp-help-lost-device" data-bs-toggle="collapse" type="button">
+                              Je n’ai plus accès à mon appareil ou à mon application de double authentification.
+                          </button>
+                      </h4>
+                      <div class="accordion-collapse collapse" data-bs-parent="#otp-help-accordion" id="otp-help-lost-device">
+                          <div class="accordion-body">
+                              <p>
+                                  Votre application d’authentification a été
+                                  <strong>
+                                      supprimée
+                                  </strong>
+                                  ou l’appareil sur lequel elle était installée est
+                                  <strong>
+                                      définitivement inaccessible
+                                  </strong>
+                                  (perdu, remplacé, réinitialisé) ?
+                              </p>
+                              <ol class="list-ordered mb-0">
+                                  <li class="mb-3">
+                                      <div>
+                                          <p class="fw-bold mb-2">
+                                              Si vous avez déjà utilisé Google Authenticator, Microsoft Authenticator ou une autre application associée à un compte (Google, Microsoft ou Apple), réinstallez-la et connectez-vous à ce compte pour retrouver accès à vos codes.
+                                          </p>
+                                          <button class="btn btn-sm btn-outline-primary" data-otp-focus-code="" type="button">
+                                              J’ai le code, je le saisis
+                                          </button>
+                                      </div>
+                                  </li>
+                                  <li>
+                                      <div>
+                                          <p class="fw-bold mb-2">
+                                              Si vous avez définitivement perdu accès à votre application, contactez-nous.
+                                          </p>
+                                          <a class="btn btn-sm btn-outline-primary" href="/otp/reset-request/step-1">
+                                              Contacter le support
+                                          </a>
+                                      </div>
+                                  </li>
+                              </ol>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              <div class="pb-5">
+              </div>
+          </div>
+          <hr class="mb-3"/>
+          <div class="form-row align-items-center justify-content-end gx-3">
+              <div class="form-group col col-lg-auto collapse show otp-help-collapse" id="otp-help-toggle">
+                  <button aria-controls="otp-help otp-help-toggle" aria-expanded="false" class="btn btn-block btn-outline-primary" data-bs-target=".otp-help-collapse" data-bs-toggle="collapse" type="button">
+                      J’ai besoin d’aide
+                  </button>
+              </div>
+              <div class="form-group col col-lg-auto">
+                  <button aria-label="Valider le code d’authentification" class="btn btn-block btn-primary" type="submit">
+                      <span>
+                          Valider
+                      </span>
+                  </button>
               </div>
           </div>
       </form>

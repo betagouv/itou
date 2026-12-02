@@ -1,0 +1,1 @@
+{% for name in colleague_names %}{% if not forloop.first %}{% if forloop.last %} ou à {% else %}, à {% endif %}{% endif %}{{ name }}{% endfor %}
