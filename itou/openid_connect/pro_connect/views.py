@@ -362,12 +362,15 @@ def pro_connect_callback(request):
             messages.warning(
                 request,
                 format_html(
-                    "L'agence indiquée par NEPTUNE (code SAFIR {}) n'est pas référencée dans notre service. "
+                    "L’agence indiquée par NEPTUNE (code SAFIR {}) n’est pas référencée dans notre service. "
                     "Cela arrive quand vous appartenez à un Point Relais mais que vous êtes rattaché à une agence "
                     "mère sur la plateforme des emplois. "
-                    "Si vous pensez qu'il y a une erreur, vérifiez que le code SAFIR est le bon "
+                    "Dans ce cas, <a href='{}'>saisissez le code SAFIR de votre agence mère</a> "
+                    "pour demander à l’un de ses membres de vous inviter. "
+                    "Si vous pensez qu’il y a une erreur, vérifiez que le code SAFIR est le bon "
                     "puis <a href='{}'>contactez le support</a> en indiquant le code SAFIR.",
                     code_safir_pole_emploi,
+                    reverse("signup:prescriber_search_ft_org"),
                     global_constants.ITOU_HELP_CENTER_URL,
                 ),
             )
