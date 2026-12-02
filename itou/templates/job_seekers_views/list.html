@@ -74,8 +74,12 @@
                 {% include "job_seekers_views/includes/job_seekers_filters/top_filters.html" with request=request filters_counter=filters_counter filters_form=filters_form list_organization=list_organization order=order ITOU_HELP_CENTER_URL=ITOU_HELP_CENTER_URL only %}
                 <input id="id_order" type="hidden" name="order" value="{{ order }}">
                 {% if filters_form.end_of_journey %}{{ filters_form.end_of_journey }}{% endif %}
+                {% if tile %}<input type="hidden" name="groupe" value="{{ tile }}">{% endif %}
             </form>
             {% include "job_seekers_views/includes/end_of_contracts_banner.html" with show_end_of_contracts_banner=show_end_of_contracts_banner end_of_journey_filter_active=end_of_journey_filter_active contracts_ending_soon_count=contracts_ending_soon_count last_contract_ended_count=last_contract_ended_count end_of_journey_count=end_of_journey_count request=request only %}
+            {% if tiles %}
+                {% include "job_seekers_views/includes/list_tiles.html" with tiles=tiles list_organization=list_organization only %}
+            {% endif %}
             <div class="s-section__row row">
                 <div class="col-12">
                     <div class="d-flex flex-column flex-md-row align-items-md-center mb-3 mb-md-4">
@@ -88,7 +92,7 @@
                         </div>
                         <div class="flex-column flex-md-row mt-3 mt-md-0">{% bootstrap_field filters_form.job_seeker wrapper_class="w-lg-400px" show_label=False %}</div>
                     </div>
-                    {% include "job_seekers_views/includes/list_results.html" with page_obj=page_obj request=request csrf_token=csrf_token order=order can_orient_towards_insertion_service=can_orient_towards_insertion_service has_job_seekers_with_more_actions=has_job_seekers_with_more_actions show_end_of_contracts_banner=show_end_of_contracts_banner end_of_journey_filter_active=end_of_journey_filter_active contracts_ending_soon_count=contracts_ending_soon_count last_contract_ended_count=last_contract_ended_count end_of_journey_count=end_of_journey_count list_organization=list_organization next_steps_prescriber=next_steps_prescriber ActionForJobSeeker=ActionForJobSeeker only %}
+                    {% include "job_seekers_views/includes/list_results.html" with page_obj=page_obj request=request csrf_token=csrf_token order=order can_orient_towards_insertion_service=can_orient_towards_insertion_service has_job_seekers_with_more_actions=has_job_seekers_with_more_actions show_end_of_contracts_banner=show_end_of_contracts_banner end_of_journey_filter_active=end_of_journey_filter_active contracts_ending_soon_count=contracts_ending_soon_count last_contract_ended_count=last_contract_ended_count end_of_journey_count=end_of_journey_count list_organization=list_organization next_steps_prescriber=next_steps_prescriber ActionForJobSeeker=ActionForJobSeeker tiles=tiles only %}
                 </div>
             </div>
         </div>

@@ -1,0 +1,24 @@
+{# The "Prochaines étapes" experiment: four groups of the job seekers listed, each a count and a filter (next_steps_views.list_tiles). #}
+{# The active one, outlined, clears its filter when clicked again. #}
+{% if list_organization %}
+    {% url "job_seekers_views:list_organization" as url_list %}
+{% else %}
+    {% url "job_seekers_views:list" as url_list %}
+{% endif %}
+<ul class="list-unstyled row g-2 g-md-3 mb-3 mb-md-4"
+    id="job-seekers-tiles"
+    {% if hx_swap_oob|default:False %}hx-swap-oob="true"{% endif %}>
+    {% for tile in tiles %}
+        <li class="col-6 col-lg-3">
+            <a class="c-box d-flex align-items-center gap-3 h-100 py-3 text-reset text-decoration-none{% if tile.active %} border-primary{% endif %}"
+               href="{{ url_list }}{% if not tile.active %}?groupe={{ tile.key }}{% endif %}"
+               {% if tile.active %}aria-current="true"{% endif %}>
+                {% include "next_steps/includes/fact_tile.html" with icon=tile.icon only %}
+                <span class="lh-sm">
+                    <span class="d-block h3 mb-0">{{ tile.count }}</span>
+                    <span class="d-block fs-sm{% if tile.active %} fw-bold{% endif %}">{{ tile.label }}</span>
+                </span>
+            </a>
+        </li>
+    {% endfor %}
+</ul>

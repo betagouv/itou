@@ -9,8 +9,9 @@ from freezegun import freeze_time
 from pytest_django.asserts import assertContains, assertNotContains
 
 from itou.approvals.enums import ProlongationRequestStatus
-from itou.companies.enums import CompanyKind
+from itou.companies.enums import CompanyKind, ProSupportReportBarrier
 from itou.job_applications.enums import JobApplicationState
+from itou.next_steps.models import BarrierStatus, JobSeekerBarrier
 from itou.prescribers.enums import PrescriberOrganizationKind
 from itou.www.job_seekers_views.enums import ActionForJobSeeker
 from tests.approvals.factories import ApprovalFactory, ProlongationRequestFactory, SuspensionFactory
@@ -214,9 +215,14 @@ def test_without_the_counts_nor_the_last_advisor(client, settings, membership):
 
 
 def test_the_next_step_in_place_of_the_last_action(client, settings, membership):
-    followed = ApprovalFactory().user
+    # In contract, its PASS IAE valid: nothing expected.
+    contract = ContractFactory(
+        start_date=timezone.localdate() - datetime.timedelta(days=30),
+        end_date=timezone.localdate() + datetime.timedelta(days=300),
+    )
+    ApprovalFactory(user=contract.job_seeker, start_at=contract.start_date)
     JobSeekerAssignmentFactory(
-        job_seeker=followed, professional=membership.user, prescriber_organization=membership.organization
+        job_seeker=contract.job_seeker, professional=membership.user, prescriber_organization=membership.organization
     )
     client.force_login(membership.user)
 
@@ -228,8 +234,12 @@ def test_the_next_step_in_place_of_the_last_action(client, settings, membership)
     response = client.get(LIST_URL)
     assertNotContains(response, ">Dernière action</button>")
     assertContains(response, '<th scope="col">Prochaine étape</th>', html=True)
-    # Nothing expected for a valid PASS IAE.
     assertContains(response, '<span class="fs-sm text-muted">Rien à faire pour le moment</span>', html=True)
+    # « Voir le dossier », the experiment's job seeker page, in place of « Postuler », which goes in the menu.
+    assertContains(response, "<span>Voir le dossier</span>", html=True)
+    assertContains(response, reverse("next_steps_views:job_seeker", args=(contract.job_seeker.public_id,)))
+    assertNotContains(response, "<span>Postuler</span>", html=True)
+    assertContains(response, ">Postuler</a>", count=1)
 
 
 def test_the_main_actions_in_primary(client, settings, membership):
@@ -317,7 +327,8 @@ def test_the_situation_says_why_and_by_when(client, settings, membership):
         with_approval: (
             f"PASS{NBSP}IAE valide",
             f"Jusqu’au {today + datetime.timedelta(days=100):%d/%m/%Y}",
-            "",
+            # Eligible, without contract nor job application: to apply.
+            "Candidature à envoyer",
             "success",
         ),
     }
@@ -571,3 +582,109 @@ def test_a_new_contract_elsewhere(client, settings):
         "",
         "success",
     )
+
+
+# Applying, and the tiles
+# ------------------------------------------------------------------------------
+
+
+@freeze_time("2026-11-24")
+def test_eligible_people_are_to_apply(client, settings, membership):
+    eligible = JobSeekerFactory()
+    IAEEligibilityDiagnosisFactory(job_seeker=eligible, from_prescriber=True)
+    to_come = ApprovalFactory(start_at=TODAY + datetime.timedelta(days=10)).user
+    suspended_approval = ApprovalFactory(start_at=TODAY - datetime.timedelta(days=100))
+    SuspensionFactory(
+        approval=suspended_approval,
+        start_at=TODAY - datetime.timedelta(days=5),
+        end_at=TODAY + datetime.timedelta(days=60),
+    )
+    suspended = suspended_approval.user
+    # Already applied: the answer is awaited.
+    applied = JobSeekerFactory()
+    IAEEligibilityDiagnosisFactory(job_seeker=applied, from_prescriber=True)
+    job_application = JobApplicationFactory(
+        job_seeker=applied,
+        to_company__kind=CompanyKind.EI,
+        sent_by_job_seeker=True,
+        state=JobApplicationState.NEW,
+        created_at=timezone.now() - datetime.timedelta(days=2),
+    )
+    for job_seeker in [eligible, to_come, suspended, applied]:
+        JobSeekerAssignmentFactory(
+            job_seeker=job_seeker, professional=membership.user, prescriber_organization=membership.organization
+        )
+    experiment_on(settings, membership)
+    client.force_login(membership.user)
+
+    response = client.get(LIST_URL)
+    next_steps = {job_seeker: situation[2] for job_seeker, situation in situations(response).items()}
+    assert next_steps == {
+        eligible: "Candidature à envoyer",
+        to_come: "Candidature à envoyer",
+        suspended: "Candidature à envoyer",
+        applied: f"Réponse attendue de {job_application.to_company.display_name} à la candidature du 22/11/2026",
+    }
+    # « Postuler » put forward for the three, « Voir le dossier » for the one who applied.
+    assertContains(response, "<span>Postuler</span>", html=True, count=3)
+    assertContains(response, "<span>Voir le dossier</span>", html=True, count=1)
+
+
+@freeze_time("2026-11-24")
+def test_the_tiles(client, settings, membership):
+    def followed(job_seeker):
+        JobSeekerAssignmentFactory(
+            job_seeker=job_seeker, professional=membership.user, prescriber_organization=membership.organization
+        )
+        return job_seeker
+
+    to_apply = followed(ApprovalFactory(start_at=TODAY - datetime.timedelta(days=100)).user)
+    in_contract = followed(JobSeekerFactory())
+    contract_for(in_contract, TODAY - datetime.timedelta(days=100), TODAY + datetime.timedelta(days=200))
+    ApprovalFactory(user=in_contract, start_at=TODAY - datetime.timedelta(days=100))
+    ending = followed(JobSeekerFactory())
+    contract_for(ending, TODAY - datetime.timedelta(days=100), TODAY + datetime.timedelta(days=10))
+    ApprovalFactory(user=ending, start_at=TODAY - datetime.timedelta(days=100))
+    # A barrier a professional confirmed: to lift.
+    with_barrier = followed(JobSeekerFactory())
+    JobSeekerBarrier.objects.create(
+        job_seeker=with_barrier, barrier=ProSupportReportBarrier.MOBILITY, status=BarrierStatus.CONFIRMED
+    )
+    client.force_login(membership.user)
+
+    # Without the experiment, no tiles.
+    assertNotContains(client.get(LIST_URL), 'id="job-seekers-tiles"')
+
+    experiment_on(settings, membership)
+    response = client.get(LIST_URL)
+    assert [(tile.key, tile.count, tile.active) for tile in response.context["tiles"]] == [
+        ("freins", 1, False),
+        ("candidature", 1, False),
+        ("contrat", 1, False),
+        ("sortie", 1, False),
+    ]
+    assertContains(response, f'href="{LIST_URL}?groupe=sortie"')
+    for key, expected in [
+        ("freins", with_barrier),
+        ("candidature", to_apply),
+        ("contrat", in_contract),
+        ("sortie", ending),
+    ]:
+        response = client.get(LIST_URL, {"groupe": key})
+        assert listed(response) == {expected}, key
+        # The active tile clears its filter when clicked again; the counts stay over the whole list.
+        assert [tile.key for tile in response.context["tiles"] if tile.active] == [key]
+        assertContains(response, 'aria-current="true"', count=1)
+        assert [tile.count for tile in response.context["tiles"]] == [1, 1, 1, 1]
+    # Through htmx, as when filtering: the tiles are swapped with the results.
+    response = client.get(LIST_URL, {"groupe": "contrat"}, headers={"HX-Request": "true"})
+    assertContains(response, 'id="job-seekers-tiles"')
+    assert listed(response) == {in_contract}
+
+
+def test_no_tiles_for_unauthorized_prescribers(client, settings):
+    membership = PrescriberMembershipFactory(organization__authorized=False)
+    JobSeekerAssignmentFactory(professional=membership.user, prescriber_organization=membership.organization)
+    experiment_on(settings, membership)
+    client.force_login(membership.user)
+    assertNotContains(client.get(LIST_URL), 'id="job-seekers-tiles"')

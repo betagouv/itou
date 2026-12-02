@@ -32,8 +32,9 @@
            aria-label="Demander un bilan d’accompagnement pour {{ job_seeker.get_inverted_full_name }}"></i>
         <span>Demander un bilan</span>
     </a>
-{% else %}
-    <a class="btn btn-sm btn-secondary btn-ico"
+{% elif job_seeker.situation.apply %}
+    {# Eligible, without contract nor job application: the next step is to apply. #}
+    <a class="btn btn-sm btn-primary btn-ico text-nowrap"
        href="{{ url_query }}"
        data-bs-toggle="tooltip"
        data-bs-title="Postuler pour cet usager"
@@ -41,5 +42,15 @@
         <i class="ri-draft-line"
            aria-label="Postuler pour {{ job_seeker.get_inverted_full_name|mask_unless:job_seeker.user_can_view_personal_information }}"></i>
         <span>Postuler</span>
+    </a>
+{% else %}
+    {# Nothing more expected: the job seeker's page of the experiment. #}
+    <a class="btn btn-sm btn-secondary btn-ico text-nowrap"
+       href="{% url "next_steps_views:job_seeker" public_id=job_seeker.public_id %}"
+       data-bs-toggle="tooltip"
+       data-bs-title="Voir le dossier de cet usager">
+        <i class="ri-folder-user-line"
+           aria-label="Voir le dossier de {{ job_seeker.get_inverted_full_name|mask_unless:job_seeker.user_can_view_personal_information }}"></i>
+        <span>Voir le dossier</span>
     </a>
 {% endif %}

@@ -926,6 +926,17 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
                 pro_support_request_company_email=_pro_support_request_company_email()
             )
 
+    # The experiment's tiles, for authorized prescribers: four groups of the job seekers listed, each a filter.
+    tiles = None
+    tile = request.GET.get("groupe", "")
+    if next_steps_prescriber and request.from_authorized_prescriber:
+        # Imported here: the experiment's rules import this module.
+        from itou.www.next_steps_views.list_tiles import build_tiles
+
+        tiles, tile_filter = build_tiles(request, queryset, tile)
+        if tile_filter is not None:
+            queryset = queryset.filter(tile_filter)
+
     queryset = (
         queryset.annotate(
             full_name=Concat(Lower("last_name"), Value(" "), Lower("first_name")),
@@ -1025,10 +1036,9 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
                 job_seeker.pro_support_request_mailto
             ):
                 job_seeker.action_for_job_seeker = ActionForJobSeeker.APPLY
-            # « Postuler » moves to the menu when another action comes first.
-            if job_seeker.action_for_job_seeker != ActionForJobSeeker.APPLY:
-                job_seeker.show_more_actions = True
-                has_job_seekers_with_more_actions = True
+            # « Postuler » goes in the menu, unless it is the button: always a menu.
+            job_seeker.show_more_actions = True
+            has_job_seekers_with_more_actions = True
     if actions_for_job_seeker is not None:
         # Imported here: the experiment's rules import this module.
         from itou.www.next_steps_views.list_situation import describe_situations
@@ -1040,6 +1050,8 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         "can_orient_towards_insertion_service": can_orient_towards_insertion_service(request),
         "list_organization": list_organization,
         "next_steps_prescriber": next_steps_prescriber,
+        "tiles": tiles,
+        "tile": tile,
         "ActionForJobSeeker": ActionForJobSeeker,
         "filters_form": form,
         "filters_counter": filters_counter,

@@ -136,7 +136,7 @@
                                         </button>
                                         <div class="dropdown-menu"
                                              aria-labelledby="dropdown_{{ forloop.counter }}_action_menu">
-                                            {% if next_steps_prescriber and job_seeker.action_for_job_seeker != ActionForJobSeeker.APPLY %}
+                                            {% if next_steps_prescriber and not job_seeker.situation.apply %}
                                                 <a href="{{ url_query }}"
                                                    class="dropdown-item"
                                                    {% matomo_event "candidature" "clic" "postuler-pour-ce-candidat" %}>Postuler</a>
@@ -208,6 +208,9 @@
 </section>
 
 {% if request.htmx %}
+    {% if tiles %}
+        {% include "job_seekers_views/includes/list_tiles.html" with tiles=tiles list_organization=list_organization hx_swap_oob=True only %}
+    {% endif %}
     {% include "job_seekers_views/includes/end_of_contracts_banner.html" with show_end_of_contracts_banner=show_end_of_contracts_banner end_of_journey_filter_active=end_of_journey_filter_active contracts_ending_soon_count=contracts_ending_soon_count last_contract_ended_count=last_contract_ended_count end_of_journey_count=end_of_journey_count request=request only %}
     {% include "job_seekers_views/includes/list_counter.html" with paginator=page_obj.paginator request=request only %}
     {% include "job_seekers_views/includes/list_reset_filters.html" with btn_dropdown_filter=True filters_counter=filters_counter request=request list_organization=list_organization order=order only %}

@@ -4,7 +4,9 @@ One rule for every job seeker:
 - the badge says the fact, in a few words, without date nor name (why);
 - the line beneath it gives the fact's details: its date, the SIAE, the contract;
 - the « Prochaine étape » column says what follows: the action expected and its due date, if any (what next);
-- the button beside says how to do it on the platform (ActionForJobSeeker, as in gip-inclusion/les-emplois#9357).
+- the button beside says how to do it on the platform (ActionForJobSeeker, as in gip-inclusion/les-emplois#9357):
+  « Postuler » for an eligible person without contract nor job application, else « Voir le dossier » when nothing
+  more is expected.
 
 The due dates are the queue's (actions.py), so the list, the queue and the job seeker's page say the same. An action
 expected from the user is orange, red once late: the button beside it asks for it, whatever its due date. Without any
@@ -50,6 +52,7 @@ from itou.www.next_steps_views.actions import (
 
 PASS_IAE = "PASS IAE"
 REPORT = "Bilan à demander à la SIAE"
+APPLY = "Candidature à envoyer"
 
 
 @dataclasses.dataclass
@@ -62,6 +65,8 @@ class Situation:
     next_step: str = ""
     # "danger" for a late action, "warning" for another, "success" or "info" for a situation, "" for grey.
     tone: str = ""
+    # Eligible, without contract nor job application: « Postuler » is the button, in place of « Voir le dossier ».
+    apply: bool = False
 
     @property
     def badge_class(self):
@@ -225,21 +230,28 @@ def _state(job_seeker, contract):
     approval = job_seeker.latest_approval
     if approval is None:
         if job_seeker.valid_eligibility_diagnosis:
-            return Situation("Éligible à l’IAE", f"Sans {PASS_IAE}", tone="success")
+            return Situation("Éligible à l’IAE", f"Sans {PASS_IAE}", APPLY, "success", apply=True)
         return Situation(f"Sans {PASS_IAE}")
     match approval.state:
         case ApprovalStatus.SUSPENDED:
             suspension = approval.ongoing_suspension
+            # Suspended between two contracts, it starts again with the hiring: the next step is to apply.
             return Situation(
-                f"{PASS_IAE} suspendu", f"Jusqu’au {_fr(suspension.end_at)}" if suspension else "", tone="info"
+                f"{PASS_IAE} suspendu",
+                f"Jusqu’au {_fr(suspension.end_at)}" if suspension else "",
+                APPLY,
+                "info",
+                apply=True,
             )
         case ApprovalStatus.FUTURE:
-            return Situation(f"{PASS_IAE} à venir", f"À partir du {_fr(approval.start_at)}", tone="success")
+            return Situation(
+                f"{PASS_IAE} à venir", f"À partir du {_fr(approval.start_at)}", APPLY, "success", apply=True
+            )
         case ApprovalStatus.VALID:
             if contract:
                 until = f", jusqu’au {_fr(contract.end_date)}" if contract.end_date else ""
                 return Situation("En contrat", f"{_capfirst(_where(contract))}{until}", tone="success")
-            return Situation(f"{PASS_IAE} valide", f"Jusqu’au {_fr(approval.end_at)}", tone="success")
+            return Situation(f"{PASS_IAE} valide", f"Jusqu’au {_fr(approval.end_at)}", APPLY, "success", apply=True)
     if approval.is_in_waiting_period:
         return Situation(
             f"{PASS_IAE} expiré", f"Le {_fr(approval.end_at)} · carence jusqu’au {_fr(approval.waiting_period_end)}"
@@ -334,4 +346,11 @@ def describe_situations(request, job_seekers):
             case _:
                 ongoing = contract if contract and not contract.has_ended else None
                 situation = _state(job_seeker, ongoing)
+                if situation.apply and (job_application := pending_applications.get(job_seeker.pk)):
+                    # Already applied: the answer is awaited, nothing to send.
+                    situation.apply = False
+                    situation.next_step = (
+                        f"Réponse attendue de {job_application.to_company.display_name}"
+                        f" à la candidature du {_fr(_date(job_application.created_at))}"
+                    )
         job_seeker.situation = situation
