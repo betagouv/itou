@@ -688,3 +688,19 @@ def test_no_tiles_for_unauthorized_prescribers(client, settings):
     experiment_on(settings, membership)
     client.force_login(membership.user)
     assertNotContains(client.get(LIST_URL), 'id="job-seekers-tiles"')
+
+
+@freeze_time("2026-11-24")
+@pytest.mark.parametrize(
+    "details", ["[]", "not json", ["not a row"], {}], ids=["json_string", "text", "text_row", "dict"]
+)
+def test_an_ended_contract_with_odd_asp_data(client, settings, details):
+    """Some contracts hold their ASP data encoded twice, as a JSON string: no early exit read, and no error."""
+    job_seeker = JobSeekerFactory()
+    contract = contract_for(
+        job_seeker, TODAY - datetime.timedelta(days=200), TODAY - datetime.timedelta(days=10), details=details
+    )
+    ApprovalFactory(user=job_seeker, start_at=contract.start_date, end_at=TODAY + datetime.timedelta(days=300))
+    assert end_of_journey_situation(client, settings, PrescriberOrganizationKind.CAP_EMPLOI, job_seeker)[0] == (
+        "Sans contrat"
+    )

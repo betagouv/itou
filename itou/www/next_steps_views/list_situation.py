@@ -28,6 +28,7 @@ case it is, from the last contract (any company's) and the PASS IAE:
 
 import dataclasses
 import datetime
+import json
 
 from dateutil.relativedelta import relativedelta
 from django.utils import timezone
@@ -130,7 +131,14 @@ def _iso_dates(rows, key):
 
 def is_early_exit(contract):
     """The ASP's actual exit date (« sortie définitive ») before the contract's planned end: an early exit."""
-    rows = contract.details if isinstance(contract.details, list) else [contract.details or {}]
+    details = contract.details
+    if isinstance(details, str):
+        # Some contracts hold their ASP data encoded twice, as a JSON string.
+        try:
+            details = json.loads(details)
+        except ValueError:
+            details = []
+    rows = [row for row in (details if isinstance(details, list) else [details]) if isinstance(row, dict)]
     exits = _iso_dates(rows, "Contrat Date Sortie Definitive")
     planned_ends = _iso_dates(rows, "Contrat Date Fin Contrat")
     return bool(exits and planned_ends and max(exits) < max(planned_ends))
