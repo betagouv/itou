@@ -1,0 +1,57 @@
+{% extends "layout/base.html" %}
+{% load buttons_form %}
+{% load components %}
+{% load django_bootstrap5 %}
+
+{% block title %}Modifier mon profil {{ block.super }}{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>Modifier mon profil</h1>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock %}
+
+{% block title_messages %}
+    {{ block.super }}
+    {% component_alert title=title content=content variant="warning" custom_icon="ri-error-warning-line" extra_id="missing-phone-alert" %}
+        {% fragment as title %}
+            Numéro de téléphone manquant
+        {% endfragment %}
+        {% fragment as content %}
+            <p>
+                Afin de <strong>sécuriser votre compte</strong>, nous vous demandons de renseigner un <strong>numéro de téléphone</strong> où vous joindre.
+                Nous l’utiliserons <strong>uniquement</strong> si nous avons besoin de vous contacter au sujet de votre compte, par exemple pour vérifier votre identité lors d’une réinitialisation de la double authentification.
+            </p>
+            <p>
+                Le numéro de votre structure convient (standard, ligne directe ou mobile professionnel) : vous n’avez pas besoin de donner votre numéro personnel.
+            </p>
+            <p class="mb-0">
+                Ce numéro <strong>ne sera pas publié sur nos sites</strong>, ne figurera pas sur la fiche de votre structure et <strong>ne sera pas partagé</strong>.
+            </p>
+        {% endfragment %}
+    {% endcomponent_alert %}
+{% endblock %}
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="s-section__row row">
+                <div class="s-section__col col-12 col-xxl-8 col-xxxl-9">
+                    <div class="c-form">
+                        <form method="post" class="js-prevent-multiple-submit">
+                            {% csrf_token %}
+                            <fieldset>
+                                <legend class="h3">Coordonnées</legend>
+                                {% bootstrap_form_errors form type="non_fields" %}
+                                {% bootstrap_field form.phone wrapper_class="form-group form-group-input-w-lg-33" %}
+                            </fieldset>
+                            {% itou_buttons_form primary_label="Mettre à jour" primary_aria_label="Mettre à jour votre numéro de téléphone" reset_url=None %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

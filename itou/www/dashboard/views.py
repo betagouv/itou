@@ -57,6 +57,7 @@ from itou.www.dashboard.forms import (
     EditUserEmailForm,
     EditUserInfoForm,
     EditUserNotificationForm,
+    EditUserPhoneForm,
     EmailTrackingConsentForm,
     PrescriberMembershipsFormSet,
 )
@@ -423,6 +424,27 @@ def edit_user_info(request, template_name="dashboard/edit_user_info.html"):
     }
 
     return render(request, template_name, context)
+
+
+@with_triggers_context
+def edit_user_phone(request, template_name="dashboard/edit_user_phone.html"):
+    """
+    Intermediate screen shown to professionals forcing them to provide their phone number.
+    """
+    next_url = get_safe_url(request, "next", fallback_url=reverse("dashboard:index"))
+    if not request.user.must_provide_phone:
+        return HttpResponseRedirect(next_url)
+
+    if request.method == "POST" and getattr(request.user, "is_hijacked", False):
+        raise PermissionDenied("Seul l’utilisateur peut renseigner son numéro de téléphone.")
+
+    form = EditUserPhoneForm(instance=request.user, data=request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Votre numéro de téléphone a bien été enregistré.", extra_tags="toast")
+        return HttpResponseRedirect(next_url)
+
+    return render(request, template_name, {"form": form})
 
 
 @with_triggers_context

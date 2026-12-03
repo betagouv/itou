@@ -240,6 +240,21 @@ class EmailTrackingConsentMiddleware(ComplianceMiddleware):
         return request.user.must_answer_email_tracking_consent
 
 
+class MissingPhoneMiddleware(ComplianceMiddleware):
+    """Ensure that professionals have provided a valid phone number before accessing the app.
+
+    Our support team may need it to confirm the identity of a professional who lost access to their account
+    (e.g. during the process of resetting their MFA).
+    """
+
+    redirect_view_name = "dashboard:edit_user_phone"
+    # Professionals going through signup may not have an organization yet, so we don't redirect them to the dashboard.
+    exempted_path_prefixes = ComplianceMiddleware.exempted_path_prefixes + ("/signup/",)
+
+    def must_redirect(self, request):
+        return request.user.must_provide_phone
+
+
 class RedirectToNewDomainMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response

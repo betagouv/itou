@@ -921,6 +921,10 @@ class User(AbstractUser, AddressMixin, AbstractFieldsHistoryModel):
         self.email_tracking_consent_updated_at = timezone.now()
         return True
 
+    @property
+    def must_provide_phone(self):
+        return self.is_professional and not self.phone.strip()
+
     @cached_property
     def last_assignment(self):
         if "job_seeker_assignments" in getattr(self, "_prefetched_objects_cache", []):

@@ -1,0 +1,94 @@
+# serializer version: 1
+# name: test_edit_user_phone_snapshot[alert]
+  '''
+  <div class="alert alert-warning" id="missing-phone-alert" role="status">
+      <div class="row">
+          <div class="col-auto pe-0">
+              <i aria-hidden="true" class="ri-error-warning-line ri-xl text-warning">
+              </i>
+          </div>
+          <div class="col">
+              <p class="mb-2">
+                  <strong>
+                      Numéro de téléphone manquant
+                  </strong>
+              </p>
+              <p>
+                  Afin de
+                  <strong>
+                      sécuriser votre compte
+                  </strong>
+                  , nous vous demandons de renseigner un
+                  <strong>
+                      numéro de téléphone
+                  </strong>
+                  où vous joindre.
+                  Nous l’utiliserons
+                  <strong>
+                      uniquement
+                  </strong>
+                  si nous avons besoin de vous contacter au sujet de votre compte, par exemple pour vérifier votre identité lors d’une réinitialisation de la double authentification.
+              </p>
+              <p>
+                  Le numéro de votre structure convient (standard, ligne directe ou mobile professionnel) : vous n’avez pas besoin de donner votre numéro personnel.
+              </p>
+              <p class="mb-0">
+                  Ce numéro
+                  <strong>
+                      ne sera pas publié sur nos sites
+                  </strong>
+                  , ne figurera pas sur la fiche de votre structure et
+                  <strong>
+                      ne sera pas partagé
+                  </strong>
+                  .
+              </p>
+          </div>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: test_edit_user_phone_snapshot[form]
+  '''
+  <div class="c-form">
+      <form class="js-prevent-multiple-submit" method="post">
+          <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
+          <fieldset>
+              <legend class="h3">
+                  Coordonnées
+              </legend>
+              <div class="form-group form-group-input-w-lg-33 form-group-required">
+                  <label class="form-label" for="id_phone">
+                      Votre numéro de téléphone
+                  </label>
+                  <input aria-describedby="id_phone_helptext" class="form-control" id="id_phone" maxlength="20" name="phone" required="" type="tel"/>
+                  <div class="form-text" id="id_phone_helptext">
+                      Utilisé exclusivement afin de vous joindre en cas de problème d’accès à votre compte.
+                  </div>
+              </div>
+          </fieldset>
+          <div class="row">
+              <div class="col-12">
+                  <hr class="mb-3"/>
+                  <small class="d-inline-block mb-3">
+                      * champs obligatoires
+                  </small>
+                  <div class="form-row align-items-center justify-content-end gx-3">
+                      <div class="form-group col-12 col-lg order-3 order-lg-1">
+                      </div>
+                      <div class="form-group col col-lg-auto order-2 order-lg-3">
+                          <button aria-label="Mettre à jour votre numéro de téléphone" class="btn btn-block btn-primary" type="submit">
+                              <span>
+                                  Mettre à jour
+                              </span>
+                          </button>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </form>
+  </div>
+  
+  '''
+# ---

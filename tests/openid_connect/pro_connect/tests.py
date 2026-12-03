@@ -46,7 +46,7 @@ from tests.openid_connect.pro_connect.testing import ID_TOKEN_DATA
 from tests.otp.factories import ItouTOTPDeviceFactory
 from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
 from tests.users.factories import JobSeekerFactory, PrescriberFactory, ProfessionalFactory, UserFactory
-from tests.utils.testing import accept_legal_terms, answer_email_tracking_consent
+from tests.utils.testing import accept_legal_terms, answer_email_tracking_consent, provide_phone
 
 
 class TestProConnectModel:
@@ -587,7 +587,8 @@ class TestProConnectLogin:
         # completes welcoming tour
         response = client.get(response.url, follow=True)
         response = accept_legal_terms(client, response)
-        answer_email_tracking_consent(client, response)
+        response = answer_email_tracking_consent(client, response)
+        provide_phone(client, response)
 
         # Then log out.
         response = client.post(reverse("account_logout"))
