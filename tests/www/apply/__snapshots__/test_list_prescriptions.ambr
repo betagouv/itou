@@ -3130,7 +3130,8 @@
                  "approvals_approval"."origin_siae_kind",
                  "approvals_approval"."origin_sender_kind",
                  "approvals_approval"."origin_prescriber_organization_kind",
-                 "approvals_approval"."public_id"
+                 "approvals_approval"."public_id",
+                 "approvals_approval"."duplicate"
           FROM "job_applications_jobapplication"
           LEFT OUTER JOIN "users_user" ON ("job_applications_jobapplication"."sender_id" = "users_user"."id")
           LEFT OUTER JOIN "prescribers_prescriberorganization" ON ("job_applications_jobapplication"."sender_prescriber_organization_id" = "prescribers_prescriberorganization"."id")
@@ -3237,6 +3238,7 @@
                  "approvals_approval"."origin_sender_kind",
                  "approvals_approval"."origin_prescriber_organization_kind",
                  "approvals_approval"."public_id",
+                 "approvals_approval"."duplicate",
                  "eligibility_eligibilitydiagnosis"."id",
                  "eligibility_eligibilitydiagnosis"."author_id",
                  "eligibility_eligibilitydiagnosis"."author_kind",
@@ -3925,7 +3927,8 @@
                  "approvals_approval"."origin_siae_kind",
                  "approvals_approval"."origin_sender_kind",
                  "approvals_approval"."origin_prescriber_organization_kind",
-                 "approvals_approval"."public_id"
+                 "approvals_approval"."public_id",
+                 "approvals_approval"."duplicate"
           FROM "job_applications_jobapplication"
           LEFT OUTER JOIN "users_user" ON ("job_applications_jobapplication"."sender_id" = "users_user"."id")
           LEFT OUTER JOIN "prescribers_prescriberorganization" ON ("job_applications_jobapplication"."sender_prescriber_organization_id" = "prescribers_prescriberorganization"."id")
@@ -4022,6 +4025,7 @@
                  "approvals_approval"."origin_sender_kind",
                  "approvals_approval"."origin_prescriber_organization_kind",
                  "approvals_approval"."public_id",
+                 "approvals_approval"."duplicate",
                  "eligibility_eligibilitydiagnosis"."id",
                  "eligibility_eligibilitydiagnosis"."author_id",
                  "eligibility_eligibilitydiagnosis"."author_kind",
@@ -5447,7 +5451,8 @@
                  "approvals_approval"."origin_siae_kind",
                  "approvals_approval"."origin_sender_kind",
                  "approvals_approval"."origin_prescriber_organization_kind",
-                 "approvals_approval"."public_id"
+                 "approvals_approval"."public_id",
+                 "approvals_approval"."duplicate"
           FROM "job_applications_jobapplication"
           LEFT OUTER JOIN "users_user" ON ("job_applications_jobapplication"."sender_id" = "users_user"."id")
           LEFT OUTER JOIN "prescribers_prescriberorganization" ON ("job_applications_jobapplication"."sender_prescriber_organization_id" = "prescribers_prescriberorganization"."id")
@@ -5555,6 +5560,7 @@
                  "approvals_approval"."origin_sender_kind",
                  "approvals_approval"."origin_prescriber_organization_kind",
                  "approvals_approval"."public_id",
+                 "approvals_approval"."duplicate",
                  "eligibility_eligibilitydiagnosis"."id",
                  "eligibility_eligibilitydiagnosis"."author_id",
                  "eligibility_eligibilitydiagnosis"."author_kind",

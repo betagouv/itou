@@ -479,6 +479,13 @@ class Approval(PENotificationMixin, CommonApprovalMixin):
         unique=True,
     )
 
+    duplicate = models.BooleanField(
+        "doublon",
+        help_text="Indique que ce pass est un doublon (suite à une fusion de comptes).",
+        blank=True,
+        default=False,
+    )
+
     objects = ApprovalQuerySet.as_manager()
 
     class Meta:
@@ -492,7 +499,24 @@ class Approval(PENotificationMixin, CommonApprovalMixin):
                 | models.Q(origin__in=[Origin.PE_APPROVAL, Origin.AI_STOCK], eligibility_diagnosis=None),
                 violation_error_message="Incohérence entre l'origine du PASS IAE "
                 "et la présence d'un diagnostic d'éligibilité",
-            )
+            ),
+            ExclusionConstraint(
+                name="exclude_approval_overlapping_dates",
+                condition=Q(duplicate=False),
+                expressions=(
+                    ("user", RangeOperators.EQUAL),
+                    (
+                        # [start_at, end_at) (inclusive start, exclusive end).
+                        DateRange(
+                            "start_at",
+                            "end_at",
+                            RangeBoundary(inclusive_lower=True, inclusive_upper=False),
+                        ),
+                        RangeOperators.OVERLAPS,
+                    ),
+                ),
+                violation_error_message="La période chevauche un PASS_IAE existant pour cet usager.",
+            ),
         ]
         permissions = [
             ("export_ft_api_rejections", "Can export PASS IAE rejected by FT's API"),

@@ -948,7 +948,8 @@
                  "approvals_approval"."origin_siae_kind",
                  "approvals_approval"."origin_sender_kind",
                  "approvals_approval"."origin_prescriber_organization_kind",
-                 "approvals_approval"."public_id"
+                 "approvals_approval"."public_id",
+                 "approvals_approval"."duplicate"
           FROM "job_applications_jobapplication"
           INNER JOIN "users_user" ON ("job_applications_jobapplication"."job_seeker_id" = "users_user"."id")
           INNER JOIN "users_jobseekerprofile" ON ("users_user"."id" = "users_jobseekerprofile"."user_id")
@@ -1600,7 +1601,8 @@
                  "approvals_approval"."origin_siae_kind",
                  "approvals_approval"."origin_sender_kind",
                  "approvals_approval"."origin_prescriber_organization_kind",
-                 "approvals_approval"."public_id"
+                 "approvals_approval"."public_id",
+                 "approvals_approval"."duplicate"
           FROM "job_applications_jobapplication"
           INNER JOIN "users_user" ON ("job_applications_jobapplication"."job_seeker_id" = "users_user"."id")
           INNER JOIN "users_jobseekerprofile" ON ("users_user"."id" = "users_jobseekerprofile"."user_id")
@@ -2252,7 +2254,8 @@
                  "approvals_approval"."origin_siae_kind",
                  "approvals_approval"."origin_sender_kind",
                  "approvals_approval"."origin_prescriber_organization_kind",
-                 "approvals_approval"."public_id"
+                 "approvals_approval"."public_id",
+                 "approvals_approval"."duplicate"
           FROM "job_applications_jobapplication"
           INNER JOIN "users_user" ON ("job_applications_jobapplication"."job_seeker_id" = "users_user"."id")
           INNER JOIN "users_jobseekerprofile" ON ("users_user"."id" = "users_jobseekerprofile"."user_id")
@@ -2725,6 +2728,7 @@
                  "approvals_approval"."origin_sender_kind",
                  "approvals_approval"."origin_prescriber_organization_kind",
                  "approvals_approval"."public_id",
+                 "approvals_approval"."duplicate",
                  "users_user"."id",
                  "users_user"."password",
                  "users_user"."last_login",

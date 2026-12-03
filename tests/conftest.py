@@ -407,16 +407,46 @@ def storage_http_client_fixture():
         yield client
 
 
+def _load_communes_and_countries():
+    management.call_command(
+        "loaddata",
+        *{
+            "test_asp_INSEE_communes_factory.json",
+            "test_asp_INSEE_countries_factory.json",
+        },
+    )
+
+
 @pytest.fixture(autouse=True, scope="session", name="django_loaddata")
 def django_loaddata_fixture(django_db_setup, django_db_blocker):
     with django_db_blocker.unblock():
-        management.call_command(
-            "loaddata",
-            *{
-                "test_asp_INSEE_communes_factory.json",
-                "test_asp_INSEE_countries_factory.json",
-            },
-        )
+        _load_communes_and_countries()
+
+
+@pytest.fixture
+def load_communes_and_countries():
+    """Function-level fixture to load asp INSEE communes and countries data.
+
+    This fixture is only useful for tests using @pytest.mark.django_db(transaction=True).
+
+    It is not useful for common tests because
+    `django_loaddata_fixture` already loads the data at session
+    level.
+
+    But with `transaction=True` there's a call to the flush management
+    command at the end, so the next `transaction=True` will fail if it
+    tries to access the countries.
+
+    If all tests using `transaction=True` that needs countries are
+    using this fixture, they can ensure to have the data, dependless
+    on the test execution order.
+
+    django-randomly, like Django, runs all normal tests before tests
+    with transaction=True, which is nice because the call to flush
+    cannot impact normal tests, so normal tests never needs this
+    fixture.
+    """
+    _load_communes_and_countries()
 
 
 @pytest.fixture(autouse=True)

@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import render
 from django.utils import timezone
@@ -346,7 +346,7 @@ class BaseConfirmationView(JobSeekerAndContractInfosNeededMixin, TemplateView):
                 job_application.job_seeker.last_checked_at = timezone.now()
                 job_application.job_seeker.save(update_fields=["last_checked_at"])
 
-        except xwf_models.InvalidTransitionError:
+        except xwf_models.InvalidTransitionError, IntegrityError:
             messages.error(request, "Action déjà effectuée.", extra_tags="toast")
             return HttpResponseRedirect(self.get_error_url())
 

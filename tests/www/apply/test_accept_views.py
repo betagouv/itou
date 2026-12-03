@@ -3355,7 +3355,7 @@ def test_htmx_reload_contract_type_and_options_in_wizard(client):
 
 
 @pytest.mark.django_db(transaction=True)
-@pytest.mark.xfail(strict=True)
+@pytest.mark.usefixtures("load_communes_and_countries")
 def test_race_condition_on_pass_creation():
     """
     Uses transaction=True that truncates all tables after every test.

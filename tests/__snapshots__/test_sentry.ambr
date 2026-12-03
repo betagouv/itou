@@ -214,6 +214,7 @@
     'documents': False,
     'domain': False,
     'drift': False,
+    'duplicate': False,
     'duration': False,
     'duration_of_prolongations': False,
     'duration_of_suspensions': False,
