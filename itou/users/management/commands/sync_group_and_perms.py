@@ -154,6 +154,15 @@ def get_permissions_dict():
         prescribers_models.PrescriberMembership: PERMS_READ,
         users_models.User: PERMS_HIJACK | PERMS_EXPORT_CTA,
     }
+    group_bizdev = {
+        companies_models.Company: PERMS_EDIT,
+        companies_models.CompanyMembership: PERMS_ADD,
+        prescribers_models.PrescriberOrganization: PERMS_EDIT,
+        prescribers_models.PrescriberMembership: PERMS_ADD,
+        institution_models.Institution: PERMS_EDIT,
+        institution_models.InstitutionMembership: PERMS_ADD,
+        users_models.User: PERMS_READ,
+    }
 
     return {
         "annuaire-pro": {
@@ -189,6 +198,7 @@ def get_permissions_dict():
         "disable-user-password-auth": {
             users_models.User: PERMS_READ | PERMS_DISABLE_PASSWORD_AUTH,
         },
+        "bizdev": group_bizdev,
     }
 
 

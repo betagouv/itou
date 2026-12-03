@@ -7,7 +7,7 @@ from allauth.account.models import EmailAddress
 from django.contrib import messages
 from django.contrib.admin import helpers
 from django.contrib.auth import get_user
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
 from django.utils import timezone
@@ -593,6 +593,34 @@ def test_change_shows_permission_section_on_staff_users(client):
     assertContains(response, "Permissions")
     assertContains(response, group_permissions_markup)
     assertContains(response, user_permissions_markup)
+
+
+def test_bizdev_only_sees_professionals(client):
+    bizdev = ItouStaffFactory(is_staff=True, group="bizdev")
+    professional = ProfessionalFactory()
+    job_seeker = JobSeekerFactory()
+    staff = ItouStaffFactory(is_staff=True)
+    client.force_login(bizdev)
+
+    response = client.get(reverse("admin:users_user_changelist"))
+    assert list(response.context["cl"].result_list) == [professional]
+
+    response = client.get(reverse("admin:users_user_change", kwargs={"object_id": professional.pk}))
+    assert response.status_code == 200
+    for user in (job_seeker, staff):
+        response = client.get(reverse("admin:users_user_change", kwargs={"object_id": user.pk}))
+        assertRedirects(response, reverse("admin:index"))
+
+
+def test_bizdev_with_another_view_user_permission_sees_everyone(client):
+    bizdev = ItouStaffFactory(is_staff=True, group="bizdev")
+    bizdev.groups.add(Group.objects.get(name="itou-admin"))
+    professional = ProfessionalFactory()
+    job_seeker = JobSeekerFactory()
+    client.force_login(bizdev)
+
+    response = client.get(reverse("admin:users_user_changelist"))
+    assert set(response.context["cl"].result_list) == {bizdev, professional, job_seeker}
 
 
 def test_membership_inline_includes_inactive(admin_client):

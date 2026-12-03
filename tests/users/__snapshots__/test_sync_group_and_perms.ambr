@@ -9,6 +9,26 @@
     'view_city',
   ])
 # ---
+# name: test_command[bizdev]
+  list([
+    'change_company',
+    'view_company',
+    'add_companymembership',
+    'change_companymembership',
+    'view_companymembership',
+    'change_institution',
+    'view_institution',
+    'add_institutionmembership',
+    'change_institutionmembership',
+    'view_institutionmembership',
+    'add_prescribermembership',
+    'change_prescribermembership',
+    'view_prescribermembership',
+    'change_prescriberorganization',
+    'view_prescriberorganization',
+    'view_user',
+  ])
+# ---
 # name: test_command[disable-user-password-auth]
   list([
     'disable_password_auth',
@@ -316,6 +336,23 @@
     'group name=annuaire-pro, permission view_city added',
     'group name=annuaire-pro, permission view_city added',
     'group name=annuaire-pro, permission view_directoryactivecity added',
+    'group name=bizdev created',
+    'group name=bizdev, permission add_companymembership added',
+    'group name=bizdev, permission add_institutionmembership added',
+    'group name=bizdev, permission add_prescribermembership added',
+    'group name=bizdev, permission change_company added',
+    'group name=bizdev, permission change_companymembership added',
+    'group name=bizdev, permission change_institution added',
+    'group name=bizdev, permission change_institutionmembership added',
+    'group name=bizdev, permission change_prescribermembership added',
+    'group name=bizdev, permission change_prescriberorganization added',
+    'group name=bizdev, permission view_company added',
+    'group name=bizdev, permission view_companymembership added',
+    'group name=bizdev, permission view_institution added',
+    'group name=bizdev, permission view_institutionmembership added',
+    'group name=bizdev, permission view_prescribermembership added',
+    'group name=bizdev, permission view_prescriberorganization added',
+    'group name=bizdev, permission view_user added',
     'group name=disable-user-password-auth created',
     'group name=disable-user-password-auth, permission disable_password_auth added',
     'group name=disable-user-password-auth, permission view_user added',
