@@ -163,7 +163,7 @@ class OrientationFactory(factory.django.DjangoModelFactory):
         model = Orientation
 
     beneficiary = factory.SubFactory("tests.users.factories.JobSeekerFactory")
-    sender = factory.SubFactory("tests.users.factories.PrescriberFactory", membership=False)  # FIXME
+    sender = factory.SubFactory("tests.users.factories.PrescriberFactory", membership=False)
     sender_kind = SenderKind.PRESCRIBER
     sender_prescriber_organization = factory.SubFactory("tests.prescribers.factories.PrescriberOrganizationFactory")
     sender_company = None

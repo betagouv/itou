@@ -465,17 +465,6 @@ class TestProConnectCallbackView:
         )
         assertQuerySetEqual(org.members.all(), [user])
 
-    # FIXME: Remove test once kinds are merged in db
-    def test_callback_update_FT_organization_as_employer_does_not_crash(self, client, pro_connect):
-        org = PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi="95021")
-        pro_connect.mock_oauth_dance(
-            client,
-            oidc_userinfo=pro_connect.oidc_userinfo_with_safir.copy(),
-        )
-        user = get_user(client)
-        assert user.is_authenticated
-        assertQuerySetEqual(org.members.all(), [user])
-
     def test_callback_ft_users_with_no_org(self, client, pro_connect):
         ProfessionalFactory(**dataclasses.asdict(ProConnectUserData.from_user_info(pro_connect.oidc_userinfo)))
 
