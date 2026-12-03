@@ -25,6 +25,7 @@ from itou.companies.enums import (
 )
 from itou.companies.models import ProSupportReport
 from itou.emails.utils import redact_email_address, validate_email_address
+from itou.prescribers.enums import PrescriberOrganizationKind
 from itou.prescribers.models import PrescriberOrganization
 from itou.users.enums import AssignmentEndReason, LackOfPoleEmploiId, UserKind
 from itou.users.forms import JobSeekerProfileFieldsMixin, JobSeekerProfileModelForm
@@ -860,6 +861,8 @@ class ProSupportReportForwardForm(forms.Form):
             }
         ),
     )
+    to_organization = None
+    to_coworker = None
 
     def __init__(self, report, prescriber, organization, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -885,3 +888,23 @@ class ProSupportReportForwardForm(forms.Form):
         self.fields["coworker"].error_messages["required"] = (
             f"Choisissez la personne qui accompagne {report.job_seeker.get_full_name()}."
         )
+        if organization.kind == PrescriberOrganizationKind.FT and organization.email:
+            self.fields["to_organization"] = forms.BooleanField(
+                label=f"La boîte e-mail de l’agence {organization.display_name}, {organization.email}",
+                required=False,
+            )
+            self.fields["to_coworker"] = forms.BooleanField(
+                label=f"Un collègue de {organization.display_name}", required=False
+            )
+            self.fields["coworker"].required = False
+
+    def clean(self):
+        super().clean()
+        if "to_organization" in self.fields:
+            if not self.cleaned_data.get("to_coworker"):
+                # Hidden once the box is unchecked: the coworker chosen before is ignored.
+                self.cleaned_data["coworker"] = None
+                if not self.cleaned_data.get("to_organization"):
+                    self.add_error(None, "Choisissez à qui transmettre le bilan.")
+            elif self.cleaned_data.get("coworker") is None and not self.has_error("coworker"):
+                self.add_error("coworker", self.fields["coworker"].error_messages["required"])

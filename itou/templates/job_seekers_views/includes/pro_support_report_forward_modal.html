@@ -12,10 +12,16 @@
                   class="modal-content js-prevent-multiple-submit"
                   hx-post="{% url "job_seekers_views:forward_pro_support_report" public_id=report.public_id %}"
                   hx-target="#pro-support-report-forward-form"
-                  hx-swap="outerHTML">
+                  hx-swap="outerHTML"
+                  {% if form.to_organization %}data-emplois-elements-visibility-on-selection-controller="to_coworker"{% endif %}>
                 <div class="modal-header flex-wrap">
-                    <h3 class="modal-title"
-                        id="pro-support-report-forward-modal-label">Transmettre le bilan à un collègue</h3>
+                    <h3 class="modal-title" id="pro-support-report-forward-modal-label">
+                        {% if form.to_organization %}
+                            Transmettre le bilan
+                        {% else %}
+                            Transmettre le bilan à un collègue
+                        {% endif %}
+                    </h3>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                     <p class="w-100 mb-0 mt-2">
                         <span class="badge badge-sm rounded-pill bg-emploi-lightest text-primary fw-normal text-wrap text-start">
@@ -27,12 +33,27 @@
                 <div class="modal-body">
                     {% csrf_token %}
                     {% bootstrap_form_errors form type="all" %}
-                    <p>
-                        Choisissez la personne de {{ request.current_organization.display_name }} qui accompagne désormais {{ report.job_seeker.get_full_name }}.
-                    </p>
-                    {% bootstrap_field form.coworker wrapper_class="form-group form-group-input-w-lg-66" %}
-                    <div class="c-info mt-n1 mb-0">
-                        <span class="c-info__summary">Votre collègue recevra un e-mail avec un lien vers ce bilan.</span>
+                    {% if form.to_organization %}
+                        <fieldset class="form-group form-group-required"
+                                  aria-describedby="pro-support-report-forward-recipients-helptext">
+                            <legend class="form-label fs-base">Transmettre à</legend>
+                            {% bootstrap_field form.to_organization wrapper_class="form-group mb-1" %}
+                            {% bootstrap_field form.to_coworker wrapper_class="form-group mb-1" %}
+                            <div class="form-text" id="pro-support-report-forward-recipients-helptext">
+                                Choisissez la boîte e-mail de l’agence si vous ne savez pas qui accompagne {{ report.job_seeker.get_full_name }}, ou pour la mettre en copie de votre collègue.
+                            </div>
+                        </fieldset>
+                    {% else %}
+                        <p>
+                            Choisissez la personne de {{ request.current_organization.display_name }} qui accompagne désormais {{ report.job_seeker.get_full_name }}.
+                        </p>
+                    {% endif %}
+                    <div {% if form.to_organization %}data-emplois-elements-visibility-on-selection="shown"{% if not form.to_coworker.value %} class="d-none"{% endif %}{% endif %}>
+                        {# Required whenever displayed: in the agency mode, it shows once "Un collègue" is checked. #}
+                        {% bootstrap_field form.coworker wrapper_class="form-group form-group-required form-group-input-w-lg-66" %}
+                        <div class="c-info mt-n1 mb-0">
+                            <span class="c-info__summary">Votre collègue recevra un e-mail avec un lien vers ce bilan.</span>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">

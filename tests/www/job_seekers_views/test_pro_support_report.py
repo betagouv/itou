@@ -753,8 +753,8 @@ def test_pro_support_report_for_employer(client, answer, expected, not_expected)
         assertNotContains(response, text)
 
 
-def advisor_organization(report, authorized=True, ended=False):
-    organization = PrescriberOrganizationFactory(with_membership=True, authorized=authorized)
+def advisor_organization(report, authorized=True, ended=False, **kwargs):
+    organization = PrescriberOrganizationFactory(with_membership=True, authorized=authorized, **kwargs)
     JobSeekerAssignmentFactory(
         job_seeker=report.job_seeker,
         professional=organization.members.get(),

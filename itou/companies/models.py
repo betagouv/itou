@@ -1402,6 +1402,9 @@ class ProSupportReport(models.Model):
         verbose_name="date de l’e-mail signalant la lecture du bilan", null=True, blank=True
     )
     forwarded_at = models.DateTimeField(verbose_name="date de la dernière transmission", null=True, blank=True)
+    forwarded_to_organization_email = models.BooleanField(
+        verbose_name="dernière transmission à la boîte e-mail de l’organisation", default=False, db_default=False
+    )
 
     objects = ProSupportReportQuerySet.as_manager()
 
@@ -1515,6 +1518,19 @@ class ProSupportReport(models.Model):
         # The contact replies to the prescriber, not to the sender address of the platform.
         # A single address: Mailjet and Brevo do not support several.
         return get_email_message(to, context, subject, body, cc=cc, reply_to=cc)
+
+    def organization_forward_email(self, prescriber):
+        to = [self.notified_prescriber_organization.email]
+        context = {
+            "report": self,
+            "prescriber": prescriber,
+            "report_url": get_absolute_url(
+                reverse("job_seekers_views:pro_support_report", kwargs={"public_id": self.public_id})
+            ),
+        }
+        subject = "companies/email/pro_support_report_organization_forward_subject.txt"
+        body = "companies/email/pro_support_report_organization_forward_body.md"
+        return get_email_message(to, context, subject, body, reply_to=[prescriber.email])
 
     def get_barriers_display(self):
         return [ProSupportReportBarrier(barrier).label for barrier in self.barriers]

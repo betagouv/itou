@@ -134,7 +134,10 @@ class ProSupportReportForwardedNotification(ProfessionalNotification, EmailNotif
     body_template = "users/emails/pro_support_report_forwarded_body.md"
 
     def get_build_extra(self):
-        return {"reply_to": [self.context["prescriber"].email]}
+        extra = {"reply_to": [self.context["prescriber"].email]}
+        if self.context["report"].forwarded_to_organization_email:
+            extra["cc"] = [self.structure.email]
+        return extra
 
     def get_context(self):
         context = super().get_context()

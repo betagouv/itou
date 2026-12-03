@@ -779,23 +779,36 @@ def forward_pro_support_report(
     if not can_view_pro_support_report(request, report):
         raise Http404
 
-    form = ProSupportReportForwardForm(report, request.user, request.current_organization, data=request.POST)
+    organization = request.current_organization
+    form = ProSupportReportForwardForm(report, request.user, organization, data=request.POST)
     if form.is_valid():
         coworker = form.cleaned_data["coworker"]
         # The reader may be a member of another organization: theirs receives the report from now on.
         report.notified_prescriber = coworker
-        report.notified_prescriber_organization = request.current_organization
+        report.notified_prescriber_organization = organization
         report.forwarded_at = timezone.now()
-        report.save(update_fields=["notified_prescriber", "notified_prescriber_organization", "forwarded_at"])
-        ProSupportReportForwardedNotification(
-            coworker, request.current_organization, report=report, prescriber=request.user
-        ).send()
-        messages.success(
-            request,
-            f"Bilan transmis à {coworker.get_full_name()}||"
-            f"{coworker.get_full_name()} a reçu un e-mail avec un lien vers ce bilan.",
-            extra_tags="toast",
+        report.forwarded_to_organization_email = form.cleaned_data.get("to_organization", False)
+        report.save(
+            update_fields=[
+                "notified_prescriber",
+                "notified_prescriber_organization",
+                "forwarded_at",
+                "forwarded_to_organization_email",
+            ]
         )
+        if coworker:
+            ProSupportReportForwardedNotification(
+                coworker, organization, report=report, prescriber=request.user
+            ).send()
+            title = f"Bilan transmis à {coworker.get_full_name()}"
+            text = f"{coworker.get_full_name()} a reçu un e-mail avec un lien vers ce bilan"
+            if report.forwarded_to_organization_email:
+                text += f", avec la boîte e-mail de l’agence {organization.display_name} en copie"
+        else:
+            report.organization_forward_email(request.user).send()
+            title = f"Bilan transmis à l’agence {organization.display_name}"
+            text = f"La boîte e-mail de l’agence, {organization.email}, a reçu un e-mail avec un lien vers ce bilan"
+        messages.success(request, f"{title}||{text}.", extra_tags="toast")
         # Reloads the page with its back_url.
         return HttpResponseClientRefresh()
     return render(request, template_name + "#pro-support-report-forward-form", {"form": form, "report": report})

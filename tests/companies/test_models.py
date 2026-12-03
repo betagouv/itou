@@ -942,6 +942,24 @@ class TestProSupportReport:
         assert f"**{admin.get_full_name()}**, {report.company.display_name}" in email.body
         assert "vous pouvez lui transférer ce message" in email.body
 
+    def test_organization_forward_email(self, snapshot):
+        report = ProSupportReportFactory(
+            for_snapshot=True,
+            contract__job_seeker__first_name="Salomé",
+            contract__job_seeker__last_name="Salarié",
+            notified_prescriber_organization=PrescriberOrganizationFactory(for_snapshot=True),
+        )
+        prescriber = PrescriberFactory(for_snapshot=True, membership=False)
+        email = report.organization_forward_email(prescriber)
+
+        assert email.to == [report.notified_prescriber_organization.email]
+        assert email.reply_to == [prescriber.email]
+        assert email.subject == snapshot(name="subject")
+        assert email.body == snapshot(name="body")
+        # The job seeker's name is only visible once logged in.
+        assert "Salomé" not in email.subject + email.body
+        assert "Salarié" not in email.subject + email.body
+
     @freeze_time("2026-01-15 10:00")
     def test_notify_read(self, django_capture_on_commit_callbacks, mailoutbox, snapshot):
         report = ProSupportReportFactory(

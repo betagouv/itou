@@ -67,3 +67,6 @@ def test_pro_support_report_forwarded(snapshot):
     # The job seeker's name is only visible once logged in.
     assert "Salomé" not in email.subject + email.body
     assert "Salarié" not in email.subject + email.body
+
+    report.forwarded_to_organization_email = True
+    assert notification.build().cc == [organization.email]
