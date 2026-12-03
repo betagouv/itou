@@ -846,3 +846,42 @@ class ProSupportReportIntroductionForm(forms.ModelForm):
         fields = ["phone"]
         labels = {"phone": "Téléphone professionnel"}
         widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}
+
+
+class ProSupportReportForwardForm(forms.Form):
+    coworker = forms.ModelChoiceField(
+        label="Nom de la personne",
+        queryset=User.objects.none(),
+        help_text="Seuls les membres de votre organisation apparaissent dans la liste.",
+        widget=Select2Widget(
+            attrs={
+                "data-placeholder": "Nom de la personne",
+                "data-dropdown-parent": "#pro-support-report-forward-modal",
+            }
+        ),
+    )
+
+    def __init__(self, report, prescriber, organization, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        coworkers = organization.active_members.exclude(pk=prescriber.pk).order_by("last_name", "first_name")
+        self.fields["coworker"].queryset = coworkers
+        # The coworkers who follow the job seeker come first: the report most likely goes to one of them.
+        advisor_ids = set(
+            JobSeekerAssignment.objects.assigned_to(prescriber, organization, from_all_coworkers=True, archived=False)
+            .filter(job_seeker_id=report.job_seeker_id)
+            .values_list("professional_id", flat=True)
+        )
+        advisors, others = [], []
+        for coworker in coworkers:
+            (advisors if coworker.pk in advisor_ids else others).append((coworker.pk, coworker.get_full_name()))
+        if advisors:
+            groups = [
+                (f"Accompagne déjà {report.job_seeker.get_full_name()}", advisors),
+                (f"Autres membres de {organization.display_name}", others),
+            ]
+            self.fields["coworker"].choices = [("", ""), *((label, group) for label, group in groups if group)]
+        else:
+            self.fields["coworker"].choices = [("", ""), *others]
+        self.fields["coworker"].error_messages["required"] = (
+            f"Choisissez la personne qui accompagne {report.job_seeker.get_full_name()}."
+        )

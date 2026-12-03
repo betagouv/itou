@@ -147,6 +147,46 @@
                                 </p>
                             {% endif %}
                         {% endif %}
+                        {% if request.from_authorized_prescriber %}
+                            {% if forward_form or report.notified_prescriber %}
+                                <hr class="my-4">
+                                <h3 class="h3">Destinataire du bilan</h3>
+                                {% if report.notified_prescriber %}
+                                    <div class="c-box--accompagnateur__summary">
+                                        <i class="ri-home-smile-line" aria-hidden="true"></i>
+                                        <div>
+                                            <span class="h5">{{ report.notified_prescriber.get_full_name }}</span>
+                                            {% if report.notified_prescriber_id == request.user.pk %}
+                                                <span class="badge badge-xs rounded-pill bg-info-light text-info">c’est vous</span>
+                                            {% endif %}
+                                            {% if report.notified_prescriber_organization %}
+                                                <span class="d-block">{{ report.notified_prescriber_organization.display_name }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% if report.forwarded_at %}
+                                        <p class="mt-3 mb-0">
+                                            <span class="badge badge-sm rounded-pill bg-success-lighter text-success text-wrap text-start">
+                                                <i class="ri-check-line" aria-hidden="true"></i>
+                                                Transmis à {{ report.notified_prescriber.get_full_name }} le {{ report.forwarded_at|date:"d/m/Y" }}
+                                            </span>
+                                        </p>
+                                    {% endif %}
+                                {% endif %}
+                                {% if forward_form %}
+                                    <p class="mt-3 mb-0">
+                                        Vous n’accompagnez plus {{ report.job_seeker.get_full_name }} ?
+                                        <button type="button"
+                                                class="btn-link"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#pro-support-report-forward-modal"
+                                                {% matomo_event "candidat" "clic" "ouvrir-transmission-bilan" %}>
+                                            Transmettre ce bilan à un collègue
+                                        </button>
+                                    </p>
+                                {% endif %}
+                            {% endif %}
+                        {% endif %}
                     </div>
                     {% if record_first_read %}
                         <form hx-post="{% url "job_seekers_views:record_pro_support_report_first_read" public_id=report.public_id %}"
@@ -165,5 +205,8 @@
     {{ block.super }}
     {% if introduction_form %}
         {% include "job_seekers_views/includes/pro_support_report_introduction_modal.html" with form=introduction_form report=report contact=introduction_contact csrf_token=csrf_token only %}
+    {% endif %}
+    {% if forward_form %}
+        {% include "job_seekers_views/includes/pro_support_report_forward_modal.html" with form=forward_form report=report csrf_token=csrf_token request=request only %}
     {% endif %}
 {% endblock %}

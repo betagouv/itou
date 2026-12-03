@@ -1401,6 +1401,7 @@ class ProSupportReport(models.Model):
     read_email_sent_at = models.DateTimeField(
         verbose_name="date de l’e-mail signalant la lecture du bilan", null=True, blank=True
     )
+    forwarded_at = models.DateTimeField(verbose_name="date de la dernière transmission", null=True, blank=True)
 
     objects = ProSupportReportQuerySet.as_manager()
 

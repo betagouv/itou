@@ -1,0 +1,49 @@
+{% load django_bootstrap5 %}
+{% load matomo %}
+<div class="modal fade"
+     id="pro-support-report-forward-modal"
+     tabindex="-1"
+     aria-labelledby="pro-support-report-forward-modal-label"
+     aria-modal="true"
+     role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        {% partialdef pro-support-report-forward-form inline %}
+            <form id="pro-support-report-forward-form"
+                  class="modal-content js-prevent-multiple-submit"
+                  hx-post="{% url "job_seekers_views:forward_pro_support_report" public_id=report.public_id %}"
+                  hx-target="#pro-support-report-forward-form"
+                  hx-swap="outerHTML">
+                <div class="modal-header flex-wrap">
+                    <h3 class="modal-title"
+                        id="pro-support-report-forward-modal-label">Transmettre le bilan à un collègue</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    <p class="w-100 mb-0 mt-2">
+                        <span class="badge badge-sm rounded-pill bg-emploi-lightest text-primary fw-normal text-wrap text-start">
+                            {# A single child: the badge is a flex container, which would lay out each text part as a column. #}
+                            <span>À propos du bilan d’accompagnement de <strong>{{ report.job_seeker.get_full_name }}</strong> · rempli le {{ report.created_at|date:"d/m/Y" }}</span>
+                        </span>
+                    </p>
+                </div>
+                <div class="modal-body">
+                    {% csrf_token %}
+                    {% bootstrap_form_errors form type="all" %}
+                    <p>
+                        Choisissez la personne de {{ request.current_organization.display_name }} qui accompagne désormais {{ report.job_seeker.get_full_name }}.
+                    </p>
+                    {% bootstrap_field form.coworker wrapper_class="form-group form-group-input-w-lg-66" %}
+                    <div class="c-info mt-n1 mb-0">
+                        <span class="c-info__summary">Votre collègue recevra un e-mail avec un lien vers ce bilan.</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit"
+                            class="btn btn-primary"
+                            {% matomo_event "candidat" "submit" "envoyer-transmission-bilan" %}>
+                        Transmettre le bilan
+                    </button>
+                </div>
+            </form>
+        {% endpartialdef %}
+    </div>
+</div>

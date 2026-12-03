@@ -67,6 +67,11 @@ urlpatterns = [
         name="send_pro_support_report_introduction",
     ),
     path(
+        "pro-support-report/<uuid:public_id>/forward",
+        views.forward_pro_support_report,
+        name="forward_pro_support_report",
+    ),
+    path(
         "pro-support-report/<uuid:public_id>/first-read",
         views.record_pro_support_report_first_read,
         name="record_pro_support_report_first_read",

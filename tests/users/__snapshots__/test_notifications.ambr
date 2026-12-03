@@ -19,3 +19,23 @@
 # name: test_pro_support_report_created[subject]
   '[TEST] La structure d’insertion ACME Inc. vous partage un bilan de fin d’accompagnement'
 # ---
+# name: test_pro_support_report_forwarded[body]
+  '''
+  Bonjour Pierre,
+  
+  Jane SMITH, votre collègue, vous transmet un bilan de fin d’accompagnement rempli par Jean MICHEL (ACME Inc.) pour un salarié en fin de contrat de travail que vous accompagnez.
+  
+  Consultez le bilan en cliquant sur le lien ci-dessous :
+  http://localhost:8000/job-seekers/pro-support-report/6a2d3b1e-5f0c-4d8e-9b7a-1c2e3f4a5b6c
+  
+  Depuis la page du bilan, vous pouvez proposer un échange à la structure qui l’a rempli.
+  
+  -- 
+  [TEST] Cet email est envoyé depuis un environnement de démonstration, merci de ne pas en tenir compte [TEST]
+  La plateforme de l’inclusion
+  http://localhost:8000/
+  '''
+# ---
+# name: test_pro_support_report_forwarded[subject]
+  '[TEST] Jane SMITH vous transmet un bilan de fin d’accompagnement'
+# ---
