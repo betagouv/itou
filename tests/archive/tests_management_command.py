@@ -217,23 +217,26 @@ class TestNotifyInactiveJobseekersManagementCommand:
         approval_kwargs = {
             "user__joined_days_ago": DAYS_OF_INACTIVITY,
             "eligibility_diagnosis__expires_at": long_time_ago,
-            "start_at": long_time_ago,
         }
 
         approval_ended_before_inactivity_threshold = ApprovalFactory(
+            start_at=long_time_ago,
             end_at=inactivity_threshold,
             **approval_kwargs,
         )
 
         approval_ended_after_inactivity_threshold = ApprovalFactory(
+            start_at=long_time_ago,
             end_at=inactivity_threshold + relativedelta(days=1),
             **approval_kwargs,
         )
 
         job_seeker_with_multiple_approvals = JobSeekerFactory(joined_days_ago=DAYS_OF_INACTIVITY)
         for end_at in [inactivity_threshold, timezone.localdate()]:
+            start_at = end_at - datetime.timedelta(days=365)
             ApprovalFactory(
                 user=job_seeker_with_multiple_approvals,
+                start_at=start_at,
                 end_at=end_at,
                 **approval_kwargs,
             )

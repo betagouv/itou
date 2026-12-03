@@ -258,23 +258,20 @@ class TestApprovalModel:
         expected = "XXXXX 00 00001"
         assert approval.number_with_spaces == expected
 
+    @freeze_time("2022-09-17")
     def test_can_be_prolonged(self):
         user = JobSeekerFactory()
 
         # Expired approval
-        end_at = timezone.localdate() - datetime.timedelta(days=100)
-        start_at = end_at - datetime.timedelta(days=Approval.DEFAULT_APPROVAL_DAYS - 1)
-        approval1 = ApprovalFactory(start_at=start_at, end_at=end_at, user=user)
+        old_start_at = datetime.date(2020, 1, 1)
+        old_end_at = datetime.date(2022, 1, 1)
+        new_start_at = datetime.date(2022, 1, 1)  # Startes right after old
+        new_end_at = datetime.date(2023, 1, 1)
 
-        # Started before approval1 but still active
-        approval2 = ApprovalFactory(
-            start_at=approval1.start_at - datetime.timedelta(days=10),
-            end_at=timezone.localdate() + datetime.timedelta(days=10),
-            user=user,
-        )
-
-        assert not approval1.can_be_prolonged
-        assert approval2.can_be_prolonged
+        old_approval = ApprovalFactory(start_at=old_start_at, end_at=old_end_at, user=user)
+        new_approval = ApprovalFactory(start_at=new_start_at, end_at=new_end_at, user=user)
+        assert not old_approval.can_be_prolonged
+        assert new_approval.can_be_prolonged
 
     @pytest.mark.parametrize(
         "end_at_delta,expected",
