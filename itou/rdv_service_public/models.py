@@ -55,8 +55,9 @@ class OAuthToken(models.Model):
         # the new token must be committed even if the request fails afterwards.
         # durable=True raises an error if this block is nested in a transaction, which would delay the commit.
         with transaction.atomic(durable=True):
-            # Wait for a concurrent refresh to end, then read its result
             token = cls.objects.select_for_update().filter(user=user).first()
+            # We check again if it needs refresh since it might have been refreshed
+            # while waiting for the lock to be released
             if token and token.needs_refresh:
                 try:
                     token._refresh()
