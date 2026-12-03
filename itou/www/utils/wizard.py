@@ -58,6 +58,9 @@ class WizardView(TemplateView):
         self.reset_url = wizard_session.get("config", {}).get("reset_url")
         if self.reset_url is None:
             # Session should have been initialized with a reset_url
+            # This means the user cannot use the previous button of his browser
+            # to go back to the last step step of the wizard.
+            # We could display a nice error message instead, but where should we redirect?
             raise Http404
 
     def setup_wizard(self):

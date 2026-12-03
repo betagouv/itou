@@ -112,7 +112,6 @@ def test_wizard(snapshot, client):
 
     # We cannot go back to last step
     response = client.get(choose_approval_url)
-    # FIXME: redirect to reset url with a message ?
     assert response.status_code == 404
 
 
