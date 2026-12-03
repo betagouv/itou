@@ -702,6 +702,31 @@ class User(AbstractUser, AddressMixin, AbstractFieldsHistoryModel):
     def is_created_by(self, user):
         return bool(self.created_by_id and self.created_by_id == user.pk)
 
+    def can_edit_email(self, job_seeker, organization):
+        """Tell whether this professional can edit the email of a job seeker.
+
+        The email is the job seeker's login and receives the password reset links, so it can only be edited until
+        the job seeker logs in or verifies it, and only by a professional close to them: the account creator,
+        a colleague of the creator in the current organization, or an employer who accepted one of their job
+        applications.
+
+        Args:
+            job_seeker: The job seeker whose email would be edited.
+            organization: The current organization of this professional, if any.
+        """
+        if not job_seeker.is_handled_by_proxy or job_seeker.has_verified_email:
+            return False
+        if job_seeker.is_created_by(self):
+            return True
+        if organization is None:
+            return False
+        if organization.active_members.filter(pk=job_seeker.created_by_id).exists():
+            return True
+        return (
+            isinstance(organization, Company)
+            and job_seeker.job_applications.accepted().filter(to_company=organization).exists()
+        )
+
     @property
     def has_sso_provider(self):
         return self.identity_provider != IdentityProvider.DJANGO

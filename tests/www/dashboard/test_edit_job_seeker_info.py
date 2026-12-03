@@ -10,6 +10,7 @@ from pytest_django.asserts import assertContains, assertFormError, assertNotCont
 
 from itou.asp.models import Commune, Country
 from itou.cities.models import City
+from itou.job_applications.enums import JobApplicationState
 from itou.users.enums import IdentityProvider, LackOfNIRReason, LackOfPoleEmploiId, Title
 from itou.users.models import User
 from itou.users.notifications import EditJobSeekerEmailNotification, EditJobSeekerInfoNotification
@@ -19,7 +20,7 @@ from tests.companies.factories import CompanyFactory
 from tests.eligibility.factories import IAESelectedAdministrativeCriteriaFactory
 from tests.job_applications.factories import JobApplicationFactory
 from tests.prescribers import factories as prescribers_factories
-from tests.users.factories import JobSeekerFactory, PrescriberFactory, ProfessionalFactory
+from tests.users.factories import EmployerFactory, JobSeekerFactory, PrescriberFactory, ProfessionalFactory
 from tests.utils.testing import parse_response_to_soup, pretty_indented
 
 
@@ -118,6 +119,8 @@ class TestEditJobSeekerInfo:
 
         assert form.is_valid()
         assert form.has_changed()
+        # The professional did not create the job seeker's account
+        assert "email" not in form.changed_data
 
     def test_third_party_cannot_answer_email_tracking_consent(self):
         job_seeker = JobSeekerFactory(
@@ -179,6 +182,9 @@ class TestEditJobSeekerInfo:
         )
         user = job_application.to_company.members.first()
 
+        # Ensure that the job seeker is not autonomous and that the employer can edit their email
+        job_seeker.created_by = user
+        job_seeker.save()
         previous_last_checked_at = job_seeker.last_checked_at
 
         client.force_login(user)
@@ -615,6 +621,20 @@ class TestEditJobSeekerInfo:
         response = client.get(url)
         assert response.status_code == 403
 
+    def test_edit_not_allowed_for_unauthorized_prescriber_colleague(self, client):
+        """
+        A colleague of the account creator could edit the job seeker's email,
+        but an unauthorized prescriber cannot access the page at all.
+        """
+        organization = prescribers_factories.PrescriberOrganizationFactory()
+        job_seeker = JobSeekerFactory(created_by=PrescriberFactory(membership__organization=organization))
+
+        client.force_login(PrescriberFactory(membership__organization=organization))
+        url = reverse("dashboard:edit_job_seeker_info", kwargs={"job_seeker_public_id": job_seeker.public_id})
+
+        response = client.get(url)
+        assert response.status_code == 403
+
     def test_name_is_required(self, client):
         company = CompanyFactory(with_membership=True)
         user = company.members.first()
@@ -671,7 +691,8 @@ class TestEditJobSeekerInfo:
     @pytest.mark.usefixtures("mock_get_geocoding_data_resolved")
     def test_edit_email_when_unconfirmed(self, client, snapshot):
         """
-        The SIAE can edit the email of a jobseeker it works with, provided he did not confirm its email.
+        The professional who created the job seeker's account can edit their email,
+        until the job seeker logs in or confirms it.
         """
         new_email = "bidou@yopmail.com"
         company = CompanyFactory(with_membership=True)
@@ -740,6 +761,7 @@ class TestEditJobSeekerInfo:
             job_seeker__with_verified_email=True,
         )
         user = job_application.to_company.members.first()
+        old_email = job_application.job_seeker.email
 
         # Ensure that the job seeker is not autonomous (i.e. he did not register by himself).
         job_application.job_seeker.created_by = user
@@ -755,6 +777,7 @@ class TestEditJobSeekerInfo:
         url = f"{url}?back_url={back_url}"
 
         response = client.get(url)
+        assertNotContains(response, self.EMAIL_LABEL)
 
         birthdate = datetime.date(1978, 12, 20)
         birth_place = Commune.objects.by_insee_code_and_period(self.city.code_insee, birthdate)
@@ -778,7 +801,8 @@ class TestEditJobSeekerInfo:
         assert response.url == back_url
 
         job_seeker = User.objects.get(id=job_application.job_seeker.id)
-        assert job_seeker.email == new_email
+        # The email is not changed, but other fields are taken into account
+        assert job_seeker.email == old_email
         assert job_seeker.jobseeker_profile.birthdate == birthdate
         assert job_seeker.address_line_1 == post_data["address_line_1"]
         assert job_seeker.post_code == post_data["post_code"]
@@ -794,6 +818,120 @@ class TestEditJobSeekerInfo:
 
         assert job_seeker.phone == post_data["phone"]
         self._test_address_autocomplete(user=job_seeker, post_data=post_data)
+
+    def test_edit_email_of_autonomous_job_seeker(self, client, mocker):
+        """
+        An employer unrelated to an autonomous job seeker cannot change their email,
+        since it is their login and receives the password reset links.
+        """
+        mocker.patch(
+            "itou.utils.apis.geocoding.get_geocoding_data",
+            side_effect=mock_get_geocoding_data_by_ban_api_resolved,
+        )
+        mock_email_changed_notification = mocker.patch("itou.www.dashboard.views.EditJobSeekerEmailNotification")
+        job_seeker = JobSeekerFactory(
+            last_login_days_ago=1,
+            with_verified_email=True,
+            jobseeker_profile__nir="178122978200508",
+        )
+        old_email = job_seeker.email
+        employer = EmployerFactory()  # Member of a company unrelated to the job seeker
+
+        client.force_login(employer)
+        url = reverse("dashboard:edit_job_seeker_info", kwargs={"job_seeker_public_id": job_seeker.public_id})
+        response = client.get(url)
+        assertNotContains(response, self.EMAIL_LABEL)
+
+        birthdate = datetime.date(1978, 12, 20)
+        post_data = {
+            "title": "M",
+            "first_name": "Manuel",
+            "last_name": "Calavera",
+            "email": "bidou@yopmail.com",
+            "birthdate": birthdate.isoformat(),
+            "birth_place": Commune.objects.by_insee_code_and_period(self.city.code_insee, birthdate).pk,
+            "lack_of_pole_emploi_id_reason": LackOfPoleEmploiId.REASON_NOT_REGISTERED,
+        } | self.address_form_fields
+        response = client.post(url, data=post_data | {"confirm": 1})
+        assertRedirects(response, reverse("dashboard:index"))
+
+        job_seeker.refresh_from_db()
+        assert job_seeker.email == old_email
+        assert job_seeker.first_name == post_data["first_name"]
+        mock_email_changed_notification.assert_not_called()
+
+    @pytest.mark.parametrize(
+        "creator,job_seeker_kwargs,email_editable",
+        [
+            pytest.param("editor", {}, True, id="handled_by_editor"),
+            pytest.param("editor", {"last_login_days_ago": 1}, False, id="job_seeker_logged_in"),
+            pytest.param("editor", {"with_verified_email": True}, False, id="verified_email"),
+            pytest.param("colleague", {}, True, id="created_by_colleague"),
+            pytest.param("colleague", {"last_login_days_ago": 1}, False, id="created_by_colleague_logged_in"),
+            pytest.param("colleague", {"with_verified_email": True}, False, id="created_by_colleague_verified"),
+            pytest.param("former_colleague", {}, False, id="created_by_former_colleague"),
+            pytest.param("other_professional", {}, False, id="created_by_other_professional"),
+            pytest.param(None, {"last_login_days_ago": 1, "with_verified_email": True}, False, id="autonomous"),
+        ],
+    )
+    def test_email_field_editable_by_employer(self, creator, job_seeker_kwargs, email_editable):
+        editor = EmployerFactory()
+        company = editor.company_set.get()
+        if creator == "editor":
+            created_by = editor
+        elif creator == "colleague":
+            created_by = EmployerFactory(membership__company=company)
+        elif creator == "former_colleague":
+            created_by = EmployerFactory(membership__company=company, membership__is_active=False)
+        elif creator == "other_professional":
+            created_by = PrescriberFactory()
+        else:
+            created_by = None
+        job_seeker = JobSeekerFactory(created_by=created_by, **job_seeker_kwargs)
+
+        form = EditJobSeekerInfoForm(instance=job_seeker, editor=editor, organization=company)
+
+        self._assert_email_field_editable(form, email_editable)
+
+    @pytest.mark.parametrize(
+        "state,to_editor_company,email_editable",
+        [
+            pytest.param(JobApplicationState.ACCEPTED, True, True, id="accepted"),
+            pytest.param(JobApplicationState.ACCEPTED, False, False, id="accepted_by_another_company"),
+            pytest.param(JobApplicationState.CANCELLED, True, False, id="cancelled"),
+            pytest.param(JobApplicationState.REFUSED, True, False, id="refused"),
+            pytest.param(JobApplicationState.PROCESSING, True, False, id="processing"),
+        ],
+    )
+    def test_email_field_editable_by_hiring_employer(self, state, to_editor_company, email_editable):
+        editor = EmployerFactory()
+        company = editor.company_set.get()
+        job_seeker = JobSeekerFactory(created_by=PrescriberFactory())
+        JobApplicationFactory(
+            sent_by_authorized_prescriber=True,
+            job_seeker=job_seeker,
+            to_company=company if to_editor_company else CompanyFactory(),
+            state=state,
+        )
+
+        form = EditJobSeekerInfoForm(instance=job_seeker, editor=editor, organization=company)
+
+        self._assert_email_field_editable(form, email_editable)
+
+    def test_email_field_editable_by_authorized_prescriber_colleague(self):
+        organization = prescribers_factories.PrescriberOrganizationFactory(authorized=True)
+        editor = PrescriberFactory(membership__organization=organization)
+        job_seeker = JobSeekerFactory(created_by=PrescriberFactory(membership__organization=organization))
+
+        form = EditJobSeekerInfoForm(instance=job_seeker, editor=editor, organization=organization)
+
+        self._assert_email_field_editable(form, True)
+
+    @staticmethod
+    def _assert_email_field_editable(form, editable):
+        __tracebackhide__ = True
+        assert form.fields["email"].disabled is not editable
+        assert form.fields["email"].widget.is_hidden is not editable
 
     def test_edit_no_address_does_not_crash(self, client):
         job_application = JobApplicationFactory(sent_by_authorized_prescriber=True)

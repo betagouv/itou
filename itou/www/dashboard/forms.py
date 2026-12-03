@@ -152,10 +152,11 @@ class EditJobSeekerInfoForm(
 
     def __init__(self, *args, **kwargs):
         editor = kwargs.get("editor", None)
+        organization = kwargs.pop("organization", None)
         super().__init__(*args, **kwargs)
         assert self.instance.is_job_seeker, self.instance
 
-        # Noboby can edit its own email.
+        # Nobody can edit their own email here: job seekers use the `edit_user_email` view, which verifies it
         if self.instance.has_sso_provider:
             # Point them to the modification process
             self.fields["email"].help_text = (
@@ -163,8 +164,8 @@ class EditJobSeekerInfoForm(
                 f"<a href='{get_zendesk_form_url()}' target='_blank'>"
                 "contacter notre support technique</a>"
             )
-        elif editor and editor.pk != self.instance.pk:
-            # Only prescribers and employers can edit the job seeker's email here under certain conditions
+        elif editor and editor.can_edit_email(self.instance, organization):
+            # Unlike the other personal information, the email is the job seeker's login, see can_edit_email()
             self.fields["email"].disabled = False
         else:
             # Otherwise, hide the field
