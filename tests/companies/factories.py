@@ -196,7 +196,7 @@ class CompanyMembershipFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = models.CompanyMembership
 
-    user = factory.SubFactory(EmployerFactory, membership=False)  # FIXME
+    user = factory.SubFactory(EmployerFactory, membership=False)
     company = factory.SubFactory(CompanyFactory)
     is_admin = True
 

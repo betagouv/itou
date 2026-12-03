@@ -1535,14 +1535,7 @@ class TestJobSeekerAssignment:
 
     def test_upsert_professional_and_organization(self):
         job_seeker = JobSeekerFactory()
-        professional = random.choice(
-            [
-                # FIXME
-                ProfessionalFactory(),
-                ProfessionalFactory(),
-                ProfessionalFactory(),  # irrealistic case but technically possible
-            ]
-        )
+        professional = ProfessionalFactory()
 
         # organization is not mandatory
         JobSeekerAssignment.objects.upsert_assignment(job_seeker, professional, None, random.choice(ActionKind.values))

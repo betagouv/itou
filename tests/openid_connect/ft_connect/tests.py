@@ -84,7 +84,7 @@ def mock_oauth_dance(
         "aud": settings.API_ESD["KEY"],
         "exp": now + 60,
         "iat": now,
-        "iss": "https://fcp-low.sbx.dev-franceconnect.fr/api/v2",  # FIXME
+        "iss": "https://fcp-low.sbx.dev-franceconnect.fr/api/v2",
     }
 
     id_token_content = {
