@@ -10,6 +10,7 @@ from django.contrib import admin, messages
 from django.contrib.admin import models as admin_models
 from django.contrib.admin.options import InlineModelAdmin
 from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.models import Permission
 from django.core.exceptions import PermissionDenied
 from django.db.models import Exists, OuterRef
 from django.forms import ModelForm, ValidationError
@@ -527,6 +528,21 @@ class ItouUserAdmin(InconsistencyCheckMixin, CreatedOrUpdatedByMixin, ItouModelM
     def external_data_source_history_formatted(self, obj):
         return format_html("<pre><code>{}</code></pre>", pformat(obj.external_data_source_history, width=120))
 
+    @staticmethod
+    def _is_restricted_to_professionals(user):
+        """
+        Members of the bizdev group only see professionals,
+        unless another group lets them view all users.
+        We don't check direct permissions since we don't (and shouldn't) use them.
+        """
+        if not user.groups.filter(name="bizdev").exists():
+            return False
+        return not Permission.objects.filter(
+            group__in=user.groups.exclude(name="bizdev"),
+            content_type__app_label="users",
+            codename="view_user",
+        ).exists()
+
     def get_queryset(self, request):
         """
         Exclude superusers. The purpose is to prevent staff users
@@ -535,6 +551,8 @@ class ItouUserAdmin(InconsistencyCheckMixin, CreatedOrUpdatedByMixin, ItouModelM
         qs = super().get_queryset(request).select_related("jobseeker_profile")
         if not request.user.is_superuser:
             qs = qs.exclude(is_superuser=True)
+            if self._is_restricted_to_professionals(request.user):
+                qs = qs.filter(kind=UserKind.PROFESSIONAL)
         if request.resolver_match.view_name.endswith("changelist"):
             has_verified_email = EmailAddress.objects.filter(email=OuterRef("email"), verified=True)
             qs = qs.annotate(_has_verified_email=Exists(has_verified_email))
