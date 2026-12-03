@@ -25,6 +25,9 @@ from itou.utils.urls import get_zendesk_form_url
 
 logger = logging.getLogger(__name__)
 
+EMAIL_HELP_TEXT_CREATOR_ONLY = "Seule la structure qui a créé ce compte peut modifier cette adresse."
+EMAIL_HELP_TEXT_JOB_SEEKER_ONLY = "Seul l’usager peut modifier cette adresse, car il gère lui-même son compte."
+
 
 def email_tracking_consent_field():
     """Build the field asking users whether they consent to email open tracking (tracking pixel)."""
@@ -167,6 +170,13 @@ class EditJobSeekerInfoForm(
         elif editor and editor.can_edit_email(self.instance, organization):
             # Unlike the other personal information, the email is the job seeker's login, see can_edit_email()
             self.fields["email"].disabled = False
+        elif editor and editor.pk != self.instance.pk:
+            # Keep the field visible but disabled, so that professionals know who to ask
+            if self.instance.is_handled_by_proxy and not self.instance.has_verified_email:
+                help_text = EMAIL_HELP_TEXT_CREATOR_ONLY
+            else:
+                help_text = EMAIL_HELP_TEXT_JOB_SEEKER_ONLY
+            self.fields["email"].help_text = help_text
         else:
             # Otherwise, hide the field
             self.fields["email"].widget = forms.HiddenInput()

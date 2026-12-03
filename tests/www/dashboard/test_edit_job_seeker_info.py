@@ -15,7 +15,11 @@ from itou.users.enums import IdentityProvider, LackOfNIRReason, LackOfPoleEmploi
 from itou.users.models import User
 from itou.users.notifications import EditJobSeekerEmailNotification, EditJobSeekerInfoNotification
 from itou.utils.mocks.address_format import mock_get_geocoding_data_by_ban_api_resolved
-from itou.www.dashboard.forms import EditJobSeekerInfoForm
+from itou.www.dashboard.forms import (
+    EMAIL_HELP_TEXT_CREATOR_ONLY,
+    EMAIL_HELP_TEXT_JOB_SEEKER_ONLY,
+    EditJobSeekerInfoForm,
+)
 from tests.companies.factories import CompanyFactory
 from tests.eligibility.factories import IAESelectedAdministrativeCriteriaFactory
 from tests.job_applications.factories import JobApplicationFactory
@@ -767,7 +771,7 @@ class TestEditJobSeekerInfo:
         job_application.job_seeker.created_by = user
         job_application.job_seeker.save()
 
-        # Now the SIAE wants to edit the jobseeker email. The field is not available, and it cannot be bypassed
+        # Now the SIAE wants to edit the jobseeker email. The field is disabled, and it cannot be bypassed
         client.force_login(user)
 
         back_url = reverse("apply:details_for_company", kwargs={"job_application_id": job_application.id})
@@ -777,7 +781,8 @@ class TestEditJobSeekerInfo:
         url = f"{url}?back_url={back_url}"
 
         response = client.get(url)
-        assertNotContains(response, self.EMAIL_LABEL)
+        assert response.context["form"].fields["email"].disabled
+        assertContains(response, EMAIL_HELP_TEXT_JOB_SEEKER_ONLY)
 
         birthdate = datetime.date(1978, 12, 20)
         birth_place = Commune.objects.by_insee_code_and_period(self.city.code_insee, birthdate)
@@ -840,7 +845,8 @@ class TestEditJobSeekerInfo:
         client.force_login(employer)
         url = reverse("dashboard:edit_job_seeker_info", kwargs={"job_seeker_public_id": job_seeker.public_id})
         response = client.get(url)
-        assertNotContains(response, self.EMAIL_LABEL)
+        assert response.context["form"].fields["email"].disabled
+        assertContains(response, EMAIL_HELP_TEXT_JOB_SEEKER_ONLY)
 
         birthdate = datetime.date(1978, 12, 20)
         post_data = {
@@ -931,7 +937,40 @@ class TestEditJobSeekerInfo:
     def _assert_email_field_editable(form, editable):
         __tracebackhide__ = True
         assert form.fields["email"].disabled is not editable
-        assert form.fields["email"].widget.is_hidden is not editable
+        assert form.fields["email"].widget.is_hidden is False
+
+    @pytest.mark.parametrize(
+        "created_by_professional,job_seeker_kwargs,help_text",
+        [
+            pytest.param(True, {}, EMAIL_HELP_TEXT_CREATOR_ONLY, id="handled_by_proxy"),
+            pytest.param(True, {"last_login_days_ago": 1}, EMAIL_HELP_TEXT_JOB_SEEKER_ONLY, id="job_seeker_logged_in"),
+            pytest.param(True, {"with_verified_email": True}, EMAIL_HELP_TEXT_JOB_SEEKER_ONLY, id="verified_email"),
+            pytest.param(
+                False,
+                {"last_login_days_ago": 1, "with_verified_email": True},
+                EMAIL_HELP_TEXT_JOB_SEEKER_ONLY,
+                id="autonomous",
+            ),
+        ],
+    )
+    def test_email_field_help_text(self, created_by_professional, job_seeker_kwargs, help_text):
+        """A professional who cannot edit the email sees it disabled, with who can edit it."""
+        editor = EmployerFactory()
+        created_by = PrescriberFactory() if created_by_professional else None
+        job_seeker = JobSeekerFactory(created_by=created_by, **job_seeker_kwargs)
+
+        form = EditJobSeekerInfoForm(instance=job_seeker, editor=editor, organization=editor.company_set.get())
+
+        self._assert_email_field_editable(form, False)
+        assert form.fields["email"].help_text == help_text
+
+    def test_email_field_hidden_to_job_seeker(self):
+        job_seeker = JobSeekerFactory()
+
+        form = EditJobSeekerInfoForm(instance=job_seeker, editor=job_seeker)
+
+        assert form.fields["email"].disabled
+        assert form.fields["email"].widget.is_hidden
 
     def test_edit_no_address_does_not_crash(self, client):
         job_application = JobApplicationFactory(sent_by_authorized_prescriber=True)
