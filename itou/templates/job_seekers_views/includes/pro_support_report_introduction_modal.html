@@ -1,4 +1,5 @@
 {% load django_bootstrap5 %}
+{% load matomo %}
 <div class="modal fade"
      id="pro-support-report-introduction-modal"
      tabindex="-1"
@@ -55,7 +56,11 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-primary">Envoyer la demande de contact</button>
+                    <button type="submit"
+                            class="btn btn-primary"
+                            {% matomo_event "candidat" "submit" "envoyer-mise-en-relation-bilan" %}>
+                        Envoyer la demande de contact
+                    </button>
                 </div>
             </form>
         {% endpartialdef %}
