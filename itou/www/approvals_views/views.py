@@ -604,6 +604,11 @@ class ProlongationRequestProcessViewMixin(ProlongationRequestViewMixin):
 
     decision = None
 
+    def get_prolongation_request_queryset(self):
+        # Lock the prolongation request until the end of the transaction: a concurrent decision waits for this one,
+        # then sees the new status
+        return super().get_prolongation_request_queryset().select_for_update(of=("self",), no_key=True)
+
     def dispatch(self, request, *args, **kwargs):
         status = self.prolongation_request.status
         if status != approvals_enums.ProlongationRequestStatus.PENDING:

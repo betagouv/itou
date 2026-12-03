@@ -3,7 +3,9 @@ import pytest
 from dateutil.relativedelta import relativedelta
 from django.contrib import messages
 from django.core.files.storage import default_storage
+from django.db import connection
 from django.test import override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from freezegun import freeze_time
 from itoutils.django.testing import assertSnapshotQueries
@@ -221,6 +223,25 @@ def test_grant_view_already_denied(client):
     assert not prolongation_request.approval.prolongation_set.exists()
     prolongation_request.approval.refresh_from_db()
     assert prolongation_request.approval.end_at == approval_end_at
+
+
+@pytest.mark.parametrize(
+    "url_name,method",
+    [
+        ("approvals:prolongation_request_grant", "post"),
+        ("approvals:prolongation_request_deny", "get"),
+    ],
+)
+def test_process_views_lock_prolongation_request(client, url_name, method):
+    prolongation_request = approvals_factories.ProlongationRequestFactory()
+    client.force_login(prolongation_request.assigned_to)
+
+    with CaptureQueriesContext(connection) as context:
+        getattr(client, method)(reverse(url_name, kwargs={"prolongation_request_id": prolongation_request.pk}))
+    # Concurrent decisions on the same prolongation request must be serialized
+    assert any(
+        'FOR NO KEY UPDATE OF "approvals_prolongationrequest"' in query["sql"] for query in context.captured_queries
+    )
 
 
 def test_grant_view_invalid_dates(client):
