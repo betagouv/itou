@@ -10,7 +10,7 @@ from django.utils import timezone
 from freezegun import freeze_time
 
 from itou.approvals.enums import ProlongationRequestStatus
-from itou.approvals.models import ProlongationRequest
+from itou.approvals.models import ProlongationRequest, ProlongationRequestDenyInformation
 from tests.approvals.factories import ProlongationRequestDenyInformationFactory, ProlongationRequestFactory
 from tests.users.factories import PrescriberFactory, ProfessionalFactory
 from tests.utils.testing import check_and_filter_out_advisory_lock_messages
@@ -93,6 +93,24 @@ def test_deny(django_capture_on_commit_callbacks, mailoutbox, postcode, containe
         assert afpa in jobseeker_email.body
     else:
         assert afpa not in jobseeker_email.body
+
+
+@pytest.mark.parametrize("status", [ProlongationRequestStatus.GRANTED, ProlongationRequestStatus.DENIED])
+@pytest.mark.parametrize("action", ["grant", "deny"])
+def test_decide_processed_request(django_capture_on_commit_callbacks, mailoutbox, action, status):
+    prolongation_request = ProlongationRequestFactory(status=status, processed=True)
+    colleague = PrescriberFactory(membership__organization=prolongation_request.prescriber_organization)
+    extra_args = [ProlongationRequestDenyInformationFactory.build(request=None)] if action == "deny" else []
+
+    with django_capture_on_commit_callbacks(execute=True), pytest.raises(ValueError, match="already processed"):
+        getattr(prolongation_request, action)(colleague, *extra_args)
+
+    prolongation_request.refresh_from_db()
+    assert prolongation_request.status == status
+    assert prolongation_request.processed_by == prolongation_request.assigned_to
+    assert not prolongation_request.approval.prolongation_set.exists()
+    assert not ProlongationRequestDenyInformation.objects.filter(request=prolongation_request).exists()
+    assert mailoutbox == []
 
 
 @pytest.mark.parametrize(
