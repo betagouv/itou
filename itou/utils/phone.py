@@ -6,15 +6,15 @@ from django.core.exceptions import ValidationError
 def normalize_phone_number(phone_number: str) -> str | None:
     if not phone_number:
         return None
-    normalized = phone_number.strip()
+    normalized = re.sub(r"[^\d+]", "", phone_number)
+    if normalized.startswith("0033"):
+        normalized = f"+33{normalized[4:]}"
     if normalized.startswith("+33"):
-        rest = re.sub(r"\D", "", normalized[3:])
-        if rest:
-            normalized = f"0{rest}"
-    else:
-        normalized = re.sub(r"\D", "", normalized)
-        if normalized.startswith("0033"):
-            normalized = f"0{normalized[4:]}"
+        rest = normalized[3:]
+        if len(rest) == 10:
+            # Handle the "+33 (0)6 …" notation
+            rest = rest.removeprefix("0")
+        normalized = f"0{rest}"
     if len(normalized) == 10 and normalized.startswith("0"):
         return normalized
     return None
