@@ -195,7 +195,7 @@ class TestCompanyModel:
             assert company.kind in email.body
             assert company.auth_email in email.body
             assert company.email not in email.body
-            assert email.from_email == settings.DEFAULT_FROM_EMAIL
+            assert email.from_email == str(settings.DEFAULT_FROM_EMAIL)
             assert len(email.to) == 1
             assert email.to[0] == company.auth_email
 

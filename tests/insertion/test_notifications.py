@@ -320,9 +320,8 @@ Cordialement,
 Pierre DUPONT"""
     email = mobilization_email.free_form_email_to_service(body_message)
 
-    assert (
-        str(email.from_email)
-        == f"{mobilization_email.sender.get_full_name()} {product_name('via')} <{settings.DEFAULT_FROM_EMAIL}>"
+    assert str(email.from_email) == (
+        f"{mobilization_email.sender.get_full_name()} {product_name('via')} <{settings.DEFAULT_FROM_EMAIL.addr_spec}>"
     )
     assert email.to == [mobilization_email.service.contact_email]
     assert email.subject == snapshot(name="subject")
