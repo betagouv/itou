@@ -23,6 +23,20 @@ ORIENTATION_AGES_IN_DAYS = {
 }
 
 
+# Pending orientation copied each time a demo visitor opens an orientation as a service provider.
+DEMO_ORIENTATION_ID = "3f0b9c52-6d1e-4a7b-9c2e-8a41d5f07b13"
+
+
+def copy_demo_orientation():
+    """Copy the demo orientation, so that accepting or refusing it does not use it up for other visitors."""
+    orientation = Orientation.objects.get(pk=DEMO_ORIENTATION_ID)
+    orientation.pk = None
+    orientation._state.adding = True
+    orientation.created_at = timezone.now()
+    orientation.save()
+    return orientation
+
+
 def update_orientation_dates():
     """Make demo orientations dates relative to now.
 

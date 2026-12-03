@@ -35,6 +35,7 @@ from itou.insertion.enums import (
     OrientationRefusalReason,
     OrientationStatus,
 )
+from itou.insertion.fixtures import DEMO_ORIENTATION_ID
 from itou.insertion.models import (
     SOURCE_DORA_VALUE,
     GenericReferenceItemKind,
@@ -2218,6 +2219,41 @@ class TestOrientationRefuseForServiceProvider:
             data={"refusal_reasons": [OrientationRefusalReason.NOT_MOBILE], "refusal_details": "Détails."},
         )
         assert response.status_code == 404
+
+
+class TestDemoOrientation:
+    def test_not_in_demo(self, client, settings):
+        settings.SHOW_DEMO_ACCOUNTS_BANNER = False
+        OrientationFactory(pk=DEMO_ORIENTATION_ID)
+        response = client.post(reverse("insertion_views:demo_orientation"))
+        assert response.status_code == 404
+        assert Orientation.objects.count() == 1
+
+    def test_copy_demo_orientation(self, client, settings):
+        settings.SHOW_DEMO_ACCOUNTS_BANNER = True
+        demo_orientation = OrientationFactory(
+            pk=DEMO_ORIENTATION_ID, created_at=timezone.now() - datetime.timedelta(days=2)
+        )
+
+        response = client.post(reverse("insertion_views:demo_orientation"))
+        link = OrientationProcessLink.objects.get()
+        process_url = reverse("insertion_views:orientation_details_for_service_provider", query={"token": link.pk})
+        assertRedirects(response, process_url, fetch_redirect_response=False)
+        orientation = link.orientation
+        assert orientation.pk != demo_orientation.pk
+        assert orientation.status == OrientationStatus.PENDING
+        assert orientation.beneficiary == demo_orientation.beneficiary
+        assert orientation.sender == demo_orientation.sender
+        assert orientation.service == demo_orientation.service
+        assert orientation.orientation_reasons == demo_orientation.orientation_reasons
+        assert orientation.created_at > demo_orientation.created_at
+
+        # Accepting the copy leaves the demo orientation available for the next visitor.
+        client.post(process_url, data={"action": "accept"})
+        orientation.refresh_from_db()
+        assert orientation.status == OrientationStatus.ACCEPTED
+        demo_orientation.refresh_from_db()
+        assert demo_orientation.status == OrientationStatus.PENDING
 
 
 class TestDocumentDownload:
