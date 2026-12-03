@@ -441,6 +441,7 @@ def edit_job_seeker_info(request, job_seeker_public_id, template_name="dashboard
     form = EditJobSeekerInfoForm(
         instance=job_seeker,
         editor=request.user,
+        organization=request.current_organization,
         data=request.POST or None,
         back_url=request.get_full_path(),
     )
