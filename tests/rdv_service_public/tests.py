@@ -5,9 +5,10 @@ from django.utils import timezone
 from freezegun import freeze_time
 
 from itou.rdv_service_public.models import OAuthToken
-from itou.utils.apis.rdv_service_public import RdvServicePublicApiError, RdvServicePublicInvalidTokenError
+from itou.utils.apis.rdv_service_public import RdvServicePublicApiError
 from itou.utils.mocks.rdv_service_public import RDV_SERVICE_PUBLIC_TOKEN_BODY
 from tests.rdv_service_public.factories import OAuthTokenFactory
+from tests.users.factories import EmployerFactory
 
 
 TOKEN_URL = "https://rdv-service-public.fake/oauth/token"
@@ -21,7 +22,19 @@ def rdvsp_settings(settings):
     return settings
 
 
-class TestRefreshAccessToken:
+class TestGetFresh:
+    def test_no_token(self, respx_mock):
+        # The token of another user
+        OAuthTokenFactory()
+        assert OAuthToken.get_fresh(EmployerFactory()) is None
+
+    def test_valid_token(self, respx_mock):
+        token = OAuthTokenFactory(expires_at=timezone.now() + datetime.timedelta(minutes=2))
+
+        fresh_token = OAuthToken.get_fresh(token.user)
+        assert fresh_token == token
+        assert fresh_token.access_token == token.access_token
+
     @freeze_time("2026-11-18 10:00")
     def test_refresh(self, respx_mock):
         token = OAuthTokenFactory(
@@ -38,44 +51,25 @@ class TestRefreshAccessToken:
             },
         ).respond(200, json=RDV_SERVICE_PUBLIC_TOKEN_BODY)
 
-        token.refresh_access_token()
-        assert token.access_token == "access-token"
+        assert OAuthToken.get_fresh(token.user).access_token == "access-token"
         token.refresh_from_db()
         assert token.access_token == "access-token"
         assert token.refresh_token == "refresh-token"
         assert token.expires_at == datetime.datetime(2026, 11, 18, 12, 0, tzinfo=datetime.UTC)
 
-    def test_already_refreshed(self, respx_mock):
-        token = OAuthTokenFactory(expires_at=timezone.now())
-        # A concurrent request refreshed the token in the meantime
-        OAuthToken.objects.filter(pk=token.pk).update(
-            access_token="new-access-token", expires_at=timezone.now() + datetime.timedelta(minutes=2)
-        )
-
-        # No route: any request to RDV Service Public would fail the test
-        token.refresh_access_token()
-        assert token.access_token == "new-access-token"
-
     def test_refused(self, respx_mock):
         token = OAuthTokenFactory(expires_at=timezone.now())
         respx_mock.post(TOKEN_URL).respond(400, json={"error": "invalid_grant"})
 
-        with pytest.raises(RdvServicePublicInvalidTokenError):
-            token.refresh_access_token()
-
-    def test_deleted_by_a_concurrent_request(self, respx_mock):
-        token = OAuthTokenFactory(expires_at=timezone.now())
-        OAuthToken.objects.filter(pk=token.pk).delete()
-
-        with pytest.raises(RdvServicePublicInvalidTokenError):
-            token.refresh_access_token()
+        assert OAuthToken.get_fresh(token.user) is None
+        assert not OAuthToken.objects.exists()
 
     def test_rdv_service_public_unavailable(self, respx_mock):
         token = OAuthTokenFactory(refresh_token="refresh-token", expires_at=timezone.now())
         respx_mock.post(TOKEN_URL).respond(500)
 
         with pytest.raises(RdvServicePublicApiError):
-            token.refresh_access_token()
+            OAuthToken.get_fresh(token.user)
         # The token is kept, to be refreshed once RDV Service Public is back
         token.refresh_from_db()
         assert token.refresh_token == "refresh-token"

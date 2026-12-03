@@ -45,33 +45,36 @@ class OAuthToken(models.Model):
             },
         )
 
-    @property
-    def needs_refresh(self):
-        return self.expires_at <= timezone.now() + REFRESH_TOKEN_MARGIN
+    @classmethod
+    def get_fresh(cls, user):
+        """Return the token of the user, refreshed if needed, or None if they must link their account again.
 
-    def refresh_access_token(self):
-        """Exchange the refresh token for a new access token, unless a concurrent request already did.
-
-        Raises RdvServicePublicInvalidTokenError if RDV Service Public refuses the refresh token,
-        and RdvServicePublicApiError if it can't be reached.
+        Raises RdvServicePublicApiError if the token can't be refreshed for another reason.
         """
         # RDV Service Public revokes the previous refresh token as soon as the new access token is used:
         # the new token must be committed even if the request fails afterwards.
         # durable=True raises an error if this block is nested in a transaction, which would delay the commit.
         with transaction.atomic(durable=True):
-            try:
-                # Wait for a concurrent refresh to end, then read its result
-                self.refresh_from_db(from_queryset=OAuthToken.objects.select_for_update())
-            except OAuthToken.DoesNotExist:
-                # Deleted by a concurrent request: like a refused token, the user must link their account again
-                raise RdvServicePublicInvalidTokenError("The token was deleted by a concurrent request")
-            if not self.needs_refresh:
-                return
-            token_data = get_oauth_client().refresh_token(self.refresh_token)
-            self.access_token = token_data.access_token
-            self.refresh_token = token_data.refresh_token
-            self.expires_at = timezone.now() + datetime.timedelta(seconds=token_data.expires_in)
-            self.save()
+            # Wait for a concurrent refresh to end, then read its result
+            token = cls.objects.select_for_update().filter(user=user).first()
+            if token and token.needs_refresh:
+                try:
+                    token._refresh()
+                except RdvServicePublicInvalidTokenError:
+                    token.delete()
+                    return None
+            return token
+
+    @property
+    def needs_refresh(self):
+        return self.expires_at <= timezone.now() + REFRESH_TOKEN_MARGIN
+
+    def _refresh(self):
+        token_data = get_oauth_client().refresh_token(self.refresh_token)
+        self.access_token = token_data.access_token
+        self.refresh_token = token_data.refresh_token
+        self.expires_at = timezone.now() + datetime.timedelta(seconds=token_data.expires_in)
+        self.save()
 
 
 class AppointmentProposal(models.Model):
