@@ -712,7 +712,7 @@ def pro_support_report(request, public_id, template_name="job_seekers_views/pro_
         "introduction_contact": introduction_contact,
         "introduction_form": (
             ProSupportReportIntroductionForm(instance=request.user)
-            if introduction_contact and report.introduction_email_sent_at is None
+            if introduction_contact and report.can_send_introduction_email
             else None
         ),
         "forward_form": forward_form,
@@ -734,15 +734,14 @@ def send_pro_support_report_introduction(
     request, public_id, template_name="job_seekers_views/includes/pro_support_report_introduction_modal.html"
 ):
     # Two readers sending at the same time (two tabs, two coworkers) send a single email:
-    # once the lock is released, the second request no longer finds the report.
+    # once the lock is released, the second request reads the report as the first one left it.
     report = get_object_or_404(
         ProSupportReport.objects.select_related("job_seeker", "company", "author").select_for_update(
             of=("self",), no_key=True
         ),
         public_id=public_id,
-        introduction_email_sent_at=None,
     )
-    if not can_view_pro_support_report(request, report):
+    if not can_view_pro_support_report(request, report) or not report.can_send_introduction_email:
         raise Http404
     contact = report.get_introduction_contact()
     if contact is None:

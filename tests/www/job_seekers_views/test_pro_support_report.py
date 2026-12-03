@@ -1138,13 +1138,45 @@ class TestSendProSupportReportIntroduction:
         [email] = mailoutbox
         assert f"{organization.display_name}\nAdresse e-mail\xa0: {prescriber.email}" in email.body
 
-    def test_already_sent(self, client, mailoutbox):
-        report = ProSupportReportFactory(introduction_email_sent_at=timezone.now())
+    @pytest.mark.parametrize("forwarded_before", [False, True], ids=["not_forwarded", "forwarded_before"])
+    def test_already_sent(self, client, mailoutbox, forwarded_before):
+        report = ProSupportReportFactory(
+            introduction_email_sent_at=timezone.now(),
+            forwarded_at=timezone.now() - datetime.timedelta(days=1) if forwarded_before else None,
+        )
         client.force_login(advisor_organization(report).members.get())
+
+        response = client.get(report_url(report))
+        assertNotContains(response, f"<span>Contacter {report.author.get_full_name()}</span>", html=True)
 
         response = client.post(introduction_url(report), {"phone": "06 12 34 56 78"})
         assert response.status_code == 404
         assert mailoutbox == []
+
+    def test_after_a_forward(self, client, mailoutbox):
+        organization = PrescriberOrganizationFactory(with_membership=True, authorized=True)
+        coworker = organization.members.get()
+        report = ProSupportReportFactory(
+            notified_prescriber=coworker,
+            notified_prescriber_organization=organization,
+            introduction_email_sent_at=datetime.datetime(2026, 1, 10, tzinfo=datetime.UTC),
+            forwarded_at=datetime.datetime(2026, 1, 12, tzinfo=datetime.UTC),
+        )
+        # The coworker who received the report may get in touch in turn.
+        client.force_login(coworker)
+        response = client.get(report_url(report))
+        assertContains(response, f"<span>Contacter {report.author.get_full_name()}</span>", html=True)
+        assertContains(response, "Demande de contact envoyée le 10/01/2026")
+
+        with freeze_time("2026-01-15"):
+            client.post(introduction_url(report), {"phone": "06 12 34 56 78"}, headers={"HX-Request": "true"})
+        [email] = mailoutbox
+        assert email.cc == [coworker.email]
+        report.refresh_from_db()
+        assert report.introduction_email_sent_at == datetime.datetime(2026, 1, 15, tzinfo=datetime.UTC)
+        response = client.get(report_url(report))
+        assertNotContains(response, f"<span>Contacter {report.author.get_full_name()}</span>", html=True)
+        assertContains(response, "Demande de contact envoyée le 15/01/2026")
 
     def test_author_left(self, client, mailoutbox):
         report = ProSupportReportFactory(author__membership=False)

@@ -1434,6 +1434,13 @@ class ProSupportReport(models.Model):
     def author_has_left(self):
         return self.company_id is not None and not self.company.has_member(self.author)
 
+    @property
+    def can_send_introduction_email(self):
+        # Whoever receives a forwarded report may get in touch in turn.
+        return self.introduction_email_sent_at is None or (
+            self.forwarded_at is not None and self.forwarded_at > self.introduction_email_sent_at
+        )
+
     def get_job_seeker_prescriber_assignment_to_notify(self):
         """The assignment of the authorized prescriber suggested to the employer to receive the report, if any."""
         from itou.users.models import JobSeekerAssignment
@@ -1462,7 +1469,7 @@ class ProSupportReport(models.Model):
         return self.author
 
     def get_introduction_contact(self):
-        if self.introduction_email_sent_at:
+        if not self.can_send_introduction_email:
             # The person who received the email, even if someone else would be chosen today.
             return self.introduction_email_recipient
         return self.get_company_contact()

@@ -859,6 +859,34 @@ class TestProSupportReport:
         CompanyMembershipFactory(company=report.company)
         assert report.get_introduction_contact() == report.author
 
+    @pytest.mark.parametrize(
+        "sent,days_from_sending_to_forward,expected",
+        [(False, None, True), (True, None, False), (True, -5, False), (True, 5, True)],
+        ids=["not_sent", "sent", "forwarded_before_sending", "forwarded_after_sending"],
+    )
+    def test_can_send_introduction_email(self, sent, days_from_sending_to_forward, expected):
+        sent_at = timezone.now()
+        report = ProSupportReport(
+            introduction_email_sent_at=sent_at if sent else None,
+            forwarded_at=(
+                None
+                if days_from_sending_to_forward is None
+                else sent_at + timedelta(days=days_from_sending_to_forward)
+            ),
+        )
+        assert report.can_send_introduction_email is expected
+
+    def test_get_introduction_contact_after_a_forward(self):
+        report = ProSupportReportFactory(
+            author__membership=False,
+            introduction_email_sent_at=timezone.now() - timedelta(days=1),
+            forwarded_at=timezone.now(),
+        )
+        report.introduction_email_recipient = report.author
+        admin = CompanyMembershipFactory(company=report.company).user
+        # The coworker who receives the report gets in touch with the contact chosen today.
+        assert report.get_introduction_contact() == admin
+
     def test_get_introduction_contact_without_admin(self):
         report = ProSupportReportFactory(author__membership=False)
         CompanyMembershipFactory(company=report.company, is_admin=False)
