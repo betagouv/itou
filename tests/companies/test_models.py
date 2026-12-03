@@ -859,6 +859,34 @@ class TestProSupportReport:
         CompanyMembershipFactory(company=report.company)
         assert report.get_introduction_contact() == report.author
 
+    @pytest.mark.parametrize(
+        "sent,days_from_sending_to_forward,expected",
+        [(False, None, True), (True, None, False), (True, -5, False), (True, 5, True)],
+        ids=["not_sent", "sent", "forwarded_before_sending", "forwarded_after_sending"],
+    )
+    def test_can_send_introduction_email(self, sent, days_from_sending_to_forward, expected):
+        sent_at = timezone.now()
+        report = ProSupportReport(
+            introduction_email_sent_at=sent_at if sent else None,
+            forwarded_at=(
+                None
+                if days_from_sending_to_forward is None
+                else sent_at + timedelta(days=days_from_sending_to_forward)
+            ),
+        )
+        assert report.can_send_introduction_email is expected
+
+    def test_get_introduction_contact_after_a_forward(self):
+        report = ProSupportReportFactory(
+            author__membership=False,
+            introduction_email_sent_at=timezone.now() - timedelta(days=1),
+            forwarded_at=timezone.now(),
+        )
+        report.introduction_email_recipient = report.author
+        admin = CompanyMembershipFactory(company=report.company).user
+        # The coworker who receives the report gets in touch with the contact chosen today.
+        assert report.get_introduction_contact() == admin
+
     def test_get_introduction_contact_without_admin(self):
         report = ProSupportReportFactory(author__membership=False)
         CompanyMembershipFactory(company=report.company, is_admin=False)
@@ -913,6 +941,24 @@ class TestProSupportReport:
         assert f"par {report.author.get_full_name()}, qui a quitté votre structure" in email.body
         assert f"**{admin.get_full_name()}**, {report.company.display_name}" in email.body
         assert "vous pouvez lui transférer ce message" in email.body
+
+    def test_organization_forward_email(self, snapshot):
+        report = ProSupportReportFactory(
+            for_snapshot=True,
+            contract__job_seeker__first_name="Salomé",
+            contract__job_seeker__last_name="Salarié",
+            notified_prescriber_organization=PrescriberOrganizationFactory(for_snapshot=True),
+        )
+        prescriber = PrescriberFactory(for_snapshot=True, membership=False)
+        email = report.organization_forward_email(prescriber)
+
+        assert email.to == [report.notified_prescriber_organization.email]
+        assert email.reply_to == [prescriber.email]
+        assert email.subject == snapshot(name="subject")
+        assert email.body == snapshot(name="body")
+        # The job seeker's name is only visible once logged in.
+        assert "Salomé" not in email.subject + email.body
+        assert "Salarié" not in email.subject + email.body
 
     @freeze_time("2026-01-15 10:00")
     def test_notify_read(self, django_capture_on_commit_callbacks, mailoutbox, snapshot):

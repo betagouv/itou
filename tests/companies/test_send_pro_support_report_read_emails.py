@@ -64,6 +64,7 @@ class TestSendProSupportReportReadEmails:
             pytest.param({"first_read_at": AN_HOUR_AGO + datetime.timedelta(minutes=1)}, id="read_recently"),
             pytest.param({"read_email_sent_at": AN_HOUR_AGO}, id="already_sent"),
             pytest.param({"introduction_email_sent_at": AN_HOUR_AGO}, id="prescriber_got_in_touch"),
+            pytest.param({"forwarded_at": AN_HOUR_AGO}, id="prescriber_forwarded_the_report"),
             pytest.param({"notified_prescriber": None}, id="prescriber_deleted"),
             pytest.param({"company": None}, id="company_deleted"),
         ],

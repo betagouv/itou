@@ -1,7 +1,7 @@
 import pytest
 
 from itou.companies.enums import ProSupportReportRecipientSource
-from itou.users.notifications import ProSupportReportCreatedNotification
+from itou.users.notifications import ProSupportReportCreatedNotification, ProSupportReportForwardedNotification
 from tests.companies.factories import ProSupportReportFactory
 from tests.prescribers.factories import PrescriberOrganizationFactory
 from tests.users.factories import PrescriberFactory
@@ -45,3 +45,28 @@ def test_pro_support_report_created_for_a_recipient_chosen_by_the_employer(sourc
         "comme celle du prescripteur habilité de ce salarié."
     ) in email.body
     assert "que vous accompagnez" not in email.body
+
+
+def test_pro_support_report_forwarded(snapshot):
+    report = ProSupportReportFactory(
+        for_snapshot=True, job_seeker__first_name="Salomé", job_seeker__last_name="Salarié"
+    )
+    organization = PrescriberOrganizationFactory(for_snapshot=True)
+    coworker = PrescriberFactory(for_snapshot=True, membership=False)
+    prescriber = PrescriberFactory(
+        first_name="Jane", last_name="Smith", email="jane.smith@test.local", membership=False
+    )
+    notification = ProSupportReportForwardedNotification(coworker, organization, report=report, prescriber=prescriber)
+    email = notification.build()
+
+    assert email.to == [coworker.email]
+    assert email.cc == []
+    assert email.reply_to == [prescriber.email]
+    assert email.subject == snapshot(name="subject")
+    assert email.body == snapshot(name="body")
+    # The job seeker's name is only visible once logged in.
+    assert "Salomé" not in email.subject + email.body
+    assert "Salarié" not in email.subject + email.body
+
+    report.forwarded_to_organization_email = True
+    assert notification.build().cc == [organization.email]

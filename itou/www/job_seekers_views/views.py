@@ -43,6 +43,7 @@ from itou.prescribers.models import PrescriberMembership
 from itou.rdv_insertion.models import JobSeekerAppointmentData
 from itou.users.enums import ActionKind, AssignmentEndReason, JobSeekerCreationSource, UserKind
 from itou.users.models import JobSeekerAssignment, JobSeekerProfile, User
+from itou.users.notifications import ProSupportReportForwardedNotification
 from itou.users.perms import (
     can_fill_pro_support_report,
     can_orient_towards_insertion_service,
@@ -74,6 +75,7 @@ from itou.www.job_seekers_views.forms import (
     JobSeekerExistsForm,
     NirModificationRequestForm,
     ProSupportReportForm,
+    ProSupportReportForwardForm,
     ProSupportReportIntroductionForm,
     SwitchStalledStatusForm,
 )
@@ -673,7 +675,12 @@ def reload_pro_support_report_recipient(
 def pro_support_report(request, public_id, template_name="job_seekers_views/pro_support_report.html"):
     report = get_object_or_404(
         ProSupportReport.objects.select_related(
-            "job_seeker", "company", "author", "notified_prescriber_organization", "introduction_email_recipient"
+            "job_seeker",
+            "company",
+            "author",
+            "notified_prescriber",
+            "notified_prescriber_organization",
+            "introduction_email_recipient",
         ),
         public_id=public_id,
     )
@@ -694,15 +701,21 @@ def pro_support_report(request, public_id, template_name="job_seekers_views/pro_
             )
         raise Http404
     introduction_contact = report.get_introduction_contact() if request.from_authorized_prescriber else None
+    forward_form = None
+    if request.from_authorized_prescriber:
+        forward_form = ProSupportReportForwardForm(report, request.user, request.current_organization)
+        if not forward_form.fields["coworker"].queryset.exists():
+            forward_form = None
     context = {
         "report": report,
         "contract_has_ended": report.contract_end_date < timezone.localdate(),
         "introduction_contact": introduction_contact,
         "introduction_form": (
             ProSupportReportIntroductionForm(instance=request.user)
-            if introduction_contact and report.introduction_email_sent_at is None
+            if introduction_contact and report.can_send_introduction_email
             else None
         ),
+        "forward_form": forward_form,
         "record_first_read": report.first_read_at is None and report.notified_prescriber_id == request.user.pk,
         "back_url": get_safe_url(
             request,
@@ -721,15 +734,14 @@ def send_pro_support_report_introduction(
     request, public_id, template_name="job_seekers_views/includes/pro_support_report_introduction_modal.html"
 ):
     # Two readers sending at the same time (two tabs, two coworkers) send a single email:
-    # once the lock is released, the second request no longer finds the report.
+    # once the lock is released, the second request reads the report as the first one left it.
     report = get_object_or_404(
         ProSupportReport.objects.select_related("job_seeker", "company", "author").select_for_update(
             of=("self",), no_key=True
         ),
         public_id=public_id,
-        introduction_email_sent_at=None,
     )
-    if not can_view_pro_support_report(request, report):
+    if not can_view_pro_support_report(request, report) or not report.can_send_introduction_email:
         raise Http404
     contact = report.get_introduction_contact()
     if contact is None:
@@ -754,6 +766,52 @@ def send_pro_support_report_introduction(
         return HttpResponseClientRefresh()
     context = {"form": form, "report": report, "contact": contact}
     return render(request, template_name + "#pro-support-report-introduction-form", context)
+
+
+@http_methods(db_write=["POST"])
+@check_request(lambda request: request.from_authorized_prescriber)
+def forward_pro_support_report(
+    request, public_id, template_name="job_seekers_views/includes/pro_support_report_forward_modal.html"
+):
+    report = get_object_or_404(
+        ProSupportReport.objects.select_related("job_seeker", "company", "author"), public_id=public_id
+    )
+    if not can_view_pro_support_report(request, report):
+        raise Http404
+
+    organization = request.current_organization
+    form = ProSupportReportForwardForm(report, request.user, organization, data=request.POST)
+    if form.is_valid():
+        coworker = form.cleaned_data["coworker"]
+        # The reader may be a member of another organization: theirs receives the report from now on.
+        report.notified_prescriber = coworker
+        report.notified_prescriber_organization = organization
+        report.forwarded_at = timezone.now()
+        report.forwarded_to_organization_email = form.cleaned_data.get("to_organization", False)
+        report.save(
+            update_fields=[
+                "notified_prescriber",
+                "notified_prescriber_organization",
+                "forwarded_at",
+                "forwarded_to_organization_email",
+            ]
+        )
+        if coworker:
+            ProSupportReportForwardedNotification(
+                coworker, organization, report=report, prescriber=request.user
+            ).send()
+            title = f"Bilan transmis à {coworker.get_full_name()}"
+            text = f"{coworker.get_full_name()} a reçu un e-mail avec un lien vers ce bilan"
+            if report.forwarded_to_organization_email:
+                text += f", avec la boîte e-mail de l’agence {organization.display_name} en copie"
+        else:
+            report.organization_forward_email(request.user).send()
+            title = f"Bilan transmis à l’agence {organization.display_name}"
+            text = f"La boîte e-mail de l’agence, {organization.email}, a reçu un e-mail avec un lien vers ce bilan"
+        messages.success(request, f"{title}||{text}.", extra_tags="toast")
+        # Reloads the page with its back_url.
+        return HttpResponseClientRefresh()
+    return render(request, template_name + "#pro-support-report-forward-form", {"form": form, "report": report})
 
 
 # Called by the report page once loaded, which stays readonly.

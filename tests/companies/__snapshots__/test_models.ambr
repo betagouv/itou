@@ -47,3 +47,21 @@
 # name: TestProSupportReport.test_notify_read[subject]
   '[TEST] Pierre DUPONT a consulté votre bilan d’accompagnement'
 # ---
+# name: TestProSupportReport.test_organization_forward_email[body]
+  '''
+  Bonjour,
+  
+  Pierre DUPONT (Pres. Org.) vous transmet un bilan de fin d’accompagnement rempli par Jean MICHEL (ACME Inc.) pour un salarié en fin de contrat de travail. Pierre DUPONT n’accompagne plus cette personne et ne sait pas qui l’accompagne désormais.
+  
+  Merci de transmettre ce bilan à la personne qui l’accompagne. Pour cela, connectez-vous avec un compte de Pres. Org., puis utilisez « Transmettre ce bilan à un collègue » sur la page du bilan :
+  http://localhost:8000/job-seekers/pro-support-report/6a2d3b1e-5f0c-4d8e-9b7a-1c2e3f4a5b6c
+  
+  -- 
+  [TEST] Cet email est envoyé depuis un environnement de démonstration, merci de ne pas en tenir compte [TEST]
+  La plateforme de l’inclusion
+  http://localhost:8000/
+  '''
+# ---
+# name: TestProSupportReport.test_organization_forward_email[subject]
+  '[TEST] Pierre DUPONT vous transmet un bilan de fin d’accompagnement à attribuer'
+# ---

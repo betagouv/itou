@@ -19,6 +19,8 @@ class Command(BaseCommand):
             read_email_sent_at=None,
             # The prescriber already got in touch with the company.
             introduction_email_sent_at=None,
+            # The prescriber already forwarded the report to someone else.
+            forwarded_at=None,
             company__isnull=False,
             # The prescriber who read the report may have been deleted since.
             notified_prescriber__isnull=False,

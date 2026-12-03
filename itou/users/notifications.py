@@ -121,3 +121,27 @@ class ProSupportReportCreatedNotification(ProfessionalNotification, EmailNotific
             reverse("job_seekers_views:pro_support_report", kwargs={"public_id": context["report"].public_id})
         )
         return context
+
+
+@notifications_registry.register
+class ProSupportReportForwardedNotification(ProfessionalNotification, EmailNotification):
+    """Notification sent to an authorized prescriber when a coworker forwards them a pro support report"""
+
+    name = "Bilan d’accompagnement transmis par un collègue"
+    category = NotificationCategory.IAE_PASS
+    can_be_disabled = False
+    subject_template = "users/emails/pro_support_report_forwarded_subject.txt"
+    body_template = "users/emails/pro_support_report_forwarded_body.md"
+
+    def get_build_extra(self):
+        extra = {"reply_to": [self.context["prescriber"].email]}
+        if self.context["report"].forwarded_to_organization_email:
+            extra["cc"] = [self.structure.email]
+        return extra
+
+    def get_context(self):
+        context = super().get_context()
+        context["report_url"] = get_absolute_url(
+            reverse("job_seekers_views:pro_support_report", kwargs={"public_id": context["report"].public_id})
+        )
+        return context

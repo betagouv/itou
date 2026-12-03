@@ -25,6 +25,7 @@ from itou.companies.enums import (
 )
 from itou.companies.models import ProSupportReport
 from itou.emails.utils import redact_email_address, validate_email_address
+from itou.prescribers.enums import PrescriberOrganizationKind
 from itou.prescribers.models import PrescriberOrganization
 from itou.users.enums import AssignmentEndReason, LackOfPoleEmploiId, UserKind
 from itou.users.forms import JobSeekerProfileFieldsMixin, JobSeekerProfileModelForm
@@ -846,3 +847,64 @@ class ProSupportReportIntroductionForm(forms.ModelForm):
         fields = ["phone"]
         labels = {"phone": "Téléphone professionnel"}
         widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}
+
+
+class ProSupportReportForwardForm(forms.Form):
+    coworker = forms.ModelChoiceField(
+        label="Nom de la personne",
+        queryset=User.objects.none(),
+        help_text="Seuls les membres de votre organisation apparaissent dans la liste.",
+        widget=Select2Widget(
+            attrs={
+                "data-placeholder": "Nom de la personne",
+                "data-dropdown-parent": "#pro-support-report-forward-modal",
+            }
+        ),
+    )
+    to_organization = None
+    to_coworker = None
+
+    def __init__(self, report, prescriber, organization, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        coworkers = organization.active_members.exclude(pk=prescriber.pk).order_by("last_name", "first_name")
+        self.fields["coworker"].queryset = coworkers
+        # The coworkers who follow the job seeker come first: the report most likely goes to one of them.
+        advisor_ids = set(
+            JobSeekerAssignment.objects.assigned_to(prescriber, organization, from_all_coworkers=True, archived=False)
+            .filter(job_seeker_id=report.job_seeker_id)
+            .values_list("professional_id", flat=True)
+        )
+        advisors, others = [], []
+        for coworker in coworkers:
+            (advisors if coworker.pk in advisor_ids else others).append((coworker.pk, coworker.get_full_name()))
+        if advisors:
+            groups = [
+                (f"Accompagne déjà {report.job_seeker.get_full_name()}", advisors),
+                (f"Autres membres de {organization.display_name}", others),
+            ]
+            self.fields["coworker"].choices = [("", ""), *((label, group) for label, group in groups if group)]
+        else:
+            self.fields["coworker"].choices = [("", ""), *others]
+        self.fields["coworker"].error_messages["required"] = (
+            f"Choisissez la personne qui accompagne {report.job_seeker.get_full_name()}."
+        )
+        if organization.kind == PrescriberOrganizationKind.FT and organization.email:
+            self.fields["to_organization"] = forms.BooleanField(
+                label=f"La boîte e-mail de l’agence {organization.display_name}, {organization.email}",
+                required=False,
+            )
+            self.fields["to_coworker"] = forms.BooleanField(
+                label=f"Un collègue de {organization.display_name}", required=False
+            )
+            self.fields["coworker"].required = False
+
+    def clean(self):
+        super().clean()
+        if "to_organization" in self.fields:
+            if not self.cleaned_data.get("to_coworker"):
+                # Hidden once the box is unchecked: the coworker chosen before is ignored.
+                self.cleaned_data["coworker"] = None
+                if not self.cleaned_data.get("to_organization"):
+                    self.add_error(None, "Choisissez à qui transmettre le bilan.")
+            elif self.cleaned_data.get("coworker") is None and not self.has_error("coworker"):
+                self.add_error("coworker", self.fields["coworker"].error_messages["required"])

@@ -1401,6 +1401,10 @@ class ProSupportReport(models.Model):
     read_email_sent_at = models.DateTimeField(
         verbose_name="date de l’e-mail signalant la lecture du bilan", null=True, blank=True
     )
+    forwarded_at = models.DateTimeField(verbose_name="date de la dernière transmission", null=True, blank=True)
+    forwarded_to_organization_email = models.BooleanField(
+        verbose_name="dernière transmission à la boîte e-mail de l’organisation", default=False, db_default=False
+    )
 
     objects = ProSupportReportQuerySet.as_manager()
 
@@ -1433,6 +1437,13 @@ class ProSupportReport(models.Model):
     def author_has_left(self):
         return self.company_id is not None and not self.company.has_member(self.author)
 
+    @property
+    def can_send_introduction_email(self):
+        # Whoever receives a forwarded report may get in touch in turn.
+        return self.introduction_email_sent_at is None or (
+            self.forwarded_at is not None and self.forwarded_at > self.introduction_email_sent_at
+        )
+
     def get_job_seeker_prescriber_assignment_to_notify(self):
         """The assignment of the authorized prescriber suggested to the employer to receive the report, if any."""
         from itou.users.models import JobSeekerAssignment
@@ -1461,7 +1472,7 @@ class ProSupportReport(models.Model):
         return self.author
 
     def get_introduction_contact(self):
-        if self.introduction_email_sent_at:
+        if not self.can_send_introduction_email:
             # The person who received the email, even if someone else would be chosen today.
             return self.introduction_email_recipient
         return self.get_company_contact()
@@ -1507,6 +1518,19 @@ class ProSupportReport(models.Model):
         # The contact replies to the prescriber, not to the sender address of the platform.
         # A single address: Mailjet and Brevo do not support several.
         return get_email_message(to, context, subject, body, cc=cc, reply_to=cc)
+
+    def organization_forward_email(self, prescriber):
+        to = [self.notified_prescriber_organization.email]
+        context = {
+            "report": self,
+            "prescriber": prescriber,
+            "report_url": get_absolute_url(
+                reverse("job_seekers_views:pro_support_report", kwargs={"public_id": self.public_id})
+            ),
+        }
+        subject = "companies/email/pro_support_report_organization_forward_subject.txt"
+        body = "companies/email/pro_support_report_organization_forward_body.md"
+        return get_email_message(to, context, subject, body, reply_to=[prescriber.email])
 
     def get_barriers_display(self):
         return [ProSupportReportBarrier(barrier).label for barrier in self.barriers]
