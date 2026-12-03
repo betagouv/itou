@@ -1,6 +1,9 @@
 from django.utils import timezone
 
 from itou.analytics import models, users
+from tests.companies.factories import CompanyMembershipFactory
+from tests.institutions.factories import InstitutionMembershipFactory
+from tests.prescribers.factories import PrescriberMembershipFactory
 from tests.users import factories as users_factories
 
 
@@ -43,12 +46,15 @@ def test_collect_analytics_with_data():
     users_factories.ItouStaffFactory.create_batch(6)
     users_factories.JobSeekerFactory(is_active=False)
     users_factories.ProfessionalFactory()  # no membership we don't count it
-    # FIXME: Test with a professionnal with all 3 memberships
+    user = users_factories.ProfessionalFactory()  # with 3 membership -> counts in all pro kinds
+    PrescriberMembershipFactory(user=user)
+    CompanyMembershipFactory(user=user)
+    InstitutionMembershipFactory(user=user)
     assert users.collect_analytics_data(timezone.now()) == {
-        models.DatumCode.USER_COUNT: 20,
+        models.DatumCode.USER_COUNT: 21,
         models.DatumCode.USER_JOB_SEEKER_COUNT: 2,
-        models.DatumCode.USER_PRESCRIBER_COUNT: 3,
-        models.DatumCode.USER_EMPLOYER_COUNT: 4,
-        models.DatumCode.USER_LABOR_INSPECTOR_COUNT: 5,
+        models.DatumCode.USER_PRESCRIBER_COUNT: 4,
+        models.DatumCode.USER_EMPLOYER_COUNT: 5,
+        models.DatumCode.USER_LABOR_INSPECTOR_COUNT: 6,
         models.DatumCode.USER_ITOU_STAFF_COUNT: 6,
     }
