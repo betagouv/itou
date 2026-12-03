@@ -44,7 +44,6 @@ from tests.utils.testing import parse_response_to_soup, pretty_indented
 from tests.www.siae_evaluations_views.test_siaes_views import DDETS_refusal_comment_txt
 
 
-# fixme vincentporte : convert this method into factory
 def create_evaluated_siae_consistent_datas(evaluation_campaign, extra_evaluated_siae_kwargs=None):
     evaluated_siae = EvaluatedSiaeFactory(
         evaluation_campaign=evaluation_campaign, **(extra_evaluated_siae_kwargs or {})
@@ -74,14 +73,6 @@ def create_evaluated_siae_consistent_datas(evaluation_campaign, extra_evaluated_
     )
 
     return evaluated_siae
-
-
-# fixme vincentporte : remove this method. EvaluatedAdministrativeCriteria have been added yet.
-def get_evaluated_administrative_criteria(institution):
-    evaluation_campaign = EvaluationCampaignFactory(institution=institution, evaluations_asked_at=timezone.now())
-    evaluated_siae = create_evaluated_siae_consistent_datas(evaluation_campaign)
-    evaluated_job_application = evaluated_siae.evaluated_job_applications.first()
-    return evaluated_job_application.evaluated_administrative_criteria.first()
 
 
 class TestSamplesSelectionView:
@@ -3809,8 +3800,10 @@ class TestInstitutionEvaluatedJobApplicationView:
     def test_criterion_validation(self, client):
         client.force_login(self.user)
 
-        # fixme vincentporte : use EvaluatedAdministrativeCriteria instead
-        evaluated_administrative_criteria = get_evaluated_administrative_criteria(self.institution)
+        evaluated_administrative_criteria = EvaluatedAdministrativeCriteriaFactory(
+            evaluated_job_application__evaluated_siae__evaluation_campaign__institution=self.institution,
+            evaluated_job_application__evaluated_siae__evaluation_campaign__evaluations_asked_at=timezone.now(),
+        )
 
         refuse_url = self.refuse_url(evaluated_administrative_criteria)
         accepte_url = self.accept_url(evaluated_administrative_criteria)
@@ -3822,8 +3815,7 @@ class TestInstitutionEvaluatedJobApplicationView:
 
         # unverified evaluated_administrative_criteria
         evaluated_administrative_criteria.submitted_at = timezone.now()
-        evaluated_administrative_criteria.proof = FileFactory()
-        evaluated_administrative_criteria.save(update_fields=["submitted_at", "proof"])
+        evaluated_administrative_criteria.save(update_fields=["submitted_at"])
         response = client.get(url_view)
         assertContains(response, refuse_url)
         assertContains(response, accepte_url)
@@ -3951,20 +3943,15 @@ class TestInstitutionEvaluatedJobApplicationView:
 
     def test_num_queries_in_view(self, client, snapshot):
         client.force_login(self.user)
-        # fixme vincentporte : use EvaluatedAdministrativeCriteria instead
-        evaluated_administrative_criteria = get_evaluated_administrative_criteria(self.institution)
-        EvaluatedAdministrativeCriteria.objects.create(
-            evaluated_job_application=evaluated_administrative_criteria.evaluated_job_application,
-            administrative_criteria=AdministrativeCriteria.objects.get(pk=2),
+        evaluated_job_application = EvaluatedJobApplicationFactory(
+            evaluated_siae__evaluation_campaign__institution=self.institution,
+            evaluated_siae__evaluation_campaign__evaluations_asked_at=timezone.now(),
         )
-        EvaluatedAdministrativeCriteria.objects.create(
-            evaluated_job_application=evaluated_administrative_criteria.evaluated_job_application,
-            administrative_criteria=AdministrativeCriteria.objects.get(pk=3),
-        )
+        EvaluatedAdministrativeCriteriaFactory.create_batch(3, evaluated_job_application=evaluated_job_application)
 
         url = reverse(
             "siae_evaluations_views:evaluated_job_application",
-            kwargs={"evaluated_job_application_pk": evaluated_administrative_criteria.evaluated_job_application.pk},
+            kwargs={"evaluated_job_application_pk": evaluated_job_application.pk},
         )
         with assertSnapshotQueries(snapshot):
             response = client.get(url)
@@ -3972,11 +3959,12 @@ class TestInstitutionEvaluatedJobApplicationView:
 
     def test_job_application_state_labels(self, client):
         client.force_login(self.user)
-        # fixme vincentporte : use EvaluatedAdministrativeCriteria instead
-        evaluated_administrative_criteria = get_evaluated_administrative_criteria(self.institution)
-        evaluated_administrative_criteria.proof = FileFactory()
-        evaluated_administrative_criteria.submitted_at = timezone.now()
-        evaluated_administrative_criteria.save(update_fields=["submitted_at", "proof"])
+        evaluated_administrative_criteria = EvaluatedAdministrativeCriteriaFactory(
+            evaluated_job_application__evaluated_siae__evaluation_campaign__institution=self.institution,
+            evaluated_job_application__evaluated_siae__evaluation_campaign__evaluations_asked_at=timezone.now(),
+            submitted_at=timezone.now(),
+            level1=True,
+        )
 
         url_view = reverse(
             "siae_evaluations_views:evaluated_job_application",
@@ -4120,8 +4108,10 @@ class TestInstitutionEvaluatedAdministrativeCriteriaView:
 
     def test_actions_and_redirection(self, client):
         client.force_login(self.user)
-        # fixme vincentporte : use EvaluatedAdministrativeCriteria instead
-        evaluated_administrative_criteria = get_evaluated_administrative_criteria(self.institution)
+        evaluated_administrative_criteria = EvaluatedAdministrativeCriteriaFactory(
+            evaluated_job_application__evaluated_siae__evaluation_campaign__institution=self.institution,
+            evaluated_job_application__evaluated_siae__evaluation_campaign__evaluations_asked_at=timezone.now(),
+        )
         redirect_url = reverse(
             "siae_evaluations_views:evaluated_job_application",
             kwargs={"evaluated_job_application_pk": evaluated_administrative_criteria.evaluated_job_application.pk},
