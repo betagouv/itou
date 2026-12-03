@@ -26,6 +26,8 @@ from itou.utils.urls import get_absolute_url
 logger = logging.getLogger(__name__)
 
 OAUTH_SESSION_KEY = "rdv_service_public_oauth"
+PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY = "rdv_service_public_pending_appointment_proposal"
+TECHNICAL_ERROR_MESSAGE = "Une erreur technique est survenue. Merci de recommencer."
 UNAVAILABLE_MESSAGE = "RDV Service Public est momentanément indisponible. Merci de réessayer plus tard."
 REQUEST_FAILED_MESSAGE = "Votre demande n'a pas pu aboutir."
 
@@ -116,7 +118,6 @@ def _propose_appointment(request, job_application, access_token, *, can_link_acc
     return HttpResponseRedirect(rdv_plan.url)
 
 
-@transaction.non_atomic_requests  # refresh_access_token() commits the new token in its own transaction
 @check_request(lambda request: request.from_employer)
 @require_POST
 def propose_appointment(request, job_application_id):
@@ -130,28 +131,44 @@ def propose_appointment(request, job_application_id):
         )
 
     token = OAuthToken.objects.filter(user=request.user).first()
-    if token and token.needs_refresh:
-        try:
-            token.refresh_access_token()
-        except RdvServicePublicInvalidTokenError:
-            token.delete()
-            token = None
-        except RdvServicePublicApiError as exc:
-            logger.exception("Error refreshing a RDV Service Public token")
-            return _redirect_with_error(request, job_application, _get_error_message(exc))
     if token is None:
         return _redirect_to_rdv_service_public_login(request, job_application)
+    if token.needs_refresh:
+        # In the session rather than in the URL: otherwise, a malicious link could create an appointment proposal
+        request.session[PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY] = str(job_application.pk)
+        return HttpResponseRedirect(reverse("rdv_service_public:refresh_token_and_propose_appointment"))
     return _propose_appointment(request, job_application, token.access_token, can_link_account_again=True)
 
 
-@transaction.non_atomic_requests  # Like propose_appointment(), which it resumes
+@transaction.non_atomic_requests  # The new token must be committed even if the proposal fails
+@check_request(lambda request: request.from_employer)
+@require_GET
+def refresh_token_and_propose_appointment(request):
+    job_application_id = request.session.pop(PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY, None)
+    if job_application_id is None:
+        messages.error(request, TECHNICAL_ERROR_MESSAGE)
+        return HttpResponseRedirect(reverse("dashboard:index"))
+    job_application = _get_job_application(request, job_application_id)
+
+    try:
+        token = OAuthToken.get_fresh(request.user)
+    except RdvServicePublicApiError as exc:
+        logger.exception("Error refreshing a RDV Service Public token")
+        return _redirect_with_error(request, job_application, _get_error_message(exc))
+    if token is None:
+        return _redirect_to_rdv_service_public_login(request, job_application)
+    with transaction.atomic():
+        return _propose_appointment(request, job_application, token.access_token, can_link_account_again=True)
+
+
+@transaction.non_atomic_requests  # The token must be committed even if the proposal fails
 @check_request(lambda request: request.from_employer)
 @require_GET
 def oauth_callback(request):
     # The OAuth state can only be used once
     oauth_session = request.session.pop(OAUTH_SESSION_KEY, None)
     if not oauth_session or not constant_time_compare(request.GET.get("state", ""), oauth_session["state"]):
-        messages.error(request, "Une erreur technique est survenue. Merci de recommencer.")
+        messages.error(request, TECHNICAL_ERROR_MESSAGE)
         return HttpResponseRedirect(reverse("dashboard:index"))
     job_application = _get_job_application(request, oauth_session["job_application_id"])
 
@@ -184,4 +201,5 @@ def oauth_callback(request):
         )
 
     OAuthToken.save_for_user(request.user, token_data, agent_id=agent.id)
-    return _propose_appointment(request, job_application, token_data.access_token, can_link_account_again=False)
+    with transaction.atomic():
+        return _propose_appointment(request, job_application, token_data.access_token, can_link_account_again=False)

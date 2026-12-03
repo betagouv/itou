@@ -8,7 +8,12 @@ from pytest_django.asserts import assertMessages, assertRedirects
 from itou.rdv_service_public.models import AppointmentProposal, OAuthToken
 from itou.utils.apis import rdv_service_public
 from itou.utils.mocks.rdv_service_public import RDV_SERVICE_PUBLIC_RDV_PLAN_BODY, RDV_SERVICE_PUBLIC_TOKEN_BODY
-from itou.www.rdv_service_public.views import OAUTH_SESSION_KEY, REQUEST_FAILED_MESSAGE, UNAVAILABLE_MESSAGE
+from itou.www.rdv_service_public.views import (
+    OAUTH_SESSION_KEY,
+    PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY,
+    REQUEST_FAILED_MESSAGE,
+    UNAVAILABLE_MESSAGE,
+)
 from tests.job_applications.factories import JobApplicationFactory
 from tests.rdv_service_public.factories import OAuthTokenFactory
 from tests.users.factories import EmployerFactory
@@ -95,7 +100,6 @@ class TestProposeAppointment:
         assert_proposal_recorded(job_application, employer)
 
     def test_link_account_first(self, client, respx_mock, job_application, employer):
-        # No route: any request to RDV Service Public would fail the test
         client.force_login(employer)
 
         response = client.post(propose_url(job_application))
@@ -160,44 +164,18 @@ class TestProposeAppointment:
         )
         assert not AppointmentProposal.objects.exists()
 
-    @pytest.mark.parametrize(
-        "api_response, message",
-        [
-            (httpx.Response(500), UNAVAILABLE_MESSAGE),
-            (httpx.Response(401, json={"error": "invalid_client"}), REQUEST_FAILED_MESSAGE),
-        ],
-        ids=["unavailable", "refused"],
-    )
-    def test_refresh_error(self, client, respx_mock, job_application, employer, api_response, message):
+    def test_expired_token(self, client, respx_mock, job_application, employer):
         OAuthTokenFactory(user=employer, expires_at=timezone.now())
-        respx_mock.post(TOKEN_URL).mock(return_value=api_response)
         client.force_login(employer)
 
         response = client.post(propose_url(job_application))
-        assertRedirects(response, job_application_url(job_application), fetch_redirect_response=False)
-        assertMessages(response, [messages.Message(messages.ERROR, message)])
-        assert OAuthToken.objects.exists()
-
-    def test_refresh_expired_token(self, client, respx_mock, job_application, employer):
-        OAuthTokenFactory(user=employer, expires_at=timezone.now())
-        respx_mock.post(TOKEN_URL).respond(200, json=RDV_SERVICE_PUBLIC_TOKEN_BODY)
-        # The new access token is used right away
-        mock_create_rdv_plan(respx_mock, job_application, "access-token")
-        client.force_login(employer)
-
-        response = client.post(propose_url(job_application))
-        assertRedirects(response, RDV_PLAN_URL, fetch_redirect_response=False)
-        assert OAuthToken.objects.get().access_token == "access-token"
-
-    def test_refresh_refused(self, client, respx_mock, job_application, employer):
-        OAuthTokenFactory(user=employer, expires_at=timezone.now())
-        respx_mock.post(TOKEN_URL).respond(400, json={"error": "invalid_grant"})
-        client.force_login(employer)
-
-        response = client.post(propose_url(job_application))
-        assert response.status_code == 302
-        assert response.url.startswith(f"{BASE_URL}/oauth/authorize?")
-        assert not OAuthToken.objects.exists()
+        assertRedirects(
+            response,
+            reverse("rdv_service_public:refresh_token_and_propose_appointment"),
+            fetch_redirect_response=False,
+        )
+        assert client.session[PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY] == str(job_application.pk)
+        assert not AppointmentProposal.objects.exists()
 
     def test_job_seeker_without_email(self, client, respx_mock):
         job_application = JobApplicationFactory(
@@ -239,6 +217,79 @@ class TestProposeAppointment:
     def test_not_an_employer(self, client, profile_login, job_application, profile):
         profile_login(profile, job_application)
         assert client.post(propose_url(job_application)).status_code == 403
+
+
+class TestRefreshTokenAndProposeAppointment:
+    url = reverse("rdv_service_public:refresh_token_and_propose_appointment")
+
+    def start_proposal(self, client, job_application):
+        session = client.session
+        session[PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY] = str(job_application.pk)
+        session.save()
+
+    def test_refresh_and_propose(self, client, respx_mock, job_application, employer):
+        OAuthTokenFactory(user=employer, expires_at=timezone.now())
+        client.force_login(employer)
+        self.start_proposal(client, job_application)
+        respx_mock.post(TOKEN_URL).respond(200, json=RDV_SERVICE_PUBLIC_TOKEN_BODY)
+        mock_create_rdv_plan(respx_mock, job_application, "access-token")
+
+        response = client.get(self.url)
+        assertRedirects(response, RDV_PLAN_URL, fetch_redirect_response=False)
+        assert OAuthToken.objects.get().access_token == "access-token"
+        assert_proposal_recorded(job_application, employer)
+        assert PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY not in client.session
+
+    def test_no_pending_proposal(self, client, respx_mock, employer):
+        OAuthTokenFactory(user=employer, expires_at=timezone.now())
+        client.force_login(employer)
+
+        response = client.get(self.url)
+        assertRedirects(response, reverse("dashboard:index"), fetch_redirect_response=False)
+        assertMessages(
+            response, [messages.Message(messages.ERROR, "Une erreur technique est survenue. Merci de recommencer.")]
+        )
+        assert not AppointmentProposal.objects.exists()
+
+    @pytest.mark.parametrize(
+        "api_response, message",
+        [
+            (httpx.Response(500), UNAVAILABLE_MESSAGE),
+            (httpx.Response(401, json={"error": "invalid_client"}), REQUEST_FAILED_MESSAGE),
+        ],
+        ids=["unavailable", "refused"],
+    )
+    def test_refresh_error(self, client, respx_mock, job_application, employer, api_response, message):
+        OAuthTokenFactory(user=employer, expires_at=timezone.now())
+        client.force_login(employer)
+        self.start_proposal(client, job_application)
+        respx_mock.post(TOKEN_URL).mock(return_value=api_response)
+
+        response = client.get(self.url)
+        assertRedirects(response, job_application_url(job_application), fetch_redirect_response=False)
+        assertMessages(response, [messages.Message(messages.ERROR, message)])
+        assert OAuthToken.objects.exists()
+
+    def test_refresh_refused(self, client, respx_mock, job_application, employer):
+        OAuthTokenFactory(user=employer, expires_at=timezone.now())
+        client.force_login(employer)
+        self.start_proposal(client, job_application)
+        respx_mock.post(TOKEN_URL).respond(400, json={"error": "invalid_grant"})
+
+        response = client.get(self.url)
+        assert response.status_code == 302
+        assert response.url.startswith(f"{BASE_URL}/oauth/authorize?")
+        assert not OAuthToken.objects.exists()
+
+    def test_not_a_member_of_the_company(self, client, job_application):
+        client.force_login(EmployerFactory())
+        self.start_proposal(client, job_application)
+        assert client.get(self.url).status_code == 404
+
+    @pytest.mark.parametrize("profile", ["prescriber", "job_seeker"])
+    def test_not_an_employer(self, client, profile_login, job_application, profile):
+        profile_login(profile, job_application)
+        assert client.get(self.url).status_code == 403
 
 
 class TestOAuthCallback:
