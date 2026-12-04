@@ -97,6 +97,11 @@
       'model': 'companies.ProSupportReport',
     }),
     dict({
+      'field': 'sender',
+      'hidden': True,
+      'model': 'companies.ProSupportReportRequest',
+    }),
+    dict({
       'field': 'reactivated_by',
       'hidden': False,
       'model': 'companies.SiaeConvention',

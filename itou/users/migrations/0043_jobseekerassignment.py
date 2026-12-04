@@ -76,6 +76,7 @@ class Migration(migrations.Migration):
                             ("SELF_ASSIGN", "se positionner comme accompagnateur"),
                             ("ORIENT", "orientation vers un service"),
                             ("FILL_REPORT", "saisie d'un bilan d'accompagnement"),
+                            ("REQUEST_REPORT", "demande de bilan d’accompagnement"),
                         ],
                         default="CREATE",
                         verbose_name="dernière action effectuée",

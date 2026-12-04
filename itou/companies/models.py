@@ -1538,3 +1538,45 @@ class ProSupportReport(models.Model):
 
     def get_barriers_display(self):
         return [ProSupportReportBarrier(barrier).label for barrier in self.barriers]
+
+
+class ProSupportReportRequest(models.Model):
+    """
+    The request of an authorized prescriber to the SIAE of an employee, for their pro support report.
+    """
+
+    created_at = models.DateTimeField(verbose_name="date de création", default=timezone.now)
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="demandeur",
+        on_delete=models.RESTRICT,  # For traceability and accountability
+        related_name="+",
+    )
+    sender_prescriber_organization = models.ForeignKey(
+        "prescribers.PrescriberOrganization",
+        verbose_name="organisation prescriptrice du demandeur",
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    # Contracts missing from the ASP data are deleted: the end date is kept on the request.
+    contract = models.ForeignKey(
+        Contract,
+        verbose_name="contrat",
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="pro_support_report_requests",
+    )
+    contract_end_date = models.DateField(verbose_name="date de fin du contrat")
+
+    class Meta:
+        verbose_name = "demande de bilan d’accompagnement"
+        verbose_name_plural = "demandes de bilan d’accompagnement"
+        constraints = [
+            # Like the reports: each new end date of a renewed contract calls for its own request.
+            models.UniqueConstraint(
+                fields=["contract", "contract_end_date"],
+                name="%(class)s_contract_end_date_unique",
+                violation_error_message="Une demande existe déjà pour ce contrat et cette date de fin.",
+            ),
+        ]

@@ -57,6 +57,11 @@ urlpatterns = [
         name="reload_pro_support_report_recipient",
     ),
     path(
+        "<uuid:public_id>/pro-support-report/request",
+        views.request_pro_support_report,
+        name="request_pro_support_report",
+    ),
+    path(
         "pro-support-report/<uuid:public_id>",
         views.pro_support_report,
         name="pro_support_report",

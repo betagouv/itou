@@ -10,11 +10,12 @@ from itou.companies.enums import CompanyKind
 from itou.companies.notifications import (
     EndOfContractMonthlyRecapForEmployerNotification,
     PrescriberEndOfJourneyNotificationMixin,
+    ProSupportReportRequestNotification,
 )
 from itou.prescribers.enums import PrescriberAuthorizationStatus
-from tests.companies.factories import CompanyFactory, ContractFactory
+from tests.companies.factories import CompanyFactory, ContractFactory, ProSupportReportRequestFactory
 from tests.prescribers.factories import PrescriberOrganizationFactory
-from tests.users.factories import ProfessionalFactory
+from tests.users.factories import EmployerFactory, PrescriberFactory, ProfessionalFactory
 
 
 # No end of journey notification for prescribers yet.
@@ -115,3 +116,23 @@ class TestEndOfContractMonthlyRecapForEmployerNotification:
             "Remplir son bilan d’accompagnement permet à son prescripteur de préparer la suite avec lui." in email.body
         )
         assert "**Contrat qui se termine ce mois-ci (1)**" in email.body
+
+
+class TestProSupportReportRequestNotification:
+    def test_build(self, settings, snapshot):
+        settings.TALLY_URL = "https://tally.so"
+        organization = PrescriberOrganizationFactory(for_snapshot=True, authorized=True)
+        report_request = ProSupportReportRequestFactory(
+            contract__job_seeker__for_snapshot=True,
+            contract__company__for_snapshot=True,
+            sender=PrescriberFactory(for_snapshot=True, membership__organization=organization),
+            sender_prescriber_organization=organization,
+        )
+        contact = EmployerFactory(membership__company=report_request.contract.company)
+        email = ProSupportReportRequestNotification(
+            contact, report_request.contract.company, pro_support_report_request=report_request
+        ).build()
+
+        assert email.to == [contact.email]
+        assert email.subject == snapshot(name="subject")
+        assert email.body == snapshot(name="body")

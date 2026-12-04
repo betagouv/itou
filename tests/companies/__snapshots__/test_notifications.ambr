@@ -1,0 +1,25 @@
+# serializer version: 1
+# name: TestProSupportReportRequestNotification.test_build[body]
+  '''
+  Bonjour,
+  
+  Pierre DUPONT de Pres. Org. demande votre avis sur la suite de parcours à envisager pour le salarié Jane DOE.
+  
+  Pour la suggérer, il vous suffit de remplir le bilan disponible sur La plateforme de l’inclusion. Cela ne prend qu’une minute. Une fois rempli, le bilan sera transmis automatiquement au prescripteur qui suit votre salarié.
+  
+  Remplir le bilan : http://localhost:8000/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/pro-support-report/create
+  
+  ---
+  
+  Vous recevez cet e-mail en tant que membre de la structure ACME Inc..
+  Ce mail vous est-il utile ? Donnez-nous votre avis : https://tally.so/r/kdDjod?mail=3&role=siae
+  
+  -- 
+  [TEST] Cet email est envoyé depuis un environnement de démonstration, merci de ne pas en tenir compte [TEST]
+  La plateforme de l’inclusion
+  http://localhost:8000/
+  '''
+# ---
+# name: TestProSupportReportRequestNotification.test_build[subject]
+  '[TEST] Pres. Org. vous demande un bilan d’accompagnement pour un de vos salariés'
+# ---

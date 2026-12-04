@@ -844,10 +844,11 @@ def test_pro_support_report_banner_on_job_seeker_card_for_advisor(client, contra
     assertContains(response, "Ce bénéficiaire arrive en fin de contrat de travail")
     assertContains(response, "10/02/2026")
 
+    # Neither banner for an organization not following the job seeker.
     client.force_login(PrescriberOrganizationFactory(with_membership=True, authorized=True).members.get())
     response = client.get(details_url)
     assertNotContains(response, "Bilan d’accompagnement disponible")
-    assertContains(response, "Ce bénéficiaire arrive en fin de contrat de travail")
+    assertNotContains(response, "Ce bénéficiaire arrive en fin de contrat de travail")
 
 
 @freeze_time("2026-01-15")
@@ -921,10 +922,17 @@ def test_pro_support_report_banner_shows_the_report_on_the_last_contract_for_adv
 
 
 @freeze_time("2026-01-15")
-def test_pro_support_report_banner_with_a_newer_contract_without_end_date_for_advisor(client):
+@pytest.mark.parametrize(
+    "newer_contract_end_date",
+    [None, datetime.date(2026, 6, 1)],
+    ids=["without_end_date", "ending_later"],
+)
+def test_pro_support_report_banner_with_a_newer_contract_not_ending_soon_for_advisor(client, newer_contract_end_date):
     report = ProSupportReportFactory(contract__end_date=datetime.date(2026, 1, 25))
     ApprovalFactory(user=report.job_seeker, start_at=report.contract.start_date, end_at=datetime.date(2026, 6, 1))
-    ContractFactory(job_seeker=report.job_seeker, start_date=datetime.date(2026, 1, 10), end_date=None)
+    ContractFactory(
+        job_seeker=report.job_seeker, start_date=datetime.date(2026, 1, 10), end_date=newer_contract_end_date
+    )
 
     client.force_login(advisor_organization(report).members.get())
     response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": report.job_seeker.public_id}))

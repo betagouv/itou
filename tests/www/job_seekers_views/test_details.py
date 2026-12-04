@@ -632,7 +632,12 @@ def test_update_iae_eligibility_buttons(client):
 @freeze_time("2026-09-24")
 def test_end_of_contract_banner(client, snapshot):
     job_seeker = JobSeekerFactory(for_snapshot=True)
-    prescriber = PrescriberFactory(membership__organization__authorized=True)
+    prescriber = PrescriberFactory(
+        for_snapshot=True,
+        membership__organization__for_snapshot=True,
+        membership__organization__authorized=True,
+    )
+    organization = prescriber.prescriberorganization_set.get()
     today = timezone.localdate()
     a_year_ago = today - datetime.timedelta(days=365)
     ten_days_ago = today - datetime.timedelta(days=10)
@@ -640,34 +645,57 @@ def test_end_of_contract_banner(client, snapshot):
     in_ninety_days = today + datetime.timedelta(days=90)
     ContractFactory(
         job_seeker=job_seeker,
-        company__email="siae@test.local",
         start_date=a_year_ago,
         end_date=in_ten_days,
+    )
+    # The banner is for the organizations following the job seeker.
+    assignment = JobSeekerAssignmentFactory(
+        job_seeker=job_seeker,
+        professional=prescriber,
+        prescriber_organization=organization,
+        last_action_kind=ActionKind.APPLY,
     )
 
     client.force_login(prescriber)
 
     response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
     assertTemplateUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
-    assert pretty_indented(parse_response_to_soup(response, selector="#main")) == snapshot
+    soup = parse_response_to_soup(
+        response,
+        selector="#main",
+        replace_in_attr=[
+            ("href", f"assignments/{assignment.pk}/", "assignments/[JobSeekerAssignment PK]/"),
+            ("action", f"assignments/{assignment.pk}/", "assignments/[JobSeekerAssignment PK]/"),
+            ("id", f"archive-assignment-{assignment.pk}-", "archive-assignment-[JobSeekerAssignment PK]-"),
+            ("data-bs-target", f"archive-assignment-{assignment.pk}-", "archive-assignment-[JobSeekerAssignment PK]-"),
+            (
+                "aria-labelledby",
+                f"archive-assignment-{assignment.pk}-",
+                "archive-assignment-[JobSeekerAssignment PK]-",
+            ),
+        ],
+    )
+    assert pretty_indented(soup) == snapshot
 
     # Banner does not appear if the contract does not end soon
     job_seeker = ContractFactory(
-        company__email="siae@test.local",
         start_date=a_year_ago,
         end_date=in_ninety_days,
     ).job_seeker
+    JobSeekerAssignmentFactory(job_seeker=job_seeker, professional=prescriber, prescriber_organization=organization)
     response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
     assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
 
     # Banner does not appear if the contract has ended without a valid PASS IAE
-    job_seeker = ContractFactory(
-        job_seeker__first_name="Jean",
-        job_seeker__last_name="Dupont",
-        company__email="siae@test.local",
-        start_date=a_year_ago,
-        end_date=ten_days_ago,
-    ).job_seeker
+    contract = ContractFactory(start_date=a_year_ago, end_date=ten_days_ago)
+    CompanyMembershipFactory(company=contract.company, is_admin=True)
+    job_seeker = contract.job_seeker
+    # A colleague follows the job seeker: the request is for the whole organization.
+    JobSeekerAssignmentFactory(
+        job_seeker=job_seeker,
+        professional=PrescriberMembershipFactory(organization=organization).user,
+        prescriber_organization=organization,
+    )
     response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
     assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
 
@@ -676,18 +704,15 @@ def test_end_of_contract_banner(client, snapshot):
     response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
     assertContains(response, "Le contrat de travail de ce bénéficiaire a pris fin")
     assertContains(response, "Son contrat s’est terminé le 14/09/2026 et son PASS IAE est encore valide.")
-    assertContains(response, "mailto:siae@test.local")
-    assertContains(
-        response,
-        "Le%20contrat%20de%20travail%20d%E2%80%99insertion%20de%20Jean%20DUPONT%20a%20pris%20fin%20et%20son%20"
-        "PASS%C2%A0IAE%20est%20encore%20valide.",
-    )
+    request_url = reverse("job_seekers_views:request_pro_support_report", kwargs={"public_id": job_seeker.public_id})
+    assertContains(response, f'action="{request_url}?back_url=')
 
 
 @freeze_time("2026-09-24")
 def test_can_see_end_of_contract_banner(client, subtests):
     prescriber = PrescriberFactory()
     authorized_prescriber = PrescriberFactory(membership__organization__authorized=True)
+    not_following_authorized_prescriber = PrescriberFactory(membership__organization__authorized=True)
     siae_employer = EmployerFactory(membership__company__subject_to_iae_rules=True)
     other_employer = EmployerFactory(membership__company__not_subject_to_iae_rules=True)
     job_seeker = JobSeekerFactory()
@@ -700,11 +725,20 @@ def test_can_see_end_of_contract_banner(client, subtests):
         start_date=a_year_ago,
         end_date=in_ten_days,
     )
+    JobSeekerAssignmentFactory(
+        job_seeker=job_seeker,
+        professional=authorized_prescriber,
+        prescriber_organization=authorized_prescriber.prescriberorganization_set.get(),
+    )
     url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
 
     test_cases = {
         "prescriber": (prescriber, assertTemplateNotUsed),
         "authorized prescriber": (authorized_prescriber, assertTemplateUsed),
+        "authorized prescriber not following the job seeker": (
+            not_following_authorized_prescriber,
+            assertTemplateNotUsed,
+        ),
         "siae employer": (siae_employer, assertTemplateUsed),
         "other employer": (other_employer, assertTemplateNotUsed),
     }

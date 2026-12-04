@@ -51,7 +51,7 @@
                                     </div>
                                 {% elif contract_end_date %}
                                     <div class="col-12 order-1 order-xxl-1">
-                                        {% include "job_seekers_views/includes/end_of_contract_card_banner.html" with contract_end_date=contract_end_date contract_ended=contract_ended create_pro_support_report_url=create_pro_support_report_url pro_support_request_mailto=pro_support_request_mailto fiche_banner_extra_id=fiche_banner_extra_id request=request only %}
+                                        {% include "job_seekers_views/includes/end_of_contract_card_banner.html" with contract_end_date=contract_end_date contract_ended=contract_ended create_pro_support_report_url=create_pro_support_report_url pro_support_report_request_contract=pro_support_report_request_contract job_seeker=job_seeker fiche_banner_extra_id=fiche_banner_extra_id request=request csrf_token=csrf_token only %}
                                     </div>
                                 {% endif %}
                                 <div class="col-12 col-xxl-8 col-xxxl-9 order-3 order-xxl-2">

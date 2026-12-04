@@ -24,6 +24,14 @@ def can_fill_pro_support_report(request):
     return request.from_employer and request.from_iae_actor
 
 
+def _is_followed_by_current_organization(request, job_seeker_id):
+    return (
+        JobSeekerAssignment.objects.assigned_to(request.user, request.current_organization, from_all_coworkers=True)
+        .filter(job_seeker_id=job_seeker_id)
+        .exists()
+    )
+
+
 def can_view_pro_support_report(request, report):
     if request.from_employer:
         return report.company_id == request.current_organization.pk
@@ -31,10 +39,10 @@ def can_view_pro_support_report(request, report):
         return (
             report.notified_prescriber_organization_id == request.current_organization.pk
             or (report.company is not None and report.company.department in xp_ref_iae_departments(request))
-            or JobSeekerAssignment.objects.assigned_to(
-                request.user, request.current_organization, from_all_coworkers=True
-            )
-            .filter(job_seeker_id=report.job_seeker_id)
-            .exists()
+            or _is_followed_by_current_organization(request, report.job_seeker_id)
         )
     return False
+
+
+def can_request_pro_support_report(request, job_seeker):
+    return request.from_authorized_prescriber and _is_followed_by_current_organization(request, job_seeker.pk)

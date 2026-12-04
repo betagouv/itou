@@ -1,5 +1,5 @@
+import datetime
 import logging
-import urllib.parse
 from functools import cached_property
 from textwrap import dedent
 
@@ -29,7 +29,9 @@ from itou.approvals.models import ProlongationRequest
 from itou.approvals.utils import get_contracts
 from itou.asp.models import Country
 from itou.asp.utils import guess_birth_place_from_nir
-from itou.companies.models import Company, CompanyMembership, Contract, ProSupportReport
+from itou.companies.constants import IAE_CONTRACT_ENDING_SOON_DAYS
+from itou.companies.models import Company, CompanyMembership, Contract, ProSupportReport, ProSupportReportRequest
+from itou.companies.notifications import ProSupportReportRequestNotification
 from itou.eligibility.models.geiq import GEIQEligibilityDiagnosis
 from itou.eligibility.models.iae import EligibilityDiagnosis
 from itou.emails.utils import redact_email_address
@@ -45,6 +47,7 @@ from itou.users.models import JobSeekerAssignment, JobSeekerProfile, User
 from itou.users.perms import (
     can_fill_pro_support_report,
     can_orient_towards_insertion_service,
+    can_request_pro_support_report,
     can_view_pro_support_report,
 )
 from itou.utils.apis import rdv_insertion
@@ -222,7 +225,8 @@ class JobSeekerDetailTabView(BaseJobSeekerDetailView):
         contract_ended = self.object.last_contract_ended_with_valid_approval
         at_end_of_journey = self.object.contract_ending_soon or contract_ended
         create_pro_support_report_url = None
-        pro_support_request_mailto = None
+        last_contract = None
+        pro_support_report_request_contract = None
         if can_fill_pro_support_report(self.request):
             if at_end_of_journey and not self.object.last_contract_has_pro_support_report:
                 contract_end_date = self.object.last_contract_end_date
@@ -230,14 +234,11 @@ class JobSeekerDetailTabView(BaseJobSeekerDetailView):
                     "job_seekers_views:create_pro_support_report", kwargs={"public_id": self.object.public_id}
                 )
         elif self.request.from_authorized_prescriber and at_end_of_journey:
-            if last_contract := self.object.contracts.order_by("-end_date").first():
+            last_contract = _get_contracts_ending_last([self.object]).get(self.object.pk)
+            if last_contract and can_request_pro_support_report(self.request, self.object):
                 contract_end_date = last_contract.end_date
-                company_email = last_contract.company.email if last_contract.company else None
-                # The job seeker's name is in the mail body: no action when it must stay masked.
-                if company_email and context["can_view_personal_information"]:
-                    pro_support_request_mailto = _build_pro_support_request_mailto(
-                        company_email, self.object.get_full_name(), contract_ended=contract_ended
-                    )
+                if last_contract.awaits_pro_support_report:
+                    pro_support_report_request_contract = last_contract
         approval_expires_soon = (
             self.approval and self.approval.is_valid and self.approval.remainder.days < APPROVAL_ENDING_SOON_DAYS
         )
@@ -248,7 +249,7 @@ class JobSeekerDetailTabView(BaseJobSeekerDetailView):
             pro_support_reports = self.object.pro_support_reports.select_related("company").order_by("-created_at")
             if self.request.from_employer:
                 pro_support_reports = pro_support_reports.filter(company=self.request.current_organization)
-            elif contract_end_date:
+            elif last_contract:
                 # The job seeker is at the end of their last contract: a report on a previous contract,
                 # or on a previous end date of this contract, would hide the request for a new report.
                 pro_support_reports = pro_support_reports.filter(contract=last_contract).covering_contract_end_date()
@@ -263,7 +264,7 @@ class JobSeekerDetailTabView(BaseJobSeekerDetailView):
             "contract_end_date": contract_end_date,
             "contract_ended": contract_ended,
             "create_pro_support_report_url": create_pro_support_report_url,
-            "pro_support_request_mailto": pro_support_request_mailto,
+            "pro_support_report_request_contract": pro_support_report_request_contract,
             "pro_support_report": pro_support_report,
             "fiche_banner_extra_id": f"fin-de-contrat-fiche-{self.object.public_id}",
             "geiq_eligibility_diagnosis": geiq_eligibility_diagnosis,
@@ -666,6 +667,80 @@ def reload_pro_support_report_recipient(
     return render(request, template_name, context)
 
 
+def _get_contracts_ending_last(job_seekers):
+    """The contract ending last of each job seeker, by job seeker pk, with its pro support report request data.
+
+    Only when it is ending soon or has ended: the job seeker may be at the end of another contract only.
+    """
+    # Among all companies: the authorized prescriber follows the whole journey of the job seeker.
+    contracts = Contract.objects.filter(
+        job_seeker__in=job_seekers,
+        # The descending order puts the contracts without an end date first: they end last.
+        pk=Subquery(
+            Contract.objects.filter(job_seeker=OuterRef("job_seeker"))
+            .order_by("-end_date", "-start_date", "-pk")
+            .values("pk")[:1]
+        ),
+        end_date__lte=timezone.localdate() + datetime.timedelta(days=IAE_CONTRACT_ENDING_SOON_DAYS),
+    ).annotate(
+        has_covering_pro_support_report=Exists(
+            ProSupportReport.objects.filter(contract=OuterRef("pk")).covering_contract_end_date()
+        ),
+        # Like the reports: an end date brought forward does not call for a new request.
+        pro_support_report_request_sent_at=Subquery(
+            ProSupportReportRequest.objects.filter(
+                contract=OuterRef("pk"), contract_end_date__gte=OuterRef("end_date")
+            )
+            .order_by("-created_at")
+            .values("created_at")[:1]
+        ),
+    )
+    company_contacts = contracts.get_company_contacts()
+    contracts_ending_last = {}
+    for contract in contracts:
+        contract.awaits_pro_support_report = not contract.has_covering_pro_support_report
+        contract.company_contacts = company_contacts[contract.pk]
+        contracts_ending_last[contract.job_seeker_id] = contract
+    return contracts_ending_last
+
+
+@http_methods(db_write=["POST"])
+@check_request(lambda request: request.from_authorized_prescriber)
+def request_pro_support_report(request, public_id):
+    job_seeker = get_object_or_404(User.objects.at_end_of_journey(), public_id=public_id, kind=UserKind.JOB_SEEKER)
+    if not can_request_pro_support_report(request, job_seeker):
+        raise Http404
+    last_contract = _get_contracts_ending_last([job_seeker]).get(job_seeker.pk)
+    if not last_contract or not last_contract.awaits_pro_support_report:
+        raise Http404
+
+    # A single request per contract end date, whoever the authorized prescriber: the card shows when it was sent.
+    if not last_contract.pro_support_report_request_sent_at:
+        if not last_contract.company_contacts:
+            raise Http404
+        report_request = ProSupportReportRequest.objects.create(
+            contract=last_contract,
+            contract_end_date=last_contract.end_date,
+            sender=request.user,
+            sender_prescriber_organization=request.current_organization,
+        )
+        for contact in last_contract.company_contacts:
+            ProSupportReportRequestNotification(
+                contact, last_contract.company, pro_support_report_request=report_request
+            ).send()
+        JobSeekerAssignment.objects.upsert_assignment(
+            job_seeker, request.user, request.current_organization, ActionKind.REQUEST_REPORT
+        )
+        messages.success(
+            request,
+            f"Demande envoyée||Demande de bilan envoyée à {last_contract.company.display_name}.",
+            extra_tags="toast",
+        )
+    return HttpResponseRedirect(
+        get_safe_url(request, "back_url", fallback_url=reverse("job_seekers_views:details", args=(public_id,)))
+    )
+
+
 @readonly_view
 @check_request(lambda request: request.from_prescriber or request.from_employer)
 def pro_support_report(request, public_id, template_name="job_seekers_views/pro_support_report.html"):
@@ -787,62 +862,6 @@ def switch_stalled_status(request, public_id):
     return HttpResponseRedirect(get_safe_url(request, "back_url", fallback_url=reverse("job_seekers_views:list")))
 
 
-PRO_SUPPORT_REQUEST_EMAIL_SUBJECT = "Demande de bilan d’accompagnement en fin de contrat de travail d’insertion"
-PRO_SUPPORT_REQUEST_CONTRACT_ENDING_SOON = (
-    "{job_seeker_full_name} arrive bientôt en fin de contrat de travail d’insertion."
-)
-PRO_SUPPORT_REQUEST_CONTRACT_ENDED = (
-    "Le contrat de travail d’insertion de {job_seeker_full_name} a pris fin et son PASS IAE est encore valide."
-)
-# Use non-breaking spaces to avoid mail user agent to trim leading spaces.
-PRO_SUPPORT_REQUEST_EMAIL_BODY = """\
-    Bonjour,
-
-{situation}
-
-Pour préparer la suite de son accompagnement, pouvez-vous me partager les éléments utiles : ce qui a été travaillé, les freins encore présents et votre préconisation pour la suite ?
-
-On peut aussi s’appeler si c’est plus simple.
-
-Merci.
-"""  # noqa: E501 # Line too long
-
-
-def _pro_support_request_company_email():
-    # Contracts are the most precise, but they are delayed. Fallback to job applications if needs be.
-    return Coalesce(
-        Subquery(
-            Contract.objects.filter(job_seeker=OuterRef("pk"), company__isnull=False)
-            .exclude(company__email="")
-            .order_by(F("start_date").desc())
-            .values("company__email")[:1]
-        ),
-        Subquery(
-            JobApplication.objects.accepted()
-            .filter(job_seeker=OuterRef("pk"))
-            .exclude(to_company__email="")
-            .order_by(F("hiring_start_at").desc(nulls_last=True))
-            .values("to_company__email")[:1]
-        ),
-    )
-
-
-def _build_pro_support_request_mailto(to_email, job_seeker_full_name, contract_ended=False):
-    # V1 opens a pre-filled mailto to the employing SIAE: no email is
-    # sent nor stored server-side.
-    situation = PRO_SUPPORT_REQUEST_CONTRACT_ENDED if contract_ended else PRO_SUPPORT_REQUEST_CONTRACT_ENDING_SOON
-    query = urllib.parse.urlencode(
-        {
-            "subject": PRO_SUPPORT_REQUEST_EMAIL_SUBJECT,
-            "body": PRO_SUPPORT_REQUEST_EMAIL_BODY.format(
-                situation=situation.format(job_seeker_full_name=job_seeker_full_name)
-            ),
-        },
-        quote_via=urllib.parse.quote,
-    )
-    return f"mailto:{to_email}?{query}"
-
-
 @readonly_view
 @check_request(lambda request: request.from_prescriber or request.from_employer)
 def list_job_seekers(request, template_name="job_seekers_views/list.html", list_organization=False):
@@ -912,9 +931,7 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         # Only in the view behind the dashboard tile and the banners, not with the ending soon filters.
         show_pro_support_report_status = request_from_siae and form.cleaned_data.get("end_of_journey")
         if end_of_journey_filter_active and request.from_authorized_prescriber:
-            queryset = queryset.with_end_of_journey().annotate(
-                pro_support_request_company_email=_pro_support_request_company_email()
-            )
+            queryset = queryset.with_end_of_journey()
 
     queryset = (
         queryset.annotate(
@@ -972,22 +989,23 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
         queryset = queryset.order_by(*order.order_by)
 
     page_obj = pager(queryset, request.GET.get("page"), items_per_page=settings.PAGE_SIZE_LARGE)
+    # The list only holds job seekers followed by the organization, who can all be the subject of a request.
+    contracts_ending_last = {}
+    if end_of_journey_filter_active and request.from_authorized_prescriber:
+        contracts_ending_last = _get_contracts_ending_last(
+            [
+                job_seeker
+                for job_seeker in page_obj
+                if job_seeker.contract_ending_soon or job_seeker.last_contract_ended_with_valid_approval
+            ]
+        )
     has_job_seekers_with_more_actions = False
     for job_seeker in page_obj:
         job_seeker.user_can_view_personal_information = can_view_personal_information(request, job_seeker)
-        job_seeker.pro_support_request_mailto = None
-        if (
-            end_of_journey_filter_active
-            and getattr(job_seeker, "pro_support_request_company_email", None)
-            # This last condition avoid the job seeker's name to leak
-            # to unauthorized users.
-            and job_seeker.user_can_view_personal_information
-        ):
-            job_seeker.pro_support_request_mailto = _build_pro_support_request_mailto(
-                job_seeker.pro_support_request_company_email,
-                job_seeker.get_full_name(),
-                contract_ended=job_seeker.last_contract_ended_with_valid_approval,
-            )
+        contract = contracts_ending_last.get(job_seeker.pk)
+        job_seeker.pro_support_report_request_contract = (
+            contract if contract and contract.awaits_pro_support_report else None
+        )
         job_seeker.show_create_pro_support_report = (
             request_from_siae
             and (job_seeker.contract_ending_soon or job_seeker.last_contract_ended_with_valid_approval)
@@ -1000,7 +1018,6 @@ def list_job_seekers(request, template_name="job_seekers_views/list.html", list_
             not job_seeker.has_valid_approval
             or job_seeker.jobseeker_profile.is_stalled
             or can_orient_towards_insertion_service(request)
-            or bool(job_seeker.pro_support_request_mailto)
             or job_seeker.show_create_pro_support_report
             or job_seeker.show_pro_support_report
         )

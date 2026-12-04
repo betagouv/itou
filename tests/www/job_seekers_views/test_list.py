@@ -14,7 +14,6 @@ from pytest_django.asserts import assertContains, assertNotContains, assertRedir
 
 from itou.asp.models import Commune
 from itou.companies.models import Company
-from itou.job_applications.enums import JobApplicationState
 from itou.prescribers.enums import PrescriberAuthorizationStatus
 from itou.prescribers.models import PrescriberOrganization
 from itou.users.enums import ActionKind
@@ -27,6 +26,7 @@ from tests.companies.factories import (
     CompanyWith2MembershipsFactory,
     ContractFactory,
     ProSupportReportFactory,
+    ProSupportReportRequestFactory,
 )
 from tests.eligibility.factories import GEIQEligibilityDiagnosisFactory, IAEEligibilityDiagnosisFactory
 from tests.job_applications.factories import JobApplicationFactory
@@ -1387,7 +1387,7 @@ def test_end_of_journey_for_authorized_prescriber_shows_no_pro_support_report_st
 
 
 @freeze_time("2026-01-15")
-def test_filtered_by_end_of_journey_for_authorized_prescriber(client):
+def test_filtered_by_end_of_journey_for_authorized_prescriber(client, snapshot):
     organization = PrescriberOrganizationFactory(with_membership=True, authorized=True)
     prescriber = organization.members.get()
     client.force_login(prescriber)
@@ -1425,7 +1425,8 @@ def test_filtered_by_end_of_journey_for_authorized_prescriber(client):
         job_seeker=job_seeker_with_ongoing_contract, professional=prescriber, prescriber_organization=organization
     )
 
-    response = client.get(reverse("job_seekers_views:list"), {"end_of_journey": "on"})
+    with assertSnapshotQueries(snapshot(name="SQL queries")):
+        response = client.get(reverse("job_seekers_views:list"), {"end_of_journey": "on"})
     assert set(response.context["page_obj"].object_list) == {
         job_seeker_with_ended_contract,
         job_seeker_with_contract_ending_soon,
@@ -1686,57 +1687,6 @@ def test_create_pro_support_report_banner_on_job_seeker_card_for_employer(client
     response = client.get(details_url)
     assertNotContains(response, title)
     assertContains(response, "Bilan d’accompagnement disponible")
-
-
-@freeze_time("2026-01-15")
-def test_pro_support_request_banner_on_job_seeker_card(client):
-    organization = PrescriberOrganizationWith2MembershipFactory(authorized=True)
-    prescriber = organization.members.first()
-    client.force_login(prescriber)
-    today = datetime.date(2026, 1, 15)
-    job_seeker = IAEEligibilityDiagnosisFactory(
-        from_prescriber=True,
-        author=prescriber,
-        author_prescriber_organization=organization,
-        job_seeker__first_name="Jean",
-        job_seeker__last_name="Dupont",
-        with_job_seeker_assignment=True,
-    ).job_seeker
-    # We rely on the current valid approval's dates to retrieve the last contract
-    ApprovalFactory(
-        user=job_seeker,
-        start_at=today - datetime.timedelta(days=200),
-        end_at=today + datetime.timedelta(days=20),
-    )
-    contract = ContractFactory(
-        job_seeker=job_seeker,
-        company__email="",
-        start_date=today - datetime.timedelta(days=200),
-        end_date=today + datetime.timedelta(days=20),
-    )
-    JobApplicationFactory(
-        job_seeker=job_seeker,
-        sent_by_job_seeker=True,
-        to_company__email="candidature@example.com",
-        state=JobApplicationState.ACCEPTED,
-    )
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-
-    # The employing SIAE has no e-mail: the banner still warns, without the action, even if the SIAE
-    # of an accepted job application has one.
-    response = client.get(url)
-    assertContains(response, "Ce bénéficiaire arrive en fin de contrat de travail")
-    assertContains(response, "04/02/2026")
-    assertNotContains(response, "Demander un bilan d’accompagnement")
-
-    # With an e-mail, the action is offered and the mail is pre-filled.
-    contract.company.email = "siae@example.com"
-    contract.company.save()
-    response = client.get(url)
-    assertContains(response, "Demander un bilan d’accompagnement")
-    assertContains(response, "mailto:siae@example.com?subject=Demande%20de%20bilan%20d%E2%80%99accompagnement")
-    assertContains(response, "Jean%20DUPONT%20arrive")
-    assertNotContains(response, "Remplir le bilan")
 
 
 @pytest.mark.parametrize("url", [reverse("job_seekers_views:list"), reverse("job_seekers_views:list_organization")])
@@ -2263,146 +2213,90 @@ def test_last_action_at(client):
     assertContains(response, now.strftime("%d/%m/%Y"))
 
 
-ACCOMPANIMENT_REVIEW_ACTION_LABEL = ""
-
-
 @freeze_time("2026-01-15")
 @pytest.mark.parametrize("view", ("job_seekers_views:list", "job_seekers_views:list_organization"))
-def test_pro_support_request_action_for_authorized_prescriber(client, view):
+def test_pro_support_report_request_action_for_authorized_prescriber(client, view):
     organization = PrescriberOrganizationFactory(with_membership=True, authorized=True)
-    user = organization.members.first()
-    client.force_login(user)
+    prescriber = organization.members.get()
+    client.force_login(prescriber)
     today = datetime.date(2026, 1, 15)
+    in_twenty_days = today + datetime.timedelta(days=20)
 
-    job_seeker = IAEEligibilityDiagnosisFactory(
-        from_prescriber=True,
-        author=user,
-        author_prescriber_organization=organization,
-        job_seeker__first_name="Jean",
-        job_seeker__last_name="Dupont",
-        with_job_seeker_assignment=True,
-    ).job_seeker
-    ApprovalFactory(
-        user=job_seeker,
-        start_at=today - datetime.timedelta(days=600),
-        end_at=today + datetime.timedelta(days=30),
+    def create_contract(end_date=in_twenty_days, with_contact=True):
+        job_seeker = IAEEligibilityDiagnosisFactory(
+            from_prescriber=True,
+            author=prescriber,
+            author_prescriber_organization=organization,
+            with_job_seeker_assignment=True,
+        ).job_seeker
+        ApprovalFactory(
+            user=job_seeker,
+            start_at=today - datetime.timedelta(days=600),
+            end_at=today + datetime.timedelta(days=30),
+        )
+        contract = ContractFactory(
+            job_seeker=job_seeker, start_date=today - datetime.timedelta(days=200), end_date=end_date
+        )
+        if with_contact:
+            CompanyMembershipFactory(company=contract.company, is_admin=True)
+        return contract
+
+    def request_url(contract):
+        return reverse(
+            "job_seekers_views:request_pro_support_report", kwargs={"public_id": contract.job_seeker.public_id}
+        )
+
+    contract_without_contact = create_contract(with_contact=False)
+    contract_with_contact = create_contract()
+    contract_requested = create_contract()
+    ProSupportReportRequestFactory(
+        contract=contract_requested, created_at=datetime.datetime(2026, 1, 10, 12, tzinfo=datetime.UTC)
     )
-    job_application = JobApplicationFactory(
-        job_seeker=job_seeker,
-        sent_by_job_seeker=True,
-        to_company__email="",
-        state=JobApplicationState.ACCEPTED,
-        hiring_start_at=today - datetime.timedelta(days=200),
+    contract_renewed_since_request = create_contract()
+    ProSupportReportRequestFactory(
+        contract=contract_renewed_since_request, contract_end_date=today + datetime.timedelta(days=10)
     )
+    contract_with_report = create_contract()
+    ProSupportReportFactory(contract=contract_with_report)
+    # In the list for its PASS IAE ending soon, but its contract is not.
+    contract_not_ending_soon = create_contract(end_date=today + datetime.timedelta(days=90))
+    url = reverse(view)
 
     # Without the end-of-journey filter, the action is hidden.
-    mailto_label = "Demander un bilan d’accompagnement à la SIAE"
-    url = reverse(view)
     response = client.get(url)
-    assertNotContains(response, mailto_label)
+    assertNotContains(response, "pro-support-report/request")
 
-    # With the filter active, the action should be displayed, unless
-    # the company does not have any email. The label alone is not a reliable signal: the banner
-    # explaining where to find the action also spells it out.
     response = client.get(url, {"approval_ending_soon": "on"})
-    assertNotContains(response, "mailto:")
-
-    # Now with a company that has an e-mail.
-    company = job_application.to_company
-    company.email = "siae@example.com"
-    company.save()
-    response = client.get(url, {"approval_ending_soon": "on"})
-    assertContains(response, mailto_label)
-    assertContains(response, "mailto:siae@example.com?subject=Demande%20de%20bilan%20d%E2%80%99accompagnement")
-    assertContains(response, "Jean%20DUPONT%20arrive")
-    assertNotContains(response, "Remplir le bilan")
-
-    # Once the last contract has ended, the e-mail says so.
-    ContractFactory(
-        job_seeker=job_seeker,
-        company=company,
-        start_date=today - datetime.timedelta(days=200),
-        end_date=today - datetime.timedelta(days=10),
-    )
-    response = client.get(url, {"approval_ending_soon": "on"})
-    assertContains(response, "Le%20contrat%20de%20travail%20d%E2%80%99insertion%20de%20Jean%20DUPONT%20a%20pris%20fin")
+    assertContains(response, "Demande de bilan envoyée le 10/01/2026", count=1)
+    # The request comes back to the list.
+    for contract in (contract_with_contact, contract_renewed_since_request):
+        assertContains(response, f'action="{request_url(contract)}?back_url=', count=1)
+    for contract in (contract_without_contact, contract_requested, contract_with_report, contract_not_ending_soon):
+        assertNotContains(response, request_url(contract))
 
 
 @freeze_time("2026-01-15")
-def test_pro_support_request_not_for_employer(client):
-    company = CompanyFactory(subject_to_iae_rules=True, email="siae@example.com")
+def test_pro_support_report_request_not_for_employer(client):
+    company = CompanyFactory(subject_to_iae_rules=True)
     employer = CompanyMembershipFactory(company=company).user
     client.force_login(employer)
-    url = reverse("job_seekers_views:list_organization")
     today = datetime.date(2026, 1, 15)
-
     job_seeker = JobSeekerFactory()
-    JobSeekerAssignmentFactory(
+    JobSeekerAssignmentFactory(job_seeker=job_seeker, professional=employer, company=company)
+    ApprovalFactory(
+        user=job_seeker,
+        start_at=today - datetime.timedelta(days=600),
+        end_at=today + datetime.timedelta(days=30),
+    )
+    ContractFactory(
         job_seeker=job_seeker,
-        professional=employer,
         company=company,
-    )
-    ApprovalFactory(
-        user=job_seeker,
-        start_at=today - datetime.timedelta(days=600),
-        end_at=today + datetime.timedelta(days=30),
-    )
-    JobApplicationFactory(
-        job_seeker=job_seeker,
-        sent_by_job_seeker=True,
-        to_company=company,
-        state=JobApplicationState.ACCEPTED,
-        hiring_start_at=today - datetime.timedelta(days=200),
-    )
-
-    response = client.get(url, {"approval_ending_soon": "on"})
-    assert response.context["page_obj"].object_list == [job_seeker]
-    assert not hasattr(response.context["page_obj"].object_list[0], "pro_support_request_company_email")
-    assertNotContains(response, "mailto:siae@example.com")
-
-
-@freeze_time("2026-01-15")
-def test_request_accompaniment_review_recipient_priority(client):
-    organization = PrescriberOrganizationWith2MembershipFactory(authorized=True)
-    user = organization.members.first()
-    client.force_login(user)
-    url = reverse("job_seekers_views:list")
-    today = datetime.date(2026, 1, 15)
-
-    job_seeker = IAEEligibilityDiagnosisFactory(
-        from_prescriber=True,
-        author=user,
-        author_prescriber_organization=organization,
-        with_job_seeker_assignment=True,
-    ).job_seeker
-    ApprovalFactory(
-        user=job_seeker,
-        start_at=today - datetime.timedelta(days=600),
-        end_at=today + datetime.timedelta(days=30),
-    )
-    # Fallback source: the last accepted job application SIAE.
-    JobApplicationFactory(
-        job_seeker=job_seeker,
-        sent_by_job_seeker=True,
-        to_company__email="candidature@example.com",
-        state=JobApplicationState.ACCEPTED,
-        hiring_start_at=today - datetime.timedelta(days=200),
-    )
-    # Priority source: the ASP contract SIAE ending the latest wins over an older contract and the
-    # accepted job application.
-    ContractFactory(
-        job_seeker=job_seeker,
-        company__email="vieux-contrat@example.com",
-        start_date=today - datetime.timedelta(days=800),
-        end_date=today - datetime.timedelta(days=400),
-    )
-    ContractFactory(
-        job_seeker=job_seeker,
-        company__email="contrat-asp@example.com",
         start_date=today - datetime.timedelta(days=200),
         end_date=today + datetime.timedelta(days=20),
     )
 
-    response = client.get(url, {"approval_ending_soon": "on"})
-    assertContains(response, "mailto:contrat-asp@example.com")
-    assertNotContains(response, "mailto:candidature@example.com")
+    response = client.get(reverse("job_seekers_views:list_organization"), {"approval_ending_soon": "on"})
+    assertContains(response, "Remplir le bilan</a>", count=1)
+    assertNotContains(
+        response, reverse("job_seekers_views:request_pro_support_report", kwargs={"public_id": job_seeker.public_id})
+    )

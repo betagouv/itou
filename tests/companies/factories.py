@@ -21,6 +21,7 @@ from itou.jobs.models import Appellation
 from itou.siae_evaluations.enums import EvaluationSiaesKind
 from tests.cities.factories import create_city_vannes
 from tests.jobs.factories import create_test_romes_and_appellations
+from tests.prescribers.factories import PrescriberOrganizationFactory
 from tests.users.factories import EmployerFactory, JobSeekerFactory
 from tests.utils.testing import create_fake_postcode
 
@@ -267,3 +268,15 @@ class ProSupportReportFactory(factory.django.DjangoModelFactory):
     barriers = factory.List([ProSupportReportBarrier.MOBILITY])
     autonomy = ProSupportReportAutonomy.OCCASIONAL_SUPPORT
     orientation = ProSupportReportOrientation.SOCIO_PROFESSIONAL
+
+
+class ProSupportReportRequestFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = models.ProSupportReportRequest
+
+    contract = factory.SubFactory(ContractFactory)
+    contract_end_date = factory.SelfAttribute("contract.end_date")
+    sender_prescriber_organization = factory.SubFactory(
+        PrescriberOrganizationFactory, authorized=True, with_membership=True
+    )
+    sender = factory.LazyAttribute(lambda obj: obj.sender_prescriber_organization.members.first())
