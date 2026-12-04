@@ -56,448 +56,6 @@ from tests.utils.htmx.testing import update_page_with_htmx
 from tests.utils.testing import get_request, load_template, parse_response_to_soup, pretty_indented
 
 
-def test_anonymous_user(client):
-    job_seeker = JobSeekerFactory()
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-    response = client.get(url)
-    assertRedirects(response, reverse("account_login") + f"?next={url}")
-
-
-def test_refused_access(client):
-    job_seeker = JobSeekerFactory()
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-
-    for user in [job_seeker, LaborInspectorFactory()]:
-        client.force_login(user)
-        response = client.get(url)
-        assert response.status_code == 403
-
-
-def test_not_a_job_seeker(client):
-    not_a_job_seeker = random.choice([ProfessionalFactory, ItouStaffFactory])()
-    client.force_login(PrescriberFactory())
-    url = reverse("job_seekers_views:details", kwargs={"public_id": not_a_job_seeker.public_id})
-    response = client.get(url)
-    assert response.status_code == 404
-
-
-@freeze_time("2024-08-14")
-def test_single_iae_diag_from_prescriber(client, snapshot):
-    job_seeker = JobSeekerFactory(for_snapshot=True)
-
-    prescriber_membership = PrescriberMembershipFactory(
-        user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
-    )
-
-    IAEEligibilityDiagnosisFactory(
-        job_seeker=job_seeker,
-        from_prescriber=True,
-        author_prescriber_organization=prescriber_membership.organization,
-        author=prescriber_membership.user,
-        criteria_kinds=[AdministrativeCriteriaKind.RSA, AdministrativeCriteriaKind.ZRR],
-    )
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-
-    iae_employer = CompanyMembershipFactory(company__subject_to_iae_rules=True).user
-
-    client.force_login(prescriber_membership.user)
-    response = client.get(url)
-    soup = parse_response_to_soup(response, selector="#main")
-    assert pretty_indented(soup) == snapshot(name="snapshot with diag_and_update_eligibility")
-
-    client.force_login(iae_employer)
-    response = client.get(url)
-    soup = parse_response_to_soup(response, selector="#main")
-    assert pretty_indented(soup) == snapshot(name="snapshot with diag")
-
-    non_iae_employer = CompanyMembershipFactory(company__not_subject_to_iae_rules=True).user
-
-    client.force_login(non_iae_employer)
-    response = client.get(url)
-    soup = parse_response_to_soup(response, selector="#main")
-    assert pretty_indented(soup) == snapshot(name="snapshot without diag")
-
-
-@freeze_time("2024-08-14")
-def test_with_approval_and_diagnosis_from_employer(client, snapshot):
-    """
-    Employer diagnosis is not displayed to prescriber.
-    """
-    job_seeker = JobSeekerFactory(for_snapshot=True)
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-    approval = ApprovalFactory(user=job_seeker, number="XXXXX1212345", with_diagnosis_from_employer=True)
-
-    authorized_prescriber = PrescriberMembershipFactory(
-        user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
-    ).user
-    client.force_login(authorized_prescriber)
-    with assertSnapshotQueries(snapshot(name="SQL queries")):
-        response = client.get(url)
-    soup = parse_response_to_soup(
-        response,
-        selector="#main",
-        replace_in_attr=[
-            ("href", f"/approvals/details/{approval.public_id}", "/approvals/details/[Public ID of Approval]"),
-        ],
-    )
-    assert pretty_indented(soup) == snapshot(name="HTML page")
-
-
-@freeze_time("2024-08-14")
-def test_with_approval_and_diagnosis_from_prescriber(client, snapshot):
-    job_seeker = JobSeekerFactory(for_snapshot=True)
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-    authorized_prescriber = PrescriberMembershipFactory(
-        user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
-    ).user
-    approval = ApprovalFactory(
-        user=job_seeker,
-        number="XXXXX1212345",
-        eligibility_diagnosis__author=authorized_prescriber,
-        eligibility_diagnosis__author_prescriber_organization=authorized_prescriber.prescriberorganization_set.first(),
-        eligibility_diagnosis__with_job_seeker_assignment=True,
-    )
-    assignment = JobSeekerAssignment.objects.get(job_seeker=job_seeker)
-
-    client.force_login(authorized_prescriber)
-    with assertSnapshotQueries(snapshot(name="SQL queries")):
-        response = client.get(url)
-    soup = parse_response_to_soup(
-        response,
-        selector="#main",
-        replace_in_attr=[
-            ("href", f"/approvals/details/{approval.public_id}", "/approvals/details/[Public ID of Approval]"),
-            (
-                "action",
-                f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/archive",
-                f"/job-seekers/{job_seeker.public_id}/assignments/[JobSeekerAssignment PK]/archive",
-            ),
-            (
-                "id",
-                f"archive-assignment-{assignment.pk}-modal",
-                "archive-assignment-[JobSeekerAssignment PK]-modal",
-            ),
-            (
-                "data-bs-target",
-                f"archive-assignment-{assignment.pk}-modal",
-                "archive-assignment-[JobSeekerAssignment PK]-modal",
-            ),
-            (
-                "id",
-                f"archive-assignment-{assignment.pk}-modal-title",
-                "archive-assignment-[JobSeekerAssignment PK]-modal-title",
-            ),
-            (
-                "aria-labelledby",
-                f"archive-assignment-{assignment.pk}-modal-title",
-                "archive-assignment-[JobSeekerAssignment PK]-modal-title",
-            ),
-            (
-                "href",
-                f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/edit",
-                f"/job-seekers/{job_seeker.public_id}/assignments/[JobSeekerAssignment PK]/edit",
-            ),
-        ],
-    )
-    assert pretty_indented(soup) == snapshot(name="HTML page")
-
-
-@freeze_time("2024-08-14")
-def test_with_expired_approval_and_diagnosis(client, snapshot):
-    job_seeker = JobSeekerFactory(for_snapshot=True)
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-    authorized_prescriber = PrescriberMembershipFactory(
-        user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
-    ).user
-    approval = ApprovalFactory(
-        user=job_seeker,
-        number="XXXXX1212345",
-        start_at="2022-01-01",
-        end_at="2023-12-31",
-        eligibility_diagnosis__author=authorized_prescriber,
-        eligibility_diagnosis__author_prescriber_organization=authorized_prescriber.prescriberorganization_set.first(),
-        eligibility_diagnosis__expired=True,
-    )
-
-    client.force_login(authorized_prescriber)
-    with assertSnapshotQueries(snapshot(name="SQL queries")):
-        response = client.get(url)
-    soup = parse_response_to_soup(
-        response,
-        selector="#main",
-        replace_in_attr=[
-            ("href", f"/approvals/details/{approval.public_id}", "/approvals/details/[Public ID of Approval]"),
-        ],
-    )
-    assert pretty_indented(soup) == snapshot(name="HTML page")
-
-
-@freeze_time("2024-08-14")
-def test_single_geiq_diag_from_prescriber(client, snapshot):
-    job_seeker = JobSeekerFactory(for_snapshot=True)
-
-    prescriber_membership = PrescriberMembershipFactory(
-        user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
-    )
-
-    GEIQEligibilityDiagnosisFactory(
-        job_seeker=job_seeker,
-        from_prescriber=True,
-        author_prescriber_organization=prescriber_membership.organization,
-        author=prescriber_membership.user,
-        criteria_kinds=[AdministrativeCriteriaKind.AAH, AdministrativeCriteriaKind.PM],
-    )
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-
-    geiq_employer = CompanyMembershipFactory(company__kind=CompanyKind.GEIQ).user
-
-    client.force_login(geiq_employer)
-    response = client.get(url)
-    soup = parse_response_to_soup(response, selector="#main")
-    assert pretty_indented(soup) == snapshot(name="snapshot with diag and details")
-
-    client.force_login(prescriber_membership.user)
-    response = client.get(url)
-    soup = parse_response_to_soup(response, selector="#main")
-    assert pretty_indented(soup) == snapshot(name="snapshot with diag but without details")
-
-    non_geiq_employer = CompanyMembershipFactory(company__subject_to_iae_rules=True).user
-    client.force_login(non_geiq_employer)
-    response = client.get(url)
-    soup = parse_response_to_soup(response, selector="#main")
-    assert pretty_indented(soup) == snapshot(name="snapshot without diag")
-
-
-@freeze_time("2024-08-14")
-def test_both_diag_from_prescriber(client, snapshot):
-    job_seeker = JobSeekerFactory(for_snapshot=True)
-
-    prescriber_membership = PrescriberMembershipFactory(
-        user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
-    )
-
-    GEIQEligibilityDiagnosisFactory(
-        job_seeker=job_seeker,
-        from_prescriber=True,
-        author_prescriber_organization=prescriber_membership.organization,
-        author=prescriber_membership.user,
-    )
-    IAEEligibilityDiagnosisFactory(
-        job_seeker=job_seeker,
-        from_prescriber=True,
-        author_prescriber_organization=prescriber_membership.organization,
-        author=prescriber_membership.user,
-    )
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-
-    client.force_login(prescriber_membership.user)
-    response = client.get(url)
-    soup = parse_response_to_soup(response, selector="#main")
-    assert pretty_indented(soup) == snapshot(name="snapshot with GEIQ & IAE diag")
-
-
-@freeze_time("2024-08-14")
-def test_both_diag_from_company(client, snapshot):
-    job_seeker = JobSeekerFactory(for_snapshot=True)
-
-    geiq_membership = CompanyMembershipFactory(
-        company__kind=CompanyKind.GEIQ,
-        company__for_snapshot=True,
-        user__for_snapshot=True,
-    )
-    GEIQEligibilityDiagnosisFactory(
-        job_seeker=job_seeker,
-        from_employer=True,
-        author_geiq=geiq_membership.company,
-        author=geiq_membership.user,
-    )
-    iae_membership = CompanyMembershipFactory(
-        company__subject_to_iae_rules=True,
-        company__for_snapshot=True,
-        user__for_snapshot=True,
-        user__public_id=uuid.uuid4(),
-        user__email="un@autre.email",
-    )
-    IAEEligibilityDiagnosisFactory(
-        job_seeker=job_seeker,
-        from_employer=True,
-        author_siae=iae_membership.company,
-        author=iae_membership.user,
-    )
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-
-    authorized_prescriber = PrescriberMembershipFactory(organization__authorized=True).user
-    client.force_login(authorized_prescriber)
-    response = client.get(url)
-    soup = parse_response_to_soup(response, selector="#main")
-    assert pretty_indented(soup) == snapshot(name="snapshot with both diag")
-
-    client.force_login(geiq_membership.user)
-    response = client.get(url)
-    soup = parse_response_to_soup(response, selector="#main")
-    assert pretty_indented(soup) == snapshot(name="snapshot with GEIQ diag")
-
-    client.force_login(iae_membership.user)
-    response = client.get(url)
-    soup = parse_response_to_soup(response, selector="#main")
-    assert pretty_indented(soup) == snapshot(name="snapshot with IAE diag")
-
-
-@pytest.mark.parametrize("is_in_qpv,assertion", [(True, assertContains), (False, assertNotContains)])
-def test_address_qpv(client, is_in_qpv, assertion):
-    create_qpv("QP075019")
-    job_seeker = JobSeekerFactory(
-        for_snapshot=True,
-        geocoding_score=1,
-        coords=coords_to_geometry("48.85592", "2.41299") if is_in_qpv else Point(0, 0),
-    )
-    qpv_markup = '<span class="badge badge-sm rounded-pill bg-success text-white">QPV</span>'
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-
-    authorized_prescriber = PrescriberMembershipFactory(organization__authorized=True).user
-    client.force_login(authorized_prescriber)
-    response = client.get(url)
-    assertion(response, qpv_markup, html=True)
-
-
-@pytest.mark.parametrize("is_authorized", [True, False], ids=["authorized prescriber", "prescriber"])
-@freeze_time("2024-08-14")
-def test_job_application_tab(client, snapshot, is_authorized):
-    prescriber_membership = PrescriberMembershipFactory(
-        user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=is_authorized
-    )
-    sent_by_trait = {"sent_by_authorized_prescriber": True} if is_authorized else {"sent_by_prescriber": True}
-    job_application_from_prescriber = JobApplicationFactory(
-        for_snapshot=True,
-        sender_prescriber_organization=prescriber_membership.organization,
-        sender=prescriber_membership.user,
-        created_at=timezone.now() + datetime.timedelta(seconds=10),  # Most recent, stabilize ordering.
-        with_iae_eligibility_diagnosis=True,
-        with_job_seeker_assignment=True,
-        **sent_by_trait,
-    )
-    company_membership = CompanyMembershipFactory(
-        company__name="Mann Co.", user__first_name="Elsa", user__last_name="Pithiviers"
-    )
-    job_application_from_company = JobApplicationFactory(
-        pk=uuid.UUID("11111111-1111-1111-1111-222222222222"),
-        job_seeker=job_application_from_prescriber.job_seeker,
-        to_company__name="Black Mesa",
-        sent_by_employer=True,
-        sender_company=company_membership.company,
-        sender=company_membership.user,
-    )
-    job_application_from_job_seeker = JobApplicationFactory(
-        pk=uuid.UUID("11111111-1111-1111-1111-333333333333"),
-        job_seeker=job_application_from_prescriber.job_seeker,
-        to_company__name="Aperture Science",
-        sent_by_job_seeker=True,
-        sender=job_application_from_prescriber.job_seeker,
-        created_at=timezone.now() - datetime.timedelta(seconds=10),
-    )
-    client.force_login(prescriber_membership.user)
-    url = reverse(
-        "job_seekers_views:job_applications",
-        kwargs={"public_id": job_application_from_prescriber.job_seeker.public_id},
-    )
-
-    with assertSnapshotQueries(snapshot(name="SQL queries")):
-        response = client.get(url)
-    soup = parse_response_to_soup(
-        response,
-        selector="#main",
-        replace_in_attr=[
-            (
-                "href",
-                f"/company/{job_application_from_prescriber.to_company.pk}/card",
-                "/company/[PK of Company]/card",
-            ),
-            ("href", f"/company/{job_application_from_company.to_company.pk}/card", "/company/[PK of Company]/card"),
-            (
-                "href",
-                f"/company/{job_application_from_job_seeker.to_company.pk}/card",
-                "/company/[PK of Company]/card",
-            ),
-        ],
-    )
-    assert pretty_indented(soup) == snapshot(name="HTML")
-
-
-@freeze_time("2026-06-02")
-def test_job_application_tab_as_siae(client, snapshot):
-    employer_membership = CompanyMembershipFactory(
-        user__for_snapshot=True, company__for_snapshot=True, company__subject_to_iae_rules=True
-    )
-    job_application_autoprescription = JobApplicationFactory(
-        for_snapshot=True,
-        sent_by_prescriber_alone=True,
-        to_company=employer_membership.company,
-        created_at=timezone.now() + datetime.timedelta(seconds=10),  # Most recent, stabilize ordering.
-        with_job_seeker_assignment=True,
-    )
-    job_application_from_prescriber = JobApplicationFactory(
-        pk=uuid.UUID("11111111-1111-1111-1111-222222222222"),
-        sent_by_prescriber_alone=True,
-        job_seeker=job_application_autoprescription.job_seeker,
-        to_company=employer_membership.company,
-        sender__first_name="Elsa",
-        sender__last_name="Pithiviers",
-    )
-
-    colleague = EmployerFactory(
-        first_name="Gerard", last_name="Menvussa", membership__company=employer_membership.company
-    )
-    job_application_to_other_company = JobApplicationFactory(
-        pk=uuid.UUID("11111111-1111-1111-1111-333333333333"),
-        sent_by_employer=True,
-        job_seeker=job_application_autoprescription.job_seeker,
-        to_company__name="Mann Co.",
-        sender_company=employer_membership.company,
-        sender=colleague,
-    )
-    # External job applications are not visible for employers
-    JobApplicationFactory(sent_by_job_seeker=True, job_seeker=job_application_autoprescription.job_seeker)
-
-    client.force_login(employer_membership.user)
-    url = reverse(
-        "job_seekers_views:job_applications",
-        kwargs={"public_id": job_application_autoprescription.job_seeker.public_id},
-    )
-
-    with assertSnapshotQueries(snapshot(name="SQL queries")):
-        response = client.get(url)
-
-    assert response.context["received_job_applications"] == [
-        job_application_autoprescription,
-        job_application_from_prescriber,
-    ]
-    assert response.context["sent_job_applications"] == [job_application_to_other_company]
-    assertContains(response, "Candidatures envoyées")
-    assertContains(response, "Candidatures reçues")
-    soup = parse_response_to_soup(
-        response,
-        selector="#main",
-        replace_in_attr=[
-            (
-                "href",
-                f"/company/{job_application_autoprescription.to_company.pk}/card",
-                "/company/[PK of Company]/card",
-            ),
-            (
-                "href",
-                f"/company/{job_application_from_prescriber.to_company.pk}/card",
-                "/company/[PK of Company]/card",
-            ),
-            (
-                "href",
-                f"/company/{job_application_to_other_company.to_company.pk}/card",
-                "/company/[PK of Company]/card",
-            ),
-        ],
-    )
-    assert pretty_indented(soup) == snapshot(name="HTML")
-
-
 @freeze_time("2024-08-14")
 def test_apply_for_button_as_authorized_prescriber(client):
     authorized_prescriber = PrescriberMembershipFactory(organization__authorized=True).user
@@ -584,143 +142,1420 @@ def test_apply_for_button_as_unauthorized_prescriber(client):
     )
 
 
-def test_update_iae_eligibility_buttons(client):
-    update_eligibility_str = "Mettre à jour son éligibilité IAE"
-    validate_eligibility_str = "Valider son éligibilité IAE"
-
-    authorized_prescriber = PrescriberFactory(membership__organization__authorized=True)
-    unauthorized_prescriber = PrescriberFactory(membership__organization__authorized=False)
-
-    job_seeker = JobSeekerFactory()
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-
-    # A unauthorized prescriber doesn't see the button
-    client.force_login(unauthorized_prescriber)
-    response = client.get(url)
-    assertNotContains(response, update_eligibility_str)
-    assertNotContains(response, validate_eligibility_str)
-
-    # A authorized prescriber will the see the validate button as the jobseeker has no diagnostic
-    client.force_login(authorized_prescriber)
-    response = client.get(url)
-    assertNotContains(response, update_eligibility_str)
-    assertContains(response, validate_eligibility_str)
-
-    # Same if the jobseeker has an old approval and diagnostic :
-    ApprovalFactory(
-        user=job_seeker,
-        start_at=datetime.date(2021, 1, 1),
-        eligibility_diagnosis__expired=True,
-    )
-    response = client.get(url)
-    assertNotContains(response, update_eligibility_str)
-    assertContains(response, validate_eligibility_str)
-
-    # With a valid diagnostic, we see the update button
-    IAEEligibilityDiagnosisFactory(job_seeker=job_seeker, from_prescriber=True)
-    response = client.get(url)
-    assertContains(response, update_eligibility_str)
-    assertNotContains(response, validate_eligibility_str)
-
-    # With a valid Approval, no link
-    ApprovalFactory(user=job_seeker)
-    response = client.get(url)
-    assertNotContains(response, update_eligibility_str)
-    assertNotContains(response, validate_eligibility_str)
+class BaseTestDetails:
+    @staticmethod
+    def get_details_url(job_seeker):
+        return reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
 
 
-@freeze_time("2026-09-24")
-def test_end_of_contract_banner(client, snapshot):
-    job_seeker = JobSeekerFactory(for_snapshot=True)
-    prescriber = PrescriberFactory(membership__organization__authorized=True)
-    today = timezone.localdate()
-    a_year_ago = today - datetime.timedelta(days=365)
-    ten_days_ago = today - datetime.timedelta(days=10)
-    in_ten_days = today + datetime.timedelta(days=10)
-    in_ninety_days = today + datetime.timedelta(days=90)
-    ContractFactory(
-        job_seeker=job_seeker,
-        company__email="siae@test.local",
-        start_date=a_year_ago,
-        end_date=in_ten_days,
-    )
+class TestJobTab(BaseTestDetails):
+    @staticmethod
+    def get_job_applications_url(job_seeker):
+        return reverse("job_seekers_views:job_applications", kwargs={"public_id": job_seeker.public_id})
 
-    client.force_login(prescriber)
+    @staticmethod
+    def get_contracts_url(job_seeker):
+        return reverse("job_seekers_views:contracts", kwargs={"public_id": job_seeker.public_id})
 
-    response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
-    assertTemplateUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
-    assert pretty_indented(parse_response_to_soup(response, selector="#main")) == snapshot
+    def test_anonymous_user(self, client):
+        job_seeker = JobSeekerFactory()
+        url = self.get_details_url(job_seeker)
+        response = client.get(url)
+        assertRedirects(response, reverse("account_login") + f"?next={url}")
 
-    # Banner does not appear if the contract does not end soon
-    job_seeker = ContractFactory(
-        company__email="siae@test.local",
-        start_date=a_year_ago,
-        end_date=in_ninety_days,
-    ).job_seeker
-    response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
-    assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+    def test_refused_access(self, client):
+        job_seeker = JobSeekerFactory()
+        url = self.get_details_url(job_seeker)
 
-    # Banner does not appear if the contract has ended without a valid PASS IAE
-    job_seeker = ContractFactory(
-        job_seeker__first_name="Jean",
-        job_seeker__last_name="Dupont",
-        company__email="siae@test.local",
-        start_date=a_year_ago,
-        end_date=ten_days_ago,
-    ).job_seeker
-    response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
-    assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
-
-    # With a valid PASS IAE, a support report can still be requested
-    ApprovalFactory(user=job_seeker, start_at=a_year_ago, end_at=in_ninety_days)
-    response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
-    assertContains(response, "Le contrat de travail de ce bénéficiaire a pris fin")
-    assertContains(response, "Son contrat s’est terminé le 14/09/2026 et son PASS IAE est encore valide.")
-    assertContains(response, "mailto:siae@test.local")
-    assertContains(
-        response,
-        "Le%20contrat%20de%20travail%20d%E2%80%99insertion%20de%20Jean%20DUPONT%20a%20pris%20fin%20et%20son%20"
-        "PASS%C2%A0IAE%20est%20encore%20valide.",
-    )
-
-
-@freeze_time("2026-09-24")
-def test_can_see_end_of_contract_banner(client, subtests):
-    prescriber = PrescriberFactory()
-    authorized_prescriber = PrescriberFactory(membership__organization__authorized=True)
-    siae_employer = EmployerFactory(membership__company__subject_to_iae_rules=True)
-    other_employer = EmployerFactory(membership__company__not_subject_to_iae_rules=True)
-    job_seeker = JobSeekerFactory()
-    today = timezone.localdate()
-    a_year_ago = today - datetime.timedelta(days=365)
-    in_ten_days = today + datetime.timedelta(days=10)
-    contract = ContractFactory(
-        job_seeker=job_seeker,
-        company=siae_employer.company_set.get(),
-        start_date=a_year_ago,
-        end_date=in_ten_days,
-    )
-    url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-
-    test_cases = {
-        "prescriber": (prescriber, assertTemplateNotUsed),
-        "authorized prescriber": (authorized_prescriber, assertTemplateUsed),
-        "siae employer": (siae_employer, assertTemplateUsed),
-        "other employer": (other_employer, assertTemplateNotUsed),
-    }
-
-    for test_label, (user, assert_function) in test_cases.items():
-        with subtests.test(test_label):
+        for user in [job_seeker, LaborInspectorFactory()]:
             client.force_login(user)
             response = client.get(url)
-            assert_function(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+            assert response.status_code == 403
 
-    # An SIAE employer can only see the banner if the ending contract is with their own company
-    contract.company = CompanyFactory()
-    contract.save()
-    client.force_login(siae_employer)
-    response = client.get(url)
-    assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+    def test_not_a_job_seeker(self, client):
+        not_a_job_seeker = random.choice([ProfessionalFactory, ItouStaffFactory])()
+        client.force_login(PrescriberFactory())
+        url = self.get_details_url(not_a_job_seeker)
+        response = client.get(url)
+        assert response.status_code == 404
+
+    @freeze_time("2024-08-14")
+    def test_with_approval_and_diagnosis_from_employer(self, client, snapshot):
+        """
+        Employer diagnosis is not displayed to prescriber.
+        """
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+        url = self.get_details_url(job_seeker)
+        approval = ApprovalFactory(user=job_seeker, number="XXXXX1212345", with_diagnosis_from_employer=True)
+
+        authorized_prescriber = PrescriberMembershipFactory(
+            user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
+        ).user
+        client.force_login(authorized_prescriber)
+        with assertSnapshotQueries(snapshot(name="SQL queries")):
+            response = client.get(url)
+        soup = parse_response_to_soup(
+            response,
+            selector="#main",
+            replace_in_attr=[
+                ("href", f"/approvals/details/{approval.public_id}", "/approvals/details/[Public ID of Approval]"),
+            ],
+        )
+        assert pretty_indented(soup) == snapshot(name="HTML page")
+
+    @freeze_time("2024-08-14")
+    def test_with_approval_and_diagnosis_from_prescriber(self, client, snapshot):
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+        url = self.get_details_url(job_seeker)
+        authorized_prescriber = PrescriberMembershipFactory(
+            user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
+        ).user
+        approval = ApprovalFactory(
+            user=job_seeker,
+            number="XXXXX1212345",
+            eligibility_diagnosis__author=authorized_prescriber,
+            eligibility_diagnosis__author_prescriber_organization=authorized_prescriber.prescriberorganization_set.first(),
+            eligibility_diagnosis__with_job_seeker_assignment=True,
+        )
+        assignment = JobSeekerAssignment.objects.get(job_seeker=job_seeker)
+
+        client.force_login(authorized_prescriber)
+        with assertSnapshotQueries(snapshot(name="SQL queries")):
+            response = client.get(url)
+        soup = parse_response_to_soup(
+            response,
+            selector="#main",
+            replace_in_attr=[
+                ("href", f"/approvals/details/{approval.public_id}", "/approvals/details/[Public ID of Approval]"),
+                (
+                    "action",
+                    f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/archive",
+                    f"/job-seekers/{job_seeker.public_id}/assignments/[JobSeekerAssignment PK]/archive",
+                ),
+                (
+                    "id",
+                    f"archive-assignment-{assignment.pk}-modal",
+                    "archive-assignment-[JobSeekerAssignment PK]-modal",
+                ),
+                (
+                    "data-bs-target",
+                    f"archive-assignment-{assignment.pk}-modal",
+                    "archive-assignment-[JobSeekerAssignment PK]-modal",
+                ),
+                (
+                    "id",
+                    f"archive-assignment-{assignment.pk}-modal-title",
+                    "archive-assignment-[JobSeekerAssignment PK]-modal-title",
+                ),
+                (
+                    "aria-labelledby",
+                    f"archive-assignment-{assignment.pk}-modal-title",
+                    "archive-assignment-[JobSeekerAssignment PK]-modal-title",
+                ),
+                (
+                    "href",
+                    f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/edit",
+                    f"/job-seekers/{job_seeker.public_id}/assignments/[JobSeekerAssignment PK]/edit",
+                ),
+            ],
+        )
+        assert pretty_indented(soup) == snapshot(name="HTML page")
+
+    @freeze_time("2024-08-14")
+    def test_with_expired_approval_and_diagnosis(self, client, snapshot):
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+        url = self.get_details_url(job_seeker)
+        authorized_prescriber = PrescriberMembershipFactory(
+            user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
+        ).user
+        approval = ApprovalFactory(
+            user=job_seeker,
+            number="XXXXX1212345",
+            start_at="2022-01-01",
+            end_at="2023-12-31",
+            eligibility_diagnosis__author=authorized_prescriber,
+            eligibility_diagnosis__author_prescriber_organization=authorized_prescriber.prescriberorganization_set.first(),
+            eligibility_diagnosis__expired=True,
+        )
+
+        client.force_login(authorized_prescriber)
+        with assertSnapshotQueries(snapshot(name="SQL queries")):
+            response = client.get(url)
+        soup = parse_response_to_soup(
+            response,
+            selector="#main",
+            replace_in_attr=[
+                ("href", f"/approvals/details/{approval.public_id}", "/approvals/details/[Public ID of Approval]"),
+            ],
+        )
+        assert pretty_indented(soup) == snapshot(name="HTML page")
+
+    @pytest.mark.parametrize("is_authorized", [True, False], ids=["authorized prescriber", "prescriber"])
+    @freeze_time("2024-08-14")
+    def test_job_application_tab(self, client, snapshot, is_authorized):
+        prescriber_membership = PrescriberMembershipFactory(
+            user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=is_authorized
+        )
+        sent_by_trait = {"sent_by_authorized_prescriber": True} if is_authorized else {"sent_by_prescriber": True}
+        job_application_from_prescriber = JobApplicationFactory(
+            for_snapshot=True,
+            sender_prescriber_organization=prescriber_membership.organization,
+            sender=prescriber_membership.user,
+            created_at=timezone.now() + datetime.timedelta(seconds=10),  # Most recent, stabilize ordering.
+            with_iae_eligibility_diagnosis=True,
+            with_job_seeker_assignment=True,
+            **sent_by_trait,
+        )
+        company_membership = CompanyMembershipFactory(
+            company__name="Mann Co.", user__first_name="Elsa", user__last_name="Pithiviers"
+        )
+        job_application_from_company = JobApplicationFactory(
+            pk=uuid.UUID("11111111-1111-1111-1111-222222222222"),
+            job_seeker=job_application_from_prescriber.job_seeker,
+            to_company__name="Black Mesa",
+            sent_by_employer=True,
+            sender_company=company_membership.company,
+            sender=company_membership.user,
+        )
+        job_application_from_job_seeker = JobApplicationFactory(
+            pk=uuid.UUID("11111111-1111-1111-1111-333333333333"),
+            job_seeker=job_application_from_prescriber.job_seeker,
+            to_company__name="Aperture Science",
+            sent_by_job_seeker=True,
+            sender=job_application_from_prescriber.job_seeker,
+            created_at=timezone.now() - datetime.timedelta(seconds=10),
+        )
+        client.force_login(prescriber_membership.user)
+        url = self.get_job_applications_url(job_application_from_prescriber.job_seeker)
+
+        with assertSnapshotQueries(snapshot(name="SQL queries")):
+            response = client.get(url)
+        soup = parse_response_to_soup(
+            response,
+            selector="#main",
+            replace_in_attr=[
+                (
+                    "href",
+                    f"/company/{job_application_from_prescriber.to_company.pk}/card",
+                    "/company/[PK of Company]/card",
+                ),
+                (
+                    "href",
+                    f"/company/{job_application_from_company.to_company.pk}/card",
+                    "/company/[PK of Company]/card",
+                ),
+                (
+                    "href",
+                    f"/company/{job_application_from_job_seeker.to_company.pk}/card",
+                    "/company/[PK of Company]/card",
+                ),
+            ],
+        )
+        assert pretty_indented(soup) == snapshot(name="HTML")
+
+    @freeze_time("2026-06-02")
+    def test_job_application_tab_as_siae(self, client, snapshot):
+        employer_membership = CompanyMembershipFactory(
+            user__for_snapshot=True, company__for_snapshot=True, company__subject_to_iae_rules=True
+        )
+        job_application_autoprescription = JobApplicationFactory(
+            for_snapshot=True,
+            sent_by_prescriber_alone=True,
+            to_company=employer_membership.company,
+            created_at=timezone.now() + datetime.timedelta(seconds=10),  # Most recent, stabilize ordering.
+            with_job_seeker_assignment=True,
+        )
+        job_application_from_prescriber = JobApplicationFactory(
+            pk=uuid.UUID("11111111-1111-1111-1111-222222222222"),
+            sent_by_prescriber_alone=True,
+            job_seeker=job_application_autoprescription.job_seeker,
+            to_company=employer_membership.company,
+            sender__first_name="Elsa",
+            sender__last_name="Pithiviers",
+        )
+
+        colleague = EmployerFactory(
+            first_name="Gerard", last_name="Menvussa", membership__company=employer_membership.company
+        )
+        job_application_to_other_company = JobApplicationFactory(
+            pk=uuid.UUID("11111111-1111-1111-1111-333333333333"),
+            sent_by_employer=True,
+            job_seeker=job_application_autoprescription.job_seeker,
+            to_company__name="Mann Co.",
+            sender_company=employer_membership.company,
+            sender=colleague,
+        )
+        # External job applications are not visible for employers
+        JobApplicationFactory(sent_by_job_seeker=True, job_seeker=job_application_autoprescription.job_seeker)
+
+        client.force_login(employer_membership.user)
+        url = self.get_job_applications_url(job_application_autoprescription.job_seeker)
+
+        with assertSnapshotQueries(snapshot(name="SQL queries")):
+            response = client.get(url)
+
+        assert response.context["received_job_applications"] == [
+            job_application_autoprescription,
+            job_application_from_prescriber,
+        ]
+        assert response.context["sent_job_applications"] == [job_application_to_other_company]
+        assertContains(response, "Candidatures envoyées")
+        assertContains(response, "Candidatures reçues")
+        soup = parse_response_to_soup(
+            response,
+            selector="#main",
+            replace_in_attr=[
+                (
+                    "href",
+                    f"/company/{job_application_autoprescription.to_company.pk}/card",
+                    "/company/[PK of Company]/card",
+                ),
+                (
+                    "href",
+                    f"/company/{job_application_from_prescriber.to_company.pk}/card",
+                    "/company/[PK of Company]/card",
+                ),
+                (
+                    "href",
+                    f"/company/{job_application_to_other_company.to_company.pk}/card",
+                    "/company/[PK of Company]/card",
+                ),
+            ],
+        )
+        assert pretty_indented(soup) == snapshot(name="HTML")
+
+    @freeze_time("2024-08-14")
+    def test_job_application_tab_shows_external_application_to_authorized_prescriber(self, client, snapshot):
+        prescriber_membership = PrescriberMembershipFactory(
+            user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
+        )
+        job_application_1 = JobApplicationFactory(
+            for_snapshot=True,
+            sent_by_authorized_prescriber=True,
+            sender_prescriber_organization=prescriber_membership.organization,
+            sender=prescriber_membership.user,
+            created_at=timezone.now() + datetime.timedelta(seconds=10),  # Most recent, stabilize ordering.
+            with_iae_eligibility_diagnosis=True,
+            with_job_seeker_assignment=True,
+        )
+        # External job application (not from the prescriber's org).
+        # Appears in the list, but without link to details.
+        other_prescriber_membership = PrescriberMembershipFactory(
+            organization__authorized=True,
+            organization__name="L'Autre Organisation",
+            user__first_name="Gerard",
+            user__last_name="Menvussa",
+        )
+        job_application_2 = JobApplicationFactory(
+            sent_by_prescriber=True,
+            pk=uuid.UUID("11111111-1111-1111-1111-222222222222"),
+            job_seeker=job_application_1.job_seeker,
+            to_company__name="Autre Entreprise",
+            sender_prescriber_organization=other_prescriber_membership.organization,
+            sender=other_prescriber_membership.user,
+            with_job_seeker_assignment=True,
+        )
+        client.force_login(prescriber_membership.user)
+        url = self.get_job_applications_url(job_application_1.job_seeker)
+
+        with assertSnapshotQueries(snapshot(name="SQL queries")):
+            response = client.get(url)
+        soup = parse_response_to_soup(
+            response,
+            selector="#main",
+            replace_in_attr=[
+                ("href", f"/company/{job_application_1.to_company.pk}/card", "/company/[PK of Company]/card"),
+                ("href", f"/company/{job_application_2.to_company.pk}/card", "/company/[PK of Company]/card"),
+            ],
+        )
+        assert pretty_indented(soup) == snapshot(name="HTML")
+
+    @freeze_time("2025-08-07")
+    @pytest.mark.parametrize(
+        "user_factory,has_ongoing_contract",
+        [
+            (partial(PrescriberFactory, membership__organization__authorized=True), True),
+            (partial(EmployerFactory, membership__company__subject_to_iae_rules=True), False),
+            (
+                partial(
+                    EmployerFactory,
+                    membership__company__kind=CompanyKind.EI,
+                    membership__company__name="Hair Jordan",
+                ),
+                True,
+            ),
+        ],
+        ids=["authorized prescriber", "siae without ongoing contract", "siae with ongoing contract"],
+    )
+    def test_contracts_for_authorized_prescriber_or_employer(
+        self, client, snapshot, user_factory, has_ongoing_contract
+    ):
+        approval = ApprovalFactory(
+            for_snapshot=True,
+            start_at="2025-01-01",
+            end_at="2026-12-31",
+        )
+        job_seeker = approval.user
+        user = user_factory()
+
+        # Not displayed contracts
+        ContractFactory(start_date="2025-01-02")  # Contract on another job seeker
+        ContractFactory(job_seeker=job_seeker, start_date="2024-12-01", end_date="2024-12-31")  # Before approval
+        ContractFactory(job_seeker=job_seeker, start_date="2027-01-01", end_date="2027-06-30")  # After approval
+
+        # Displayed contracts
+        ContractFactory(
+            company__name="Tif'any",
+            job_seeker=job_seeker,
+            start_date="2025-01-01",
+            end_date="2025-08-07",
+            company__kind=CompanyKind.EI,
+        )  # Fully inside approval validity
+        ContractFactory(
+            company__name="Tralal’Hair",
+            job_seeker=job_seeker,
+            start_date="2025-02-01",
+            end_date=None,
+            company__kind=CompanyKind.EI,
+        )  # start date inside approval validity
+        ContractFactory(
+            company__name="Faudra Tif Hair",
+            job_seeker=job_seeker,
+            start_date="2024-10-01",
+            end_date="2025-01-10",
+            company__kind=CompanyKind.EI,
+        )  # end date inside approval validity
+        ContractFactory(
+            company__name="Inter Planet Hair",
+            job_seeker=job_seeker,
+            start_date="2024-10-01",
+            end_date="2028-06-30",
+            company__kind=CompanyKind.EI,
+        )  # approval inside contract dates
+        ContractFactory(
+            company__name="Crini’Hair",
+            job_seeker=job_seeker,
+            start_date="2024-10-01",
+            end_date=None,
+            company__kind=CompanyKind.EI,
+            company__convention__is_active=False,
+        )  # approval inside contract dates, inactive company
+
+        # An employer needs an ongoing contract with the job seeker to view their contracts
+        if (company := user.company_set.first()) and has_ongoing_contract:
+            ContractFactory(
+                company=company,
+                job_seeker=job_seeker,
+                start_date="2024-10-01",
+                end_date=None,
+            )
+
+        client.force_login(user)
+        response = client.get(self.get_contracts_url(job_seeker))
+        assert (
+            pretty_indented(
+                parse_response_to_soup(
+                    response, "#main", replace_in_attr=[("href", str(approval.public_id), "[Public ID of Approval]")]
+                )
+            )
+            == snapshot
+        )
+
+    @freeze_time("2026-11-04")
+    @pytest.mark.parametrize(
+        "user_factory",
+        [
+            partial(PrescriberFactory, membership__organization__authorized=True),
+            partial(
+                EmployerFactory,
+                membership__company__kind=CompanyKind.EI,
+                membership__company__name="Hair Jordan",
+            ),
+        ],
+        ids=["authorized prescriber", "siae"],
+    )
+    def test_display_contracts_when_no_valid_approval(self, client, snapshot, user_factory):
+        expired_approval = ApprovalFactory(
+            for_snapshot=True,
+            start_at="2024-01-01",
+            end_at="2025-12-31",
+        )
+        job_seeker = expired_approval.user
+        user = user_factory()
+
+        # Not displayed contract (ended more than 2 years ago)
+        ContractFactory(end_date="2024-11-03")
+
+        # Displayed contracts
+        ContractFactory(
+            company__name="Tif'any",
+            job_seeker=job_seeker,
+            start_date="2025-01-01",
+            end_date="2025-08-07",
+            company__kind=CompanyKind.EI,
+        )
+
+        if company := user.company_set.first():
+            ContractFactory(
+                company=company,
+                job_seeker=job_seeker,
+                start_date="2025-02-01",
+                end_date=None,
+            )
+
+        client.force_login(user)
+        response = client.get(self.get_contracts_url(job_seeker))
+        assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot
+
+    def test_forbidden_contracts(self, client):
+        job_seeker = JobSeekerFactory()
+        for user, expected_status in [
+            (job_seeker, 403),
+            (LaborInspectorFactory(), 403),
+            (PrescriberFactory(), 403),
+            (PrescriberFactory(membership__organization__authorized=True), 200),
+            (EmployerFactory(membership__company__subject_to_iae_rules=True), 200),
+            (EmployerFactory(membership__company__not_subject_to_iae_rules=True), 403),
+        ]:
+            client.force_login(user)
+            response = client.get(self.get_contracts_url(job_seeker))
+            assert response.status_code == expected_status
+
+
+class TestDiagnosisTab(BaseTestDetails):
+    @staticmethod
+    def get_orientations_url(job_seeker):
+        return reverse("job_seekers_views:orientations", kwargs={"public_id": job_seeker.public_id})
+
+    @freeze_time("2024-08-14")
+    def test_single_iae_diag_from_prescriber(self, client, snapshot):
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+
+        prescriber_membership = PrescriberMembershipFactory(
+            user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
+        )
+
+        IAEEligibilityDiagnosisFactory(
+            job_seeker=job_seeker,
+            from_prescriber=True,
+            author_prescriber_organization=prescriber_membership.organization,
+            author=prescriber_membership.user,
+            criteria_kinds=[AdministrativeCriteriaKind.RSA, AdministrativeCriteriaKind.ZRR],
+        )
+        url = self.get_details_url(job_seeker)
+
+        iae_employer = CompanyMembershipFactory(company__subject_to_iae_rules=True).user
+
+        client.force_login(prescriber_membership.user)
+        response = client.get(url)
+        soup = parse_response_to_soup(response, selector="#main")
+        assert pretty_indented(soup) == snapshot(name="snapshot with diag_and_update_eligibility")
+
+        client.force_login(iae_employer)
+        response = client.get(url)
+        soup = parse_response_to_soup(response, selector="#main")
+        assert pretty_indented(soup) == snapshot(name="snapshot with diag")
+
+        non_iae_employer = CompanyMembershipFactory(company__not_subject_to_iae_rules=True).user
+
+        client.force_login(non_iae_employer)
+        response = client.get(url)
+        soup = parse_response_to_soup(response, selector="#main")
+        assert pretty_indented(soup) == snapshot(name="snapshot without diag")
+
+    @freeze_time("2024-08-14")
+    def test_single_geiq_diag_from_prescriber(self, client, snapshot):
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+
+        prescriber_membership = PrescriberMembershipFactory(
+            user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
+        )
+
+        GEIQEligibilityDiagnosisFactory(
+            job_seeker=job_seeker,
+            from_prescriber=True,
+            author_prescriber_organization=prescriber_membership.organization,
+            author=prescriber_membership.user,
+            criteria_kinds=[AdministrativeCriteriaKind.AAH, AdministrativeCriteriaKind.PM],
+        )
+        url = self.get_details_url(job_seeker)
+
+        geiq_employer = CompanyMembershipFactory(company__kind=CompanyKind.GEIQ).user
+
+        client.force_login(geiq_employer)
+        response = client.get(url)
+        soup = parse_response_to_soup(response, selector="#main")
+        assert pretty_indented(soup) == snapshot(name="snapshot with diag and details")
+
+        client.force_login(prescriber_membership.user)
+        response = client.get(url)
+        soup = parse_response_to_soup(response, selector="#main")
+        assert pretty_indented(soup) == snapshot(name="snapshot with diag but without details")
+
+        non_geiq_employer = CompanyMembershipFactory(company__subject_to_iae_rules=True).user
+        client.force_login(non_geiq_employer)
+        response = client.get(url)
+        soup = parse_response_to_soup(response, selector="#main")
+        assert pretty_indented(soup) == snapshot(name="snapshot without diag")
+
+    @freeze_time("2024-08-14")
+    def test_both_diag_from_prescriber(self, client, snapshot):
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+
+        prescriber_membership = PrescriberMembershipFactory(
+            user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
+        )
+
+        GEIQEligibilityDiagnosisFactory(
+            job_seeker=job_seeker,
+            from_prescriber=True,
+            author_prescriber_organization=prescriber_membership.organization,
+            author=prescriber_membership.user,
+        )
+        IAEEligibilityDiagnosisFactory(
+            job_seeker=job_seeker,
+            from_prescriber=True,
+            author_prescriber_organization=prescriber_membership.organization,
+            author=prescriber_membership.user,
+        )
+        url = self.get_details_url(job_seeker)
+
+        client.force_login(prescriber_membership.user)
+        response = client.get(url)
+        soup = parse_response_to_soup(response, selector="#main")
+        assert pretty_indented(soup) == snapshot(name="snapshot with GEIQ & IAE diag")
+
+    @freeze_time("2024-08-14")
+    def test_both_diag_from_company(self, client, snapshot):
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+
+        geiq_membership = CompanyMembershipFactory(
+            company__kind=CompanyKind.GEIQ,
+            company__for_snapshot=True,
+            user__for_snapshot=True,
+        )
+        GEIQEligibilityDiagnosisFactory(
+            job_seeker=job_seeker,
+            from_employer=True,
+            author_geiq=geiq_membership.company,
+            author=geiq_membership.user,
+        )
+        iae_membership = CompanyMembershipFactory(
+            company__subject_to_iae_rules=True,
+            company__for_snapshot=True,
+            user__for_snapshot=True,
+            user__public_id=uuid.uuid4(),
+            user__email="un@autre.email",
+        )
+        IAEEligibilityDiagnosisFactory(
+            job_seeker=job_seeker,
+            from_employer=True,
+            author_siae=iae_membership.company,
+            author=iae_membership.user,
+        )
+        url = self.get_details_url(job_seeker)
+
+        authorized_prescriber = PrescriberMembershipFactory(organization__authorized=True).user
+        client.force_login(authorized_prescriber)
+        response = client.get(url)
+        soup = parse_response_to_soup(response, selector="#main")
+        assert pretty_indented(soup) == snapshot(name="snapshot with both diag")
+
+        client.force_login(geiq_membership.user)
+        response = client.get(url)
+        soup = parse_response_to_soup(response, selector="#main")
+        assert pretty_indented(soup) == snapshot(name="snapshot with GEIQ diag")
+
+        client.force_login(iae_membership.user)
+        response = client.get(url)
+        soup = parse_response_to_soup(response, selector="#main")
+        assert pretty_indented(soup) == snapshot(name="snapshot with IAE diag")
+
+    def test_update_iae_eligibility_buttons(self, client):
+        update_eligibility_str = "Mettre à jour son éligibilité IAE"
+        validate_eligibility_str = "Valider son éligibilité IAE"
+
+        authorized_prescriber = PrescriberFactory(membership__organization__authorized=True)
+        unauthorized_prescriber = PrescriberFactory(membership__organization__authorized=False)
+
+        job_seeker = JobSeekerFactory()
+        url = self.get_details_url(job_seeker)
+
+        # A unauthorized prescriber doesn't see the button
+        client.force_login(unauthorized_prescriber)
+        response = client.get(url)
+        assertNotContains(response, update_eligibility_str)
+        assertNotContains(response, validate_eligibility_str)
+
+        # A authorized prescriber will the see the validate button as the jobseeker has no diagnostic
+        client.force_login(authorized_prescriber)
+        response = client.get(url)
+        assertNotContains(response, update_eligibility_str)
+        assertContains(response, validate_eligibility_str)
+
+        # Same if the jobseeker has an old approval and diagnostic :
+        ApprovalFactory(
+            user=job_seeker,
+            start_at=datetime.date(2021, 1, 1),
+            eligibility_diagnosis__expired=True,
+        )
+        response = client.get(url)
+        assertNotContains(response, update_eligibility_str)
+        assertContains(response, validate_eligibility_str)
+
+        # With a valid diagnostic, we see the update button
+        IAEEligibilityDiagnosisFactory(job_seeker=job_seeker, from_prescriber=True)
+        response = client.get(url)
+        assertContains(response, update_eligibility_str)
+        assertNotContains(response, validate_eligibility_str)
+
+        # With a valid Approval, no link
+        ApprovalFactory(user=job_seeker)
+        response = client.get(url)
+        assertNotContains(response, update_eligibility_str)
+        assertNotContains(response, validate_eligibility_str)
+
+    @freeze_time("2026-09-24")
+    def test_end_of_contract_banner(self, client, snapshot):
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+        prescriber = PrescriberFactory(membership__organization__authorized=True)
+        today = timezone.localdate()
+        a_year_ago = today - datetime.timedelta(days=365)
+        ten_days_ago = today - datetime.timedelta(days=10)
+        in_ten_days = today + datetime.timedelta(days=10)
+        in_ninety_days = today + datetime.timedelta(days=90)
+        ContractFactory(
+            job_seeker=job_seeker,
+            company__email="siae@test.local",
+            start_date=a_year_ago,
+            end_date=in_ten_days,
+        )
+
+        client.force_login(prescriber)
+
+        response = client.get(self.get_details_url(job_seeker))
+        assertTemplateUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+        assert pretty_indented(parse_response_to_soup(response, selector="#main")) == snapshot
+
+        # Banner does not appear if the contract does not end soon
+        job_seeker = ContractFactory(
+            company__email="siae@test.local",
+            start_date=a_year_ago,
+            end_date=in_ninety_days,
+        ).job_seeker
+        response = client.get(self.get_details_url(job_seeker))
+        assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+
+        # Banner does not appear if the contract has ended without a valid PASS IAE
+        job_seeker = ContractFactory(
+            job_seeker__first_name="Jean",
+            job_seeker__last_name="Dupont",
+            company__email="siae@test.local",
+            start_date=a_year_ago,
+            end_date=ten_days_ago,
+        ).job_seeker
+        response = client.get(self.get_details_url(job_seeker))
+        assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+
+        # With a valid PASS IAE, a support report can still be requested
+        ApprovalFactory(user=job_seeker, start_at=a_year_ago, end_at=in_ninety_days)
+        response = client.get(self.get_details_url(job_seeker))
+        assertContains(response, "Le contrat de travail de ce bénéficiaire a pris fin")
+        assertContains(response, "Son contrat s’est terminé le 14/09/2026 et son PASS IAE est encore valide.")
+        assertContains(response, "mailto:siae@test.local")
+        assertContains(
+            response,
+            "Le%20contrat%20de%20travail%20d%E2%80%99insertion%20de%20Jean%20DUPONT%20a%20pris%20fin%20et%20son%20"
+            "PASS%C2%A0IAE%20est%20encore%20valide.",
+        )
+
+    @freeze_time("2026-09-24")
+    def test_can_see_end_of_contract_banner(self, client, subtests):
+        prescriber = PrescriberFactory()
+        authorized_prescriber = PrescriberFactory(membership__organization__authorized=True)
+        siae_employer = EmployerFactory(membership__company__subject_to_iae_rules=True)
+        other_employer = EmployerFactory(membership__company__not_subject_to_iae_rules=True)
+        job_seeker = JobSeekerFactory()
+        today = timezone.localdate()
+        a_year_ago = today - datetime.timedelta(days=365)
+        in_ten_days = today + datetime.timedelta(days=10)
+        contract = ContractFactory(
+            job_seeker=job_seeker,
+            company=siae_employer.company_set.get(),
+            start_date=a_year_ago,
+            end_date=in_ten_days,
+        )
+        url = self.get_details_url(job_seeker)
+
+        test_cases = {
+            "prescriber": (prescriber, assertTemplateNotUsed),
+            "authorized prescriber": (authorized_prescriber, assertTemplateUsed),
+            "siae employer": (siae_employer, assertTemplateUsed),
+            "other employer": (other_employer, assertTemplateNotUsed),
+        }
+
+        for test_label, (user, assert_function) in test_cases.items():
+            with subtests.test(test_label):
+                client.force_login(user)
+                response = client.get(url)
+                assert_function(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+
+        # An SIAE employer can only see the banner if the ending contract is with their own company
+        contract.company = CompanyFactory()
+        contract.save()
+        client.force_login(siae_employer)
+        response = client.get(url)
+        assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+
+    def test_forbidden_orientations(self, client):
+        job_seeker = JobSeekerFactory()
+
+        for user in [job_seeker, LaborInspectorFactory()]:
+            client.force_login(user)
+            response = client.get(self.get_orientations_url(job_seeker))
+            assert response.status_code == 403
+
+    def test_orientations_tab_access(self, client):
+        job_seeker = JobSeekerFactory()
+        url = self.get_orientations_url(job_seeker)
+
+        client.force_login(job_seeker)
+        response = client.get(url)
+        assert response.status_code == 403
+
+        user = random.choice([PrescriberFactory, EmployerFactory])()
+        client.force_login(user)
+        response = client.get(url)
+        assert response.status_code == 200
+
+    @pytest.mark.parametrize(
+        "user_factory",
+        [
+            partial(PrescriberFactory, membership__organization__name="Presc. Org."),
+            partial(
+                PrescriberFactory,
+                membership__organization__name="France Travail - CHATELLERAULT",
+                membership__organization__authorized=True,
+            ),
+            partial(
+                EmployerFactory,
+                membership__company__name="Mann Co.",
+                membership__company__subject_to_iae_rules=True,
+            ),
+        ],
+        ids=["prescriber", "authorized prescriber", "employer"],
+    )
+    @freeze_time("2026-09-25")
+    def test_orientations_tab(self, client, snapshot, user_factory):
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+        user = user_factory()
+        prescriber_organization = user.prescriberorganization_set.first()
+        company = user.company_set.first()
+        sender_kind = SenderKind.PRESCRIBER if prescriber_organization else SenderKind.EMPLOYER
+        JobSeekerAssignmentFactory(
+            job_seeker=job_seeker,
+            professional=user,
+            prescriber_organization=prescriber_organization,
+            company=company,
+            last_action_kind=ActionKind.APPLY,
+        )
+        now = timezone.now()
+        _orientation_from_outside = OrientationFactory(
+            pk=uuid.UUID("11111111-1111-1111-1111-333333333333"),
+            beneficiary=job_seeker,
+            service__name="Service 3",
+            service__structure__name="Structure 3",
+            sender__first_name="Ulrich",
+            sender__last_name="Vasseur",
+            sender_prescriber_organization__name="France Travail - CHASSENEUIL",
+            created_at=now - relativedelta(days=3),
+        )
+        _orientation_by_self = OrientationFactory(
+            pk=uuid.UUID("11111111-1111-1111-1111-111111111111"),
+            beneficiary=job_seeker,
+            service__name="Service 1",
+            service__structure__name="Structure 1",
+            sender__first_name="Pierre",
+            sender__last_name="Dupont",
+            sender_kind=sender_kind,
+            sender_prescriber_organization=prescriber_organization,
+            sender_company=company,
+            created_at=now - relativedelta(days=1),
+        )
+        _orientation_by_colleague = OrientationFactory(
+            pk=uuid.UUID("11111111-1111-1111-1111-222222222222"),
+            beneficiary=job_seeker,
+            service__name="Service 2",
+            service__structure__name="Structure 2",
+            sender__first_name="Coralie",
+            sender__last_name="Martin",
+            sender_kind=sender_kind,
+            sender_prescriber_organization=prescriber_organization,
+            sender_company=company,
+            created_at=now - relativedelta(days=2),
+        )
+
+        client.force_login(user)
+        response = client.get(self.get_orientations_url(job_seeker))
+        assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot
+
+
+class TestAssignmentsTab(BaseTestDetails):
+    @staticmethod
+    def get_advisors_url(job_seeker):
+        return reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id})
+
+    @staticmethod
+    def get_appointments_url(job_seeker):
+        return reverse("job_seekers_views:appointments", kwargs={"public_id": job_seeker.public_id})
+
+    def test_forbidden_advisors(self, client):
+        job_seeker = JobSeekerFactory()
+        url = reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id})
+
+        for user in [job_seeker, LaborInspectorFactory()]:
+            client.force_login(user)
+            response = client.get(url)
+            assert response.status_code == 403
+
+    def test_advisors_tab_access(self, client):
+        job_seeker = JobSeekerFactory()
+        url = self.get_details_url(job_seeker)
+        advisors_tab_url = self.get_advisors_url(job_seeker)
+
+        client.force_login(job_seeker)
+        response = client.get(advisors_tab_url)
+        assert response.status_code == 403
+
+        user = random.choice([PrescriberFactory, EmployerFactory])()
+        JobSeekerAssignmentFactory(job_seeker=job_seeker, professional=user)
+        client.force_login(user)
+        response = client.get(url)
+        response = client.get(advisors_tab_url)
+        assert response.status_code == 200
+
+    def test_advisors_tab(self, client, snapshot):
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+        url = self.get_advisors_url(job_seeker)
+        user = PrescriberFactory(
+            membership__organization__for_snapshot=True,
+            for_snapshot=True,
+        )
+        assignment = JobSeekerAssignmentFactory(
+            job_seeker=job_seeker,
+            professional=user,
+            last_action_kind=ActionKind.APPLY,
+            created_at=datetime.datetime(2025, 11, 12, 11, tzinfo=datetime.UTC),
+            last_action_at=datetime.datetime(2026, 1, 3, 11, tzinfo=datetime.UTC),
+        )
+
+        client.force_login(user)
+
+        response = client.get(url)
+        assert pretty_indented(
+            parse_response_to_soup(
+                response,
+                "#main",
+                replace_in_attr=[
+                    (
+                        "href",
+                        f"/job-seekers/display/{assignment.pk}",
+                        "/job-seekers/display/[JobSeekerAssignment PK]",
+                    ),
+                    (
+                        "hx-post",
+                        f"/job-seekers/display/{assignment.pk}",
+                        "/job-seekers/display/[JobSeekerAssignment PK]",
+                    ),
+                    (
+                        "id",
+                        str(assignment.pk),
+                        "[JobSeekerAssignment PK]",
+                    ),
+                    (
+                        "action",
+                        f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/archive",
+                        f"/job-seekers/{job_seeker.public_id}/assignments/[JobSeekerAssignment PK]/archive",
+                    ),
+                    (
+                        "id",
+                        f"archive-assignment-{assignment.pk}-modal",
+                        "archive-assignment-[JobSeekerAssignment PK]-modal",
+                    ),
+                    (
+                        "data-bs-target",
+                        f"archive-assignment-{assignment.pk}-modal",
+                        "archive-assignment-[JobSeekerAssignment PK]-modal",
+                    ),
+                    (
+                        "id",
+                        f"archive-assignment-{assignment.pk}-modal-title",
+                        "archive-assignment-[JobSeekerAssignment PK]-modal-title",
+                    ),
+                    (
+                        "aria-labelledby",
+                        f"archive-assignment-{assignment.pk}-modal-title",
+                        "archive-assignment-[JobSeekerAssignment PK]-modal-title",
+                    ),
+                    (
+                        "href",
+                        f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/edit",
+                        f"/job-seekers/{job_seeker.public_id}/assignments/[JobSeekerAssignment PK]/edit",
+                    ),
+                ],
+            )
+        ) == snapshot(name="active_only")
+
+        assignment.ended_at = datetime.datetime(2026, 3, 23, 11, tzinfo=datetime.UTC)
+        assignment.end_reason = AssignmentEndReason.MANUAL
+        assignment.save()
+        response = client.get(url)
+        assert pretty_indented(
+            parse_response_to_soup(
+                response,
+                "#main",
+                replace_in_attr=[
+                    (
+                        "href",
+                        f"/job-seekers/display/{assignment.pk}",
+                        "/job-seekers/display/[JobSeekerAssignment PK]",
+                    ),
+                    (
+                        "hx-post",
+                        f"/job-seekers/display/{assignment.pk}",
+                        "/job-seekers/display/[JobSeekerAssignment PK]",
+                    ),
+                    (
+                        "id",
+                        str(assignment.pk),
+                        "[JobSeekerAssignment PK]",
+                    ),
+                    (
+                        "href",
+                        f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/edit",
+                        f"/job-seekers/{job_seeker.public_id}/assignments/[JobSeekerAssignment PK]/edit",
+                    ),
+                ],
+            )
+        ) == snapshot(name="inactive_only")
+
+    @pytest.mark.parametrize("display_mode", JobSeekerAssignmentDisplayMode)
+    @freeze_time("2026-08-08")
+    def test_assignment_display(self, snapshot, display_mode):
+        assignment = JobSeekerAssignmentFactory(
+            job_seeker__for_snapshot=True,
+            display_mode=display_mode,
+            professional__for_snapshot=True,
+            last_action_kind=ActionKind.APPLY,
+        )
+        request = get_request(ProfessionalFactory())
+
+        template = load_template("job_seekers_views/includes/advisor.html")
+        rendered = template.render(Context({"assignment": assignment, "request": request}))
+        rendered = rendered.replace(
+            f"/job-seekers/display/{assignment.pk}",
+            "/job-seekers/display/[JobSeekerAssignment PK]",
+        )
+        rendered = rendered.replace(
+            f"card-{assignment.pk}",
+            "card-[JobSeekerAssignment PK]",
+        )
+        rendered = rendered.replace(
+            f"email-{assignment.pk}",
+            "email-[JobSeekerAssignment PK]",
+        )
+        rendered = rendered.replace(
+            f"phone-{assignment.pk}",
+            "phone-[JobSeekerAssignment PK]",
+        )
+        if assignment.organization:
+            rendered = rendered.replace(
+                assignment.organization.display_name,
+                "[Org display name]",
+            )
+        assert pretty_indented(rendered) == snapshot
+
+    @pytest.mark.parametrize("action_kind", ActionKind)
+    @freeze_time("2026-08-08")
+    def test_assignment_display_actions(self, snapshot, action_kind):
+        assignment = JobSeekerAssignmentFactory(
+            job_seeker__for_snapshot=True,
+            display_mode=JobSeekerAssignmentDisplayMode.ACTIVE_WITH_ORG_AND_MEMBERSHIP,  # pick one arbitrarily
+            professional__for_snapshot=True,
+            last_action_kind=action_kind,
+        )
+        request = get_request(PrescriberFactory())
+
+        template = load_template("job_seekers_views/includes/advisor.html")
+        rendered = template.render(Context({"assignment": assignment, "request": request}))
+        rendered = rendered.replace(
+            f"/job-seekers/display/{assignment.pk}",
+            "/job-seekers/display/[JobSeekerAssignment PK]",
+        )
+        rendered = rendered.replace(
+            f"card-{assignment.pk}",
+            "card-[JobSeekerAssignment PK]",
+        )
+        rendered = rendered.replace(
+            f"email-{assignment.pk}",
+            "email-[JobSeekerAssignment PK]",
+        )
+        rendered = rendered.replace(
+            f"phone-{assignment.pk}",
+            "phone-[JobSeekerAssignment PK]",
+        )
+        if assignment.organization:
+            rendered = rendered.replace(
+                assignment.organization.display_name,
+                "[Org display name]",
+            )
+        assert pretty_indented(rendered) == snapshot
+
+    def test_oneself_assignment_display(self, client):
+        assignment = JobSeekerAssignmentFactory(
+            job_seeker__for_snapshot=True,
+            professional__for_snapshot=True,
+            display_mode=JobSeekerAssignmentDisplayMode.ACTIVE_WITH_ORG_AND_MEMBERSHIP,
+        )
+        badge = '<span class="badge badge-xs rounded-pill bg-info-lighter text-info">C’est vous</span>'
+        url = self.get_advisors_url(assignment.job_seeker)
+
+        client.force_login(assignment.professional)
+        response = client.get(url)
+        assertContains(response, badge, html=True)
+
+        client.force_login(PrescriberFactory())
+        response = client.get(url)
+        assertNotContains(response, badge, html=True)
+
+    def test_assignment_duration(self):
+        assignment = JobSeekerAssignmentFactory(
+            job_seeker__for_snapshot=True,
+            professional__for_snapshot=True,
+            last_action_kind=ActionKind.APPLY,
+            created_at=datetime.datetime(2025, 12, 1, 11, tzinfo=datetime.UTC),
+        )
+        ongoing_str = "Depuis le 01/12/2025"
+        ended_str = "Du 01/12/2025 au 02/03/2026"
+
+        request = get_request(PrescriberFactory())
+        template = load_template("job_seekers_views/includes/advisor.html")
+        rendered = template.render(Context({"assignment": assignment, "request": request}))
+        assert ongoing_str in rendered
+        assert ended_str not in rendered
+
+        assignment.ended_at = datetime.datetime(2026, 3, 2, 11, tzinfo=datetime.UTC)
+        rendered = template.render(Context({"assignment": assignment, "request": request}))
+        assert ongoing_str not in rendered
+        assert ended_str in rendered
+
+    def test_advisors_tab_buttons_displayed(self, client):
+        assignment = JobSeekerAssignmentFactory()
+        user = PrescriberFactory()
+        organization = user.prescriberorganization_set.get()
+        url = self.get_advisors_url(assignment.job_seeker)
+        archive_assignment_btn = f"""
+            <button type="button" class="btn btn-ico btn-outline-primary w-100 w-md-auto"
+                  data-bs-toggle="modal" data-bs-target="#archive-assignment-{assignment.pk}-modal">
+                <i class="ri-stop-circle-line ri-lg" aria-hidden="true"></i>
+                <span>Terminer mon accompagnement</span>
+            </button>
+        """
+        edit_assignment_url = (
+            reverse(
+                "job_seekers_views:edit_assignment",
+                kwargs={"public_id": assignment.job_seeker.public_id, "assignment_pk": assignment.pk},
+            )
+            + f"?back_url={url}"
+        )
+        edit_assignment_btn = f"""
+            <a class="btn btn-ico btn-outline-primary w-100 w-md-auto" href={edit_assignment_url}
+                  data-matomo-event="true" data-matomo-category="accompagnateur"
+                  data-matomo-action="clic" data-matomo-option="modifier-accompagnement">
+                <i class="ri-pencil-line ri-lg" aria-hidden="true"></i>
+                <span>Modifier mon accompagnement</span>
+            </a>
+        """
+        fill_assignment_reason_btn = f"""
+            <a href={edit_assignment_url} data-matomo-event="true" data-matomo-category="accompagnateur"
+                  data-matomo-action="clic" data-matomo-option="renseigner-motif-accompagnement">
+                Préciser le motif de mon accompagnement
+            </a>
+        """
+        switch_organization_btn = "Me connecter à cette structure"
+        not_a_member_warning = (
+            "Vous ne faites plus partie de cette structure. Vous ne pouvez plus modifier cet accompagnement."
+        )
+
+        # Assignment with different user
+        client.force_login(user)
+        response = client.get(url)
+        assertNotContains(response, archive_assignment_btn, html=True)
+        assertNotContains(response, edit_assignment_btn, html=True)
+        assertNotContains(response, fill_assignment_reason_btn, html=True)
+        assertNotContains(response, switch_organization_btn)
+        assertNotContains(response, not_a_member_warning)
+
+        # Assignment with no organization
+        assignment.professional = user
+        assignment.save()
+        response = client.get(url)
+        assertContains(response, archive_assignment_btn, html=True)
+        assertContains(response, edit_assignment_btn, html=True)
+        assertContains(response, fill_assignment_reason_btn, html=True)
+        assertNotContains(response, switch_organization_btn)
+        assertNotContains(response, not_a_member_warning)
+
+        # Assignment with organization user is not a member of
+        assignment.prescriber_organization = PrescriberOrganizationFactory()
+        assignment.save()
+        response = client.get(url)
+        assertNotContains(response, archive_assignment_btn, html=True)
+        assertNotContains(response, edit_assignment_btn, html=True)
+        assertNotContains(response, fill_assignment_reason_btn, html=True)
+        assertNotContains(response, switch_organization_btn)
+        assertContains(response, not_a_member_warning)
+
+        # Assignment with different organization
+        assignment.prescriber_organization = PrescriberOrganizationFactory(with_membership=True, membership__user=user)
+        assignment.save()
+        response = client.get(url)
+        assertNotContains(response, archive_assignment_btn, html=True)
+        assertNotContains(response, edit_assignment_btn, html=True)
+        assertNotContains(response, fill_assignment_reason_btn, html=True)
+        assertContains(response, switch_organization_btn)
+        assertNotContains(response, not_a_member_warning)
+
+        # Assignment with same organization
+        assignment.prescriber_organization = organization
+        assignment.save()
+        response = client.get(url)
+        assertContains(response, archive_assignment_btn, html=True)
+        assertContains(response, edit_assignment_btn, html=True)
+        assertContains(response, fill_assignment_reason_btn, html=True)
+        assertNotContains(response, switch_organization_btn)
+        assertNotContains(response, not_a_member_warning)
+
+        # Archived assignment
+        assignment.ended_at = timezone.now()
+        assignment.end_reason = AssignmentEndReason.AUTOMATIC
+        assignment.save()
+        response = client.get(url)
+        assertNotContains(response, archive_assignment_btn, html=True)
+        assertContains(response, edit_assignment_btn, html=True)
+        assertContains(response, fill_assignment_reason_btn, html=True)
+        assertNotContains(response, switch_organization_btn)
+        assertNotContains(response, not_a_member_warning)
+
+        # Assignment with reason
+        assignment.reason = "iae"
+        assignment.save()
+        response = client.get(url)
+        assertNotContains(response, archive_assignment_btn, html=True)
+        assertContains(response, edit_assignment_btn, html=True)
+        assertNotContains(response, fill_assignment_reason_btn, html=True)
+        assertNotContains(response, switch_organization_btn)
+        assertNotContains(response, not_a_member_warning)
+
+    RDVI_SEARCH_URL = "https://rdv-insertion.fake/api/plateforme_inclusion/users/search"
+
+    @pytest.fixture(autouse=True)
+    def rdvi_settings(self, settings):
+        settings.RDV_INSERTION_PLATEFORME_INCLUSION_API_BASE_URL = (
+            "https://rdv-insertion.fake/api/plateforme_inclusion/"
+        )
+        settings.RDV_INSERTION_PLATEFORME_INCLUSION_API_TOKEN = "S3cr3t!"
+
+    @pytest.fixture
+    def job_seeker(self):
+        return JobSeekerFactory(
+            for_snapshot=True, jobseeker_profile__nir=RDV_INSERTION_USER_SEARCH_BODY["user"]["nir"]
+        )
+
+    @pytest.fixture
+    def prescriber(self, job_seeker):
+        """An authorized prescriber who recently applied for the job seeker."""
+        membership = PrescriberMembershipFactory(
+            user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
+        )
+        JobSeekerAssignmentFactory(
+            job_seeker=job_seeker,
+            professional=membership.user,
+            prescriber_organization=membership.organization,
+            last_action_kind=ActionKind.APPLY,
+        )
+        return membership.user
+
+    @freeze_time("2026-10-01")
+    def test_appointments(self, client, snapshot, respx_mock, job_seeker, prescriber):
+        respx_mock.post(self.RDVI_SEARCH_URL).respond(200, json=RDV_INSERTION_USER_SEARCH_BODY)
+        ParticipationFactory(for_snapshot=True, job_seeker=job_seeker)
+        client.force_login(prescriber)
+
+        response = client.get(self.get_appointments_url(job_seeker))
+        assert pretty_indented(parse_response_to_soup(response, selector="#main")) == snapshot
+
+    def test_appointment_without_lieu(self, client, respx_mock, job_seeker, prescriber):
+        body = copy.deepcopy(RDV_INSERTION_USER_SEARCH_BODY)
+        rdv = body["user"]["follow_ups"][0]["participations"][0]["rdv"]
+        rdv["lieu"] = None
+        rdv["address"] = "1 place de la Mairie 26000 Valence"
+        respx_mock.post(self.RDVI_SEARCH_URL).respond(200, json=body)
+        client.force_login(prescriber)
+
+        response = client.get(
+            reverse(
+                "job_seekers_views:appointment_details",
+                kwargs={"public_id": job_seeker.public_id, "rdv_insertion_id": rdv["id"]},
+            )
+        )
+        assertContains(response, '<span class="d-block">1 place de la Mairie 26000 Valence</span>', html=True)
+        assertNotContains(response, "Maison départementale de Valence")
+
+    def test_agent_is_current_user(self, client, respx_mock, job_seeker, prescriber):
+        body = copy.deepcopy(RDV_INSERTION_USER_SEARCH_BODY)
+        body["user"]["follow_ups"][0]["participations"][0]["rdv"]["agents"][0]["email"] = prescriber.email
+        respx_mock.post(self.RDVI_SEARCH_URL).respond(200, json=body)
+        client.force_login(prescriber)
+
+        response = client.get(self.get_appointments_url(job_seeker))
+        assertContains(response, "C’est vous")
+
+    @freeze_time("2026-10-01")
+    def test_appointment_details(self, client, snapshot, respx_mock, job_seeker, prescriber):
+        respx_mock.post(self.RDVI_SEARCH_URL).respond(200, json=RDV_INSERTION_USER_SEARCH_BODY)
+        client.force_login(prescriber)
+
+        response = client.get(
+            reverse(
+                "job_seekers_views:appointment_details",
+                kwargs={"public_id": job_seeker.public_id, "rdv_insertion_id": 1},
+            )
+        )
+        assert pretty_indented(parse_response_to_soup(response, selector="#main")) == snapshot
+
+    def test_stored_appointment_details(self, client, respx_mock, job_seeker):
+        membership = CompanyMembershipFactory()
+        participation = ParticipationFactory(job_seeker=job_seeker, appointment__company=membership.company)
+        client.force_login(membership.user)
+
+        response = client.get(
+            reverse(
+                "job_seekers_views:appointment_details",
+                kwargs={
+                    "public_id": job_seeker.public_id,
+                    "rdv_insertion_id": participation.appointment.rdv_insertion_id,
+                },
+            )
+        )
+        assertContains(response, "Suite à une candidature")
+        # Not stored by the invitation experiment
+        assertContains(
+            response, '<li><small>Modalité</small><i class="text-disabled">Non renseignée</i></li>', html=True
+        )
+        assertContains(
+            response, '<li><small>Pris par</small><i class="text-disabled">Non renseigné</i></li>', html=True
+        )
+        assertContains(
+            response,
+            f"""
+            <div>
+                <span>{membership.company.display_name}</span>
+                <i class="d-block text-disabled h3 fw-normal">Non renseigné</i>
+            </div>
+            """,
+            html=True,
+        )
+
+    def test_appointment_details_not_visible(self, client, respx_mock, job_seeker):
+        # Organized by another company
+        participation = ParticipationFactory(job_seeker=job_seeker)
+        client.force_login(CompanyMembershipFactory().user)
+
+        response = client.get(
+            reverse(
+                "job_seekers_views:appointment_details",
+                kwargs={
+                    "public_id": job_seeker.public_id,
+                    "rdv_insertion_id": participation.appointment.rdv_insertion_id,
+                },
+            )
+        )
+        assert response.status_code == 404
+
+    @pytest.mark.parametrize("motif_category_type", [MotifCategoryType.SIAE, MotifCategoryType.AUTRE])
+    def test_only_rsa_appointments_from_api(self, client, respx_mock, job_seeker, prescriber, motif_category_type):
+        body = copy.deepcopy(RDV_INSERTION_USER_SEARCH_BODY)
+        body["user"]["follow_ups"][0]["motif_category"]["motif_category_type"] = motif_category_type
+        respx_mock.post(self.RDVI_SEARCH_URL).respond(200, json=body)
+        client.force_login(prescriber)
+
+        response = client.get(self.get_appointments_url(job_seeker))
+        assertContains(response, "Aucun rendez-vous à afficher.")
+
+    def test_unexpected_appointment_data(self, client, respx_mock, job_seeker, prescriber, caplog):
+        body = copy.deepcopy(RDV_INSERTION_USER_SEARCH_BODY)
+        body["user"]["follow_ups"][0]["participations"][0]["rdv"]["motif"]["location_type"] = "teleportation"
+        respx_mock.post(self.RDVI_SEARCH_URL).respond(200, json=body)
+        client.force_login(prescriber)
+
+        response = client.get(self.get_details_url(job_seeker))
+        assert response.status_code == 200
+        assert "Unexpected rdv-insertion data" in caplog.messages
+
+    def test_tab_only_shown_with_appointments(self, client, respx_mock, job_seeker, prescriber):
+        respx_mock.post(self.RDVI_SEARCH_URL).respond(404, json={"errors": ["Aucun usager ne correspond à ce NIR"]})
+        client.force_login(prescriber)
+        details_url = self.get_details_url(job_seeker)
+        appointments_url = self.get_appointments_url(job_seeker)
+
+        assertNotContains(client.get(details_url), appointments_url)
+        assertContains(client.get(appointments_url), "Aucun rendez-vous à afficher.")
+
+        ParticipationFactory(job_seeker=job_seeker)
+        assertContains(client.get(details_url), appointments_url)
+
+    def test_employer_only_sees_its_company_appointments(self, client, respx_mock, job_seeker):
+        # No route: rdv-insertion must not be called for employers
+        membership = CompanyMembershipFactory()
+        ParticipationFactory(
+            job_seeker=job_seeker, appointment__company=membership.company, appointment__reason="Entretien chez nous"
+        )
+        ParticipationFactory(job_seeker=job_seeker, appointment__reason="Entretien ailleurs")
+        client.force_login(membership.user)
+
+        response = client.get(self.get_appointments_url(job_seeker))
+        assertContains(response, "Entretien chez nous")
+        assertNotContains(response, "Entretien ailleurs")
+
+    @pytest.mark.parametrize("authorized", [True, False])
+    def test_prescriber_without_recent_link(self, client, respx_mock, job_seeker, authorized):
+        # No route: rdv-insertion must not be called for someone who can't see the appointments
+        ParticipationFactory(job_seeker=job_seeker)
+        client.force_login(PrescriberFactory(membership__organization__authorized=authorized))
+        details_url = self.get_details_url(job_seeker)
+        appointments_url = self.get_appointments_url(job_seeker)
+
+        assertNotContains(client.get(details_url), appointments_url)
+        assertContains(client.get(appointments_url), "Aucun rendez-vous à afficher.")
+
+
+class TestInformationsTab(BaseTestDetails):
+    @pytest.mark.parametrize("is_in_qpv,assertion", [(True, assertContains), (False, assertNotContains)])
+    def test_address_qpv(self, client, is_in_qpv, assertion):
+        create_qpv("QP075019")
+        job_seeker = JobSeekerFactory(
+            for_snapshot=True,
+            geocoding_score=1,
+            coords=coords_to_geometry("48.85592", "2.41299") if is_in_qpv else Point(0, 0),
+        )
+        qpv_markup = '<span class="badge badge-sm rounded-pill bg-success text-white">QPV</span>'
+        url = self.get_details_url(job_seeker)
+
+        authorized_prescriber = PrescriberMembershipFactory(organization__authorized=True).user
+        client.force_login(authorized_prescriber)
+        response = client.get(url)
+        assertion(response, qpv_markup, html=True)
 
 
 class TestLastAdvisor:
@@ -1146,53 +1981,6 @@ class TestLastAdvisor:
         assertNotContains(response, edit_assignment_btn, html=True)
 
 
-@freeze_time("2024-08-14")
-def test_job_application_tab_shows_external_application_to_authorized_prescriber(client, snapshot):
-    prescriber_membership = PrescriberMembershipFactory(
-        user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
-    )
-    job_application_1 = JobApplicationFactory(
-        for_snapshot=True,
-        sent_by_authorized_prescriber=True,
-        sender_prescriber_organization=prescriber_membership.organization,
-        sender=prescriber_membership.user,
-        created_at=timezone.now() + datetime.timedelta(seconds=10),  # Most recent, stabilize ordering.
-        with_iae_eligibility_diagnosis=True,
-        with_job_seeker_assignment=True,
-    )
-    # External job application (not from the prescriber's org).
-    # Appears in the list, but without link to details.
-    other_prescriber_membership = PrescriberMembershipFactory(
-        organization__authorized=True,
-        organization__name="L'Autre Organisation",
-        user__first_name="Gerard",
-        user__last_name="Menvussa",
-    )
-    job_application_2 = JobApplicationFactory(
-        sent_by_prescriber=True,
-        pk=uuid.UUID("11111111-1111-1111-1111-222222222222"),
-        job_seeker=job_application_1.job_seeker,
-        to_company__name="Autre Entreprise",
-        sender_prescriber_organization=other_prescriber_membership.organization,
-        sender=other_prescriber_membership.user,
-        with_job_seeker_assignment=True,
-    )
-    client.force_login(prescriber_membership.user)
-    url = reverse("job_seekers_views:job_applications", kwargs={"public_id": job_application_1.job_seeker.public_id})
-
-    with assertSnapshotQueries(snapshot(name="SQL queries")):
-        response = client.get(url)
-    soup = parse_response_to_soup(
-        response,
-        selector="#main",
-        replace_in_attr=[
-            ("href", f"/company/{job_application_1.to_company.pk}/card", "/company/[PK of Company]/card"),
-            ("href", f"/company/{job_application_2.to_company.pk}/card", "/company/[PK of Company]/card"),
-        ],
-    )
-    assert pretty_indented(soup) == snapshot(name="HTML")
-
-
 class TestCanViewExternalAction(TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1291,785 +2079,3 @@ class TestCanViewExternalAction(TestCase):
             created_at=timezone.localtime() - datetime.timedelta(days=1),
         )
         assert can_view_external_actions(self.job_seeker, request)
-
-
-class TestContracts:
-    @freeze_time("2025-08-07")
-    @pytest.mark.parametrize(
-        "user_factory,has_ongoing_contract",
-        [
-            (partial(PrescriberFactory, membership__organization__authorized=True), True),
-            (partial(EmployerFactory, membership__company__subject_to_iae_rules=True), False),
-            (
-                partial(
-                    EmployerFactory,
-                    membership__company__kind=CompanyKind.EI,
-                    membership__company__name="Hair Jordan",
-                ),
-                True,
-            ),
-        ],
-        ids=["authorized prescriber", "siae without ongoing contract", "siae with ongoing contract"],
-    )
-    def test_for_authorized_prescriber_or_employer(self, client, snapshot, user_factory, has_ongoing_contract):
-        approval = ApprovalFactory(
-            for_snapshot=True,
-            start_at="2025-01-01",
-            end_at="2026-12-31",
-        )
-        job_seeker = approval.user
-        user = user_factory()
-
-        # Not displayed contracts
-        ContractFactory(start_date="2025-01-02")  # Contract on another job seeker
-        ContractFactory(job_seeker=job_seeker, start_date="2024-12-01", end_date="2024-12-31")  # Before approval
-        ContractFactory(job_seeker=job_seeker, start_date="2027-01-01", end_date="2027-06-30")  # After approval
-
-        # Displayed contracts
-        ContractFactory(
-            company__name="Tif'any",
-            job_seeker=job_seeker,
-            start_date="2025-01-01",
-            end_date="2025-08-07",
-            company__kind=CompanyKind.EI,
-        )  # Fully inside approval validity
-        ContractFactory(
-            company__name="Tralal’Hair",
-            job_seeker=job_seeker,
-            start_date="2025-02-01",
-            end_date=None,
-            company__kind=CompanyKind.EI,
-        )  # start date inside approval validity
-        ContractFactory(
-            company__name="Faudra Tif Hair",
-            job_seeker=job_seeker,
-            start_date="2024-10-01",
-            end_date="2025-01-10",
-            company__kind=CompanyKind.EI,
-        )  # end date inside approval validity
-        ContractFactory(
-            company__name="Inter Planet Hair",
-            job_seeker=job_seeker,
-            start_date="2024-10-01",
-            end_date="2028-06-30",
-            company__kind=CompanyKind.EI,
-        )  # approval inside contract dates
-        ContractFactory(
-            company__name="Crini’Hair",
-            job_seeker=job_seeker,
-            start_date="2024-10-01",
-            end_date=None,
-            company__kind=CompanyKind.EI,
-            company__convention__is_active=False,
-        )  # approval inside contract dates, inactive company
-
-        # An employer needs an ongoing contract with the job seeker to view their contracts
-        if (company := user.company_set.first()) and has_ongoing_contract:
-            ContractFactory(
-                company=company,
-                job_seeker=job_seeker,
-                start_date="2024-10-01",
-                end_date=None,
-            )
-
-        client.force_login(user)
-        response = client.get(reverse("job_seekers_views:contracts", kwargs={"public_id": job_seeker.public_id}))
-        assert (
-            pretty_indented(
-                parse_response_to_soup(
-                    response, "#main", replace_in_attr=[("href", str(approval.public_id), "[Public ID of Approval]")]
-                )
-            )
-            == snapshot
-        )
-
-    @freeze_time("2026-11-04")
-    @pytest.mark.parametrize(
-        "user_factory",
-        [
-            partial(PrescriberFactory, membership__organization__authorized=True),
-            partial(
-                EmployerFactory,
-                membership__company__kind=CompanyKind.EI,
-                membership__company__name="Hair Jordan",
-            ),
-        ],
-        ids=["authorized prescriber", "siae"],
-    )
-    def test_display_contracts_when_no_valid_approval(self, client, snapshot, user_factory):
-        expired_approval = ApprovalFactory(
-            for_snapshot=True,
-            start_at="2024-01-01",
-            end_at="2025-12-31",
-        )
-        job_seeker = expired_approval.user
-        user = user_factory()
-
-        # Not displayed contract (ended more than 2 years ago)
-        ContractFactory(end_date="2024-11-03")
-
-        # Displayed contracts
-        ContractFactory(
-            company__name="Tif'any",
-            job_seeker=job_seeker,
-            start_date="2025-01-01",
-            end_date="2025-08-07",
-            company__kind=CompanyKind.EI,
-        )
-
-        if company := user.company_set.first():
-            ContractFactory(
-                company=company,
-                job_seeker=job_seeker,
-                start_date="2025-02-01",
-                end_date=None,
-            )
-
-        client.force_login(user)
-        response = client.get(reverse("job_seekers_views:contracts", kwargs={"public_id": job_seeker.public_id}))
-        assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot
-
-    def test_forbidden(self, client):
-        job_seeker = JobSeekerFactory()
-        for user, expected_status in [
-            (job_seeker, 403),
-            (LaborInspectorFactory(), 403),
-            (PrescriberFactory(), 403),
-            (PrescriberFactory(membership__organization__authorized=True), 200),
-            (EmployerFactory(membership__company__subject_to_iae_rules=True), 200),
-            (EmployerFactory(membership__company__not_subject_to_iae_rules=True), 403),
-        ]:
-            client.force_login(user)
-            response = client.get(reverse("job_seekers_views:contracts", kwargs={"public_id": job_seeker.public_id}))
-            assert response.status_code == expected_status
-
-
-class TestAdvisorsTab:
-    def test_forbidden_access(self, client):
-        job_seeker = JobSeekerFactory()
-        url = reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id})
-
-        for user in [job_seeker, LaborInspectorFactory()]:
-            client.force_login(user)
-            response = client.get(url)
-            assert response.status_code == 403
-
-    def test_tab_access(self, client):
-        job_seeker = JobSeekerFactory()
-        url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-        advisors_tab_url = reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id})
-
-        client.force_login(job_seeker)
-        response = client.get(advisors_tab_url)
-        assert response.status_code == 403
-
-        user = random.choice([PrescriberFactory, EmployerFactory])()
-        JobSeekerAssignmentFactory(job_seeker=job_seeker, professional=user)
-        client.force_login(user)
-        response = client.get(url)
-        response = client.get(advisors_tab_url)
-        assert response.status_code == 200
-
-    def test_tab(self, client, snapshot):
-        job_seeker = JobSeekerFactory(for_snapshot=True)
-        url = reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id})
-        user = PrescriberFactory(
-            membership__organization__for_snapshot=True,
-            for_snapshot=True,
-        )
-        assignment = JobSeekerAssignmentFactory(
-            job_seeker=job_seeker,
-            professional=user,
-            last_action_kind=ActionKind.APPLY,
-            created_at=datetime.datetime(2025, 11, 12, 11, tzinfo=datetime.UTC),
-            last_action_at=datetime.datetime(2026, 1, 3, 11, tzinfo=datetime.UTC),
-        )
-
-        client.force_login(user)
-
-        response = client.get(url)
-        assert pretty_indented(
-            parse_response_to_soup(
-                response,
-                "#main",
-                replace_in_attr=[
-                    (
-                        "href",
-                        f"/job-seekers/display/{assignment.pk}",
-                        "/job-seekers/display/[JobSeekerAssignment PK]",
-                    ),
-                    (
-                        "hx-post",
-                        f"/job-seekers/display/{assignment.pk}",
-                        "/job-seekers/display/[JobSeekerAssignment PK]",
-                    ),
-                    (
-                        "id",
-                        str(assignment.pk),
-                        "[JobSeekerAssignment PK]",
-                    ),
-                    (
-                        "action",
-                        f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/archive",
-                        f"/job-seekers/{job_seeker.public_id}/assignments/[JobSeekerAssignment PK]/archive",
-                    ),
-                    (
-                        "id",
-                        f"archive-assignment-{assignment.pk}-modal",
-                        "archive-assignment-[JobSeekerAssignment PK]-modal",
-                    ),
-                    (
-                        "data-bs-target",
-                        f"archive-assignment-{assignment.pk}-modal",
-                        "archive-assignment-[JobSeekerAssignment PK]-modal",
-                    ),
-                    (
-                        "id",
-                        f"archive-assignment-{assignment.pk}-modal-title",
-                        "archive-assignment-[JobSeekerAssignment PK]-modal-title",
-                    ),
-                    (
-                        "aria-labelledby",
-                        f"archive-assignment-{assignment.pk}-modal-title",
-                        "archive-assignment-[JobSeekerAssignment PK]-modal-title",
-                    ),
-                    (
-                        "href",
-                        f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/edit",
-                        f"/job-seekers/{job_seeker.public_id}/assignments/[JobSeekerAssignment PK]/edit",
-                    ),
-                ],
-            )
-        ) == snapshot(name="active_only")
-
-        assignment.ended_at = datetime.datetime(2026, 3, 23, 11, tzinfo=datetime.UTC)
-        assignment.end_reason = AssignmentEndReason.MANUAL
-        assignment.save()
-        response = client.get(url)
-        assert pretty_indented(
-            parse_response_to_soup(
-                response,
-                "#main",
-                replace_in_attr=[
-                    (
-                        "href",
-                        f"/job-seekers/display/{assignment.pk}",
-                        "/job-seekers/display/[JobSeekerAssignment PK]",
-                    ),
-                    (
-                        "hx-post",
-                        f"/job-seekers/display/{assignment.pk}",
-                        "/job-seekers/display/[JobSeekerAssignment PK]",
-                    ),
-                    (
-                        "id",
-                        str(assignment.pk),
-                        "[JobSeekerAssignment PK]",
-                    ),
-                    (
-                        "href",
-                        f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/edit",
-                        f"/job-seekers/{job_seeker.public_id}/assignments/[JobSeekerAssignment PK]/edit",
-                    ),
-                ],
-            )
-        ) == snapshot(name="inactive_only")
-
-    @pytest.mark.parametrize("display_mode", JobSeekerAssignmentDisplayMode)
-    @freeze_time("2026-08-08")
-    def test_assignment_display(self, snapshot, display_mode):
-        assignment = JobSeekerAssignmentFactory(
-            job_seeker__for_snapshot=True,
-            display_mode=display_mode,
-            professional__for_snapshot=True,
-            last_action_kind=ActionKind.APPLY,
-        )
-        request = get_request(ProfessionalFactory())
-
-        template = load_template("job_seekers_views/includes/advisor.html")
-        rendered = template.render(Context({"assignment": assignment, "request": request}))
-        rendered = rendered.replace(
-            f"/job-seekers/display/{assignment.pk}",
-            "/job-seekers/display/[JobSeekerAssignment PK]",
-        )
-        rendered = rendered.replace(
-            f"card-{assignment.pk}",
-            "card-[JobSeekerAssignment PK]",
-        )
-        rendered = rendered.replace(
-            f"email-{assignment.pk}",
-            "email-[JobSeekerAssignment PK]",
-        )
-        rendered = rendered.replace(
-            f"phone-{assignment.pk}",
-            "phone-[JobSeekerAssignment PK]",
-        )
-        if assignment.organization:
-            rendered = rendered.replace(
-                assignment.organization.display_name,
-                "[Org display name]",
-            )
-        assert pretty_indented(rendered) == snapshot
-
-    @pytest.mark.parametrize("action_kind", ActionKind)
-    @freeze_time("2026-08-08")
-    def test_assignment_display_actions(self, snapshot, action_kind):
-        assignment = JobSeekerAssignmentFactory(
-            job_seeker__for_snapshot=True,
-            display_mode=JobSeekerAssignmentDisplayMode.ACTIVE_WITH_ORG_AND_MEMBERSHIP,  # pick one arbitrarily
-            professional__for_snapshot=True,
-            last_action_kind=action_kind,
-        )
-        request = get_request(PrescriberFactory())
-
-        template = load_template("job_seekers_views/includes/advisor.html")
-        rendered = template.render(Context({"assignment": assignment, "request": request}))
-        rendered = rendered.replace(
-            f"/job-seekers/display/{assignment.pk}",
-            "/job-seekers/display/[JobSeekerAssignment PK]",
-        )
-        rendered = rendered.replace(
-            f"card-{assignment.pk}",
-            "card-[JobSeekerAssignment PK]",
-        )
-        rendered = rendered.replace(
-            f"email-{assignment.pk}",
-            "email-[JobSeekerAssignment PK]",
-        )
-        rendered = rendered.replace(
-            f"phone-{assignment.pk}",
-            "phone-[JobSeekerAssignment PK]",
-        )
-        if assignment.organization:
-            rendered = rendered.replace(
-                assignment.organization.display_name,
-                "[Org display name]",
-            )
-        assert pretty_indented(rendered) == snapshot
-
-    def test_oneself_assignment_display(self, client):
-        assignment = JobSeekerAssignmentFactory(
-            job_seeker__for_snapshot=True,
-            professional__for_snapshot=True,
-            display_mode=JobSeekerAssignmentDisplayMode.ACTIVE_WITH_ORG_AND_MEMBERSHIP,
-        )
-        badge = '<span class="badge badge-xs rounded-pill bg-info-lighter text-info">C’est vous</span>'
-        url = reverse("job_seekers_views:advisors", kwargs={"public_id": assignment.job_seeker.public_id})
-
-        client.force_login(assignment.professional)
-        response = client.get(url)
-        assertContains(response, badge, html=True)
-
-        client.force_login(PrescriberFactory())
-        response = client.get(url)
-        assertNotContains(response, badge, html=True)
-
-    def test_assignment_duration(self):
-        assignment = JobSeekerAssignmentFactory(
-            job_seeker__for_snapshot=True,
-            professional__for_snapshot=True,
-            last_action_kind=ActionKind.APPLY,
-            created_at=datetime.datetime(2025, 12, 1, 11, tzinfo=datetime.UTC),
-        )
-        ongoing_str = "Depuis le 01/12/2025"
-        ended_str = "Du 01/12/2025 au 02/03/2026"
-
-        request = get_request(PrescriberFactory())
-        template = load_template("job_seekers_views/includes/advisor.html")
-        rendered = template.render(Context({"assignment": assignment, "request": request}))
-        assert ongoing_str in rendered
-        assert ended_str not in rendered
-
-        assignment.ended_at = datetime.datetime(2026, 3, 2, 11, tzinfo=datetime.UTC)
-        rendered = template.render(Context({"assignment": assignment, "request": request}))
-        assert ongoing_str not in rendered
-        assert ended_str in rendered
-
-    def test_buttons_displayed(self, client):
-        assignment = JobSeekerAssignmentFactory()
-        user = PrescriberFactory()
-        organization = user.prescriberorganization_set.get()
-        url = reverse("job_seekers_views:advisors", kwargs={"public_id": assignment.job_seeker.public_id})
-        archive_assignment_btn = f"""
-            <button type="button" class="btn btn-ico btn-outline-primary w-100 w-md-auto"
-                  data-bs-toggle="modal" data-bs-target="#archive-assignment-{assignment.pk}-modal">
-                <i class="ri-stop-circle-line ri-lg" aria-hidden="true"></i>
-                <span>Terminer mon accompagnement</span>
-            </button>
-        """
-        edit_assignment_url = (
-            reverse(
-                "job_seekers_views:edit_assignment",
-                kwargs={"public_id": assignment.job_seeker.public_id, "assignment_pk": assignment.pk},
-            )
-            + f"?back_url={url}"
-        )
-        edit_assignment_btn = f"""
-            <a class="btn btn-ico btn-outline-primary w-100 w-md-auto" href={edit_assignment_url}
-                  data-matomo-event="true" data-matomo-category="accompagnateur"
-                  data-matomo-action="clic" data-matomo-option="modifier-accompagnement">
-                <i class="ri-pencil-line ri-lg" aria-hidden="true"></i>
-                <span>Modifier mon accompagnement</span>
-            </a>
-        """
-        fill_assignment_reason_btn = f"""
-            <a href={edit_assignment_url} data-matomo-event="true" data-matomo-category="accompagnateur"
-                  data-matomo-action="clic" data-matomo-option="renseigner-motif-accompagnement">
-                Préciser le motif de mon accompagnement
-            </a>
-        """
-        switch_organization_btn = "Me connecter à cette structure"
-        not_a_member_warning = (
-            "Vous ne faites plus partie de cette structure. Vous ne pouvez plus modifier cet accompagnement."
-        )
-
-        # Assignment with different user
-        client.force_login(user)
-        response = client.get(url)
-        assertNotContains(response, archive_assignment_btn, html=True)
-        assertNotContains(response, edit_assignment_btn, html=True)
-        assertNotContains(response, fill_assignment_reason_btn, html=True)
-        assertNotContains(response, switch_organization_btn)
-        assertNotContains(response, not_a_member_warning)
-
-        # Assignment with no organization
-        assignment.professional = user
-        assignment.save()
-        response = client.get(url)
-        assertContains(response, archive_assignment_btn, html=True)
-        assertContains(response, edit_assignment_btn, html=True)
-        assertContains(response, fill_assignment_reason_btn, html=True)
-        assertNotContains(response, switch_organization_btn)
-        assertNotContains(response, not_a_member_warning)
-
-        # Assignment with organization user is not a member of
-        assignment.prescriber_organization = PrescriberOrganizationFactory()
-        assignment.save()
-        response = client.get(url)
-        assertNotContains(response, archive_assignment_btn, html=True)
-        assertNotContains(response, edit_assignment_btn, html=True)
-        assertNotContains(response, fill_assignment_reason_btn, html=True)
-        assertNotContains(response, switch_organization_btn)
-        assertContains(response, not_a_member_warning)
-
-        # Assignment with different organization
-        assignment.prescriber_organization = PrescriberOrganizationFactory(with_membership=True, membership__user=user)
-        assignment.save()
-        response = client.get(url)
-        assertNotContains(response, archive_assignment_btn, html=True)
-        assertNotContains(response, edit_assignment_btn, html=True)
-        assertNotContains(response, fill_assignment_reason_btn, html=True)
-        assertContains(response, switch_organization_btn)
-        assertNotContains(response, not_a_member_warning)
-
-        # Assignment with same organization
-        assignment.prescriber_organization = organization
-        assignment.save()
-        response = client.get(url)
-        assertContains(response, archive_assignment_btn, html=True)
-        assertContains(response, edit_assignment_btn, html=True)
-        assertContains(response, fill_assignment_reason_btn, html=True)
-        assertNotContains(response, switch_organization_btn)
-        assertNotContains(response, not_a_member_warning)
-
-        # Archived assignment
-        assignment.ended_at = timezone.now()
-        assignment.end_reason = AssignmentEndReason.AUTOMATIC
-        assignment.save()
-        response = client.get(url)
-        assertNotContains(response, archive_assignment_btn, html=True)
-        assertContains(response, edit_assignment_btn, html=True)
-        assertContains(response, fill_assignment_reason_btn, html=True)
-        assertNotContains(response, switch_organization_btn)
-        assertNotContains(response, not_a_member_warning)
-
-        # Assignment with reason
-        assignment.reason = "iae"
-        assignment.save()
-        response = client.get(url)
-        assertNotContains(response, archive_assignment_btn, html=True)
-        assertContains(response, edit_assignment_btn, html=True)
-        assertNotContains(response, fill_assignment_reason_btn, html=True)
-        assertNotContains(response, switch_organization_btn)
-        assertNotContains(response, not_a_member_warning)
-
-
-class TestOrientationsTab:
-    def get_tab_url(self, job_seeker):
-        return reverse("job_seekers_views:orientations", kwargs={"public_id": job_seeker.public_id})
-
-    def test_forbidden_access(self, client):
-        job_seeker = JobSeekerFactory()
-
-        for user in [job_seeker, LaborInspectorFactory()]:
-            client.force_login(user)
-            response = client.get(self.get_tab_url(job_seeker))
-            assert response.status_code == 403
-
-    def test_tab_access(self, client):
-        job_seeker = JobSeekerFactory()
-        url = self.get_tab_url(job_seeker)
-
-        client.force_login(job_seeker)
-        response = client.get(url)
-        assert response.status_code == 403
-
-        user = random.choice([PrescriberFactory, EmployerFactory])()
-        client.force_login(user)
-        response = client.get(url)
-        assert response.status_code == 200
-
-    @pytest.mark.parametrize(
-        "user_factory",
-        [
-            partial(PrescriberFactory, membership__organization__name="Presc. Org."),
-            partial(
-                PrescriberFactory,
-                membership__organization__name="France Travail - CHATELLERAULT",
-                membership__organization__authorized=True,
-            ),
-            partial(
-                EmployerFactory,
-                membership__company__name="Mann Co.",
-                membership__company__subject_to_iae_rules=True,
-            ),
-        ],
-        ids=["prescriber", "authorized prescriber", "employer"],
-    )
-    @freeze_time("2026-09-25")
-    def test_tab(self, client, snapshot, user_factory):
-        job_seeker = JobSeekerFactory(for_snapshot=True)
-        user = user_factory()
-        prescriber_organization = user.prescriberorganization_set.first()
-        company = user.company_set.first()
-        sender_kind = SenderKind.PRESCRIBER if prescriber_organization else SenderKind.EMPLOYER
-        JobSeekerAssignmentFactory(
-            job_seeker=job_seeker,
-            professional=user,
-            prescriber_organization=prescriber_organization,
-            company=company,
-            last_action_kind=ActionKind.APPLY,
-        )
-        now = timezone.now()
-        _orientation_from_outside = OrientationFactory(
-            pk=uuid.UUID("11111111-1111-1111-1111-333333333333"),
-            beneficiary=job_seeker,
-            service__name="Service 3",
-            service__structure__name="Structure 3",
-            sender__first_name="Ulrich",
-            sender__last_name="Vasseur",
-            sender_prescriber_organization__name="France Travail - CHASSENEUIL",
-            created_at=now - relativedelta(days=3),
-        )
-        _orientation_by_self = OrientationFactory(
-            pk=uuid.UUID("11111111-1111-1111-1111-111111111111"),
-            beneficiary=job_seeker,
-            service__name="Service 1",
-            service__structure__name="Structure 1",
-            sender__first_name="Pierre",
-            sender__last_name="Dupont",
-            sender_kind=sender_kind,
-            sender_prescriber_organization=prescriber_organization,
-            sender_company=company,
-            created_at=now - relativedelta(days=1),
-        )
-        _orientation_by_colleague = OrientationFactory(
-            pk=uuid.UUID("11111111-1111-1111-1111-222222222222"),
-            beneficiary=job_seeker,
-            service__name="Service 2",
-            service__structure__name="Structure 2",
-            sender__first_name="Coralie",
-            sender__last_name="Martin",
-            sender_kind=sender_kind,
-            sender_prescriber_organization=prescriber_organization,
-            sender_company=company,
-            created_at=now - relativedelta(days=2),
-        )
-
-        client.force_login(user)
-        response = client.get(self.get_tab_url(job_seeker))
-        assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot
-
-
-class TestAppointmentsTab:
-    SEARCH_URL = "https://rdv-insertion.fake/api/plateforme_inclusion/users/search"
-
-    @pytest.fixture(autouse=True)
-    def rdvi_settings(self, settings):
-        settings.RDV_INSERTION_PLATEFORME_INCLUSION_API_BASE_URL = (
-            "https://rdv-insertion.fake/api/plateforme_inclusion/"
-        )
-        settings.RDV_INSERTION_PLATEFORME_INCLUSION_API_TOKEN = "S3cr3t!"
-
-    @pytest.fixture
-    def job_seeker(self):
-        return JobSeekerFactory(
-            for_snapshot=True, jobseeker_profile__nir=RDV_INSERTION_USER_SEARCH_BODY["user"]["nir"]
-        )
-
-    @pytest.fixture
-    def prescriber(self, job_seeker):
-        """An authorized prescriber who recently applied for the job seeker."""
-        membership = PrescriberMembershipFactory(
-            user__for_snapshot=True, organization__for_snapshot=True, organization__authorized=True
-        )
-        JobSeekerAssignmentFactory(
-            job_seeker=job_seeker,
-            professional=membership.user,
-            prescriber_organization=membership.organization,
-            last_action_kind=ActionKind.APPLY,
-        )
-        return membership.user
-
-    @freeze_time("2026-10-01")
-    def test_appointments(self, client, snapshot, respx_mock, job_seeker, prescriber):
-        respx_mock.post(self.SEARCH_URL).respond(200, json=RDV_INSERTION_USER_SEARCH_BODY)
-        ParticipationFactory(for_snapshot=True, job_seeker=job_seeker)
-        client.force_login(prescriber)
-
-        response = client.get(reverse("job_seekers_views:appointments", kwargs={"public_id": job_seeker.public_id}))
-        assert pretty_indented(parse_response_to_soup(response, selector="#main")) == snapshot
-
-    def test_appointment_without_lieu(self, client, respx_mock, job_seeker, prescriber):
-        body = copy.deepcopy(RDV_INSERTION_USER_SEARCH_BODY)
-        rdv = body["user"]["follow_ups"][0]["participations"][0]["rdv"]
-        rdv["lieu"] = None
-        rdv["address"] = "1 place de la Mairie 26000 Valence"
-        respx_mock.post(self.SEARCH_URL).respond(200, json=body)
-        client.force_login(prescriber)
-
-        response = client.get(
-            reverse(
-                "job_seekers_views:appointment_details",
-                kwargs={"public_id": job_seeker.public_id, "rdv_insertion_id": rdv["id"]},
-            )
-        )
-        assertContains(response, '<span class="d-block">1 place de la Mairie 26000 Valence</span>', html=True)
-        assertNotContains(response, "Maison départementale de Valence")
-
-    def test_agent_is_current_user(self, client, respx_mock, job_seeker, prescriber):
-        body = copy.deepcopy(RDV_INSERTION_USER_SEARCH_BODY)
-        body["user"]["follow_ups"][0]["participations"][0]["rdv"]["agents"][0]["email"] = prescriber.email
-        respx_mock.post(self.SEARCH_URL).respond(200, json=body)
-        client.force_login(prescriber)
-
-        response = client.get(reverse("job_seekers_views:appointments", kwargs={"public_id": job_seeker.public_id}))
-        assertContains(response, "C’est vous")
-
-    @freeze_time("2026-10-01")
-    def test_appointment_details(self, client, snapshot, respx_mock, job_seeker, prescriber):
-        respx_mock.post(self.SEARCH_URL).respond(200, json=RDV_INSERTION_USER_SEARCH_BODY)
-        client.force_login(prescriber)
-
-        response = client.get(
-            reverse(
-                "job_seekers_views:appointment_details",
-                kwargs={"public_id": job_seeker.public_id, "rdv_insertion_id": 1},
-            )
-        )
-        assert pretty_indented(parse_response_to_soup(response, selector="#main")) == snapshot
-
-    def test_stored_appointment_details(self, client, respx_mock, job_seeker):
-        membership = CompanyMembershipFactory()
-        participation = ParticipationFactory(job_seeker=job_seeker, appointment__company=membership.company)
-        client.force_login(membership.user)
-
-        response = client.get(
-            reverse(
-                "job_seekers_views:appointment_details",
-                kwargs={
-                    "public_id": job_seeker.public_id,
-                    "rdv_insertion_id": participation.appointment.rdv_insertion_id,
-                },
-            )
-        )
-        assertContains(response, "Suite à une candidature")
-        # Not stored by the invitation experiment
-        assertContains(
-            response, '<li><small>Modalité</small><i class="text-disabled">Non renseignée</i></li>', html=True
-        )
-        assertContains(
-            response, '<li><small>Pris par</small><i class="text-disabled">Non renseigné</i></li>', html=True
-        )
-        assertContains(
-            response,
-            f"""
-            <div>
-                <span>{membership.company.display_name}</span>
-                <i class="d-block text-disabled h3 fw-normal">Non renseigné</i>
-            </div>
-            """,
-            html=True,
-        )
-
-    def test_appointment_details_not_visible(self, client, respx_mock, job_seeker):
-        # Organized by another company
-        participation = ParticipationFactory(job_seeker=job_seeker)
-        client.force_login(CompanyMembershipFactory().user)
-
-        response = client.get(
-            reverse(
-                "job_seekers_views:appointment_details",
-                kwargs={
-                    "public_id": job_seeker.public_id,
-                    "rdv_insertion_id": participation.appointment.rdv_insertion_id,
-                },
-            )
-        )
-        assert response.status_code == 404
-
-    @pytest.mark.parametrize("motif_category_type", [MotifCategoryType.SIAE, MotifCategoryType.AUTRE])
-    def test_only_rsa_appointments_from_api(self, client, respx_mock, job_seeker, prescriber, motif_category_type):
-        body = copy.deepcopy(RDV_INSERTION_USER_SEARCH_BODY)
-        body["user"]["follow_ups"][0]["motif_category"]["motif_category_type"] = motif_category_type
-        respx_mock.post(self.SEARCH_URL).respond(200, json=body)
-        client.force_login(prescriber)
-
-        response = client.get(reverse("job_seekers_views:appointments", kwargs={"public_id": job_seeker.public_id}))
-        assertContains(response, "Aucun rendez-vous à afficher.")
-
-    def test_unexpected_appointment_data(self, client, respx_mock, job_seeker, prescriber, caplog):
-        body = copy.deepcopy(RDV_INSERTION_USER_SEARCH_BODY)
-        body["user"]["follow_ups"][0]["participations"][0]["rdv"]["motif"]["location_type"] = "teleportation"
-        respx_mock.post(self.SEARCH_URL).respond(200, json=body)
-        client.force_login(prescriber)
-
-        response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
-        assert response.status_code == 200
-        assert "Unexpected rdv-insertion data" in caplog.messages
-
-    def test_tab_only_shown_with_appointments(self, client, respx_mock, job_seeker, prescriber):
-        respx_mock.post(self.SEARCH_URL).respond(404, json={"errors": ["Aucun usager ne correspond à ce NIR"]})
-        client.force_login(prescriber)
-        details_url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-        appointments_url = reverse("job_seekers_views:appointments", kwargs={"public_id": job_seeker.public_id})
-
-        assertNotContains(client.get(details_url), appointments_url)
-        assertContains(client.get(appointments_url), "Aucun rendez-vous à afficher.")
-
-        ParticipationFactory(job_seeker=job_seeker)
-        assertContains(client.get(details_url), appointments_url)
-
-    def test_employer_only_sees_its_company_appointments(self, client, respx_mock, job_seeker):
-        # No route: rdv-insertion must not be called for employers
-        membership = CompanyMembershipFactory()
-        ParticipationFactory(
-            job_seeker=job_seeker, appointment__company=membership.company, appointment__reason="Entretien chez nous"
-        )
-        ParticipationFactory(job_seeker=job_seeker, appointment__reason="Entretien ailleurs")
-        client.force_login(membership.user)
-
-        response = client.get(reverse("job_seekers_views:appointments", kwargs={"public_id": job_seeker.public_id}))
-        assertContains(response, "Entretien chez nous")
-        assertNotContains(response, "Entretien ailleurs")
-
-    @pytest.mark.parametrize("authorized", [True, False])
-    def test_prescriber_without_recent_link(self, client, respx_mock, job_seeker, authorized):
-        # No route: rdv-insertion must not be called for someone who can't see the appointments
-        ParticipationFactory(job_seeker=job_seeker)
-        client.force_login(PrescriberFactory(membership__organization__authorized=authorized))
-        details_url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-        appointments_url = reverse("job_seekers_views:appointments", kwargs={"public_id": job_seeker.public_id})
-
-        assertNotContains(client.get(details_url), appointments_url)
-        assertContains(client.get(appointments_url), "Aucun rendez-vous à afficher.")
