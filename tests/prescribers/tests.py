@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 import pytest
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.admin import helpers
 from django.contrib.auth import get_user
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
@@ -1082,6 +1083,72 @@ class TestPrescriberOrganizationAdmin:
             assert PrescriberMembership.include_inactive.filter(organization=from_org).count() == 1
         membership = PrescriberMembership.include_inactive.get(organization=to_org)
         assert getattr(membership, field) is expected
+
+    def test_check_inconsistency_check(self, admin_client):
+        consistant_authorized_prescriber_org = PrescriberOrganizationFactory(
+            authorized=True, with_authorization_log=True
+        )
+        consistant_unauthorized_prescriber_org = PrescriberOrganizationFactory(
+            authorization_status=PrescriberAuthorizationStatus.REFUSED, with_authorization_log=True
+        )
+        consistant_pending_prescriber_org = PrescriberOrganizationFactory(with_pending_authorization=True)
+
+        response = admin_client.post(
+            reverse("admin:prescribers_prescriberorganization_changelist"),
+            {
+                "action": "check_inconsistencies",
+                helpers.ACTION_CHECKBOX_NAME: [
+                    consistant_authorized_prescriber_org.pk,
+                    consistant_unauthorized_prescriber_org.pk,
+                    consistant_pending_prescriber_org.pk,
+                ],
+            },
+            follow=True,
+        )
+        assertContains(response, "Aucune incohérence trouvée")
+
+        inconsistant_org = PrescriberOrganizationFactory(authorized=True)
+        inconsistant_no_log_org = PrescriberOrganizationFactory(authorized=True)
+        PrescriberAuthorizationLogFactory(
+            organization=inconsistant_no_log_org,
+            new_status=PrescriberAuthorizationStatus.REFUSED,
+            authorization_kind=inconsistant_no_log_org.kind,
+        )
+
+        response = admin_client.post(
+            reverse("admin:prescribers_prescriberorganization_changelist"),
+            {
+                "action": "check_inconsistencies",
+                helpers.ACTION_CHECKBOX_NAME: [
+                    consistant_authorized_prescriber_org.pk,
+                    consistant_unauthorized_prescriber_org.pk,
+                    consistant_pending_prescriber_org.pk,
+                    inconsistant_org.pk,
+                    inconsistant_no_log_org.pk,
+                ],
+            },
+            follow=True,
+        )
+        assertMessages(
+            response,
+            [
+                messages.Message(
+                    messages.WARNING,
+                    (
+                        "2 objets incohérents: <ul>"
+                        '<li class="warning">'
+                        f'<a href="/admin/prescribers/prescriberorganization/{inconsistant_no_log_org.pk}/change/">'
+                        f"organisation - {inconsistant_no_log_org.pk}"
+                        "</a>: Status d&#x27;habilitation incorrect</li>"
+                        '<li class="warning">'
+                        f'<a href="/admin/prescribers/prescriberorganization/{inconsistant_org.pk}/change/">'
+                        f"organisation - {inconsistant_org.pk}"
+                        "</a>: Status d&#x27;habilitation incorrect</li>"
+                        "</ul>"
+                    ),
+                )
+            ],
+        )
 
 
 @pytest.mark.parametrize("organization_kind", PrescriberOrganizationKind)

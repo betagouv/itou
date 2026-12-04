@@ -1,6 +1,6 @@
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count
+from django.db.models import Count, F, OuterRef, Q, Subquery
 from django.http import HttpResponseRedirect
 from django.urls import path, reverse
 
@@ -15,6 +15,7 @@ from itou.prescribers.enums import (
 from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberMembership, PrescriberOrganization
 from itou.utils.admin import (
     CreatedOrUpdatedByMixin,
+    InconsistencyCheckMixin,
     ItouGISMixin,
     ItouTabularInline,
     PkSupportRemarkInline,
@@ -140,7 +141,7 @@ class PrescriberAuthorizationLogInline(ReadonlyMixin, ItouTabularInline):
 
 
 @admin.register(PrescriberOrganization)
-class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, OrganizationAdmin):
+class PrescriberOrganizationAdmin(InconsistencyCheckMixin, ItouGISMixin, CreatedOrUpdatedByMixin, OrganizationAdmin):
     class Media:
         css = {"all": ("css/itou-admin.css",)}
 
@@ -231,6 +232,30 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
         "post_code",
         "address_line_1",
     )
+
+    INCONSISTENCY_CHECKS = [
+        (
+            "Status d'habilitation incorrect",
+            lambda q: (
+                q.filter(
+                    authorization_status__in=[
+                        PrescriberAuthorizationStatus.VALIDATED,
+                        PrescriberAuthorizationStatus.REFUSED,
+                    ]
+                )
+                .annotate(
+                    last_log_status=Subquery(
+                        PrescriberAuthorizationLog.objects.filter(
+                            organization=OuterRef("pk"),
+                        )
+                        .order_by("-timestamp")
+                        .values("new_status")[:1]
+                    )
+                )
+                .filter(Q(last_log_status=None) | ~Q(authorization_status=F("last_log_status")))
+            ),
+        ),
+    ]
 
     def save_model(self, request, obj, form, change):
         if change:
