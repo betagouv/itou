@@ -81,7 +81,7 @@
                 {% endif %}
                 {% component_alert_global content=content variant="info" extra_id="redirected-from-old-domain-global-alert" dismissible_once=True %}
                     {% fragment as content %}
-                        La plateforme de l’inclusion change d’adresse. Elle est désormais accessible à l’adresse <a href="https://plateforme.inclusion.gouv.fr">https://plateforme.inclusion.gouv.fr</a>. La transition est automatique. Nous vous invitons cependant à mettre à jour vos favoris de navigateur.
+                        {% brand %} change d’adresse. Elle est désormais accessible à l’adresse <a href="https://plateforme.inclusion.gouv.fr">https://plateforme.inclusion.gouv.fr</a>. La transition est automatique. Nous vous invitons cependant à mettre à jour vos favoris de navigateur.
                     {% endfragment %}
                 {% endcomponent_alert_global %}
                 {% if request.from_employer and request.current_organization and request.current_organization.has_job_descriptions_not_updated_recently %}

@@ -13,6 +13,6 @@ Afin de faciliter le traitement de cette demande, je vous invite à cliquer sur 
 
 ---
 Le saviez-vous ?
-Le formulaire d’orientation DORA est maintenant intégré à La plateforme de l’inclusion. Cela permet aux prescripteurs et orienteurs de gérer au même endroit les candidatures en IAE, GEIQ, OPCS, et les orientations vers des services d’insertion.
+Le formulaire d’orientation DORA est maintenant intégré {% brand "à" %}. Cela permet aux prescripteurs et orienteurs de gérer au même endroit les candidatures en IAE, GEIQ, OPCS, et les orientations vers des services d’insertion.
 DORA reste l’annuaire de référence pour toute offre de service d'insertion.
 {% endblock body %}

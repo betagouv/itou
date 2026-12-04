@@ -50,8 +50,8 @@ DOCUMENTATIONS = {
         Documentation(
             slug="interne",
             title="APIs internes",
-            description="Vous êtes dans la documentation des APIs internes de la plateforme de l’inclusion/\n\n"
-            "Ces APIs sont uniquement accessibles par les différents services de la plateforme de l’inclusion.",
+            description="Vous êtes dans la documentation des APIs internes de La plateforme de l’inclusion/\n\n"
+            "Ces APIs sont uniquement accessibles par les différents services de La plateforme de l’inclusion.",
             tags=("insertion", "marche", "data-inclusion"),
         ),
     ]

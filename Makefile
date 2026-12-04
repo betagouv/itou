@@ -58,6 +58,10 @@ quality: $(VIRTUAL_ENV)
 	python manage.py findstatic favicon.ico vendor/theme-inclusion/stylesheets/app.css vendor/jquery/jquery.min.js
 	# Make sure pytest help is still accessible.
 	pytest --help >/dev/null
+	@BRAND_ERRORS=$$(git grep -i --color=always 'la plateforme de l.inclusion' | grep -v 'La plateforme de l’inclusion'); \
+	if [ -n "$$BRAND_ERRORS" ]; then echo "Notre marque s’écrit : « La plateforme de l’inclusion » :\n\n$$BRAND_ERRORS"; exit 1; fi
+	@BRAND_IN_TPL=$$(git grep -i --color=always '[l]a plateforme de l.inclusion' itou/templates | grep -v /legal/terms/); \
+	if [ -n "$$BRAND_IN_TPL" ]; then echo "Utilise {% brand %} plutôt que : « La plateforme de l’inclusion » dans les templates\n\n$$BRAND_IN_TPL"; exit 1; fi
 
 fast_fix: $(VIRTUAL_ENV)
 	ruff format $(LINTER_CHECKED_DIRS)

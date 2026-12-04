@@ -1,4 +1,4 @@
-"""rdv-insertion API dedicated to la plateforme de l'inclusion."""
+"""rdv-insertion API dedicated to La plateforme de l’inclusion."""
 
 import datetime
 import json
