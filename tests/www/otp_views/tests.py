@@ -845,8 +845,10 @@ def test_mfa_reset_mail_to_admins_when_reset_request_submitted(client, settings,
     assert any("demandé une réinitialisation de vos paramètres de 2FA" in mail.subject for mail in mailoutbox)
     # Don't bother the support:
     assert not any(settings.ITOU_EMAIL_CONTACT in mail.to for mail in mailoutbox)
-    # Just tell the admins
-    assert any(admin.email in mail.to for mail in mailoutbox)
+    # Just tell the admins, with a link to process the request
+    [admin_mail] = [mail for mail in mailoutbox if admin.email in mail.to]
+    reset_request = ResetRequest.objects.get(user=user)
+    assert reverse("mfa_reset_requests_views:details", args=(reset_request.pk,)) in admin_mail.body
 
 
 @pytest.mark.parametrize("accept_it", [True, False])

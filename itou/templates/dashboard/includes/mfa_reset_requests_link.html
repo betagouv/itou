@@ -1,0 +1,8 @@
+{% if can_manage_mfa_reset_requests and not pending_mfa_reset_requests %}
+    <li class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{% url 'mfa_reset_requests_views:list' %}" class="btn-link btn-ico">
+            <i class="ri-shield-keyhole-line ri-lg fw-normal" aria-hidden="true"></i>
+            <span>Demandes de réinitialisation de double authentification</span>
+        </a>
+    </li>
+{% endif %}

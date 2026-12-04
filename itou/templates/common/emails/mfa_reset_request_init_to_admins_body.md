@@ -11,4 +11,8 @@ Un membre de votre organisation, {{ caller.get_truncated_full_name }}, ou quelqu
 
 Nous vous recommandons de vérifier son identité, idéalement par un contact direct, avant de traiter cette demande.
 
+Vous pouvez traiter cette demande ici :
+
+{{ reset_request_url }}
+
 {% endblock body %}

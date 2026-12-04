@@ -138,6 +138,7 @@ urlpatterns = [
     path("rdvi/", include("itou.www.rdv_insertion.urls")),
     path("staff/", include("itou.www.itou_staff_views.urls")),
     path("otp/", include("itou.www.otp_views.urls")),
+    path("mfa-reset-requests/", include("itou.www.mfa_reset_requests_views.urls")),
 ]
 
 if settings.DEBUG and "debug_toolbar" in settings.INSTALLED_APPS:

@@ -1,0 +1,10 @@
+<div class="c-box bg-warning-lightest border-warning">
+    <div class="d-flex justify-content-between align-items-center gap-2">
+        <a href="{% url 'mfa_reset_requests_views:list' %}?only_pending=on"
+           class="text-warning fw-bold text-decoration-none btn-ico">
+            <i class="ri-shield-keyhole-line fw-normal" aria-hidden="true"></i>
+            <span>Demandes de réinitialisation de double authentification</span>
+        </a>
+        <span class="badge rounded-pill badge-xs bg-warning-light text-warning">{{ pending_mfa_reset_requests }}</span>
+    </div>
+</div>

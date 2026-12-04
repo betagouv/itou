@@ -32,7 +32,7 @@ from itou.employee_record.models import EmployeeRecord
 from itou.institutions.enums import InstitutionKind
 from itou.job_applications.enums import JobApplicationState
 from itou.metabase.models import DatumKey
-from itou.otp.utils import JUST_ENROLLED_DEVICE_NAME_SESSION_KEY
+from itou.otp.utils import JUST_ENROLLED_DEVICE_NAME_SESSION_KEY, get_reset_requests_managed_by
 from itou.prescribers.models import PrescriberOrganization
 from itou.search.models import SavedSearch
 from itou.siae_evaluations.models import EvaluatedSiae, EvaluationCampaign
@@ -187,11 +187,19 @@ def dashboard(request, template_name="dashboard/dashboard.html"):
         "stalled_job_seekers_count": None,
         "just_enrolled_otp_device_name": None,
         "just_enrolled_otp_alert_id": None,
+        "can_manage_mfa_reset_requests": False,
+        "pending_mfa_reset_requests": 0,
     }
     # Displayed until the user logs out (the session is flushed) or dismisses it (a variable stored in the browser).
     if just_enrolled_otp_device_name := request.session.get(JUST_ENROLLED_DEVICE_NAME_SESSION_KEY):
         context["just_enrolled_otp_device_name"] = just_enrolled_otp_device_name
         context["just_enrolled_otp_alert_id"] = f"otp-enrollment-alert-{request.user.otp_device.pk}"
+
+    if request.user.is_professional and request.is_current_organization_admin:
+        mfa_reset_requests, _ = get_reset_requests_managed_by(request.user, request.organizations)
+        if mfa_reset_requests is not None:
+            context["can_manage_mfa_reset_requests"] = True
+            context["pending_mfa_reset_requests"] = mfa_reset_requests.pending().count()
 
     if request.from_employer:
         context.update(_employer_dashboard_context(request))

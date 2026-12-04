@@ -1,0 +1,11 @@
+{% with state=reset_request.state.name base_classes="badge rounded-pill" %}
+    {% if state == "pending" %}
+        <span class="{{ base_classes }} {{ badge_size }} bg-warning text-primary">À traiter</span>
+    {% elif state == "accepted" or state == "done" %}
+        <span class="{{ base_classes }} {{ badge_size }} bg-success">Traitée</span>
+    {% elif state == "denied" %}
+        <span class="{{ base_classes }} {{ badge_size }} bg-danger">Refusée</span>
+    {% elif state == "cancelled" %}
+        <span class="{{ base_classes }} {{ badge_size }} bg-info">Annulée</span>
+    {% endif %}
+{% endwith %}

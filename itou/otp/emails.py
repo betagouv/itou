@@ -27,6 +27,9 @@ def notify_mfa_reset_request_init(reset_request, user_orgs):
                     "caller": reset_request.user,
                     "user": admin,
                     "request_is_suspicious": reset_request.is_suspicious,
+                    "reset_request_url": get_absolute_url(
+                        reverse("mfa_reset_requests_views:details", args=(reset_request.pk,))
+                    ),
                 },
                 subject="common/emails/mfa_reset_request_init_to_admins_subject.txt",
                 body="common/emails/mfa_reset_request_init_to_admins_body.md",

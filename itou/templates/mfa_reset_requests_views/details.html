@@ -1,0 +1,108 @@
+{% extends "layout/base.html" %}
+{% load django_bootstrap5 %}
+{% load components %}
+
+{% block title %}Demande de réinitialisation de double authentification - {{ reset_request.user.get_full_name }} {{ block.super }}{% endblock %}
+
+{% block title_navinfo %}
+    {% include "layout/previous_step.html" with back_url=back_url only %}
+{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>
+                Demande réinitialisation de double authentification
+                <br class="d-none d-lg-inline">
+                de {{ reset_request.user.get_full_name }}
+                {% if not is_pending %}
+                    {% include "mfa_reset_requests_views/_status_badge.html" with badge_size="badge-base" %}
+                {% endif %}
+            </h1>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock %}
+
+{% block title_messages %}
+    {{ block.super }}
+    {% if is_pending and is_suspicious %}
+        {% component_alert title="Paramètres de connexion inhabituels" content=content variant="warning" extra_classes="mt-3" %}
+            {% fragment as content %}
+                <p class="mb-0">
+                    Nous avons détecté que les paramètres de connexion ne correspondent pas aux paramètres de connexion habituels de cet utilisateur.
+                    <br>
+                    <strong>Redoublez de vigilance :</strong> privilégiez une vérification de vive voix et idéalement en face à face avant d’accepter cette demande.
+                </p>
+            {% endfragment %}
+        {% endcomponent_alert %}
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="s-section__row row">
+                <div class="s-section__col col-12">
+                    <div class="c-form">
+                        <h2 class="h3">Détails de la demande</h2>
+                        {% if is_pending %}
+                            {% component_alert content=content variant="info" %}
+                                {% fragment as content %}
+                                    <p class="mb-0">
+                                        Accepter envoie immédiatement à l’utilisateur un lien pour configurer une nouvelle double authentification.
+                                        <br>
+                                        Refuser notifie l’utilisateur du refus, et bloquera son accès à la plateforme.
+                                    </p>
+                                {% endfragment %}
+                            {% endcomponent_alert %}
+                        {% endif %}
+                        <ul class="list-unstyled fs-sm mb-3">
+                            <li>
+                                Réinitialisation demandée le <strong>{{ reset_request.created_at|date:"d/m/Y \à H\hi" }}</strong>
+                            </li>
+                            <li>
+                                Adresse e-mail du demandeur : <strong>{{ reset_request.user.email }}</strong>
+                            </li>
+                            <li>
+                                Structure{{ organizations|length|pluralize }} : <strong>{{ organizations|join:", " }}</strong>
+                            </li>
+                        </ul>
+                        {% if is_pending %}
+                            {% if not is_suspicious %}
+                                {% component_alert title="Ne vous fiez pas uniquement aux échanges par e-mail" content=content variant="warning" %}
+                                    {% fragment as content %}
+                                        <p class="mb-0">
+                                            Redoublez de vigilance : privilégiez une vérification de vive voix et idéalement en face à face avant d’accepter cette demande.
+                                        </p>
+                                    {% endfragment %}
+                                {% endcomponent_alert %}
+                            {% endif %}
+                            <form method="post" class="js-prevent-multiple-submit">
+                                {% csrf_token %}
+                                <hr class="mb-3">
+                                {% bootstrap_form_errors form type="non_fields" %}
+                                {% bootstrap_field form.attestation %}
+                                <small class="d-inline-block mb-3">* champs obligatoires</small>
+                                <div class="form-row align-items-center justify-content-end gx-3">
+                                    <div class="form-group col col-lg-auto">
+                                        <button type="submit"
+                                                class="btn btn-block btn-primary"
+                                                name="action"
+                                                value="{{ ACCEPT_ACTION }}">Accepter</button>
+                                    </div>
+                                    <div class="form-group col col-lg-auto">
+                                        <button type="submit"
+                                                class="btn btn-block btn-outline-primary"
+                                                name="action"
+                                                value="{{ DENY_ACTION }}"
+                                                formnovalidate>Refuser</button>
+                                    </div>
+                                </div>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
