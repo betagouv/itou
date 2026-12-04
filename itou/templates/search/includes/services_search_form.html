@@ -24,7 +24,8 @@
                    value="{{ form.keyword.value }}"
                    placeholder="{{ form.keyword.field.widget.attrs.placeholder }}"
                    class="form-control"
-                   id="{{ form.keyword.id_for_label }}">
+                   id="{{ form.keyword.id_for_label }}"
+                   autocomplete="off">
         </div>
     </div>
     <div class="input-group {% if is_home %}input-group-lg{% else %}input-group-xl{% endif %}">
