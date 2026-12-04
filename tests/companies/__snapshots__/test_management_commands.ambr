@@ -2087,7 +2087,7 @@
   
   ---
   
-  Ce mail récapitulatif vous est envoyé une fois par mois en tant que membre de ACME Inc..
+  Ce mail récapitulatif vous est envoyé une fois par mois en tant que membre de la structure ACME Inc..
   Gérer vos notifications : http://localhost:8000/dashboard/edit_user_notifications
   Ce mail récapitulatif vous est-il utile ? Donnez-nous votre avis : https://tally.so/r/kdDjod?mail=1&role=siae
   
@@ -2098,5 +2098,5 @@
   '''
 # ---
 # name: test_send_end_of_contract_monthly_recaps[email subject]
-  '[TEST] Vous avez 3 salariés en fin de contrat au sein de ACME Inc.'
+  '[TEST] Vous avez 3 salariés en fin de contrat chez ACME Inc.'
 # ---
