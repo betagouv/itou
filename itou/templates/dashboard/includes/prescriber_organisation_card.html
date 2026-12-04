@@ -50,7 +50,7 @@
             {% include "dashboard/includes/mfa_reset_requests_link.html" %}
         {% endfragment %}
         {% fragment as extra_boxes %}
-            {% if can_manage_mfa_reset_requests and pending_mfa_reset_requests %}
+            {% if pending_mfa_reset_requests %}
                 {% include "dashboard/includes/mfa_reset_requests_box.html" %}
             {% endif %}
         {% endfragment %}

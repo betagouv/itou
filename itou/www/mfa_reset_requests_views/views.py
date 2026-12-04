@@ -16,8 +16,6 @@ from itou.www.mfa_reset_requests_views.forms import ResetRequestAcceptForm, Rese
 
 logger = logging.getLogger(__name__)
 
-ACCEPT_ACTION = "accept"
-DENY_ACTION = "deny"
 PROCESSED_BY_ADMIN_MSG = "Traitée par un administrateur de la structure."
 
 
@@ -64,14 +62,14 @@ def reset_request_details(request, reset_request_pk, template_name="mfa_reset_re
             return HttpResponseRedirect(list_url)
         user_name = reset_request.user.get_full_name()
         action = request.POST.get("action")
-        if action == DENY_ACTION:
+        if action == "deny":
             reset_request.deny(user=request.user, msg=PROCESSED_BY_ADMIN_MSG)
             logger.info("User %s denied 2FA reset request %s", request.user.pk, reset_request.pk)
             messages.success(
                 request, f"La demande de réinitialisation de {user_name} a été refusée.", extra_tags="toast"
             )
             return HttpResponseRedirect(list_url)
-        if action == ACCEPT_ACTION:
+        if action == "accept":
             form = ResetRequestAcceptForm(data=request.POST, is_suspicious=is_suspicious)
             if form.is_valid():
                 reset_request.accept(user=request.user, msg=PROCESSED_BY_ADMIN_MSG)
@@ -92,7 +90,5 @@ def reset_request_details(request, reset_request_pk, template_name="mfa_reset_re
         "is_pending": reset_request.state == ResetRequestState.PENDING,
         "form": form,
         "back_url": list_url,
-        "ACCEPT_ACTION": ACCEPT_ACTION,
-        "DENY_ACTION": DENY_ACTION,
     }
     return render(request, template_name, context)

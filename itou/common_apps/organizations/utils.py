@@ -18,11 +18,7 @@ def get_org_admins(organizations, user=None):
 
 def get_admin_organizations(organizations, user):
     """Return the organizations (taken from `request.organizations`) the given user is an admin of."""
-    return [
-        organization
-        for organization in organizations or []
-        if organization.memberships.filter(user=user, is_admin=True).exists()
-    ]
+    return [organization for organization in organizations or [] if organization.has_admin(user)]
 
 
 def get_members_organizations(organizations, exclude_user=None):

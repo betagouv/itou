@@ -1,5 +1,6 @@
 {% extends "layout/base.html" %}
 {% load components %}
+{% load enums %}
 {% load static %}
 {% load str_filters %}
 
@@ -18,6 +19,7 @@
 {% endblock %}
 
 {% block content %}
+    {% enums "otp" "ResetRequestState" as ResetRequestState %}
     <section class="s-section" hx-select=".s-section" hx-target=".s-section" hx-swap="outerHTML show:window:top">
         <div class="s-section__container container">
             <div class="row">
@@ -64,8 +66,8 @@
                                                 <a class="btn btn-sm btn-link btn-ico-only"
                                                    href="{% url "mfa_reset_requests_views:details" reset_request.pk %}"
                                                    data-bs-toggle="tooltip"
-                                                   {% if reset_request.state.name == "pending" %}data-bs-title="Traiter"{% else %}data-bs-title="Ouvrir"{% endif %}>
-                                                    {% if reset_request.state.name == "pending" %}
+                                                   {% if reset_request.state == ResetRequestState.PENDING %}data-bs-title="Traiter"{% else %}data-bs-title="Ouvrir"{% endif %}>
+                                                    {% if reset_request.state == ResetRequestState.PENDING %}
                                                         <i class="ri-pencil-line"
                                                            aria-label="Traiter la demande de {{ reset_request.user.get_inverted_full_name }}"></i>
                                                     {% else %}
