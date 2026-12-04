@@ -918,7 +918,7 @@ Rien à signaler cette semaine
 
 ### Modifié
 
-- [API : Amélioration de la gestion des API pour les services de la Plateforme de l'inclusion](https://github.com/gip-inclusion/les-emplois/pull/7179)
+- [API : Amélioration de la gestion des API pour les services de La plateforme de l’inclusion](https://github.com/gip-inclusion/les-emplois/pull/7179)
 - [Candidature : Demander les mêmes informations aux entreprises quel que soit leur type (IAE, GEIQ ou autres)](https://github.com/gip-inclusion/les-emplois/pull/7161)
 - [Candidature : Correction d'un bug lors de l'export de candidatures avec un NIA](https://github.com/gip-inclusion/les-emplois/pull/7219)
 - [Contrôle a posteriori : Modification de la politique de notification par mail](https://github.com/gip-inclusion/les-emplois/pull/7110)

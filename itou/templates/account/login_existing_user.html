@@ -24,11 +24,11 @@
                     <div class="s-section__col col-12">
                         {% component_alert title=title content=content variant="info" icon=False dismissible=True %}
                             {% fragment as title %}
-                                La plateforme de l’inclusion change d’adresse.
+                                {% brand %} change d’adresse.
                             {% endfragment %}
                             {% fragment as content %}
                                 <p class="mb-2">
-                                    La plateforme de l’inclusion est désormais accessible à l’adresse <a href="https://plateforme.inclusion.gouv.fr">https://plateforme.inclusion.gouv.fr</a>.
+                                    {% brand %} est désormais accessible à l’adresse <a href="https://plateforme.inclusion.gouv.fr">https://plateforme.inclusion.gouv.fr</a>.
                                 </p>
                                 <p class="mb-2">
                                     La transition est automatique. Nous vous invitons
