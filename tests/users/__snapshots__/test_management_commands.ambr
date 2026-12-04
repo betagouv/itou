@@ -838,6 +838,8 @@
 # ---
 # name: test_pe_certify_users_with_swap_no_initial_birth_name
   list([
+    'Trying to acquire advisory lock for command:itou.users.management.commands.pe_certify_users:bba6260cc7bbba58a3e0371fe2ac482a (lock id 3190040593).',
+    'Acquired advisory lock for command:itou.users.management.commands.pe_certify_users:bba6260cc7bbba58a3e0371fe2ac482a (lock id 3190040593).',
     'about to resolve first_name and last_name for count=1 users',
     'only count=1 users have the necessary data to be resolved',
     'HTTP Request: POST https://auth.fr/connexion/oauth2/access_token?realm=%2Fpartenaire "HTTP/1.1 200 OK"',
