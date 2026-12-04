@@ -17,9 +17,9 @@
         </div>
 
         {% if diagnosis.allowance_amount %}
-            <p class="fs-sm text-success">Confirmée le {{ diagnosis.created_at|date:"d/m/Y" }} par {{ diagnosis.author.get_inverted_full_name }} ({{ diagnosis.author_structure.display_name }}).</p>
+            <p class="fs-sm text-success">Confirmée le {{ diagnosis.created_at|date:"d/m/Y" }} par {{ diagnosis.author.get_inverted_full_name }} ({{ diagnosis.author_organization.display_name }}).</p>
         {% else %}
-            <p class="fs-sm">Renseignée le {{ diagnosis.created_at|date:"d/m/Y" }} par {{ diagnosis.author.get_inverted_full_name }} ({{ diagnosis.author_structure.display_name }}).</p>
+            <p class="fs-sm">Renseignée le {{ diagnosis.created_at|date:"d/m/Y" }} par {{ diagnosis.author.get_inverted_full_name }} ({{ diagnosis.author_organization.display_name }}).</p>
         {% endif %}
 
         <ul class="list-data mb-3">

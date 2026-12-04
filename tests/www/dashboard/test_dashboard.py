@@ -1036,7 +1036,7 @@ class TestDashboardView:
         assertNotContains(
             response,
             VALIDATED_ELIGIBILITY
-            % {"author": diagnosis.author.get_full_name(), "structure": diagnosis.author_structure.display_name},
+            % {"author": diagnosis.author.get_full_name(), "structure": diagnosis.author_organization.display_name},
             html=True,
         )
 
@@ -1053,7 +1053,7 @@ class TestDashboardView:
         assertContains(
             response,
             VALIDATED_ELIGIBILITY
-            % {"author": diagnosis.author.get_full_name(), "structure": diagnosis.author_structure.display_name},
+            % {"author": diagnosis.author.get_full_name(), "structure": diagnosis.author_organization.display_name},
             html=True,
             count=1,
         )
@@ -1073,7 +1073,10 @@ class TestDashboardView:
             assertContains(
                 response,
                 VALIDATED_ELIGIBILITY
-                % {"author": diagnosis.author.get_full_name(), "structure": diagnosis.author_structure.display_name},
+                % {
+                    "author": diagnosis.author.get_full_name(),
+                    "structure": diagnosis.author_organization.display_name,
+                },
                 html=True,
                 count=1,
             )
