@@ -464,48 +464,6 @@ class TestPrescriberOrganizationAdmin:
         assert log.authorization_kind == prescriber_organization.kind
         assert log.new_status == PrescriberAuthorizationStatus.REFUSED
 
-    def test_refuse_prescriber_habilitation_error(self, client):
-        client.force_login(self.superuser)
-
-        prescriber_organization = PrescriberOrganizationFactory(
-            authorized=True,
-            siret="83987278500010",
-            department="14",
-            post_code="14000",
-            authorization_updated_at=datetime.now(tz=timezone.get_current_timezone()),
-        )
-        PrescriberOrganizationFactory(
-            kind=PrescriberOrganizationKind.OTHER,
-            siret=prescriber_organization.siret,
-        )
-
-        url = reverse("admin:prescribers_prescriberorganization_change", args=[prescriber_organization.pk])
-        response = client.get(url)
-        assertContains(response, self.REFUSE_BUTTON_LABEL)
-
-        post_data = self._get_post_data(prescriber_organization)
-        post_data["_authorization_action_refuse"] = "Refuser+l'habilitation"
-
-        response = client.post(url, data=post_data)
-        assert response.status_code == 302
-        assertMessages(
-            response,
-            [
-                messages.Message(
-                    messages.ERROR,
-                    "Impossible de refuser cette habilitation: cela changerait son type vers « Autre » "
-                    "et une autre organisation de type « Autre » a le même SIRET.",
-                )
-            ],
-        )
-
-        updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
-        assert updated_prescriber_organization.is_authorized
-        assert updated_prescriber_organization.kind == prescriber_organization.kind
-        assert updated_prescriber_organization.authorization_updated_by is None
-        assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
-        assert not PrescriberAuthorizationLog.objects.exists()
-
     def test_refuse_prescriber_habilitation_pending_status(self, client):
         client.force_login(self.user)
 

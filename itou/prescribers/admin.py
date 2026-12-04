@@ -280,18 +280,6 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
         if "_authorization_action_refuse" in request.POST:
             # Same checks in change_form template to display the button
             if request.user.is_itou_admin or obj.has_pending_authorization():
-                if (
-                    self.get_queryset(request)
-                    .filter(siret=obj.siret, kind=PrescriberOrganizationKind.OTHER)
-                    .exclude(pk=obj.pk)
-                    .exists()
-                ):
-                    msg = (
-                        "Impossible de refuser cette habilitation: cela changerait son type vers « Autre » "
-                        "et une autre organisation de type « Autre » a le même SIRET."
-                    )
-                    self.message_user(request, msg, messages.ERROR)
-                    return HttpResponseRedirect(request.get_full_path())
                 obj.refuse_authorization(request.user, source=PrescriberAuthorizationLogSource.ADMIN)
             else:
                 raise PermissionDenied()
