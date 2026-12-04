@@ -1,7 +1,6 @@
 from django.conf import settings
 from django.urls import reverse
 
-from itou.common_apps.organizations.utils import get_org_admins
 from itou.emails.utils import get_email_message
 from itou.utils.urls import get_absolute_url
 
@@ -16,9 +15,8 @@ def notify_backup_code_has_been_used(user):
     email.send()
 
 
-def notify_mfa_reset_request_init(reset_request, user_orgs):
-    """Notify the support or the admins, and the user about a 2fa reset request."""
-    admins = get_org_admins(user_orgs, reset_request.user)
+def notify_mfa_reset_request_init(reset_request, admins):
+    """Notify the support or the given organization admins, and the user about a 2fa reset request."""
     if admins:
         for admin in admins:
             get_email_message(

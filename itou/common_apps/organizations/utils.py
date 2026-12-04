@@ -10,12 +10,9 @@ def get_org_admins(organizations, user=None):
     should be what you need.
     """
     admins = {}
-    if organizations:
-        for organization in organizations:
-            org_admins_memberships = organization.memberships.filter(is_admin=True)
-            for admin_membership in org_admins_memberships:
-                if admin_membership.user != user:
-                    admins[admin_membership.user] = organization
+    for organization in organizations or []:
+        for admin in organization.active_admin_members.exclude(pk=getattr(user, "pk", None)):
+            admins[admin] = organization
     return admins
 
 

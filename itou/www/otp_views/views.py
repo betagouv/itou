@@ -106,7 +106,7 @@ def reset_request_init(request, template_name="otp_views/reset_request_init.html
             request,
             data={"itou_mfa_reset_request_pk": reset_request.pk},
         )
-        notify_mfa_reset_request_init(reset_request, getattr(request, "organizations", None))
+        notify_mfa_reset_request_init(reset_request, admins)
         return HttpResponseRedirect(reverse("otp_views:reset_request_created"))
 
     return render(request, template_name, context)
