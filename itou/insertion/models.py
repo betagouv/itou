@@ -664,15 +664,6 @@ class Service(GeolocatedAddressMixin, models.Model):
             return self.city
         return None
 
-    @property
-    def is_local(self):
-        return (
-            hasattr(self, "distance")
-            and self.is_in_person
-            and self.distance is not None
-            and self.distance <= SERVICE_SEARCH_RADIUS_KM
-        )
-
 
 class WordFrequency(models.Model):
     """Used to correct typos in keyword searches."""

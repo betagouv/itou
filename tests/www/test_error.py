@@ -13,21 +13,14 @@ from tests.utils.testing import get_request
 from tests.utils.tests import get_response_for_middlewaremixin
 
 
-class FailingForm:
-    def __init__(self, *args, **kwargs):
-        raise Exception("Something bad")
-
-
 def test_error_handling(client, mocker):
-    mocker.patch("itou.www.search_views.views.CompanySearchForm", FailingForm)
+    mocker.patch("itou.www.search_views.universal.carried_params", side_effect=Exception("Something bad"))
 
     # Make sure we get the original exception
     # and not some "Undefined template variable" in layout/base.html template
     with pytest.raises(Exception, match="Something bad"):
-        # We use this view and form because:
-        # - it is simple
-        # - we need to be able to patch something inside it to fail
-        client.get(reverse("search:employers_home"))
+        # We use this view because it is simple and has a step we can patch to fail
+        client.get(reverse("search:results"))
 
 
 def make_employer():
