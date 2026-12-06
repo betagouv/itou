@@ -7,7 +7,7 @@ from django.utils import timezone
 from encrypted_fields import EncryptedCharField
 
 from itou.users.enums import UserKind
-from itou.utils.apis.rdv_service_public import RdvServicePublicInvalidTokenError, get_oauth_client
+from itou.utils.apis.rdv_service_public import RdvServicePublicInvalidTokenError, RdvServicePublicOAuthClient
 
 
 # Refresh a little before the expiry, so that the token stays valid during the calls that follow
@@ -73,7 +73,7 @@ class OAuthToken(models.Model):
         return self.expires_at <= timezone.now() + REFRESH_TOKEN_MARGIN
 
     def _refresh(self):
-        token_data = get_oauth_client().refresh_token(self.refresh_token)
+        token_data = RdvServicePublicOAuthClient().refresh_token(self.refresh_token)
         self.access_token = token_data.access_token
         self.refresh_token = token_data.refresh_token
         self.expires_at = timezone.now() + datetime.timedelta(seconds=token_data.expires_in)
