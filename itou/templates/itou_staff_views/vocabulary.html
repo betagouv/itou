@@ -1,0 +1,66 @@
+{% extends "layout/base.html" %}
+{% load components %}
+
+{% block title %}Vocabulaire de la recherche {{ block.super }}{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>Vocabulaire de la recherche</h1>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock %}
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="row">
+                <div class="col-12">
+                    <p>
+                        Une règle dit comment lire une expression que les gens tapent : « permis b » mène à la mobilité, « fle » aux cours de français.
+                        Chacun peut écrire une règle ; chaque version est gardée et peut être restaurée.
+                    </p>
+                    <form method="get" action="{% url "itou_staff_views:vocabulary_rule" %}" class="d-flex gap-2 mb-4">
+                        <label class="visually-hidden" for="vocabulary-term">Expression</label>
+                        <input id="vocabulary-term"
+                               name="term"
+                               class="form-control"
+                               placeholder="Une expression, ex. : permis b"
+                               required>
+                        <button class="btn btn-primary text-nowrap" type="submit">Écrire une règle</button>
+                    </form>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Expression</th>
+                                <th scope="col">Mène à</th>
+                                <th scope="col">Dernière modification</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rule in rules %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url "itou_staff_views:vocabulary_rule" %}?term={{ rule.term|urlencode }}">{{ rule.label }}</a>
+                                    </td>
+                                    <td>
+                                        {% for target in rule.targets %}
+                                            <span class="badge badge-sm rounded-pill bg-info-lighter text-primary me-1">{{ target.label }}</span>
+                                        {% empty %}
+                                            <span class="text-muted">Hors champ</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td>{{ rule.updated_at|date:"d/m/Y H:i" }} · {{ rule.author|default:"—" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3">Aucune règle pour l’instant.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock content %}

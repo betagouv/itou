@@ -1,11 +1,13 @@
 from django.urls import path
 
-from itou.www.itou_staff_views import views
+from itou.www.itou_staff_views import views, vocabulary
 
 
 app_name = "itou_staff_views"
 
 urlpatterns = [
+    path("vocabulary", vocabulary.vocabulary, name="vocabulary"),
+    path("vocabulary/rule", vocabulary.vocabulary_rule, name="vocabulary_rule"),
     path(
         "export-job-applications-unknown-to-ft",
         views.export_job_applications_unknown_to_ft,

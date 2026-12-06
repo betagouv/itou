@@ -1,0 +1,125 @@
+{% extends "layout/base.html" %}
+{% load components %}
+
+{% block title %}Règle de vocabulaire {{ block.super }}{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>Règle de vocabulaire</h1>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock %}
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="row">
+                <div class="col-12 col-lg-8">
+                    <form method="post" action="{% url "itou_staff_views:vocabulary_rule" %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="targets" value="{{ targets_json }}">
+                        <div class="form-group">
+                            <label class="form-label" for="vocabulary-label">Expression tapée</label>
+                            <input id="vocabulary-label" name="label" class="form-control" value="{{ label }}" required>
+                        </div>
+                        <p class="form-label mt-3">Elle mène à</p>
+                        <ul class="list-unstyled">
+                            {% for target in targets %}
+                                <li class="mb-1">
+                                    <span class="badge badge-sm rounded-pill bg-light text-primary me-1">{{ target.kind_label }}</span>
+                                    {{ target.label }}
+                                    <button class="btn btn-sm btn-link"
+                                            type="submit"
+                                            name="action"
+                                            value="drop:{{ forloop.counter0 }}">Retirer</button>
+                                </li>
+                            {% empty %}
+                                <li class="text-muted">Rien : l’expression est hors du champ de la recherche.</li>
+                            {% endfor %}
+                        </ul>
+                        <div class="d-flex gap-2 mb-2">
+                            <label class="visually-hidden"
+                                   for="vocabulary-lookup">Besoin, métier ou type de structure</label>
+                            <input id="vocabulary-lookup"
+                                   name="lookup"
+                                   class="form-control"
+                                   value="{{ lookup }}"
+                                   placeholder="Chercher un besoin, un métier, un type de structure">
+                            <button class="btn btn-outline-primary text-nowrap"
+                                    type="submit"
+                                    name="action"
+                                    value="lookup">Chercher</button>
+                        </div>
+                        {% for option in options %}
+                            <button class="btn btn-sm btn-outline-primary me-1 mb-1"
+                                    type="submit"
+                                    name="target"
+                                    value="entity|{{ option.id }}|{{ option.label }}">
+                                {{ option.label }}
+                                {% if option.sublabel %}<small class="text-muted">· {{ option.sublabel }}</small>{% endif %}
+                            </button>
+                        {% endfor %}
+                        <div class="d-flex gap-2 mt-3 mb-3">
+                            <label class="visually-hidden" for="vocabulary-text">Texte à chercher aussi</label>
+                            <input id="vocabulary-text"
+                                   name="text"
+                                   class="form-control"
+                                   placeholder="Ou un texte à chercher aussi, ex. : permis de conduire">
+                            <button class="btn btn-outline-primary text-nowrap"
+                                    type="submit"
+                                    name="action"
+                                    value="add_text">Ajouter</button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="vocabulary-note">Note (pourquoi cette règle)</label>
+                            <textarea id="vocabulary-note"
+                                      name="note"
+                                      class="form-control"
+                                      rows="2">{{ note }}</textarea>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-primary"
+                                    type="submit"
+                                    name="action"
+                                    value="save">Enregistrer</button>
+                            <button class="btn btn-outline-danger"
+                                    type="submit"
+                                    name="action"
+                                    value="delete">Retirer la règle</button>
+                            <a class="btn btn-link" href="{% url "itou_staff_views:vocabulary" %}">Retour</a>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-12 col-lg-4">
+                    <h2 class="h4">Historique</h2>
+                    <form method="post" action="{% url "itou_staff_views:vocabulary_rule" %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="label" value="{{ label }}">
+                        <ul class="list-unstyled">
+                            {% for version in history %}
+                                <li class="mb-2">
+                                    <small class="text-muted">{{ version.at|date:"d/m/Y H:i" }} · {{ version.author|default:"—" }}</small>
+                                    <br>
+                                    {% if version.targets is None %}
+                                        Retirée
+                                    {% else %}
+                                        {% for target in version.targets %}{{ target.label }}{% if not forloop.last %}, {% endif %}{% empty %}Hors champ{% endfor %}
+                                    {% endif %}
+                                    {% if not forloop.first %}
+                                        <button class="btn btn-sm btn-link"
+                                                type="submit"
+                                                name="action"
+                                                value="restore:{{ version.pk }}">Restaurer</button>
+                                    {% endif %}
+                                </li>
+                            {% empty %}
+                                <li class="text-muted">Pas encore de version.</li>
+                            {% endfor %}
+                        </ul>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock content %}

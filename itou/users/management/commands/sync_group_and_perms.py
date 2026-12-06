@@ -48,6 +48,7 @@ def get_permissions_dict():
     import itou.otp.models as otp_models
     import itou.prescribers.models as prescribers_models
     import itou.siae_evaluations.models as siae_evaluations_models
+    import itou.universal_search.models as universal_search_models
     import itou.users.models as users_models
     import itou.utils.models as utils_models
 
@@ -132,6 +133,7 @@ def get_permissions_dict():
         users_models.JobSeekerProfile: PERMS_EDIT | PERMS_DELETE,
         users_models.JobSeekerAssignment: PERMS_ALL,
         users_models.NirModificationRequest: PERMS_EDIT | PERMS_DELETE,
+        universal_search_models.VocabularyRule: PERMS_ALL,
         utils_models.PkSupportRemark: PERMS_ADD,
         utils_models.UUIDSupportRemark: PERMS_ADD,
     }
