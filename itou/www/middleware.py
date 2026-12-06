@@ -83,7 +83,11 @@ class RateLimitMiddleware:
     def process_view(self, request, view_func, view_args, view_kwargs):
         # Django REST Framework handles the rate limiting on the API.
         if "itou.api" not in request.resolver_match.app_names:
-            throttler = FailSafeUserRateThrottle() if request.user.is_authenticated else FailSafeAnonRateThrottle()
+            # Why: a view may count its requests apart from the others (suggestions while typing)
+            user_throttle, anon_throttle = getattr(
+                view_func, "throttle_classes", (FailSafeUserRateThrottle, FailSafeAnonRateThrottle)
+            )
+            throttler = user_throttle() if request.user.is_authenticated else anon_throttle()
             if not throttler.allow_request(request, None):
                 retry_after = throttler.wait()
                 if retry_after is not None:
