@@ -1,6 +1,8 @@
 """The demo data of the universal search: data·inclusion's open data export, La plateforme's public employers."""
 
 import datetime
+import gzip
+import io
 import json
 
 import httpx
@@ -10,7 +12,7 @@ from django.core.management import call_command
 from itou.companies.enums import CompanySource
 from itou.companies.models import Company
 from itou.insertion.models import Service
-from itou.universal_search.management.commands.populate_search_demo import EMPLOYERS_URL, download, items_of
+from itou.universal_search.management.commands.populate_search_demo import DUMP_URL, EMPLOYERS_URL, download, items_of
 from itou.universal_search.models import Organization
 from itou.utils import constants as global_constants
 from itou.utils.enums import ItouEnvironment
@@ -128,3 +130,19 @@ def test_a_server_that_cannot_resume_sends_the_whole_file_again(tmp_path, respx_
     respx_mock.get("https://static.example/services.json").respond(200, content=b"[1, 2, 3]")
     download("https://static.example/services.json", path)
     assert path.read_bytes() == b"[1, 2, 3]"
+
+
+def test_the_dump_is_loaded_with_psql_then_the_index_rebuilt(mocker, respx_mock):
+    sql = b"TRUNCATE insertion_service CASCADE;\n"
+    respx_mock.get(DUMP_URL).respond(200, content=gzip.compress(sql))
+    psql = mocker.patch("subprocess.Popen")
+    psql.return_value.stderr.read.return_value = b""
+    psql.return_value.wait.return_value = 0
+    stdin = psql.return_value.stdin = io.BytesIO()
+    stdin.close = lambda: None
+    rebuild = mocker.patch("itou.universal_search.index.rebuild")
+    call_command("populate_search_demo", "dump")
+    args = psql.call_args.args[0]
+    assert args[0] == "psql" and args[args.index("--file") + 1] == "-"
+    assert stdin.getvalue() == sql
+    rebuild.assert_called_once_with()

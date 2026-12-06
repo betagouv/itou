@@ -2,15 +2,19 @@
 (its open data export) and La plateforme's employers with their jobs (its public API). Never in production."""
 
 import datetime
+import gzip
 import json
+import os
 import pathlib
 import re
+import shutil
+import subprocess
 import tempfile
 import time
 
 import httpx
 from django.conf import settings
-from django.db import transaction
+from django.db import connection, transaction
 from rapidfuzz import fuzz
 
 from itou.cities.models import City
@@ -35,6 +39,8 @@ from itou.utils.enums import ItouEnvironment
 
 # data·inclusion's "Référentiel de l'offre d'insertion sociale et professionnelle", under the Licence Ouverte
 DATASET_URL = "https://www.data.gouv.fr/api/1/datasets/6233723c2c1e4a54af2f6b2d/"
+# The data·inclusion tables of a database filled by this command, emptied then loaded at once (public data only)
+DUMP_URL = "https://staging.statistiques.inclusion.gouv.fr/xp-unisearch/insertion.sql.gz"
 EMPLOYERS_URL = "https://emplois.inclusion.beta.gouv.fr/api/v1/siaes/"
 # Why: the public API allows 12 anonymous calls a minute
 EMPLOYERS_PAUSE_SECONDS = 5
@@ -152,7 +158,7 @@ class Command(BaseCommand):
     help = "Fill a local or review database with public services, employers and jobs for the universal search"
 
     def add_arguments(self, parser):
-        parser.add_argument("steps", nargs="+", choices=["services", "employers"])
+        parser.add_argument("steps", nargs="+", choices=["services", "employers", "dump"])
         parser.add_argument("--open-data-dir", help="Use the export already downloaded in this directory")
 
     def handle(self, *, steps, open_data_dir=None, **options):
@@ -167,6 +173,8 @@ class Command(BaseCommand):
                 with tempfile.TemporaryDirectory() as directory:
                     paths = open_data_files(directory)
                     self.import_services(paths["structures"], paths["services"])
+        if "dump" in steps:
+            self.load_dump()
         if "employers" in steps:
             self.import_employers()
         self.logger.info("Rebuilding the universal search index")
@@ -189,6 +197,25 @@ class Command(BaseCommand):
         importer.import_structures(client, sources)
         importer.import_services(client, sources)
         Service.include_inactive.update_search_index()
+
+    def load_dump(self):
+        """The services of a filled database, loaded with psql: on a review app, faster and surer than the import."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "insertion.sql.gz"
+            download(DUMP_URL, path)
+            args, env = connection.client.settings_to_cmd_args_env(
+                connection.settings_dict, ["-v", "ON_ERROR_STOP=1", "--quiet", "--file", "-"]
+            )
+            with gzip.open(path) as sql:
+                psql = subprocess.Popen(
+                    args, env={**os.environ, **(env or {})}, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                    stderr=subprocess.PIPE,
+                )  # fmt: skip
+                shutil.copyfileobj(sql, psql.stdin, 1 << 20)
+                psql.stdin.close()
+                errors = psql.stderr.read().decode()
+                if psql.wait():
+                    raise RuntimeError(f"psql: {errors[-500:]}")
 
     def employers_by_department(self):
         for department in DEPARTMENTS:

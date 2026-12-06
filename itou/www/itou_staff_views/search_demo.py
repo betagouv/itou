@@ -27,7 +27,8 @@ def search_demo(request):
         return HttpResponseRedirect(reverse("itou_staff_views:search_demo"))
     if request.method == "POST":
         caches["failsafe"].set(DEMO_STATUS_KEY, "En file d’attente", None)
-        populate_search_demo(("services",) if request.POST.get("action") == "services" else ("services", "employers"))
+        action = request.POST.get("action")
+        populate_search_demo((action,) if action in ("services", "dump") else ("services", "employers"))
         messages.success(request, "Remplissage lancé : comptez un quart d’heure.", extra_tags="toast")
         return HttpResponseRedirect(reverse("itou_staff_views:search_demo"))
     context = {

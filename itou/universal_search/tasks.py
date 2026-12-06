@@ -16,7 +16,7 @@ from itou.insertion.models import Service, Structure
 DEMO_STATUS_KEY = "universal-search-demo-status"
 DEMO_REPORT_KEY = "universal-search-demo-report"
 DEMO_LOCK_KEY = "universal-search-demo-lock"
-STEPS = {"services": "les services", "employers": "les employeurs"}
+STEPS = {"services": "les services", "employers": "les employeurs", "dump": "les services depuis le dump"}
 
 
 class Report(logging.Handler):
