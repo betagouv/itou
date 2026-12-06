@@ -37,6 +37,11 @@ urlpatterns = [
         name="appointments",
     ),
     path(
+        "new_details/<uuid:public_id>",
+        views.NewJobSeekerDetailView.as_view(),
+        name="new_details",
+    ),
+    path(
         "appointments/<uuid:public_id>/<int:rdv_insertion_id>",
         views.appointment_details,
         name="appointment_details",

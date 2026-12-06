@@ -1,0 +1,202 @@
+{% extends "layout/base.html" %}
+{% load enums %}
+{% load format_filters %}
+{% load static %}
+{% load str_filters %}
+{% load url_add_query %}
+
+{% block title %}
+    Profil de {{ job_seeker.get_inverted_full_name|mask_unless:can_view_personal_information }} {{ block.super }}
+{% endblock %}
+
+{% block title_navinfo %}
+    {% include "layout/previous_step.html" with back_url=back_url only %}
+{% endblock %}
+
+{% block title_content %}
+    {% include "job_seekers_views/includes/detail_title_content.html" with request=request job_seeker=job_seeker can_view_personal_information=can_view_personal_information services_search_url=services_search_url service_search_event_option="services-search-from-details-general" only %}
+{% endblock %}
+
+{% block content %}
+    {% enums "approvals" "ApprovalStatus" as ApprovalStatus %}
+    <section class="s-tabs-synthesis-01">
+        <div class="s-tabs-synthesis-01__container container">
+            <div class="s-tabs-synthesis-01__row row">
+                <div class="s-tabs-synthesis-01__col col-12">
+                    <div class="s-tabs-synthesis-01__wrapper">
+                        <ul class="s-tabs-synthesis-01__nav nav nav-tabs" role="tablist" data-it-sliding-tabs="true">
+                            {% url "job_seekers_views:details" public_id=job_seeker.public_id back_url=back_url as base_url %}
+                            {% url_add_query base_url back_url=back_url as details_url %}
+
+                            {# Job tab title #}
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link{% if active_tab == 'job' %} active{% endif %}"
+                                   id="job-tab-title"
+                                   data-bs-toggle="tab"
+                                   href="#job-tab"
+                                   role="tab"
+                                   aria-controls="job-tab"
+                                   aria-selected="true"
+                                   {% if active_tab != 'job' %} hx-get="{{ details_url }}" hx-vals='{"tab": "job"}' hx-swap="innerHTML" hx-target="#job-tab" hx-indicator="#tab-content" hx-trigger="click once" {% endif %}>
+                                    <div class="flex-grow-1">
+                                        <span class="h4 mb-0">Emploi & PASS IAE</span>
+                                        <hr>
+                                        {% if can_view_contracts %}
+                                            <div class="mb-3 mb-md-4">
+                                                {% if latest_contract %}
+                                                    {% if latest_contract.has_ended %}
+                                                        <strong class="mb-1">Contrat terminé</strong>
+                                                        <span class="d-block text-muted fs-sm lh-sm">
+                                                            {% if latest_contract.end_date %}
+                                                                le {{ latest_contract.end_date|date:"d/m/Y" }}
+                                                            {% else %}
+                                                                Aucune date de fin renseignée
+                                                            {% endif %}
+                                                        </span>
+                                                    {% else %}
+                                                        <strong class="mb-1 text-success">Contrat en cours</strong>
+                                                        <span class="d-block text-muted fs-sm lh-sm">
+                                                            {% if latest_contract.end_date %}
+                                                                jusqu’au {{ latest_contract.end_date|date:"d/m/Y" }}
+                                                            {% else %}
+                                                                Aucune date de fin renseignée
+                                                            {% endif %}
+                                                        </span>
+                                                    {% endif %}
+                                                {% else %}
+                                                    <strong class="mb-1">Aucun contrat IAE en cours</strong>
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            {% if approval %}
+                                                <strong class="mb-1 {{ approval.is_valid|yesno:"text-success,text-danger" }}">PASS IAE {{ approval.get_state_display|lower }}</strong>
+                                                {% if approval.state == ApprovalStatus.VALID %}
+                                                    <span class="d-block text-muted fs-sm lh-sm">jusqu’au {{ approval.end_at|date:"d/m/Y" }}</span>
+                                                {% elif approval.state == ApprovalStatus.FUTURE %}
+                                                    <span class="d-block text-muted fs-sm lh-sm">démarre le {{ approval.start_at|date:"d/m/Y" }}</span>
+                                                {% elif approval.state == ApprovalStatus.SUSPENDED %}
+                                                    <span class="d-block text-muted fs-sm lh-sm">en pause jusqu’au {{ approval.ongoing_suspension.end_at|date:"d/m/Y" }}</span>
+                                                {% else %}
+                                                    <span class="d-block text-muted fs-sm lh-sm">depuis le {{ approval.end_at|date:"d/m/Y" }}</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <strong class="mb-1">Aucun PASS IAE</strong>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 mt-md-4 d-flex justify-content-end">
+                                        <i class="ri-arrow-down-line ri-xl" aria-hidden="true"></i>
+                                    </div>
+                                </a>
+                            </li>
+
+                            {# Diagnosis tab title #}
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link{% if active_tab == 'diagnosis' %} active{% endif %}"
+                                   id="diagnosis-tab-title"
+                                   data-bs-toggle="tab"
+                                   href="#diagnosis-tab"
+                                   role="tab"
+                                   aria-controls="diagnosis-tab"
+                                   aria-selected="false"
+                                   tabindex="-1"
+                                   {% if active_tab != 'diagnosis' %} hx-get="{{ details_url }}" hx-vals='{"tab": "diagnosis"}' hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-indicator="#tab-content" hx-trigger="click once" {% endif %}>
+                                    <div class="flex-grow-1">
+                                        <span class="h4 mb-0">Diagnostic, freins et orientations</span>
+                                        <hr>
+                                        {% if iae_eligibility_diagnosis %}
+                                            <strong class="mb-1 d-flex align-items-center gap-1">Éligibilité IAE validée</strong>
+                                            {% if not approval %}
+                                                <span class="d-block text-muted fs-sm lh-sm">valable jusqu’au {{ iae_eligibility_diagnosis.expires_at|date:"d/m/Y" }}</span>
+                                            {% elif approval.is_valid %}
+                                                <span class="d-block text-muted fs-sm lh-sm">couverte par le PASS IAE</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <strong class="mb-1 d-flex align-items-center gap-1">Éligibilité IAE à valider</strong>
+                                            <span class="d-block text-muted fs-sm lh-sm">par un prescripteur habilité</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="mt-3 mt-md-4 d-flex justify-content-end">
+                                        <i class="ri-arrow-down-line ri-xl" aria-hidden="true"></i>
+                                    </div>
+                                </a>
+                            </li>
+
+                            {# Assignments tab title #}
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link{% if active_tab == 'assignments' %} active{% endif %}"
+                                   id="assignments-tab-title"
+                                   data-bs-toggle="tab"
+                                   href="#assignments-tab"
+                                   role="tab"
+                                   aria-controls="assignments-tab"
+                                   aria-selected="false"
+                                   tabindex="-1"
+                                   {% if active_tab != 'assignments' %} hx-get="{{ details_url }}" hx-vals='{"tab": "assignments"}' hx-swap="innerHTML" hx-target="#assignments-tab" hx-indicator="#tab-content" hx-trigger="click once" {% endif %}>
+                                    <div class="flex-grow-1">
+                                        <span class="h4 mb-0">Accompagnement</span>
+                                        <hr>
+                                        <strong class="mb-1 d-flex align-items-center gap-1">
+                                            Intervenants
+                                            <span class="badge rounded-pill badge-sm bg-info-lighter text-info">{{ job_seeker.active_advisors_nb }}</span>
+                                        </strong>
+                                    </div>
+                                    <div class="mt-3 mt-md-4 d-flex justify-content-end">
+                                        <i class="ri-arrow-down-line ri-xl" aria-hidden="true"></i>
+                                    </div>
+                                </a>
+                            </li>
+
+                            {# Informations tab title #}
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link{% if active_tab == 'informations' %} active{% endif %}"
+                                   id="informations-tab-title"
+                                   data-bs-toggle="tab"
+                                   href="#informations-tab"
+                                   role="tab"
+                                   aria-controls="informations-tab"
+                                   aria-selected="false"
+                                   tabindex="-1">
+                                    <div class="flex-grow-1">
+                                        <span class="h4 mb-0">Informations personnelles</span>
+                                        {% if job_seeker.email or job_seeker.phone %}
+                                            {% if can_view_personal_information %}
+                                                <hr>
+                                                {% if job_seeker.phone %}
+                                                    <strong>{{ job_seeker.phone|format_phone }}</strong>
+                                                {% else %}
+                                                    <i class="text-disabled">Numéro de téléphone non renseigné</i>
+                                                {% endif %}
+                                                {% if job_seeker.email %}
+                                                    <span class="text-muted fs-sm lh-sm text-break">{{ job_seeker.email }}</span>
+                                                {% else %}
+                                                    <i class="text-disabled">Adresse e-mail non renseignée</i>
+                                                {% endif %}
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                    <div class="mt-3 mt-md-4 d-flex justify-content-end">
+                                        <i class="ri-arrow-down-line ri-xl" aria-hidden="true"></i>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="tab-content" class="tab-content min-vh-33">
+                    {% include "job_seekers_views/includes/job_tab.html" %}
+                    {% include "job_seekers_views/includes/diagnosis_tab.html" %}
+                    {% include "job_seekers_views/includes/assignments_tab.html" %}
+                    {% include "job_seekers_views/includes/informations_tab.html" %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block script %}
+    {{ block.super }}
+    <script src="{% static 'js/htmx_compat.js' %}"></script>
+    <script src="{% static 'js/sliding_tabs.js' %}"></script>
+{% endblock script %}

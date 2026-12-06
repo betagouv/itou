@@ -484,6 +484,43 @@ class AppointmentsTabView(BaseJobSeekerDetailView):
         return super().get_context_data(**kwargs) | {"appointments": self.appointments}
 
 
+class NewJobSeekerDetailView(BaseJobSeekerDetailView):
+    queryset = (
+        User.objects.select_related("jobseeker_profile")
+        .filter(kind=UserKind.JOB_SEEKER)
+        .with_advisors_count(active=True)
+        .with_advisors_count(active=False)
+    )
+
+    @property
+    def active_tab(self):
+        active_tab = self.request.GET.get("tab")
+        if active_tab in ["job", "diagnosis", "assignments", "informations"]:
+            return active_tab
+        return "job"
+
+    def get_template_names(self):
+        htmx_templates = {
+            "job": "job_seekers_views/includes/job_tab.html",
+            "diagnosis": "job_seekers_views/includes/diagnosis_tab.html",
+            "assignments": "job_seekers_views/includes/assignments_tab.html",
+            "informations": "job_seekers_views/includes/informations_tab.html",
+        }
+        return [self.request.htmx and htmx_templates.get(self.active_tab) or "job_seekers_views/new_details.html"]
+
+    def get_job_tab_context(self):
+        pass
+
+    def get_diagnosis_tab_context(self):
+        pass
+
+    def get_assignments_tab_context(self):
+        pass
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(**kwargs) | {"active_tab": self.active_tab}
+
+
 @readonly_view
 @check_request(lambda request: request.from_prescriber or request.from_employer)
 def appointment_details(
