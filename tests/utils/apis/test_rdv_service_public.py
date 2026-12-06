@@ -29,13 +29,15 @@ def rdvsp_settings(settings):
 def test_improperly_configured(rdvsp_settings):
     rdvsp_settings.RDV_SERVICE_PUBLIC_CLIENT_SECRET = ""
     with pytest.raises(ImproperlyConfigured):
-        rdv_service_public.get_oauth_client()
+        rdv_service_public.RdvServicePublicOAuthClient()
     with pytest.raises(ImproperlyConfigured):
-        rdv_service_public.get_api_client("access-token")
+        rdv_service_public.RdvServicePublicApiClient("access-token")
 
 
 def test_get_authorize_url():
-    url = rdv_service_public.get_oauth_client().get_authorize_url(redirect_uri=REDIRECT_URI, state="random-state")
+    url = rdv_service_public.RdvServicePublicOAuthClient().get_authorize_url(
+        redirect_uri=REDIRECT_URI, state="random-state"
+    )
     assert url == (
         "https://rdv-service-public.fake/oauth/authorize?client_id=client-id"
         "&redirect_uri=http%3A%2F%2Flocalhost%3A8000%2Frdv-service-public%2Foauth%2Fcallback"
@@ -54,7 +56,7 @@ def test_get_token(respx_mock):
             "redirect_uri": REDIRECT_URI,
         },
     ).respond(200, json=RDV_SERVICE_PUBLIC_TOKEN_BODY)
-    token = rdv_service_public.get_oauth_client().get_token(code="the-code", redirect_uri=REDIRECT_URI)
+    token = rdv_service_public.RdvServicePublicOAuthClient().get_token(code="the-code", redirect_uri=REDIRECT_URI)
     assert token == TOKEN_DATA
 
 
@@ -68,12 +70,12 @@ def test_refresh_token(respx_mock):
             "refresh_token": "refresh-token",
         },
     ).respond(200, json=RDV_SERVICE_PUBLIC_TOKEN_BODY)
-    assert rdv_service_public.get_oauth_client().refresh_token("refresh-token") == TOKEN_DATA
+    assert rdv_service_public.RdvServicePublicOAuthClient().refresh_token("refresh-token") == TOKEN_DATA
 
 
 def test_token_invalid_grant(respx_mock):
     respx_mock.post(TOKEN_URL).respond(400, json={"error": "invalid_grant", "error_description": "..."})
-    client = rdv_service_public.get_oauth_client()
+    client = rdv_service_public.RdvServicePublicOAuthClient()
 
     with pytest.raises(rdv_service_public.RdvServicePublicInvalidTokenError):
         client.get_token(code="expired-code", redirect_uri=REDIRECT_URI)
@@ -82,7 +84,7 @@ def test_token_invalid_grant(respx_mock):
 
 
 def test_token_errors(respx_mock):
-    client = rdv_service_public.get_oauth_client()
+    client = rdv_service_public.RdvServicePublicOAuthClient()
 
     respx_mock.post(TOKEN_URL).mock(side_effect=httpx.ReadTimeout)
     with pytest.raises(rdv_service_public.RdvServicePublicApiError, match="ReadTimeout"):
@@ -102,7 +104,7 @@ def test_get_me(respx_mock):
     respx_mock.get(ME_URL, headers={"Authorization": "Bearer access-token"}).respond(
         200, json=RDV_SERVICE_PUBLIC_AGENT_BODY
     )
-    assert rdv_service_public.get_api_client("access-token").get_me() == rdv_service_public.Agent(
+    assert rdv_service_public.RdvServicePublicApiClient("access-token").get_me() == rdv_service_public.Agent(
         id=42, email="alice.martin@example.com"
     )
 
@@ -119,7 +121,7 @@ def test_create_rdv_plan(respx_mock):
         },
     ).respond(201, json=RDV_SERVICE_PUBLIC_RDV_PLAN_BODY)
 
-    rdv_plan = rdv_service_public.get_api_client("access-token").create_rdv_plan(
+    rdv_plan = rdv_service_public.RdvServicePublicApiClient("access-token").create_rdv_plan(
         user=user, return_url="https://emplois.fake/return", dossier_url="https://emplois.fake/dossier"
     )
     assert rdv_plan == rdv_service_public.RdvPlan(
@@ -137,7 +139,7 @@ def test_create_rdv_plan_invalid_user(respx_mock):
     )
 
     with pytest.raises(rdv_service_public.RdvServicePublicRequestRefusedError) as exc_info:
-        rdv_service_public.get_api_client("access-token").create_rdv_plan(
+        rdv_service_public.RdvServicePublicApiClient("access-token").create_rdv_plan(
             user={}, return_url="https://emplois.fake/return", dossier_url="https://emplois.fake/dossier"
         )
     assert exc_info.value.invalid_fields == {"phone_number"}
@@ -147,11 +149,11 @@ def test_create_rdv_plan_invalid_user(respx_mock):
 def test_api_invalid_token(respx_mock):
     respx_mock.get(ME_URL).respond(401)
     with pytest.raises(rdv_service_public.RdvServicePublicInvalidTokenError):
-        rdv_service_public.get_api_client("access-token").get_me()
+        rdv_service_public.RdvServicePublicApiClient("access-token").get_me()
 
 
 def test_api_errors(respx_mock):
-    client = rdv_service_public.get_api_client("access-token")
+    client = rdv_service_public.RdvServicePublicApiClient("access-token")
 
     respx_mock.get(ME_URL).mock(side_effect=httpx.ReadTimeout)
     with pytest.raises(rdv_service_public.RdvServicePublicApiError, match="ReadTimeout"):

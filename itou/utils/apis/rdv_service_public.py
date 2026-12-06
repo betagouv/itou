@@ -63,21 +63,19 @@ class RdvPlan:
 class RdvServicePublicOAuthClient:
     """Calls made with the credentials of the Les Emplois OAuth application."""
 
-    def __init__(self, base_url: str, client_id: str, client_secret: str):
-        self.base_url = base_url
-        self.client_id = client_id
-        self.client_secret = client_secret
-        self.client = httpx.Client(base_url=base_url, timeout=API_TIMEOUT_SECONDS)
+    def __init__(self):
+        _check_configuration()
+        self.client = httpx.Client(base_url=settings.RDV_SERVICE_PUBLIC_BASE_URL, timeout=API_TIMEOUT_SECONDS)
 
     def get_authorize_url(self, *, redirect_uri: str, state: str) -> str:
         params = {
-            "client_id": self.client_id,
+            "client_id": settings.RDV_SERVICE_PUBLIC_CLIENT_ID,
             "redirect_uri": redirect_uri,
             "response_type": "code",
             "scope": OAUTH_SCOPE,
             "state": state,
         }
-        return f"{self.base_url}/oauth/authorize?{urlencode(params)}"
+        return f"{settings.RDV_SERVICE_PUBLIC_BASE_URL}/oauth/authorize?{urlencode(params)}"
 
     def get_token(self, *, code: str, redirect_uri: str) -> TokenData:
         # The OAuth standard requires the redirect_uri of the authorization request, RDV Service Public checks it
@@ -90,7 +88,11 @@ class RdvServicePublicOAuthClient:
         try:
             response = self.client.post(
                 "oauth/token",
-                data={"client_id": self.client_id, "client_secret": self.client_secret, **data},
+                data={
+                    "client_id": settings.RDV_SERVICE_PUBLIC_CLIENT_ID,
+                    "client_secret": settings.RDV_SERVICE_PUBLIC_CLIENT_SECRET,
+                    **data,
+                },
             )
             # The code or the refresh token is expired, revoked or already used
             if response.status_code == httpx.codes.BAD_REQUEST and response.json().get("error") == "invalid_grant":
@@ -110,9 +112,10 @@ class RdvServicePublicOAuthClient:
 class RdvServicePublicApiClient:
     """Calls made on behalf of an agent, with their access token."""
 
-    def __init__(self, base_url: str, access_token: str):
+    def __init__(self, access_token: str):
+        _check_configuration()
         self.client = httpx.Client(
-            base_url=base_url,
+            base_url=settings.RDV_SERVICE_PUBLIC_BASE_URL,
             headers={"Authorization": f"Bearer {access_token}"},
             timeout=API_TIMEOUT_SECONDS,
         )
@@ -156,17 +159,3 @@ def _check_configuration():
         and settings.RDV_SERVICE_PUBLIC_CLIENT_SECRET
     ):
         raise ImproperlyConfigured("Missing configuration for RDV Service Public API")
-
-
-def get_oauth_client():
-    _check_configuration()
-    return RdvServicePublicOAuthClient(
-        base_url=settings.RDV_SERVICE_PUBLIC_BASE_URL,
-        client_id=settings.RDV_SERVICE_PUBLIC_CLIENT_ID,
-        client_secret=settings.RDV_SERVICE_PUBLIC_CLIENT_SECRET,
-    )
-
-
-def get_api_client(access_token: str):
-    _check_configuration()
-    return RdvServicePublicApiClient(base_url=settings.RDV_SERVICE_PUBLIC_BASE_URL, access_token=access_token)
