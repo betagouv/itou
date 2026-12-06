@@ -197,13 +197,8 @@ class TestProposeAppointment:
             ],
         )
 
-    @pytest.mark.parametrize(
-        "field, value",
-        [("allow_rdv_service_public", False), ("rdv_solidarites_id", 1234)],
-        ids=["not_allowed", "rdv_insertion_experiment"],
-    )
-    def test_company_cannot_use_rdv_service_public(self, client, job_application, employer, field, value):
-        setattr(job_application.to_company, field, value)
+    def test_company_not_allowed(self, client, job_application, employer):
+        job_application.to_company.allow_rdv_service_public = False
         job_application.to_company.save()
         client.force_login(employer)
 

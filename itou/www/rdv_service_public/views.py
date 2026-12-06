@@ -37,7 +37,7 @@ def _get_job_application(request, job_application_id):
         JobApplication.objects.is_active_company_member(request.user).select_related("job_seeker", "to_company"),
         pk=job_application_id,
     )
-    if not job_application.to_company.can_use_rdv_service_public:
+    if not job_application.to_company.allow_rdv_service_public:
         raise Http404
     return job_application
 
