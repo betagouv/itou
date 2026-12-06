@@ -83,7 +83,10 @@ class Migration(migrations.Migration):
                     encrypted_fields.fields.EncryptedCharField(verbose_name="jeton de rafraîchissement"),
                 ),
                 ("expires_at", models.DateTimeField(verbose_name="date d'expiration du jeton d'accès")),
-                ("rdv_service_public_agent_id", models.IntegerField(verbose_name="identifiant de l'agent RDV-S")),
+                (
+                    "rdv_service_public_agent_id",
+                    models.IntegerField(unique=True, verbose_name="identifiant de l'agent RDV-S"),
+                ),
                 ("created_at", models.DateTimeField(auto_now_add=True, verbose_name="date de création")),
                 ("updated_at", models.DateTimeField(auto_now=True, verbose_name="date de modification")),
                 (
