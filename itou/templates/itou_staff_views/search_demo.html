@@ -31,6 +31,9 @@
                     <form method="post">
                         {% csrf_token %}
                         <button class="btn btn-primary" type="submit">Remplir</button>
+                        <button class="btn btn-outline-primary" type="submit" name="action" value="unlock">
+                            Lever le verrou
+                        </button>
                     </form>
                 </div>
             </div>

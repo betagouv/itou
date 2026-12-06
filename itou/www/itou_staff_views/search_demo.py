@@ -10,7 +10,7 @@ from django.urls import reverse
 from itou.companies.enums import CompanySource
 from itou.companies.models import Company, JobDescription
 from itou.insertion.models import Service
-from itou.universal_search.tasks import DEMO_STATUS_KEY, populate_search_demo
+from itou.universal_search.tasks import DEMO_LOCK_KEY, DEMO_STATUS_KEY, populate_search_demo
 from itou.utils.auth import check_user
 from itou.utils.enums import ItouEnvironment
 from itou.utils.readonly import http_methods
@@ -21,6 +21,10 @@ from itou.utils.readonly import http_methods
 def search_demo(request):
     if settings.ITOU_ENVIRONMENT == ItouEnvironment.PROD:
         raise Http404
+    if request.method == "POST" and request.POST.get("action") == "unlock":
+        caches["failsafe"].delete(DEMO_LOCK_KEY)
+        caches["failsafe"].set(DEMO_STATUS_KEY, "Verrou levé", None)
+        return HttpResponseRedirect(reverse("itou_staff_views:search_demo"))
     if request.method == "POST":
         caches["failsafe"].set(DEMO_STATUS_KEY, "En file d’attente", None)
         populate_search_demo()

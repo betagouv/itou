@@ -17,7 +17,9 @@ def populate_search_demo():
     cache = caches["failsafe"]
     lock = cache.lock(DEMO_LOCK_KEY, timeout=2 * 60 * 60)
     if not lock.acquire(blocking=False):
-        return  # A filling is already running.
+        # Why: a filling cut by a redeploy keeps the lock until it expires; the staff page can lift it
+        cache.set(DEMO_STATUS_KEY, "Arrêté : un remplissage tient déjà le verrou", None)
+        return
     try:
         for step, label in STEPS.items():
             cache.set(DEMO_STATUS_KEY, f"En cours : {label}", None)

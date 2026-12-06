@@ -32,7 +32,14 @@ def test_the_filling_says_how_it_goes_and_runs_once_at_a_time(mocker):
     command.reset_mock()
     populate_search_demo.call_local()
     command.assert_not_called()
-    lock.release()
+    assert caches["failsafe"].get(DEMO_STATUS_KEY) == "Arrêté : un remplissage tient déjà le verrou"
+
+
+def test_staff_lift_the_lock_of_a_filling_cut_by_a_redeploy(client):
+    caches["failsafe"].lock(DEMO_LOCK_KEY, timeout=60).acquire()
+    client.force_login(ItouStaffFactory())
+    client.post(reverse("itou_staff_views:search_demo"), {"action": "unlock"})
+    assert caches["failsafe"].lock(DEMO_LOCK_KEY, timeout=60).acquire(blocking=False)
 
 
 @pytest.mark.parametrize("environment, user, status", [
