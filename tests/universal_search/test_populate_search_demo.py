@@ -10,7 +10,7 @@ from django.core.management import call_command
 from itou.companies.enums import CompanySource
 from itou.companies.models import Company
 from itou.insertion.models import Service
-from itou.universal_search.management.commands.populate_search_demo import EMPLOYERS_URL, items_of
+from itou.universal_search.management.commands.populate_search_demo import EMPLOYERS_URL, download, items_of
 from itou.universal_search.models import Organization
 from itou.utils import constants as global_constants
 from itou.utils.enums import ItouEnvironment
@@ -109,3 +109,22 @@ def test_the_export_is_read_one_object_at_a_time_even_when_a_read_cuts_an_object
     items = [{"id": f"dora--{n}", "nom": "Aide [au] permis, à Vannes"} for n in range(5)]
     (tmp_path / "items.json").write_text(json.dumps(items, indent=1, ensure_ascii=False))
     assert list(items_of(tmp_path / "items.json")) == items
+
+
+def test_a_download_cut_by_the_network_resumes_where_it_stopped(tmp_path, respx_mock):
+    path = tmp_path / "services.json"
+    path.write_bytes(b"[1, 2")
+    route = respx_mock.get("https://static.example/services.json").mock(
+        side_effect=[httpx.RemoteProtocolError("cut"), httpx.Response(206, content=b", 3]")]
+    )
+    download("https://static.example/services.json", path)
+    assert path.read_bytes() == b"[1, 2, 3]"
+    assert route.calls[-1].request.headers["Range"] == "bytes=5-"
+
+
+def test_a_server_that_cannot_resume_sends_the_whole_file_again(tmp_path, respx_mock):
+    path = tmp_path / "services.json"
+    path.write_bytes(b"[1, 2")
+    respx_mock.get("https://static.example/services.json").respond(200, content=b"[1, 2, 3]")
+    download("https://static.example/services.json", path)
+    assert path.read_bytes() == b"[1, 2, 3]"

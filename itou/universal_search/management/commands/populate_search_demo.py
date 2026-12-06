@@ -100,11 +100,24 @@ class OpenDataClient:
         return httpx.get(url, timeout=30).raise_for_status().json()
 
 
-def download(url, path):
-    with httpx.stream("GET", url, timeout=httpx.Timeout(10, read=120), follow_redirects=True) as response:
-        with open(path, "wb") as file:
-            for chunk in response.raise_for_status().iter_bytes():
-                file.write(chunk)
+def download(url, path, attempts=5):
+    """Download a large file, resuming where the connection broke: on a review app, it breaks mid-file."""
+    for attempt in range(attempts):
+        done = path.stat().st_size if path.exists() else 0
+        headers = {"Range": f"bytes={done}-"} if done else {}
+        try:
+            with httpx.stream(
+                "GET", url, headers=headers, timeout=httpx.Timeout(10, read=120), follow_redirects=True
+            ) as response:
+                response.raise_for_status()
+                # Why: a server that cannot resume sends the whole file again
+                with open(path, "ab" if response.status_code == 206 else "wb") as file:
+                    for chunk in response.iter_bytes():
+                        file.write(chunk)
+            return
+        except httpx.TransportError:
+            if attempt == attempts - 1:
+                raise
 
 
 def open_data_files(directory):
