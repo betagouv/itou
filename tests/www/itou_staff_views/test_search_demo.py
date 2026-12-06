@@ -1,9 +1,11 @@
+import logging
+
 import pytest
 from django.core.cache import caches
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertRedirects
 
-from itou.universal_search.tasks import DEMO_LOCK_KEY, DEMO_STATUS_KEY, populate_search_demo
+from itou.universal_search.tasks import DEMO_LOCK_KEY, DEMO_REPORT_KEY, DEMO_STATUS_KEY, populate_search_demo
 from itou.utils.enums import ItouEnvironment
 from tests.users.factories import ItouStaffFactory, PrescriberFactory
 
@@ -14,7 +16,7 @@ def test_staff_fill_a_review_app_with_the_search_demo_data(client, mocker):
     assertContains(client.get(reverse("itou_staff_views:search_demo")), "Services : 0")
     response = client.post(reverse("itou_staff_views:search_demo"))
     assertRedirects(response, reverse("itou_staff_views:search_demo"))
-    populate.assert_called_once_with()
+    populate.assert_called_once_with(("services", "employers"))
     assertContains(client.get(reverse("itou_staff_views:search_demo")), "État : En file d’attente")
 
 
@@ -50,3 +52,17 @@ def test_nobody_else_and_never_in_production(client, settings, environment, user
     settings.ITOU_ENVIRONMENT = environment
     client.force_login(user())
     assert client.get(reverse("itou_staff_views:search_demo")).status_code == status
+
+
+def test_a_step_reports_its_summaries_and_warnings(mocker):
+    def command(*args):
+        logger = logging.getLogger("itou.insertion.management.commands.import_structures_and_services")
+        logger.info("SUMMARY Service added_keys_count=0")
+        for uid in ("a", "b"):
+            logger.warning("Service uid=%s declare a structure_id=x but it was not found", uid)
+
+    mocker.patch("itou.universal_search.tasks.call_command", side_effect=command)
+    populate_search_demo.call_local(("services",))
+    report = caches["failsafe"].get(DEMO_REPORT_KEY)
+    assert "Service added_keys_count=0" in report
+    assert "2 × Service uid=… declare a structure_id=… but it was not found" in report

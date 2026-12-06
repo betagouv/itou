@@ -24,13 +24,24 @@
                         <strong>État : {{ status }}</strong>
                     </p>
                     <ul>
-                        <li>Services : {{ services }}</li>
+                        <li>Structures data·inclusion : {{ structures }}</li>
+                        <li>Services : {{ services }} (inactifs : {{ inactive_services }})</li>
                         <li>Employeurs importés : {{ employers }}</li>
                         <li>Fiches de poste : {{ jobs }}</li>
+                        <li>Jeton de l’API data·inclusion configuré : {{ has_api_token|yesno:"oui,non" }}</li>
                     </ul>
+                    {% if report %}
+                        <p class="mb-1">Dernier remplissage :</p>
+                        <ul class="fs-sm">
+                            {% for line in report %}<li>{{ line }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
                     <form method="post">
                         {% csrf_token %}
                         <button class="btn btn-primary" type="submit">Remplir</button>
+                        <button class="btn btn-outline-primary" type="submit" name="action" value="services">
+                            Services seulement
+                        </button>
                         <button class="btn btn-outline-primary" type="submit" name="action" value="unlock">
                             Lever le verrou
                         </button>

@@ -9,8 +9,8 @@ from django.urls import reverse
 
 from itou.companies.enums import CompanySource
 from itou.companies.models import Company, JobDescription
-from itou.insertion.models import Service
-from itou.universal_search.tasks import DEMO_LOCK_KEY, DEMO_STATUS_KEY, populate_search_demo
+from itou.insertion.models import Service, Structure
+from itou.universal_search.tasks import DEMO_LOCK_KEY, DEMO_REPORT_KEY, DEMO_STATUS_KEY, populate_search_demo
 from itou.utils.auth import check_user
 from itou.utils.enums import ItouEnvironment
 from itou.utils.readonly import http_methods
@@ -27,11 +27,15 @@ def search_demo(request):
         return HttpResponseRedirect(reverse("itou_staff_views:search_demo"))
     if request.method == "POST":
         caches["failsafe"].set(DEMO_STATUS_KEY, "En file d’attente", None)
-        populate_search_demo()
+        populate_search_demo(("services",) if request.POST.get("action") == "services" else ("services", "employers"))
         messages.success(request, "Remplissage lancé : comptez un quart d’heure.", extra_tags="toast")
         return HttpResponseRedirect(reverse("itou_staff_views:search_demo"))
     context = {
         "status": caches["failsafe"].get(DEMO_STATUS_KEY, "Jamais lancé"),
+        "report": caches["failsafe"].get(DEMO_REPORT_KEY, []),
+        "structures": Structure.include_inactive.count(),
+        "inactive_services": Service.include_inactive.filter(is_active=False).count(),
+        "has_api_token": bool(settings.API_DATA_INCLUSION_TOKEN),
         "services": Service.objects.count(),
         "employers": Company.objects.filter(source=CompanySource.STAFF_CREATED).count(),
         "jobs": JobDescription.objects.count(),
