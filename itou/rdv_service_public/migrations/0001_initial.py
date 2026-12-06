@@ -91,6 +91,7 @@ class Migration(migrations.Migration):
                     models.OneToOneField(
                         on_delete=django.db.models.deletion.CASCADE,
                         related_name="rdv_service_public_oauth_token",
+                        limit_choices_to={"kind": "professional"},
                         to=settings.AUTH_USER_MODEL,
                         verbose_name="utilisateur",
                     ),

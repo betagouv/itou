@@ -6,6 +6,7 @@ from django.db import models, transaction
 from django.utils import timezone
 from encrypted_fields import EncryptedCharField
 
+from itou.users.enums import UserKind
 from itou.utils.apis.rdv_service_public import RdvServicePublicInvalidTokenError, get_oauth_client
 
 
@@ -21,6 +22,7 @@ class OAuthToken(models.Model):
         verbose_name="utilisateur",
         on_delete=models.CASCADE,
         related_name="rdv_service_public_oauth_token",
+        limit_choices_to={"kind": UserKind.PROFESSIONAL},
     )
     access_token = EncryptedCharField(verbose_name="jeton d'accès")
     refresh_token = EncryptedCharField(verbose_name="jeton de rafraîchissement")
