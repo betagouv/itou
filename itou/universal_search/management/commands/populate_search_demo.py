@@ -10,6 +10,7 @@ import time
 
 import httpx
 from django.conf import settings
+from django.db import transaction
 from rapidfuzz import fuzz
 
 from itou.cities.models import City
@@ -131,7 +132,9 @@ def city_of(data, cities_by_post_code):
 
 
 class Command(BaseCommand):
-    ATOMIC_HANDLE = True
+    # Why: each step commits on its own, so that its progress shows while the next one runs
+    ATOMIC_HANDLE = False
+    AUTO_TRIGGER_CONTEXT = False
 
     help = "Fill a local or review database with public services, employers and jobs for the universal search"
 
@@ -156,6 +159,7 @@ class Command(BaseCommand):
         self.logger.info("Rebuilding the universal search index")
         index.rebuild()
 
+    @transaction.atomic
     def import_services(self, structures_path, services_path):
         importer = import_structures_and_services.Command()
         client = OpenDataClient(structures_path, services_path)
@@ -173,10 +177,10 @@ class Command(BaseCommand):
         importer.import_services(client, sources)
         Service.include_inactive.update_search_index()
 
-    def employers(self):
+    def employers_by_department(self):
         for department in DEPARTMENTS:
             response = httpx.get(EMPLOYERS_URL, params={"departement": department, "page_size": 1000}, timeout=60)
-            yield from response.raise_for_status().json()["results"]
+            yield response.raise_for_status().json()["results"]
             time.sleep(EMPLOYERS_PAUSE_SECONDS)
 
     def import_employers(self):
@@ -188,45 +192,53 @@ class Command(BaseCommand):
         for appellation in Appellation.objects.all():
             appellations.setdefault(appellation.rome_id, []).append(appellation)
         employers, jobs = 0, 0
-        for data in self.employers():
-            city = city_of(data, cities_by_post_code)
-            fields = {
-                "name": data["raison_sociale"],
-                "brand": data["enseigne"] or "",
-                "phone": data["telephone"] or "",
-                "email": data["courriel"] or "",
-                "website": data["site_web"] or "",
-                "description": data["description"] or "",
-                "address_line_1": data["addresse_ligne_1"] or "",
-                "address_line_2": data["addresse_ligne_2"] or "",
-                "post_code": data["code_postal"] or "",
-                "city": data["ville"] or "",
-                "department": data["departement"] or "",
-                "insee_city": city,
-                "coords": city and city.coords,
-                "block_job_applications": data["bloque_candidatures"],
-            }
-            company, _ = Company.unfiltered_objects.update_or_create(
-                siret=data["siret"],
-                kind=data["type"],
-                defaults=fields,
-                create_defaults=fields | {"source": CompanySource.STAFF_CREATED},
-            )
-            employers += 1
-            for job in data["postes"]:
-                appellation = appellation_of(job["rome"], job["appellation_modifiee"], appellations)
-                if appellation is None:
-                    continue
-                JobDescription.objects.update_or_create(
-                    company=company,
-                    appellation=appellation,
-                    custom_name=job["appellation_modifiee"] or "",
-                    defaults={
-                        "description": job["description"] or "",
-                        "is_active": job["recrutement_ouvert"] == "True",
-                        "open_positions": job["nombre_postes_ouverts"],
-                        "profile_description": job["profil_recherche"] or "",
-                    },
-                )
-                jobs += 1
+        for department in self.employers_by_department():
+            with transaction.atomic():
+                for data in department:
+                    jobs += self.save_employer(data, cities_by_post_code, appellations)
+                    employers += 1
         self.logger.info("Imported %d employers and %d jobs", employers, jobs)
+
+    def save_employer(self, data, cities_by_post_code, appellations):
+        """An employer of the public API and its jobs; returns how many jobs were saved."""
+        jobs = 0
+        city = city_of(data, cities_by_post_code)
+        fields = {
+            "name": data["raison_sociale"],
+            "brand": data["enseigne"] or "",
+            "phone": data["telephone"] or "",
+            "email": data["courriel"] or "",
+            "website": data["site_web"] or "",
+            "description": data["description"] or "",
+            "address_line_1": data["addresse_ligne_1"] or "",
+            "address_line_2": data["addresse_ligne_2"] or "",
+            "post_code": data["code_postal"] or "",
+            "city": data["ville"] or "",
+            "department": data["departement"] or "",
+            "insee_city": city,
+            "coords": city and city.coords,
+            "block_job_applications": data["bloque_candidatures"],
+        }
+        company, _ = Company.unfiltered_objects.update_or_create(
+            siret=data["siret"],
+            kind=data["type"],
+            defaults=fields,
+            create_defaults=fields | {"source": CompanySource.STAFF_CREATED},
+        )
+        for job in data["postes"]:
+            appellation = appellation_of(job["rome"], job["appellation_modifiee"], appellations)
+            if appellation is None:
+                continue
+            JobDescription.objects.update_or_create(
+                company=company,
+                appellation=appellation,
+                custom_name=job["appellation_modifiee"] or "",
+                defaults={
+                    "description": job["description"] or "",
+                    "is_active": job["recrutement_ouvert"] == "True",
+                    "open_positions": job["nombre_postes_ouverts"],
+                    "profile_description": job["profil_recherche"] or "",
+                },
+            )
+            jobs += 1
+        return jobs
