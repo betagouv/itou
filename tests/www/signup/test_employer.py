@@ -453,7 +453,7 @@ def test_non_pro_cant_join_a_company(client):
             )
         ],
     )
-    assertRedirects(response, reverse("search:employers_results"))
+    assertRedirects(response, reverse("search:results", query={"tab": "employers"}))
 
     # Check `User` state.
     assert not company.has_admin(user)

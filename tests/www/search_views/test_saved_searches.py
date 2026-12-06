@@ -7,7 +7,7 @@ from pytest_django.asserts import assertContains, assertNotContains
 
 from itou.companies.enums import CompanyKind
 from itou.search.models import SavedSearch
-from itou.www.search_views import forms, views
+from itou.www.search_views import forms, universal, views
 from tests.cities.factories import create_city_lyon
 from tests.search.factories import SavedSearchFactory
 from tests.users.factories import PrescriberFactory, random_user_kind_factory
@@ -36,8 +36,8 @@ class TestSavedSearches:
         </button>
         """
 
-    EMPLOYERS_SEARCH_URL = reverse("search:employers_results")
-    JOB_DESCRIPTIONS_SEARCH_URL = reverse("search:job_descriptions_results")
+    RESULTS_URL = reverse("search:results")
+    LYON = {"q": "Lyon", "tab": "employers"}
     DASHBOARD_URL = reverse("dashboard:index")
     ADD_SAVED_SEARCH_URL = reverse("search:add_saved_search")
     DELETE_SAVED_SEARCH_VIEW_NAME = "search:delete_saved_search"
@@ -48,61 +48,54 @@ class TestSavedSearches:
     @pytest.mark.parametrize(
         "user_factory, assertion", [(None, assertNotContains), (random_user_kind_factory, assertContains)]
     )
-    @pytest.mark.parametrize("url", [EMPLOYERS_SEARCH_URL, JOB_DESCRIPTIONS_SEARCH_URL])
-    def test_add_button_users(self, client, user_factory, url, assertion):
+    def test_add_button_users(self, client, user_factory, assertion):
         if user_factory:
             client.force_login(user_factory())
-        response = client.get(url, {"city": self.lyon.slug})
+        response = client.get(self.RESULTS_URL, self.LYON)
         assertion(response, self.ADD_BUTTON_MARKUP, html=True)
 
     @pytest.mark.parametrize(
         "params, assertion",
         [
-            ({"city": "foo-69"}, assertNotContains),
-            ({"city": "lyon-69"}, assertContains),
-            ({"city": "lyon-69", "kinds": ["AE"]}, assertNotContains),
-            ({"city": "lyon-69", "kinds": ["EI"]}, assertContains),
+            ({"q": ""}, assertNotContains),
+            ({"q": "Lyon"}, assertContains),
+            ({"q": "Lyon", "tab": "job_descriptions", "domains": ["N"]}, assertContains),
+            ({"q": "Lyon", "tab": "employers", "kinds": ["EI"]}, assertContains),
         ],
     )
-    @pytest.mark.parametrize("url", [EMPLOYERS_SEARCH_URL, JOB_DESCRIPTIONS_SEARCH_URL])
-    def test_add_button_valid_or_invalid_data(self, client, url, params, assertion):
-        """When a search is invalid, do not show the Save search button."""
+    def test_add_button_valid_or_invalid_data(self, client, params, assertion):
+        """Without anything searched, there is nothing to save."""
         client.force_login(PrescriberFactory())
-        response = client.get(url, params)
+        response = client.get(self.RESULTS_URL, params)
         assertion(response, self.ADD_BUTTON_MARKUP, html=True)
 
     def test_query_params_field_is_set(self, client):
         client.force_login(PrescriberFactory())
-        params = {
-            "city": self.lyon.slug,
-            "distance": "50",
-            "kinds": [CompanyKind.ACI, CompanyKind.EI, CompanyKind.OPCS],
-            "departments": ["69"],
-            "district_69": ["69001", "69003"],
-        }
-        response = client.get(self.EMPLOYERS_SEARCH_URL, params)
+        params = self.LYON | {"distance": "50", "kinds": [CompanyKind.ACI, CompanyKind.EI, CompanyKind.OPCS]}
+        response = client.get(self.RESULTS_URL, params)
         assertContains(
             response,
             (
                 '<input type="hidden" name="saved_search-query_params" '
-                'value="city=lyon-69&amp;distance=50&amp;kinds=ACI&amp;kinds=EI&amp;kinds=OPCS&amp;'
-                'departments=69&amp;district_69=69001&amp;district_69=69003" id="id_saved_search-query_params">'
+                'value="q=Lyon&amp;tab=employers&amp;distance=50&amp;kinds=ACI&amp;kinds=EI&amp;kinds=OPCS" '
+                'id="id_saved_search-query_params">'
             ),
             html=True,
         )
 
     @patch.object(views, "MAX_SAVED_SEARCHES_COUNT", 1)
+    @patch.object(universal, "MAX_SAVED_SEARCHES_COUNT", 1)
     def test_disabled_add_button(self, client):
         user = PrescriberFactory()
         client.force_login(user)
-        response = client.get(self.EMPLOYERS_SEARCH_URL, {"city": self.lyon.slug})
+        response = client.get(self.RESULTS_URL, self.LYON)
         assertNotContains(response, self.DISABLED_ADD_BUTTON_MARKUP, html=True)
 
         SavedSearchFactory(user=user)
-        response = client.get(self.EMPLOYERS_SEARCH_URL, {"city": self.lyon.slug})
+        response = client.get(self.RESULTS_URL, self.LYON)
         assertContains(response, self.DISABLED_ADD_BUTTON_MARKUP, html=True)
 
-    @pytest.mark.parametrize("url", [DASHBOARD_URL, EMPLOYERS_SEARCH_URL, JOB_DESCRIPTIONS_SEARCH_URL])
+    @pytest.mark.parametrize("url", [DASHBOARD_URL, RESULTS_URL])
     def test_display_saved_searches_and_delete_modal(self, client, url, snapshot):
         SEARCH_LIST_MARKUP = """<div class="c-search__list__title">Recherches enregistrées :</div>"""
         user = PrescriberFactory()
@@ -150,6 +143,7 @@ class TestSavedSearches:
         )
 
     @patch.object(views, "MAX_SAVED_SEARCHES_COUNT", 1)
+    @patch.object(universal, "MAX_SAVED_SEARCHES_COUNT", 1)
     def test_add_saved_search(self, client, caplog):
         user = PrescriberFactory()
         client.force_login(user)
@@ -181,20 +175,21 @@ class TestSavedSearches:
         assert f"user={user.pk} created a saved search" in caplog.messages
 
     @patch.object(views, "MAX_SAVED_SEARCHES_COUNT", 1)
+    @patch.object(universal, "MAX_SAVED_SEARCHES_COUNT", 1)
     def test_add_saved_search_htmx_reload(self, client):
         user = PrescriberFactory()
         client.force_login(user)
 
-        response = client.get(self.EMPLOYERS_SEARCH_URL, {"city": self.lyon.slug})
+        response = client.get(self.RESULTS_URL, self.LYON)
         simulated_page = parse_response_to_soup(response, selector="body")
 
-        data = {"saved_search-name": "Lyon", "saved_search-query_params": "city=lyon-69"}
+        data = {"saved_search-name": "Lyon", "saved_search-query_params": "q=Lyon&tab=employers"}
         response = client.post(self.ADD_SAVED_SEARCH_URL, headers={"HX-Request": "true"}, data=data)
         assert response.status_code == 200
         update_page_with_htmx(simulated_page, f"form[hx-post='{self.ADD_SAVED_SEARCH_URL}']", response)
 
         # Check that a fresh reload gets us in the same state
-        response = client.get(self.EMPLOYERS_SEARCH_URL, {"city": self.lyon.slug})
+        response = client.get(self.RESULTS_URL, self.LYON)
         fresh_page = parse_response_to_soup(response, selector="body")
 
         assertSoupEqual(fresh_page, simulated_page)
@@ -237,7 +232,7 @@ class TestSavedSearches:
         client.force_login(user)
 
         saved_search = SavedSearchFactory(user=user, for_snapshot=True)
-        response = client.get(self.EMPLOYERS_SEARCH_URL)
+        response = client.get(self.RESULTS_URL)
         modal = parse_response_to_soup(
             response,
             selector="#savedSearchesSettingsModal",
@@ -253,7 +248,7 @@ class TestSavedSearches:
         SavedSearchFactory(user=user, name="No city", query_params="kinds=ACI")
         SavedSearchFactory(user=user, name="Not existing", query_params="city=foo-350&distance=50")
 
-        response = client.get(self.EMPLOYERS_SEARCH_URL)
+        response = client.get(self.RESULTS_URL)
         assertContains(response, '<i class="ri-star-line" aria-hidden="true"></i><span></span>', html=True)
         assertContains(response, '<i class="ri-star-line" aria-hidden="true"></i><span>No city</span>', html=True)
         assertContains(response, '<i class="ri-star-line" aria-hidden="true"></i><span>Not existing</span>', html=True)
@@ -285,12 +280,13 @@ class TestSavedSearches:
         )
 
     @patch.object(views, "MAX_SAVED_SEARCHES_COUNT", 1)
+    @patch.object(universal, "MAX_SAVED_SEARCHES_COUNT", 1)
     def test_delete_saved_search_htmx_reload(self, client):
         user = PrescriberFactory()
         client.force_login(user)
 
         saved_search = SavedSearchFactory(user=user)
-        response = client.get(self.EMPLOYERS_SEARCH_URL, {"city": self.lyon.slug})
+        response = client.get(self.RESULTS_URL, self.LYON)
         simulated_page = parse_response_to_soup(response, selector="body")
 
         response = client.post(
@@ -306,7 +302,7 @@ class TestSavedSearches:
         )
 
         # Check that a fresh reload gets us in the same state
-        response = client.get(self.EMPLOYERS_SEARCH_URL, {"city": self.lyon.slug})
+        response = client.get(self.RESULTS_URL, self.LYON)
         fresh_page = parse_response_to_soup(response, selector="body")
 
         assertSoupEqual(fresh_page, simulated_page)

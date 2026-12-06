@@ -1,6 +1,6 @@
 import pytest
 from django.urls import reverse
-from pytest_django.asserts import assertContains, assertNotContains
+from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
 from itou.companies.enums import CompanyKind
 from itou.search.models import SavedSearch
@@ -127,6 +127,25 @@ def test_typing_does_not_use_up_the_pages_rate_limit(client, mocker):
         assert client.get(reverse("search:suggestions"), {"q": "jardin"}).status_code == 200
     assert client.get(reverse("search:results"), {"q": "jardin"}).status_code == 200
     assert client.get(reverse("search:results"), {"q": "jardin"}).status_code == 429
+
+
+@pytest.mark.parametrize(
+    "url_name, params, expected",
+    [
+        ("employers_results", {"city": "vannes-56", "kinds": ["EI"], "distance": "10"},
+         "city=vannes-56&distance=10&kinds=EI&tab=employers"),
+        ("job_descriptions_results", {"city": "vannes-56", "domains": ["N"]},
+         "city=vannes-56&domains=N&tab=job_descriptions"),
+        ("prescribers_results", {"city": "vannes-56"}, "city=vannes-56&tab=prescribers"),
+        ("services_results", {"city": "vannes-56", "keyword": "permis"}, "q=permis&city=vannes-56&tab=services"),
+    ],
+)  # fmt: skip
+def test_former_results_pages_lead_to_the_universal_search_on_their_tab_with_their_filters(
+    client, url_name, params, expected
+):
+    create_city_vannes()
+    response = client.get(reverse(f"search:{url_name}"), params)
+    assertRedirects(response, f"{reverse('search:results')}?{expected}", fetch_redirect_response=False)
 
 
 def test_the_kinds_filter_keeps_only_those_kinds(client):

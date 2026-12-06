@@ -11,6 +11,7 @@ from itou.companies.enums import CompanyKind
 from itou.eligibility.models import EligibilityDiagnosis
 from itou.job_applications.enums import SenderKind
 from itou.job_applications.models import JobApplication, JobApplicationState
+from itou.universal_search import index as universal_search_index
 from itou.www.apply.views.submit_views import APPLY_SESSION_KIND
 from tests.cities.factories import create_city_guerande
 from tests.companies.factories import CompanyFactory, JobDescriptionFactory
@@ -96,7 +97,8 @@ class TestApplyAsPrescriber:
         # Step search company
         # ----------------------------------------------------------------------
 
-        response = client.get(add_url_params(next_url, {"city": guerande.slug}))
+        universal_search_index.rebuild()
+        response = client.get(add_url_params(next_url, {"city": guerande.slug}), follow=True)
         assertContains(response, "Vous postulez actuellement pour ZORRO Alain")
 
         # Has link to company card with job_seeker public_id
@@ -108,7 +110,7 @@ class TestApplyAsPrescriber:
             response,
             company_url_with_job_seeker_id,
         )
-        # Two hidden inputs: next to city input and next to structure select
+        # The search box and the filters keep the job seeker applied for
         assertContains(response, self.JOB_SEEKER_INPUT_MARKUP % job_seeker.public_id, html=True, count=2)
 
         # Step apply to company
@@ -299,7 +301,8 @@ class TestApplyAsPrescriber:
         # Step search company
         # ----------------------------------------------------------------------
 
-        response = client.get(add_url_params(next_url, {"city": guerande.slug}))
+        universal_search_index.rebuild()
+        response = client.get(add_url_params(next_url, {"city": guerande.slug}), follow=True)
         assertContains(response, "Vous postulez actuellement pour Z… A…")
 
         # Has link to company card with job_seeker public_id
@@ -311,7 +314,7 @@ class TestApplyAsPrescriber:
             response,
             company_url_with_job_seeker_id,
         )
-        # Two hidden inputs: next to city input and next to structure select
+        # The search box and the filters keep the job seeker applied for
         assertContains(response, self.JOB_SEEKER_INPUT_MARKUP % job_seeker.public_id, html=True, count=2)
 
         # Step apply to company
@@ -492,7 +495,8 @@ class TestApplyAsCompany:
         # Step search company
         # ----------------------------------------------------------------------
 
-        response = client.get(add_url_params(next_url, {"city": guerande.slug}))
+        universal_search_index.rebuild()
+        response = client.get(add_url_params(next_url, {"city": guerande.slug}), follow=True)
         assertContains(response, "Vous postulez actuellement pour ZORRO Alain")
 
         # Has link to company card with job_seeker public_id

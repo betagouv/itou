@@ -1652,12 +1652,12 @@ def test_geiq_eligibility_badge(snapshot, is_eligible, for_job_seeker):
 def test_active_announcement_campaign_context_processor(client, settings, empty_active_announcements_cache):
     AnnouncementCampaignFactory(with_item=True, start_date=date.today().replace(day=1), live=True)
 
-    response = client.get(reverse("search:employers_results"))
+    response = client.get(reverse("search:results"))
     assert response.status_code == 200
     assert response.context["display_campaign_announce"] is False
 
     client.force_login(random_user_kind_factory())
-    response = client.get(reverse("search:employers_results"))
+    response = client.get(reverse("search:results"))
     assert response.status_code == 200
     assert response.context["display_campaign_announce"] is True
 

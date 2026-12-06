@@ -381,7 +381,7 @@ class CompanyJoinView(CompanyBaseView):
             messages.error(
                 request, "Vous ne pouvez pas rejoindre une structure avec ce compte car vous n'êtes pas professionnel."
             )
-            return HttpResponseRedirect(reverse("search:employers_results"))
+            return HttpResponseRedirect(reverse("search:results", query={"tab": "employers"}))
 
         membership = CompanyMembership.objects.create(
             user=request.user,
@@ -625,7 +625,7 @@ def prescriber_join_org(request):
         messages.error(
             request, "Vous ne pouvez pas rejoindre une organisation avec ce compte car vous n'êtes pas professionnel."
         )
-        return HttpResponseRedirect(reverse("search:employers_results"))
+        return HttpResponseRedirect(reverse("search:results", query={"tab": "employers"}))
 
     # Get useful information from session.
     session_data = request.session[global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY]
