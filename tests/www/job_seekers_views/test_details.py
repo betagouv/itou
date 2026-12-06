@@ -1473,6 +1473,64 @@ class TestDiagnosisTab(BaseTestDetails):
         response = client.get(self.get_orientations_url(job_seeker))
         assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot
 
+    @freeze_time("2026-11-30")
+    def test_tab(self, client, snapshot):
+        now = timezone.now()
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+        user = PrescriberFactory(
+            membership__organization__for_snapshot=True, membership__organization__authorized=True, for_snapshot=True
+        )
+        prescriber_organization = user.prescriberorganization_set.get()
+        ProSupportReportFactory(job_seeker=job_seeker, for_snapshot=True)
+        membership = PrescriberMembershipFactory(
+            user__first_name="Michelilène",
+            user__last_name="Gribondu",
+            organization__name="Autre org",
+            organization__authorized=True,
+        )
+        IAEEligibilityDiagnosisFactory(
+            from_prescriber=True,
+            author=membership.user,
+            author_prescriber_organization=membership.organization,
+            job_seeker=job_seeker,
+        )
+        _orientation_by_self = OrientationFactory(
+            pk=uuid.UUID("11111111-1111-1111-1111-111111111111"),
+            beneficiary=job_seeker,
+            service__name="Service 1",
+            service__structure__name="Structure 1",
+            sender=user,
+            sender_prescriber_organization=prescriber_organization,
+            created_at=now - relativedelta(days=1),
+        )
+        colleague = PrescriberMembershipFactory(
+            user__first_name="Coralie", user__last_name="Martin", organization=prescriber_organization
+        ).user
+        _orientation_by_colleague = OrientationFactory(
+            pk=uuid.UUID("11111111-1111-1111-1111-222222222222"),
+            beneficiary=job_seeker,
+            service__name="Service 2",
+            service__structure__name="Structure 2",
+            sender=colleague,
+            sender_prescriber_organization=prescriber_organization,
+            created_at=now - relativedelta(days=2),
+        )
+        _orientation_from_outside = OrientationFactory(
+            pk=uuid.UUID("11111111-1111-1111-1111-333333333333"),
+            beneficiary=job_seeker,
+            service__name="Service 3",
+            service__structure__name="Structure 3",
+            sender__first_name="Ulrich",
+            sender__last_name="Vasseur",
+            sender_prescriber_organization__name="France Travail - CHASSENEUIL",
+            created_at=now - relativedelta(days=3),
+        )
+
+        client.force_login(user)
+        with assertSnapshotQueries(snapshot(name="SQL queries")):
+            response = client.get(self.get_new_details_url(job_seeker, tab="diagnosis"))
+        assert pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab")) == snapshot
+
 
 class TestAssignmentsTab(BaseTestDetails):
     @staticmethod

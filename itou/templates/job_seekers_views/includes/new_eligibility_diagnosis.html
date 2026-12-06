@@ -1,0 +1,42 @@
+<ul class="list-data mb-3">
+    <li>
+        <small>
+            {% if eligibility_diagnosis.allowance_amount or kind == "IAE" %}
+                Confirmé par
+            {% else %}
+                Renseigné par
+            {% endif %}
+        </small>
+        <div>
+            <strong>({{ eligibility_diagnosis.author_organization.display_name }})</strong>
+            <span class="d-block text-muted fs-sm">Le {{ eligibility_diagnosis.created_at|date:"d/m/Y" }}</span>
+        </div>
+    </li>
+    <li>
+        <small>Durée de validité</small>
+        {% if kind == "IAE" %}
+            <strong>du {{ eligibility_diagnosis.created_at|date:"d/m/Y" }} au {{ eligibility_diagnosis.considered_to_expire_at|date:"d/m/Y" }}</strong>
+        {% else %}
+            <strong>du {{ eligibility_diagnosis.created_at|date:"d/m/Y" }} au {{ eligibility_diagnosis.expires_at|date:"d/m/Y" }}</strong>
+        {% endif %}
+    </li>
+    <li>
+        <small>
+            Critères administratifs
+            {% include "eligibility/includes/situation_criteria_tooltip.html" with request=request kind=kind only %}
+        </small>
+        {# Keep ordering from manager (level then ui_rank) #}
+        {% with criteria=eligibility_diagnosis.administrative_criteria.all %}
+            {% if not criteria %}
+                <i class="text-disabled">Le prescripteur habilité n’a pas renseigné de critères.</i>
+            {% else %}
+                <ul>
+                    {% for criterion in criteria %}<li>{{ criterion.name }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+    </li>
+</ul>
+{% if kind == "GEIQ" and with_allowance %}
+    {% include "eligibility/includes/geiq/diagnosis_allowance_alert.html" with diagnosis=eligibility_diagnosis request=request only %}
+{% endif %}

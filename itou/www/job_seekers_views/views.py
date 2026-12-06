@@ -544,8 +544,56 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
 
         return job_tab_context
 
-    def get_diagnosis_tab_context(self):
-        pass
+    def get_diagnosis_tab_context(self, context):
+        # Pro support report
+        latest_contract = context["latest_contract"]
+        pro_support_report = context["pro_support_report"]
+        # If no report has been filled yet for the latest contract, retrieve the last report
+        if not pro_support_report:
+            pro_support_report_qs = ProSupportReport.objects.filter(job_seeker=self.object).order_by(
+                "-contract_end_date"
+            )
+            if self.request.from_employer and self.request.current_organization.is_subject_to_iae_rules:
+                pro_support_report_qs = pro_support_report_qs.filter(company=self.request.current_organization)
+            pro_support_report = pro_support_report_qs.first()
+        # Check if the contract related to the report is finished or not for display purposes.
+        if pro_support_report:
+            pro_support_report.contract_has_ended = pro_support_report.contract_end_date < timezone.localdate()
+
+        # Retrieve company email if possible for authorized prescriber to ask them to fill a report
+        pro_support_request_mailto = ""
+        if latest_contract:
+            company_email = latest_contract.company.email if latest_contract.company else None
+            if company_email:
+                pro_support_request_mailto = _build_pro_support_request_mailto(
+                    company_email, self.object.get_full_name(), contract_ended=latest_contract.has_ended
+                )
+
+        diagnosis_tab_context = {
+            "pro_support_request_mailto": pro_support_request_mailto,
+            "pro_support_report": pro_support_report,
+            "can_view_report": bool(
+                pro_support_report and can_view_pro_support_report(self.request, pro_support_report)
+            ),
+        }
+
+        # GEIQ
+        geiq_eligibility_diagnosis = None
+        if self.request.from_prescriber or not self.request.from_iae_actor:
+            geiq_eligibility_diagnosis = (
+                GEIQEligibilityDiagnosis.objects.valid_diagnoses_for(
+                    self.object,
+                    for_geiq=self.request.current_organization if self.request.from_employer else None,
+                )
+                .prefetch_related("selected_administrative_criteria__administrative_criteria")
+                .first()
+            )
+        diagnosis_tab_context |= {"geiq_eligibility_diagnosis": geiq_eligibility_diagnosis}
+
+        # Orientations
+        diagnosis_tab_context |= {"orientations": self.get_orientations()}
+
+        return diagnosis_tab_context
 
     def get_assignments_tab_context(self):
         pass
@@ -554,6 +602,7 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
         context = super().get_context_data(**kwargs)
 
         iae_eligibility_diagnosis = None
+        can_edit_iae_eligibility = False
 
         if self.request.from_iae_actor:
             iae_eligibility_diagnosis = EligibilityDiagnosis.objects.last_considered_valid(
@@ -564,6 +613,7 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
             if iae_eligibility_diagnosis:
                 # The job_seeker object already contains a lot of information: no need to re-retrieve it
                 iae_eligibility_diagnosis.job_seeker = self.object
+                can_edit_iae_eligibility = self.request.from_authorized_prescriber and self.approval_missing_or_expired
 
         # We need the latest contract to decide whether to display some alerts
         # or not in the navbar, so might as well fetch all the contracts now.
@@ -676,6 +726,7 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
             "can_view_contracts": can_view_contracts,
             "contracts": contracts,
             "latest_contract": latest_contract,
+            "can_edit_iae_eligibility": can_edit_iae_eligibility,
             "iae_eligibility_diagnosis": iae_eligibility_diagnosis,
             "planned_hiring_date": planned_hiring_date,
             "pro_support_report": pro_support_report,
@@ -688,6 +739,8 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
 
         if self.active_tab == "job":
             context |= self.get_job_tab_context(context)
+        elif self.active_tab == "diagnosis":
+            context |= self.get_diagnosis_tab_context(context)
 
         return context
 
