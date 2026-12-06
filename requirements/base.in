@@ -9,6 +9,7 @@ pypdf  # https://github.com/py-pdf/pypdf/
 lxml  # https://lxml.de/
 
 Unidecode  # https://github.com/avian2/unidecode
+rapidfuzz  # https://github.com/rapidfuzz/RapidFuzz
 
 tenacity  # https://github.com/jd/tenacity
 
