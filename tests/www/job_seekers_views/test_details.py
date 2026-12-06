@@ -2358,6 +2358,16 @@ class TestInformationsTab(BaseTestDetails):
         response = client.get(url)
         assertion(response, qpv_markup, html=True)
 
+    def test_tab(self, client, snapshot):
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+        user = PrescriberFactory(
+            membership__organization__for_snapshot=True, membership__organization__authorized=True, for_snapshot=True
+        )
+
+        client.force_login(user)
+        response = client.get(self.get_new_details_url(job_seeker, tab="informations"))
+        assert pretty_indented(parse_response_to_soup(response, selector="#informations-tab")) == snapshot
+
 
 class TestNavBar:
     @pytest.fixture

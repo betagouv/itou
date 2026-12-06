@@ -9590,6 +9590,144 @@
     ]),
   })
 # ---
+# name: TestInformationsTab.test_tab
+  '''
+  <div aria-labelledby="informations-tab-title" class="tab-pane fade show active" id="informations-tab" role="tabpanel">
+      <div class="c-box mb-3 mb-md-4">
+          <div class="row mb-3">
+              <div class="col-12 col-sm">
+                  <h3 class="mb-0">
+                      Coordonnées
+                  </h3>
+              </div>
+              <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
+                  <a aria-label="Modifier les informations personnelles de DOE Jane" class="btn btn-ico btn-outline-primary" href="/dashboard/edit_job_seeker_info/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dinformations">
+                      <i aria-hidden="true" class="ri-pencil-line fw-medium">
+                      </i>
+                      <span>
+                          Modifier
+                      </span>
+                  </a>
+              </div>
+          </div>
+          <ul class="list-data">
+              <li>
+                  <small>
+                      Téléphone
+                  </small>
+                  <strong>
+                      06 12 34 56 78
+                  </strong>
+                  <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="0612345678" type="button">
+                      <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                      </i>
+                      <span class="visually-hidden">
+                          Copier
+                      </span>
+                  </button>
+              </li>
+              <li>
+                  <small>
+                      Adresse e-mail
+                  </small>
+                  <strong>
+                      jane.doe@test.local
+                  </strong>
+                  <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="jane.doe@test.local" type="button">
+                      <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                      </i>
+                      <span class="visually-hidden">
+                          Copier
+                      </span>
+                  </button>
+              </li>
+              <li>
+                  <small>
+                      Adresse
+                  </small>
+                  <address>
+                      12 rue Georges Bizet, 35000 Rennes
+                  </address>
+              </li>
+          </ul>
+          <hr class="my-4"/>
+          <h3>
+              Identité et identifiants
+          </h3>
+          <ul class="list-data">
+              <li>
+                  <small>
+                      Prénom
+                  </small>
+                  <strong>
+                      Jane
+                  </strong>
+              </li>
+              <li>
+                  <small>
+                      Nom
+                  </small>
+                  <strong>
+                      DOE
+                  </strong>
+              </li>
+              <li>
+                  <small>
+                      Date de naissance
+                  </small>
+                  <strong>
+                      01/01/1990
+                  </strong>
+              </li>
+              <li>
+                  <small>
+                      Numéro de sécurité sociale
+                  </small>
+                  <strong>
+                      <span>
+                          2
+                      </span>
+                      <span class="ms-1">
+                          90
+                      </span>
+                      <span class="ms-1">
+                          01
+                      </span>
+                      <span class="ms-1">
+                          01
+                      </span>
+                      <span class="ms-1">
+                          010
+                      </span>
+                      <span class="ms-1">
+                          101
+                      </span>
+                      <span class="ms-1">
+                          25
+                      </span>
+                  </strong>
+                  <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="290010101010125" type="button">
+                      <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                      </i>
+                      <span class="visually-hidden">
+                          Copier
+                      </span>
+                  </button>
+              </li>
+              <li>
+                  <small>
+                      Identifiant France Travail
+                  </small>
+                  <i class="text-disabled">
+                      Non renseigné
+                  </i>
+              </li>
+          </ul>
+      </div>
+  </div>
+  
+  '''
+# ---
 # name: TestJobTab.test_approval_display[EXPIRED]
   '''
   <html>
