@@ -596,7 +596,9 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
         return diagnosis_tab_context
 
     def get_assignments_tab_context(self):
-        pass
+        return self.get_assignments_context() | {
+            "appointments": self.appointments,
+        }
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -751,6 +753,8 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
             context |= self.get_job_tab_context(context)
         elif self.active_tab == "diagnosis":
             context |= self.get_diagnosis_tab_context(context)
+        elif self.active_tab == "assignments":
+            context |= self.get_assignments_tab_context()
 
         return context
 

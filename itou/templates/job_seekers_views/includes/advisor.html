@@ -114,7 +114,10 @@
             {% endif %}
             <li>
                 <small>Dernière action</small>
-                <span><strong>{{ assignment.get_last_action_kind_display|capfirst }}</strong> - {{ assignment.last_action_at|date:"d/m/Y" }}</span>
+                <div>
+                    <strong>{{ assignment.get_last_action_kind_display|capfirst }}</strong>
+                    <span class="d-block text-muted fs-sm">Le {{ assignment.last_action_at|date:"d/m/Y" }}</span>
+                </div>
             </li>
             {% if assignment.reason %}
                 <li class="has-forced-line-break">

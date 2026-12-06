@@ -1,5 +1,6 @@
 import copy
 import datetime
+import itertools
 import random
 import uuid
 from functools import partial
@@ -2234,6 +2235,110 @@ class TestAssignmentsTab(BaseTestDetails):
 
         assertNotContains(client.get(details_url), appointments_url)
         assertContains(client.get(appointments_url), "Aucun rendez-vous à afficher.")
+
+    @freeze_time("2026-11-30")
+    def test_tab(self, client, snapshot):
+        now = timezone.now()
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+        user = PrescriberFactory(
+            membership__organization__for_snapshot=True, membership__organization__authorized=True, for_snapshot=True
+        )
+        prescriber_organization = user.prescriberorganization_set.get()
+        assignment_1 = JobSeekerAssignmentFactory(
+            job_seeker=job_seeker,
+            professional=user,
+            prescriber_organization=prescriber_organization,
+            created_at=now - relativedelta(months=6),
+            last_action_at=now - relativedelta(days=7),
+            last_action_kind=ActionKind.APPLY,
+        )
+        assignment_2 = JobSeekerAssignmentFactory(
+            job_seeker=job_seeker,
+            professional__first_name="Jilanion",
+            professional__last_name="Qoui",
+            created_at=now - relativedelta(months=8),
+            last_action_at=now - relativedelta(days=30),
+            last_action_kind=ActionKind.APPLY,
+        )
+        assignment_3 = JobSeekerAssignmentFactory(
+            job_seeker=job_seeker,
+            professional__first_name="Eugegène",
+            professional__last_name="Frindu",
+            created_at=now - relativedelta(months=10),
+            ended_at=now - relativedelta(months=1),
+            end_reason=AssignmentEndReason.MANUAL,
+            last_action_at=now - relativedelta(days=7),
+            last_action_kind=ActionKind.APPLY,
+        )
+        ParticipationFactory(for_snapshot=True, job_seeker=job_seeker)
+
+        client.force_login(user)
+        with assertSnapshotQueries(snapshot(name="SQL queries")):
+            response = client.get(self.get_new_details_url(job_seeker, tab="assignments"))
+        assert (
+            pretty_indented(
+                parse_response_to_soup(
+                    response,
+                    selector="#assignments-tab",
+                    replace_in_attr=itertools.chain(
+                        *(
+                            [
+                                (
+                                    "href",
+                                    f"/job-seekers/display/{assignment.pk}",
+                                    "/job-seekers/display/[JobSeekerAssignment PK]",
+                                ),
+                                (
+                                    "hx-post",
+                                    f"/job-seekers/display/{assignment.pk}",
+                                    "/job-seekers/display/[JobSeekerAssignment PK]",
+                                ),
+                                (
+                                    "id",
+                                    str(assignment.pk),
+                                    "[JobSeekerAssignment PK]",
+                                ),
+                                (
+                                    "action",
+                                    f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/archive",
+                                    (
+                                        f"/job-seekers/{job_seeker.public_id}"
+                                        "/assignments/[JobSeekerAssignment PK]/archive"
+                                    ),
+                                ),
+                                (
+                                    "id",
+                                    f"archive-assignment-{assignment.pk}-modal",
+                                    "archive-assignment-[JobSeekerAssignment PK]-modal",
+                                ),
+                                (
+                                    "data-bs-target",
+                                    f"archive-assignment-{assignment.pk}-modal",
+                                    "archive-assignment-[JobSeekerAssignment PK]-modal",
+                                ),
+                                (
+                                    "id",
+                                    f"archive-assignment-{assignment.pk}-modal-title",
+                                    "archive-assignment-[JobSeekerAssignment PK]-modal-title",
+                                ),
+                                (
+                                    "aria-labelledby",
+                                    f"archive-assignment-{assignment.pk}-modal-title",
+                                    "archive-assignment-[JobSeekerAssignment PK]-modal-title",
+                                ),
+                                (
+                                    "href",
+                                    f"/job-seekers/{job_seeker.public_id}/assignments/{assignment.pk}/edit",
+                                    (f"/job-seekers/{job_seeker.public_id}/assignments/[JobSeekerAssignment PK]/edit"),
+                                ),
+                            ]
+                            for assignment in [assignment_1, assignment_2, assignment_3]
+                        ),
+                    ),
+                )
+            )
+            == snapshot
+        )
 
 
 class TestInformationsTab(BaseTestDetails):
