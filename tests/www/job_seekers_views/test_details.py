@@ -725,19 +725,22 @@ def test_can_see_end_of_contract_banner(client, subtests):
 
 class TestLastAdvisor:
     def test_display_last_advisor(self, client):
-        job_seeker = JobSeekerFactory()
-        prescriber = PrescriberFactory(first_name="Paula", last_name="Prescriber")
+        job_application = JobApplicationFactory(
+            sent_by_prescriber=True, sender__first_name="Paula", sender__last_name="Prescriber"
+        )
+        prescriber = job_application.sender
+        job_seeker = job_application.job_seeker
         assignment = JobSeekerAssignmentFactory(
             job_seeker=job_seeker, professional__first_name="Adam", professional__last_name="Advisor"
         )
         advisor = assignment.advisor
-        url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
+        url = reverse("apply:details_for_prescriber", kwargs={"job_application_id": job_application.pk})
 
         client.force_login(prescriber)
 
         response = client.get(url)
         assertContains(response, advisor.get_full_name())
-        assertContains(response, prescriber.get_full_name(), count=2)
+        assertContains(response, prescriber.get_full_name(), count=3)
 
         prescriber_assignment = JobSeekerAssignmentFactory(
             job_seeker=job_seeker,
@@ -747,14 +750,14 @@ class TestLastAdvisor:
 
         response = client.get(url)
         assertContains(response, advisor.get_full_name())
-        assertContains(response, prescriber.get_full_name(), count=2)
+        assertContains(response, prescriber.get_full_name(), count=3)
 
         prescriber_assignment.last_action_at = timezone.now()
         prescriber_assignment.save()
 
         response = client.get(url)
         assertNotContains(response, advisor.get_full_name())
-        assertContains(response, prescriber.get_full_name(), count=3)
+        assertContains(response, prescriber.get_full_name(), count=4)
 
     @freeze_time("2026-06-30")
     def test_display_advisor_contact_info(self, client, snapshot):
@@ -767,7 +770,10 @@ class TestLastAdvisor:
             user__phone="0606060606",
             organization=prescriber_organization,
         ).user
-        job_seeker = JobSeekerFactory()
+        job_application = JobApplicationFactory(
+            sent_by_prescriber=True, sender=prescriber, sender_prescriber_organization=prescriber_organization
+        )
+        job_seeker = job_application.job_seeker
         assignment = JobSeekerAssignmentFactory(
             job_seeker=job_seeker,
             professional__public_id="77f56f7f-8c45-469a-88c4-5748d497329d",
@@ -778,7 +784,7 @@ class TestLastAdvisor:
             created_at=timezone.now() - datetime.timedelta(days=7),
             last_action_at=timezone.now() - datetime.timedelta(days=7),
         )
-        url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
+        url = reverse("apply:details_for_prescriber", kwargs={"job_application_id": job_application.pk})
         client.force_login(prescriber)
 
         display_phone_url = reverse("job_seekers_views:display_advisor_contact_info", args=(assignment.pk, "phone"))
@@ -794,6 +800,7 @@ class TestLastAdvisor:
             replace_in_attr=[
                 ("id", str(job_seeker.public_id), "[JobSeeker PublicID]"),
                 ("href", str(job_seeker.public_id), "[JobSeeker PublicID]"),
+                ("href", str(job_application.pk), "[JobApplication PK]"),
             ],
         )
 
@@ -817,7 +824,10 @@ class TestLastAdvisor:
             user__phone="0606060606",
             organization=prescriber_organization,
         ).user
-        job_seeker = JobSeekerFactory()
+        job_application = JobApplicationFactory(
+            sent_by_prescriber=True, sender=prescriber, sender_prescriber_organization=prescriber_organization
+        )
+        job_seeker = job_application.job_seeker
         assignment = JobSeekerAssignmentFactory(
             job_seeker=job_seeker,
             professional__public_id="77f56f7f-8c45-469a-88c4-5748d497329d",
@@ -836,7 +846,9 @@ class TestLastAdvisor:
 
     @freeze_time("2026-06-30")
     def test_display_advisor_organization_contact_info(self, client, snapshot):
-        job_seeker = JobSeekerFactory()
+        job_application = JobApplicationFactory(sent_by_prescriber=True)
+        prescriber = job_application.sender
+        job_seeker = job_application.job_seeker
         assignment = JobSeekerAssignmentFactory(
             job_seeker=job_seeker,
             professional__public_id="77f56f7f-8c45-469a-88c4-5748d497329d",
@@ -849,8 +861,8 @@ class TestLastAdvisor:
             created_at=timezone.now() - datetime.timedelta(days=7),
             last_action_at=timezone.now() - datetime.timedelta(days=7),
         )
-        url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-        client.force_login(PrescriberFactory())
+        url = reverse("apply:details_for_prescriber", kwargs={"job_application_id": job_application.pk})
+        client.force_login(prescriber)
 
         display_phone_url = reverse(
             "job_seekers_views:display_advisor_contact_info", args=(assignment.pk, "org_phone")
@@ -869,6 +881,7 @@ class TestLastAdvisor:
             replace_in_attr=[
                 ("id", str(job_seeker.public_id), "[JobSeeker PublicID]"),
                 ("href", str(job_seeker.public_id), "[JobSeeker PublicID]"),
+                ("href", str(job_application.pk), "[JobApplication PK]"),
             ],
         )
 
@@ -971,19 +984,26 @@ class TestLastAdvisor:
         assert pretty_indented(rendered) == snapshot
 
     def test_oneself_assignment_display(self, client):
-        assignment = JobSeekerAssignmentFactory(
-            job_seeker__for_snapshot=True,
-            professional__for_snapshot=True,
+        job_application = JobApplicationFactory(sent_by_prescriber=True)
+        job_seeker = job_application.job_seeker
+        prescriber_and_advisor = job_application.sender
+        job_application2 = JobApplicationFactory(sent_by_prescriber=True, job_seeker=job_seeker)
+        prescriber = job_application2.sender
+        JobSeekerAssignmentFactory(
+            job_seeker=job_seeker,
+            professional=prescriber_and_advisor,
             display_mode=JobSeekerAssignmentDisplayMode.ACTIVE_WITH_ORG_AND_MEMBERSHIP,
         )
         badge = '<span class="badge badge-xs rounded-pill bg-info-light text-info">c’est vous</span>'
-        url = reverse("job_seekers_views:details", kwargs={"public_id": assignment.job_seeker.public_id})
+        url = reverse("apply:details_for_prescriber", kwargs={"job_application_id": job_application.pk})
 
-        client.force_login(assignment.professional)
+        client.force_login(prescriber_and_advisor)
         response = client.get(url)
         assertContains(response, badge, html=True)
 
-        client.force_login(PrescriberFactory())
+        url = reverse("apply:details_for_prescriber", kwargs={"job_application_id": job_application2.pk})
+
+        client.force_login(prescriber)
         response = client.get(url)
         assertNotContains(response, badge, html=True)
 
@@ -1032,9 +1052,10 @@ class TestLastAdvisor:
     def test_buttons_displayed(self, client):
         assignment = JobSeekerAssignmentFactory()
         job_seeker = assignment.job_seeker
-        user = PrescriberFactory()
+        job_application = JobApplicationFactory(sent_by_prescriber=True, job_seeker=job_seeker)
+        user = job_application.sender
         organization = user.prescriberorganization_set.get()
-        url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
+        url = reverse("apply:details_for_prescriber", kwargs={"job_application_id": job_application.pk})
         archive_assignment_btn = f"""
             <button type="button" class="btn btn-ico btn-outline-primary w-100 mt-3"
                   data-bs-toggle="modal" data-bs-target="#archive-assignment-{assignment.pk}-modal">

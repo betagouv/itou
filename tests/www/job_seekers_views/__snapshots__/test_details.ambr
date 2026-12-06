@@ -3353,7 +3353,7 @@
               <hr class="mt-4 mb-3"/>
               <p class="mb-0">
                   Vous intervenez sur le parcours de cet usager ?
-                  <a class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="ajouter-accompagnement" href="/job-seekers/[JobSeeker PublicID]/assignments/create?back_url=/job-seekers/details/[JobSeeker PublicID]">
+                  <a class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="ajouter-accompagnement" href="/job-seekers/[JobSeeker PublicID]/assignments/create?back_url=/apply/[JobApplication PK]/prescriber/details">
                       Ajoutez votre intervention
                   </a>
               </p>
@@ -3517,7 +3517,7 @@
               <hr class="mt-4 mb-3"/>
               <p class="mb-0">
                   Vous intervenez sur le parcours de cet usager ?
-                  <a class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="ajouter-accompagnement" href="/job-seekers/[JobSeeker PublicID]/assignments/create?back_url=/job-seekers/details/[JobSeeker PublicID]">
+                  <a class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="ajouter-accompagnement" href="/job-seekers/[JobSeeker PublicID]/assignments/create?back_url=/apply/[JobApplication PK]/prescriber/details">
                       Ajoutez votre intervention
                   </a>
               </p>
