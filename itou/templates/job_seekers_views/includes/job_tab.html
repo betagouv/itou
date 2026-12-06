@@ -121,6 +121,62 @@
                     </div>
                 </li>
             </ul>
+            {% if pending_prolongation_request %}
+                {% component_alert title=title content=content call_to_action=call_to_action variant="warning" extra_classes="mt-3" %}
+                    {% fragment as title %}
+                        Demande de prolongation à traiter
+                    {% endfragment %}
+                    {% fragment as content %}
+                        <p class="mb-0">
+                            {{ pending_prolongation_request.declared_by_siae.display_name }} a demandé le {{ pending_prolongation_request.created_at|date:"d/m/Y" }} de prolonger le PASS IAE de {{ job_seeker.get_inverted_full_name }} jusqu’au {{ pending_prolongation_request.end_at|date:"d/m/Y" }}. En tant que prescripteur habilité, vous pouvez valider ou refuser cette demande.
+                        </p>
+                    {% endfragment %}
+                    {% fragment as call_to_action %}
+                        <a class="btn btn-sm btn-primary"
+                           href="{% url 'approvals:prolongation_request_show' prolongation_request_id=pending_prolongation_request.id %}?back_url={{ request.get_full_path|urlencode }}">
+                            Traiter la demande
+                        </a>
+                    {% endfragment %}
+                {% endcomponent_alert %}
+            {% elif user_should_suspend_approval %}
+                {% component_alert title=title content=content call_to_action=call_to_action variant="warning" extra_classes="mt-3" %}
+                    {% fragment as title %}
+                        Le PASS IAE est toujours actif
+                    {% endfragment %}
+                    {% fragment as content %}
+                        <p class="mb-0">
+                            {% if latest_contract and latest_contract.end_date %}
+                                Le contrat est terminé depuis le {{ latest_contract.end_date|date:"d/m/Y" }} mais le PASS IAE reste actif : suspendez-le pour ne pas consommer ses jours.
+                            {% else %}
+                                Cet usager n’a aucun contrat en cours le PASS IAE reste actif : suspendez-le pour ne pas consommer ses jours.
+                            {% endif %}
+                        </p>
+                    {% endfragment %}
+                    {% fragment as call_to_action %}
+                        <a class="btn btn-sm btn-primary"
+                           href="{% url 'approvals:suspend' approval_id=approval.id %}?back_url={{ request.get_full_path|urlencode }}">
+                            Suspendre le PASS IAE
+                        </a>
+                    {% endfragment %}
+                {% endcomponent_alert %}
+            {% elif user_should_prolong_approval %}
+                {% component_alert title=title content=content call_to_action=call_to_action variant="warning" extra_classes="mt-3" %}
+                    {% fragment as title %}
+                        Le PASS IAE expire avant la fin du contrat
+                    {% endfragment %}
+                    {% fragment as content %}
+                        <p class="mb-0">
+                            Le PASS IAE expire le {{ approval.end_at|date:"d/m/Y" }}, {{ approval_contract_gap_display }} avant la fin du contrat. Vous pouvez déclarer une prolongation du PASS IAE, qui fera éventuellement l’objet d’un examen par un prescripteur habilité.
+                        </p>
+                    {% endfragment %}
+                    {% fragment as call_to_action %}
+                        <a class="btn btn-sm btn-primary"
+                           href="{% url 'approvals:declare_prolongation' approval_id=approval.id %}?back_url={{ request.get_full_path|urlencode }}">
+                            Déclarer une prolongation
+                        </a>
+                    {% endfragment %}
+                {% endcomponent_alert %}
+            {% endif %}
 
             {# Job applications #}
             <hr class="my-4">

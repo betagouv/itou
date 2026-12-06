@@ -16,7 +16,9 @@ from itoutils.django.testing import assertSnapshotQueries
 from itoutils.urls import add_url_params
 from pytest_django.asserts import (
     assertContains,
+    assertInHTML,
     assertNotContains,
+    assertNotInHTML,
     assertRedirects,
     assertTemplateNotUsed,
     assertTemplateUsed,
@@ -34,7 +36,9 @@ from itou.utils.mocks.rdv_insertion import RDV_INSERTION_USER_SEARCH_BODY
 from itou.www.job_seekers_views.views import can_view_external_actions
 from tests.approvals.factories import (
     ApprovalFactory,
+    ProlongationFactory,
     ProlongationRequestFactory,
+    SuspensionFactory,
 )
 from tests.companies.factories import (
     CompanyFactory,
@@ -145,6 +149,11 @@ def test_apply_for_button_as_unauthorized_prescriber(client):
         ),
         html=True,
     )
+
+
+ACTION_EXPECTED_BADGE = (
+    '<span class="badge badge-sm rounded-pill bg-warning-lighter text-warning">Action attendue</span>'
+)
 
 
 class BaseTestDetails:
@@ -854,6 +863,237 @@ class TestJobTab(BaseTestDetails):
             )
             == snapshot
         )
+
+    def test_pending_prolongation_request_alert(self, client, subtests):
+        pending_prolongation_request = ProlongationRequestFactory()
+        job_seeker = pending_prolongation_request.approval.user
+        url = self.get_new_details_url(job_seeker)
+        prolongation_request_url = reverse(
+            "approvals:prolongation_request_show", kwargs={"prolongation_request_id": pending_prolongation_request.id}
+        )
+        alert_pending_prolongation_request = f"""
+            <a href="{prolongation_request_url}?back_url={url}" class="btn btn-sm btn-primary">
+                Traiter la demande
+            </a>
+        """
+        specs = {
+            "assigned authorized prescriber": (pending_prolongation_request.assigned_to, assertInHTML),
+            "colleague of assigned authorized prescriber": (
+                PrescriberFactory(membership__organization=pending_prolongation_request.prescriber_organization),
+                assertInHTML,
+            ),
+            "other authorized prescriber": (
+                PrescriberFactory(membership__organization__authorized=True),
+                assertNotInHTML,
+            ),
+            "prescriber": (PrescriberFactory(), assertNotInHTML),
+            "employer": (pending_prolongation_request.declared_by, assertNotInHTML),
+        }
+
+        for user_kind, (user, assert_function) in specs.items():
+            with subtests.test(user_kind):
+                client.force_login(user)
+                response = client.get(url)
+                assert_function(
+                    alert_pending_prolongation_request, str(parse_response_to_soup(response, selector="#job-tab"))
+                )
+                assert_function(
+                    ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
+                )
+
+        pending_prolongation_request.grant(pending_prolongation_request.assigned_to)
+
+        for user_kind, (user, _) in specs.items():
+            with subtests.test(user_kind):
+                client.force_login(user)
+                response = client.get(url)
+                assertNotInHTML(
+                    alert_pending_prolongation_request, str(parse_response_to_soup(response, selector="#job-tab"))
+                )
+                assertNotInHTML(
+                    ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
+                )
+
+    @pytest.mark.parametrize("has_contract", [True, False])
+    def test_should_suspend_approval_alert_when_no_ongoing_contract_and_approval_still_valid(
+        self, client, subtests, has_contract
+    ):
+        now = timezone.localdate()
+        approval = ApprovalFactory(start_at=now - relativedelta(years=1))
+        job_seeker = approval.user
+        # This job application only serves to allow the SIAE to suspend the approval
+        job_application = JobApplicationFactory(
+            sent_by_prescriber=True, job_seeker=job_seeker, to_company__subject_to_iae_rules=True, was_hired=True
+        )
+        contract = (
+            ContractFactory(
+                job_seeker=job_seeker,
+                company=job_application.to_company,
+                start_date=approval.start_at,
+                end_date=now - relativedelta(days=1),
+            )
+            if has_contract
+            else None
+        )
+        url = self.get_new_details_url(job_seeker)
+        suspend_approval_url = reverse("approvals:suspend", kwargs={"approval_id": approval.id})
+        alert_suspend_warning = f"""
+            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary">
+                Suspendre le PASS IAE
+            </a>
+        """
+        specs = (
+            {
+                "ft prescriber allowed to suspend": (
+                    JobSeekerAssignmentFactory(
+                        job_seeker=job_seeker,
+                        professional__membership__organization__france_travail=True,
+                    ).professional,
+                    assertInHTML,
+                ),
+                "authorized prescriber": (
+                    PrescriberFactory(membership__organization__authorized=True),
+                    assertNotInHTML,
+                ),
+                "prescriber": (PrescriberFactory(), assertNotInHTML),
+                "other employer": (EmployerFactory(), assertNotInHTML),
+            }
+            | {"employer of job seeker": (EmployerFactory(membership__company=contract.company), assertInHTML)}
+            if has_contract
+            else {}
+        )
+
+        for user_kind, (user, assert_function) in specs.items():
+            with subtests.test(user_kind):
+                client.force_login(user)
+                response = client.get(url)
+                assert_function(alert_suspend_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                assert_function(
+                    ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
+                )
+
+        SuspensionFactory(approval=approval)
+
+        for user_kind, (user, _) in specs.items():
+            with subtests.test(user_kind):
+                client.force_login(user)
+                response = client.get(url)
+                assertNotInHTML(alert_suspend_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                assertNotInHTML(
+                    ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
+                )
+
+    @pytest.mark.parametrize("has_recently_accepted_jobapp", [True, False])
+    def test_should_suspend_approval_alert_when_no_contract_and_no_recently_accepted_jobapp(
+        self, client, subtests, has_recently_accepted_jobapp
+    ):
+        now = timezone.localdate()
+        approval = ApprovalFactory(start_at=now - relativedelta(years=1), end_at=now + relativedelta(years=1))
+        job_seeker = approval.user
+        accepted_jobapp = JobApplicationFactory(
+            sent_by_prescriber=True, job_seeker=job_seeker, hiring_start_at=now, to_company__subject_to_iae_rules=True
+        )
+        accepted_at = now - relativedelta(days=10) if has_recently_accepted_jobapp else now - relativedelta(months=3)
+        with freeze_time(accepted_at):
+            accepted_jobapp.accept(user=EmployerFactory(membership__company=accepted_jobapp.to_company))
+        url = self.get_new_details_url(job_seeker)
+        suspend_approval_url = reverse("approvals:suspend", kwargs={"approval_id": approval.id})
+        alert_suspend_warning = f"""
+            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary">
+                Suspendre le PASS IAE
+            </a>
+        """
+        specs = {
+            "ft prescriber allowed to suspend": (
+                JobSeekerAssignmentFactory(
+                    job_seeker=job_seeker,
+                    professional__membership__organization__france_travail=True,
+                ).professional,
+                assertInHTML,
+            ),
+            "authorized prescriber": (
+                PrescriberFactory(membership__organization__authorized=True),
+                assertNotInHTML,
+            ),
+            "prescriber": (PrescriberFactory(), assertNotInHTML),
+            "other employer": (EmployerFactory(), assertNotInHTML),
+            "employer of job seeker": (
+                EmployerFactory(membership__company=accepted_jobapp.to_company),
+                assertInHTML,
+            ),
+        }
+
+        if has_recently_accepted_jobapp:
+            for user_kind, (user, _) in specs.items():
+                with subtests.test(user_kind):
+                    client.force_login(user)
+                    response = client.get(url)
+                    assertNotInHTML(alert_suspend_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                    assertNotInHTML(
+                        ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
+                    )
+        else:
+            for user_kind, (user, assert_function) in specs.items():
+                with subtests.test(user_kind):
+                    client.force_login(user)
+                    response = client.get(url)
+                    assert_function(alert_suspend_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                    assert_function(
+                        ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
+                    )
+
+            SuspensionFactory(approval=approval)
+
+            for user_kind, (user, _) in specs.items():
+                with subtests.test(user_kind):
+                    client.force_login(user)
+                    response = client.get(url)
+                    assertNotInHTML(alert_suspend_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                    assertNotInHTML(
+                        ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
+                    )
+
+    def test_should_prolong_approval_alert_when_contract_ends_before_approval(self, client, subtests):
+        now = timezone.localdate()
+        approval = ApprovalFactory(start_at=now - relativedelta(days=720))
+        job_seeker = approval.user
+        contract = ContractFactory(job_seeker=job_seeker, end_date=approval.end_at + relativedelta(days=1))
+        url = self.get_new_details_url(job_seeker)
+        declare_prolongation_url = reverse("approvals:declare_prolongation", kwargs={"approval_id": approval.id})
+        alert_prolongation_warning = f"""
+            <a href="{declare_prolongation_url}?back_url={url}" class="btn btn-sm btn-primary">
+                Déclarer une prolongation
+            </a>
+        """
+        specs = {
+            "authorized prescriber": (
+                PrescriberFactory(membership__organization__authorized=True),
+                assertNotInHTML,
+            ),
+            "prescriber": (PrescriberFactory(), assertNotInHTML),
+            "employer of job seeker": (EmployerFactory(membership__company=contract.company), assertInHTML),
+            "other employer": (EmployerFactory(), assertNotInHTML),
+        }
+
+        for user_kind, (user, assert_function) in specs.items():
+            with subtests.test(user_kind):
+                client.force_login(user)
+                response = client.get(url)
+                assert_function(alert_prolongation_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                assert_function(
+                    ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
+                )
+
+        ProlongationFactory(approval=approval)
+
+        for user_kind, (user, _) in specs.items():
+            with subtests.test(user_kind):
+                client.force_login(user)
+                response = client.get(url)
+                assertNotInHTML(alert_prolongation_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                assertNotInHTML(
+                    ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
+                )
 
 
 class TestDiagnosisTab(BaseTestDetails):

@@ -89,9 +89,16 @@
                                             {% endif %}
                                         </div>
                                     </div>
-                                    <div class="mt-3 mt-md-4 d-flex justify-content-end">
-                                        <i class="ri-arrow-down-line ri-xl" aria-hidden="true"></i>
-                                    </div>
+                                    {% if pending_prolongation_request or user_should_suspend_approval or user_should_prolong_approval %}
+                                        <div class="mt-3 mt-md-4 d-flex justify-content-between">
+                                            <span class="badge badge-sm rounded-pill bg-warning-lighter text-warning">Action attendue</span>
+                                            <i class="ri-arrow-down-line ri-xl" aria-hidden="true"></i>
+                                        </div>
+                                    {% else %}
+                                        <div class="mt-3 mt-md-4 d-flex justify-content-end">
+                                            <i class="ri-arrow-down-line ri-xl" aria-hidden="true"></i>
+                                        </div>
+                                    {% endif %}
                                 </a>
                             </li>
 
