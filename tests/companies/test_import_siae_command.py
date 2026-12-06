@@ -247,7 +247,8 @@ class TestImportSiaeManagementCommands:
                 get_siret_to_siae_row(get_vue_structure_df()),
                 get_conventions_by_siae_key(get_vue_af_df()),
             )
-        assert len(commit_callbacks) == 6
+        # 6 activation emails, and the universal search index kept in step with the 6 imported companies
+        assert len(commit_callbacks) == 12
         assert len(mailoutbox) == 6
         assert reverse("signup:company_select") in mailoutbox[0].body
         assert collections.Counter(mail.subject for mail in mailoutbox) == collections.Counter(

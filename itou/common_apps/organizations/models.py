@@ -3,7 +3,7 @@ import logging
 import uuid
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Prefetch, Q
 from django.forms import ValidationError
 from django.utils import timezone
@@ -285,6 +285,14 @@ class OrganizationAbstract(models.Model):
                 return "employeur"
             case OrganizationKind.INSTITUTION:
                 return "institutionnel"
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # Avoid a circular import: the universal search index reads the organisation models.
+        from itou.universal_search.index import refresh_organization  # noqa: PLC0415
+
+        # Why: the universal search finds organisations by name in its own index, kept in step at once
+        transaction.on_commit(lambda: refresh_organization(self))
 
 
 class MembershipQuerySet(models.QuerySet):

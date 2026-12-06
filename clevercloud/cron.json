@@ -34,6 +34,7 @@
   "20 2 * * * $ROOT/clevercloud/run_management_command.sh close_expired_mfa_reset_requests",
   "50 2 * * * $ROOT/clevercloud/run_management_command.sh import_structures_and_services --wet-run",
   "0 3 * * * CRON_ENABLED=1 $ROOT/clevercloud/run_management_command.sh clearsessions",
+  "20 3 * * * $ROOT/clevercloud/run_management_command.sh build_universal_search_index",
   "30 3 * * * $ROOT/clevercloud/run_management_command.sh fetch_riae_contracts",
   "0 4 * * * $ROOT/clevercloud/run_management_command.sh metabase_data stalled-job-seekers --wet-run",
   "30 4 * * * $ROOT/clevercloud/run_management_command.sh redact_zendesk_attachments",
