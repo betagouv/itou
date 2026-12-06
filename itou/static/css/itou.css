@@ -382,3 +382,111 @@ table.table td > .modal .modal-content {
     background-color: var(--bs-primary, #000638);
     color: #fff;
 }
+
+/* Universal search: the suggestion list under the box, positioned over the page */
+.c-universal-search__suggestions {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    margin: 0 !important;
+}
+
+/* From where the home page's bar is a pill: the focus outline follows it, the suggestions start after its end */
+@media (min-width: 768px) {
+    .c-universal-search--home .input-group:has(.form-control:focus) {
+        border-radius: 50rem;
+    }
+
+    /* Why: the focused field is drawn above the outline, and its square corners would cover the rounded end;
+       the theme squares, with !important, the right corners of a field that is not the last of its group */
+    .c-universal-search--home #universal-search-q {
+        border-top-right-radius: 50rem !important;
+        border-bottom-right-radius: 50rem !important;
+    }
+
+    .c-universal-search--home .c-universal-search__suggestions {
+        left: 1.5rem;
+    }
+}
+
+.c-universal-search__list {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1050;
+    max-height: 70vh;
+    overflow-y: auto;
+    margin-top: .25rem;
+}
+
+/* One line per suggestion: the label, then its short description in grey, cut first when the line is too long.
+   Safari paints text a little wider than the box it computes, so a box that hides its overflow loses its last
+   character ("Marseille (13"): both keep some room on the right. */
+.c-universal-search__item {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+}
+
+.c-universal-search__label,
+.c-universal-search__sub {
+    min-width: 0;
+    padding-right: .25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.c-universal-search__label {
+    flex: 0 0 auto;
+}
+
+.c-universal-search__sub {
+    flex: 0 1 auto;
+    margin-left: .25rem;
+}
+
+@media (min-width: 576px) {
+    .c-universal-search__label {
+        max-width: 80%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .c-universal-search__label {
+        flex-shrink: 1;
+    }
+
+    .c-universal-search__item {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: .5rem;
+    }
+
+    .c-universal-search__sub {
+        grid-column: 2;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+/* Room around the group titles, and the arrow of a suggestion that opens a result pushed to the right */
+.c-universal-search__list .dropdown-header {
+    padding-top: .75rem;
+    padding-bottom: .375rem;
+}
+
+.c-universal-search__list .dropdown-divider {
+    margin: .375rem 0;
+}
+
+.c-universal-search__go {
+    margin-left: auto;
+    padding-left: .5rem;
+}
+
+.c-universal-search__place {
+    max-width: 24rem;
+}
