@@ -1,0 +1,16 @@
+{# A section's results; around a place, the services followed remotely come in a block of their own. #}
+{% if section.remote and section.near %}
+    <h3 class="h5 mb-3">Sur place, à proximité</h3>
+{% elif section.remote and request.GET.reception != "remote" %}
+    <p class="fs-sm text-muted mb-3">Aucun service sur place à proximité.</p>
+{% endif %}
+{% for obj in section.near|slice:near_limit %}
+    {% include "search/universal/includes/card.html" with vertical=section.vertical obj=obj %}
+{% endfor %}
+{% if section.remote %}
+    <h3 class="h5 mt-4 mb-1">À distance</h3>
+    <p class="fs-sm text-muted mb-3">Des services qu’on suit sans se déplacer, ouverts aux habitants de ce lieu ou à toute la France.</p>
+    {% for obj in section.remote|slice:remote_limit %}
+        {% include "search/universal/includes/card.html" with vertical=section.vertical obj=obj %}
+    {% endfor %}
+{% endif %}

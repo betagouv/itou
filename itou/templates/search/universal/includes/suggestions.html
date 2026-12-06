@@ -1,0 +1,45 @@
+{# The suggestion list (ARIA listbox) under the search box: each option opens a search or a result. #}
+{% if groups or actions %}
+    <div class="dropdown-menu show w-100 c-universal-search__list" role="listbox" aria-label="Suggestions">
+        {% for group in groups %}
+            {% if not forloop.first %}<div class="dropdown-divider" role="separator"></div>{% endif %}
+            {# Why: searches are the default way out of the box; their magnifier says enough #}
+            {% if group.key != "searches" %}<h6 class="dropdown-header">{{ group.label }}</h6>{% endif %}
+            {% for item in group.items %}
+                <a class="dropdown-item c-universal-search__item"
+                   role="option"
+                   id="universal-search-option-{{ group.key }}-{{ forloop.counter }}"
+                   href="{{ item.url }}">
+                    <i class="{{ item.icon }}" aria-hidden="true"></i>
+                    <span class="c-universal-search__label">{{ item.label }}</span>
+                    {% if item.sublabel %}<small class="c-universal-search__sub text-muted">{{ item.sublabel }}</small>{% endif %}
+                    {% if item.opens_result %}
+                        <i class="ri-arrow-right-line c-universal-search__go" aria-hidden="true"></i>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        {% endfor %}
+        {% if actions %}
+            {% if groups %}<div class="dropdown-divider" role="separator"></div>{% endif %}
+            <h6 class="dropdown-header">Accès rapide</h6>
+            {% for action in actions %}
+                <a class="dropdown-item c-universal-search__item"
+                   role="option"
+                   id="universal-search-action-{{ forloop.counter }}"
+                   href="{{ action.path }}">
+                    <i class="ri-layout-line" aria-hidden="true"></i>
+                    <span class="c-universal-search__label">{{ action.label }}</span>
+                    <i class="ri-arrow-right-line c-universal-search__go" aria-hidden="true"></i>
+                </a>
+            {% endfor %}
+        {% endif %}
+        <div class="dropdown-divider" role="separator"></div>
+        <a class="dropdown-item c-universal-search__item"
+           role="option"
+           id="universal-search-option-all"
+           href="{{ all_url }}">
+            <i class="ri-search-line" aria-hidden="true"></i>
+            <span class="c-universal-search__label">Rechercher « {{ query }} » partout</span>
+        </a>
+    </div>
+{% endif %}

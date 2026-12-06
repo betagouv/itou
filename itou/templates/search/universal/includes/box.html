@@ -1,0 +1,76 @@
+{# The universal search box, on both home pages and atop the results: suggestions while typing, Enter searches. #}
+<form method="get"
+      action="{% url "search:results" %}"
+      role="search"
+      class="c-universal-search{% if is_home %} c-universal-search--home{% endif %}"
+      data-it-universal-search>
+    <div class="c-search__bar__grid">
+        {% if with_place %}
+            {# Why: the place on its own, as the former searches did, where it can be told apart or must be asked for #}
+            <div class="input-group input-group-xl input-group-search flex-nowrap align-items-center"
+                 {% if ask_place %}data-it-ask-place data-bs-placement="top" data-bs-title="Où cherchez-vous ?"{% endif %}>
+                <label class="input-group-text mb-0" for="universal-search-where">
+                    <span class="visually-hidden">Lieu</span>
+                    <i class="ri-map-pin-line fw-medium ri-xl text-disabled" aria-hidden="true"></i>
+                </label>
+                <input id="universal-search-where"
+                       name="where"
+                       type="search"
+                       class="form-control"
+                       value="{{ where }}"
+                       placeholder="Ville ou code postal"
+                       role="combobox"
+                       aria-expanded="false"
+                       aria-controls="universal-search-places"
+                       aria-autocomplete="list"
+                       autocomplete="off"
+                       maxlength="80"
+                       hx-get="{% url "search:place_suggestions" %}"
+                       hx-target="#universal-search-places"
+                       hx-trigger="suggest"
+                       hx-sync="this:replace">
+                <input type="hidden" name="place" value="{{ place.id|default:"" }}">
+                <div id="universal-search-places" class="c-universal-search__suggestions"></div>
+            </div>
+        {% endif %}
+        <div class="input-group {% if is_home %}input-group-lg{% else %}input-group-xl input-group-search{% endif %} flex-nowrap align-items-center">
+            <label class="input-group-text{% if with_place %} input-group-text-compass{% endif %} mb-0"
+                   for="universal-search-q">
+                <span class="visually-hidden">Rechercher</span>
+                <i class="ri-search-line fw-medium ri-xl {% if is_home %}text-tertiary{% else %}text-disabled{% endif %}"
+                   aria-hidden="true"></i>
+            </label>
+            <input id="universal-search-q"
+                   name="q"
+                   type="search"
+                   class="form-control"
+                   value="{{ query }}"
+                   placeholder="Un métier, un besoin, une structure{% if not with_place %}, une ville{% endif %}…"
+                   role="combobox"
+                   aria-expanded="false"
+                   aria-controls="universal-search-suggestions"
+                   aria-autocomplete="list"
+                   autocomplete="off"
+                   maxlength="120"
+                   hx-get="{% url "search:suggestions" %}"
+                   hx-include="closest form"
+                   hx-target="#universal-search-suggestions"
+                   hx-trigger="suggest"
+                   hx-sync="this:replace"
+                   hx-indicator="#universal-search-indicator"
+                   {% if autofocus %}autofocus{% endif %}>
+            {# Why: htmx marks the indicator as loading; on the box itself, the theme's spinner style would make it jump #}
+            <span id="universal-search-indicator" hidden></span>
+            {# Why: under the field only, from its start to the search button #}
+            <div id="universal-search-suggestions" class="c-universal-search__suggestions"></div>
+        </div>
+        <div class="input-group {% if is_home %}input-group-lg{% else %}input-group-xl{% endif %}">
+            <button type="submit"
+                    class="btn btn-block btn-ico {% if is_home %}btn-primary{% else %}btn-link{% endif %}">
+                <i class="ri-search-line ri-xl fw-bold" aria-hidden="true"></i>
+                <span class="me-1">Rechercher</span>
+            </button>
+        </div>
+    </div>
+    {% if job_seeker %}<input type="hidden" name="job_seeker_public_id" value="{{ job_seeker.public_id }}">{% endif %}
+</form>

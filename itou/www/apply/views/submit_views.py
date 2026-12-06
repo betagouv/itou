@@ -168,7 +168,7 @@ class StartViewForSubmit(ApplicationPermissionMixin, View):
         return self.reset_url
 
     def get_search_url(self):
-        search_views = ["search:employers_results", "search:job_descriptions_results"]
+        search_views = ["search:results", "search:employers_results", "search:job_descriptions_results"]
 
         # If the user decides to view the details of a job description or of a company beforehand,
         # the search results url will be present inside the reset_url as a back_url parameter.

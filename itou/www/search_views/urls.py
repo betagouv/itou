@@ -1,12 +1,15 @@
 from django.urls import path
 
-from itou.www.search_views import views
+from itou.www.search_views import universal, views
 
 
 app_name = "search"
 
 urlpatterns = [
     path("", views.search_home, name="home"),
+    path("results", universal.results, name="results"),
+    path("suggestions", universal.suggestions, name="suggestions"),
+    path("places", universal.place_suggestions, name="place_suggestions"),
     path("employers", views.search_home, name="employers_home"),
     # Backward compatibility, landing pages for different kinds were separate.
     path("employers/results", views.EmployerSearchView.as_view(), name="employers_results"),

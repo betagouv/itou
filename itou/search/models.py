@@ -49,8 +49,14 @@ class SavedSearch(models.Model):
         return saved_searches
 
     @property
+    def is_universal(self):
+        """Saved from the universal search (its text is `q`) rather than from the former employers search."""
+        return "q" in QueryDict(self.query_params)
+
+    @property
     def url(self):
-        return f"{reverse('search:employers_results')}?{self.query_params}"
+        path = reverse("search:results") if self.is_universal else reverse("search:employers_results")
+        return f"{path}?{self.query_params}"
 
     @property
     def display_details(self):
@@ -58,13 +64,18 @@ class SavedSearch(models.Model):
 
         details = []
 
+        if self.is_universal:
+            details.append(query_dict.pop("q")[0])
+            query_dict.pop("only", None)
+            query_dict.pop("job_seeker_public_id", None)
+            query_dict.pop("tab", None)
         # city_name is added in views with SavedSearch.add_city_name_attr()
         if city_name := getattr(self, "city_name"):
             details.append(city_name)
         query_dict.pop("city", None)
 
-        distance = f"Distance : {query_dict.pop('distance', ['25'])[0]} km"
-        details.append(distance)
+        if not self.is_universal or "distance" in query_dict:
+            details.append(f"Distance : {query_dict.pop('distance', ['25'])[0]} km")
 
         if kinds := query_dict.pop("kinds", None):
             kinds_str = f"Type{pluralizefr(kinds)} de structure : {', '.join(kinds)}"

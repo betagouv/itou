@@ -1,0 +1,27 @@
+{# One result with the card La plateforme shows for its kind. #}
+{% load str_filters %}
+{% if vertical == "employers" %}
+    {% include "companies/includes/_card_siae.html" with siae=obj %}
+{% elif vertical == "job_descriptions" %}
+    {% include "companies/includes/_card_jobdescription.html" with job_description=obj %}
+{% elif vertical == "prescribers" %}
+    {% include "prescribers/includes/_card_prescriber.html" with prescriber_org=obj %}
+{% elif vertical == "services" %}
+    {% include "search/services/includes/_card_service.html" with service=obj %}
+{% elif vertical == "job_seekers" %}
+    <div class="c-box c-box--results has-one-link-inside mb-3 mb-md-4">
+        <div class="c-box--results__header">
+            <div class="d-flex flex-column flex-md-row gap-2 justify-content-between align-items-md-center">
+                <div class="c-box--results__summary">
+                    <i class="ri-user-line" aria-hidden="true"></i>
+                    <div>
+                        <span>Candidat suivi par votre structure</span>
+                        <h3>{{ obj.get_inverted_full_name|mask_unless:obj.can_view_personal_information }}</h3>
+                    </div>
+                </div>
+                <a href="{% url "job_seekers_views:details" public_id=obj.public_id %}?back_url={{ request.get_full_path|urlencode }}"
+                   class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link">Voir son profil</a>
+            </div>
+        </div>
+    </div>
+{% endif %}

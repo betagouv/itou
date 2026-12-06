@@ -1,0 +1,109 @@
+{# What a search found: the outcome first (ask for a place, a selector around a place), then the sections. #}
+{% if r %}
+    {% if r.shortcuts %}
+        <p class="mb-3">
+            <span class="fs-sm me-2">Accès rapide :</span>
+            {% for action in r.shortcuts %}
+                <a class="btn btn-sm btn-link btn-ico ps-0 me-3" href="{{ action.path }}">
+                    <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                    <span>{{ action.label }}</span>
+                </a>
+            {% endfor %}
+        </p>
+    {% endif %}
+
+    {% if r.outcome == "selector" %}
+        <div class="alert alert-info" role="status">
+            <p class="mb-2">
+                <strong>Que cherchez-vous à {{ r.place.name|default:query }} ?</strong>
+            </p>
+            {% for choice in selector %}
+                <a class="btn btn-sm btn-outline-primary btn-ico me-2 mb-2{% if count == 0 %} disabled{% endif %}"
+                   href="{{ url }}">
+                    <i class="{{ choice.icon }}" aria-hidden="true"></i>
+                    <span>{{ choice.label }}</span>
+                    {% if choice.count is not None %}<span class="badge badge-sm rounded-pill bg-info-lighter text-primary ms-2">{{ choice.count }}</span>{% endif %}
+                </a>
+            {% endfor %}
+            <p class="fs-sm mb-0">En attendant, voici ce qu’il y a autour.</p>
+        </div>
+    {% elif r.scope == "organization" or r.scope == "home" %}
+        <p class="mb-3">
+            <span class="badge badge-sm rounded-pill bg-accent-03 text-primary">
+                <i class="{% if r.scope == "organization" %}ri-community-line{% else %}ri-home-4-line{% endif %} me-1"
+                   aria-hidden="true"></i>
+                {% if r.scope == "organization" %}Autour de votre structure{% else %}Autour de chez vous{% endif %} · {{ r.home.name }}
+            </span>
+            <span class="fs-sm text-muted ms-2">Tapez une ville pour chercher ailleurs.</span>
+        </p>
+    {% elif r.place and not place %}
+        <p class="mb-3">
+            <span class="badge badge-sm rounded-pill bg-accent-03 text-primary">
+                <i class="ri-map-pin-2-line me-1" aria-hidden="true"></i>{{ r.place.name }}
+            </span>
+        </p>
+    {% endif %}
+
+    {% if empty %}
+        <div class="c-box c-box--results mb-3 mb-md-4">
+            <div class="c-box--results__body">
+                <p class="mb-0">Aucun résultat pour « {{ query }} ». {% if place %}Essayez un autre mot ou un autre lieu.{% else %}Essayez un autre mot, ou ajoutez une ville.{% endif %}</p>
+            </div>
+        </div>
+    {% elif sections %}
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link{% if tab == "all" %} active{% endif %}" href="{{ all_url }}">Tout</a>
+            </li>
+            {% for section in sections %}
+                <li class="nav-item">
+                    {% if section.results %}
+                        <a class="nav-link{% if tab == section.vertical %} active{% endif %}" href="{{ section.url }}">
+                            {{ section.label }}<span class="badge badge-sm rounded-pill ms-2">{{ section.objects|length }}</span>
+                        </a>
+                    {% else %}
+                        <span class="nav-link disabled">{{ section.label }}</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if tab == "all" %}
+            {% for section in leading %}
+                {% if forloop.first %}<h2 class="h4 mb-3">{{ section.label }}</h2>{% endif %}
+                {% include "search/universal/includes/section.html" with section=section near_limit=":" remote_limit=":" %}
+            {% endfor %}
+            {% for section in others %}
+                <div class="d-flex align-items-center justify-content-between mt-4 mb-3">
+                    <h2 class="h4 mb-0">{{ section.label }}</h2>
+                    {% if section.results %}<a class="btn btn-sm btn-link"
+                                               href="{{ section.url }}">Tout voir</a>{% endif %}
+                </div>
+                {% if section.missing_place %}
+                    <p class="fs-sm text-muted mb-3">Ces résultats se cherchent autour d’un lieu.</p>
+                {% else %}
+                    {% if section.widened and section.results %}
+                        <p class="fs-sm text-muted mb-2">Rien à proximité : voici les plus proches, plus loin.</p>
+                    {% endif %}
+                    {% include "search/universal/includes/section.html" with section=section near_limit=":3" remote_limit=":2" %}
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            {% for section in sections %}
+                {% if section.vertical == tab %}
+                    {% if section.widened and section.results %}
+                        <p class="fs-sm text-muted mb-2">Rien à proximité : voici les plus proches, plus loin.</p>
+                    {% endif %}
+                    {% include "search/universal/includes/section.html" with section=section near_limit=":" remote_limit=":" %}
+                {% endif %}
+            {% endfor %}
+            {% if tab_empty %}
+                <p class="text-muted">
+                    Rien de ce type pour cette recherche. <a href="{{ all_url }}">Voir tous les résultats</a>
+                </p>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+{% else %}
+    <p class="text-muted">Tapez un métier, un besoin, le nom d’une structure ou une ville.</p>
+{% endif %}

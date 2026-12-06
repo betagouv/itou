@@ -1,0 +1,17 @@
+{# The places the field of the place may be the start of: picking one fills the field and searches there. #}
+{% if places %}
+    <div class="dropdown-menu show w-100 c-universal-search__list" role="listbox" aria-label="Lieux">
+        {% for place in places %}
+            <button type="button"
+                    class="dropdown-item c-universal-search__item"
+                    role="option"
+                    id="universal-search-place-option-{{ forloop.counter }}"
+                    data-it-place-id="{{ place.id }}"
+                    data-it-place-label="{{ place.label }}">
+                <i class="ri-map-pin-2-line" aria-hidden="true"></i>
+                <span class="c-universal-search__label">{{ place.label }}</span>
+                <small class="c-universal-search__sub text-muted">{{ place.sublabel }}</small>
+            </button>
+        {% endfor %}
+    </div>
+{% endif %}

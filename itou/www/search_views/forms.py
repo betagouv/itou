@@ -315,3 +315,59 @@ class NewSavedSearchForm(forms.ModelForm):
             self.instance.validate_constraints()
         except forms.ValidationError as e:
             self._update_errors(e)
+
+
+class UniversalFiltersForm(forms.Form):
+    """The filters of the universal search: the most used of the former pages (distance, kinds, job domains), and
+    for the services how they are met and their criteria (what they cost, whom they are for, what they ask)."""
+
+    distance = forms.TypedChoiceField(
+        label="Distance",
+        required=False,
+        coerce=int,
+        empty_value=None,
+        choices=[("", "Distance habituelle"), *CompanySearchForm.DISTANCE_CHOICES],
+    )
+    kinds = forms.MultipleChoiceField(
+        label="Types de structure",
+        required=False,
+        choices=CompanySearchForm.KIND_CHOICES,
+        widget=forms.CheckboxSelectMultiple,
+    )
+    domains = forms.MultipleChoiceField(
+        label="Domaines métier",
+        required=False,
+        choices=sorted(ROME_DOMAINS.items()),
+        widget=forms.CheckboxSelectMultiple,
+    )
+    reception = forms.ChoiceField(
+        label="Mode d'accueil",
+        required=False,
+        choices=[("", "Sur place et à distance"), ("in_person", "Sur place"), ("remote", "À distance")],
+        widget=forms.RadioSelect,
+    )
+    criteria = forms.MultipleChoiceField(
+        label="Critères",
+        required=False,
+        choices=[("free", "Gratuit"), ("no_conditions", "Sans condition requise")],
+        widget=forms.CheckboxSelectMultiple,
+    )
+    publics = forms.MultipleChoiceField(
+        label="Public",
+        required=False,
+        # Why: a service for everyone matches every public chosen
+        choices=[(p.value, p.label) for p in data_inclusion_v1.Public if p != data_inclusion_v1.Public.TOUS_PUBLICS],
+        widget=forms.CheckboxSelectMultiple,
+    )
+    categories = forms.MultipleChoiceField(
+        label="Thématique",
+        required=False,
+        choices=[(c.value, c.label) for c in data_inclusion_v1.Categorie],
+        widget=forms.CheckboxSelectMultiple,
+    )
+    service_kinds = forms.MultipleChoiceField(
+        label="Type de service",
+        required=False,
+        choices=[(t.value, t.label) for t in data_inclusion_v1.TypeService],
+        widget=forms.CheckboxSelectMultiple,
+    )

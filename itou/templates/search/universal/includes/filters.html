@@ -1,0 +1,45 @@
+{% comment %}
+The filters of the kind whose tab is open, as on the former pages: a dropdown per filter, results refreshed as soon
+as one changes.
+{% endcomment %}
+<form hx-get="{% url "search:results" %}"
+      hx-trigger="change delay:.5s"
+      hx-target="#universal-search-results"
+      hx-indicator="#universal-search-results"
+      hx-push-url="true"
+      id="universal-search-filters">
+    <input type="hidden" name="q" value="{{ typed }}">
+    {% if place %}
+        <input type="hidden" name="place" value="{{ place.id }}">
+    {% elif where %}
+        <input type="hidden" name="where" value="{{ where }}">
+    {% endif %}
+    <input type="hidden" name="tab" value="{{ tab }}">
+    {% if job_seeker %}
+        <input type="hidden" name="job_seeker_public_id" value="{{ job_seeker.public_id }}">
+    {% endif %}
+    <div class="btn-dropdown-filter-group mb-3 mb-md-4">
+        {% if filtered == "services" %}
+            {% include "includes/btn_dropdown_filter/checkboxes.html" with field=filters_form.categories only %}
+            {% include "includes/btn_dropdown_filter/radio.html" with field=filters_form.reception only %}
+            {% include "includes/btn_dropdown_filter/checkboxes.html" with field=filters_form.service_kinds only %}
+            {% include "includes/btn_dropdown_filter/checkboxes.html" with field=filters_form.publics only %}
+            {% include "includes/btn_dropdown_filter/checkboxes.html" with field=filters_form.criteria only %}
+            {% include "includes/btn_dropdown_filter/radio.html" with field=filters_form.distance only %}
+        {% else %}
+            {% include "includes/btn_dropdown_filter/radio.html" with field=filters_form.distance only %}
+            {% include "includes/btn_dropdown_filter/checkboxes.html" with field=filters_form.kinds only %}
+            {% if filtered == "job_descriptions" %}
+                {% include "includes/btn_dropdown_filter/checkboxes.html" with field=filters_form.domains only %}
+            {% endif %}
+        {% endif %}
+        <div class="ms-lg-auto">
+            <a href="{{ clear_filters_url }}"
+               class="btn btn-ico btn-dropdown-filter"
+               aria-label="Réinitialiser les filtres actifs">
+                <i class="ri-eraser-line fw-medium" aria-hidden="true"></i>
+                <span>Effacer tout</span>
+            </a>
+        </div>
+    </div>
+</form>
