@@ -85,7 +85,7 @@ class Migration(migrations.Migration):
                 ("expires_at", models.DateTimeField(verbose_name="date d'expiration du jeton d'accès")),
                 (
                     "rdv_service_public_agent_id",
-                    models.IntegerField(unique=True, verbose_name="identifiant de l'agent RDV-S"),
+                    models.IntegerField(unique=True, verbose_name="identifiant de l'agent RDV-SP"),
                 ),
                 ("created_at", models.DateTimeField(auto_now_add=True, verbose_name="date de création")),
                 ("updated_at", models.DateTimeField(auto_now=True, verbose_name="date de modification")),
