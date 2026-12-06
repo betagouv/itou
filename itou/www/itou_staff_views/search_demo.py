@@ -1,0 +1,32 @@
+"""Fill a review app with the public data the universal search reads, where nobody can run a command."""
+
+from django.conf import settings
+from django.contrib import messages
+from django.http import Http404, HttpResponseRedirect
+from django.shortcuts import render
+from django.urls import reverse
+
+from itou.companies.enums import CompanySource
+from itou.companies.models import Company, JobDescription
+from itou.insertion.models import Service
+from itou.universal_search.tasks import populate_search_demo
+from itou.utils.auth import check_user
+from itou.utils.enums import ItouEnvironment
+from itou.utils.readonly import http_methods
+
+
+@http_methods(db_readonly=["GET", "HEAD"], db_write=["POST"])
+@check_user(lambda user: user.is_staff)
+def search_demo(request):
+    if settings.ITOU_ENVIRONMENT == ItouEnvironment.PROD:
+        raise Http404
+    if request.method == "POST":
+        populate_search_demo()
+        messages.success(request, "Remplissage lancé : comptez un quart d’heure.", extra_tags="toast")
+        return HttpResponseRedirect(reverse("itou_staff_views:search_demo"))
+    context = {
+        "services": Service.objects.count(),
+        "employers": Company.objects.filter(source=CompanySource.STAFF_CREATED).count(),
+        "jobs": JobDescription.objects.count(),
+    }
+    return render(request, "itou_staff_views/search_demo.html", context)

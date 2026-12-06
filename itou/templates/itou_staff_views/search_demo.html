@@ -1,0 +1,36 @@
+{% extends "layout/base.html" %}
+{% load components %}
+
+{% block title %}Données de démo de la recherche {{ block.super }}{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>Données de démo de la recherche</h1>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock %}
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="row">
+                <div class="col-12">
+                    <p>
+                        Remplit cette base avec les données publiques que lit la recherche universelle : les services de data·inclusion (son export open data) et les employeurs de La plateforme avec leurs fiches de poste (son API publique).
+                        Le remplissage tourne en arrière-plan pendant un quart d’heure environ ; rechargez la page pour suivre les compteurs.
+                    </p>
+                    <ul>
+                        <li>Services : {{ services }}</li>
+                        <li>Employeurs importés : {{ employers }}</li>
+                        <li>Fiches de poste : {{ jobs }}</li>
+                    </ul>
+                    <form method="post">
+                        {% csrf_token %}
+                        <button class="btn btn-primary" type="submit">Remplir</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
