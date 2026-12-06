@@ -8455,6 +8455,9 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.can_view_external[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -8471,6 +8474,9 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.can_view_external[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -8488,6 +8494,9 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.can_view_external[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -8503,6 +8512,7 @@
       }),
       dict({
         'origin': list([
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -8752,6 +8762,7 @@
       }),
       dict({
         'origin': list([
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -9281,6 +9292,7 @@
       }),
       dict({
         'origin': list([
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -9525,6 +9537,7 @@
       }),
       dict({
         'origin': list([
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -10319,6 +10332,7 @@
       }),
       dict({
         'origin': list([
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -10570,6 +10584,7 @@
       }),
       dict({
         'origin': list([
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -11341,6 +11356,9 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.can_view_external[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -11357,6 +11375,9 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.can_view_external[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -11374,6 +11395,9 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.can_view_external[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications[www/job_seekers_views/views.py]',
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -11389,6 +11413,7 @@
       }),
       dict({
         'origin': list([
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -11638,6 +11663,7 @@
       }),
       dict({
         'origin': list([
+          'JobApplicationTabView.get_job_applications_context[www/job_seekers_views/views.py]',
           'JobApplicationTabView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),

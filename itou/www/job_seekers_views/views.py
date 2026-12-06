@@ -155,8 +155,176 @@ class BaseJobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView
         return self.approval is None or self.approval.is_valid is False
 
     @cached_property
+    def can_view_external(self):
+        return can_view_external_actions(self.object, self.request)
+
+    @cached_property
     def appointments(self):
         return _get_job_seeker_appointments(self.request, self.object)
+
+    def get_job_applications(self):
+        if self.request.from_employer:
+            # Retrieve the applications of the job seeker sent by the company or to the company
+            applications_qs = JobApplication.objects.for_company(self.request.current_organization).filter(
+                job_seeker=self.object
+            )
+        else:
+            # Retrieve the applications of the job seeker sent by the prescriber or their organization
+            applications_qs = self.object.job_applications.prescriptions_of(
+                self.request.user,
+                self.request.current_organization,
+            ) | xp_ref_iae_job_applications(self.request).filter(job_seeker=self.object)
+        if self.can_view_external:
+            applications = self.object.job_applications.annotate(
+                user_can_see_details=Exists(applications_qs.filter(pk=OuterRef("pk"))),
+            ).all()
+        else:
+            applications = applications_qs.annotate(user_can_see_details=Value(True)).all()
+        return applications.select_related(
+            "job_seeker", "to_company", "sender", "sender_company", "sender_prescriber_organization"
+        ).prefetch_related("selected_jobs")
+
+    def get_job_applications_context(self):
+        job_applications = self.get_job_applications()
+        received_job_applications, sent_job_applications = None, job_applications
+
+        if self.request.from_employer:
+            received_job_applications, sent_job_applications = [], []
+            for job_app in job_applications:
+                if job_app.to_company.id == self.request.current_organization.pk:
+                    received_job_applications.append(job_app)
+                elif job_app.sender_company.id == self.request.current_organization.pk:
+                    sent_job_applications.append(job_app)
+
+        has_external_applications = any(not a.user_can_see_details for a in job_applications)
+
+        return {
+            "can_view_external_job_applications": self.can_view_external,
+            "received_job_applications": received_job_applications,
+            "sent_job_applications": sent_job_applications,
+            "has_external_applications": has_external_applications,
+        }
+
+    def get_contracts(self):
+        """
+        Return contracts related to the current PASS IAE.
+        If the job seeker has an expired PASS or no PASS at all,
+        return all of their contracts in the past 2 years.
+        """
+        if self.approval_missing_or_expired:
+            two_years_ago = timezone.localdate() - relativedelta(years=2)
+            return (
+                self.object.contracts.select_related("company")
+                .exclude(end_date__lt=two_years_ago)
+                .order_by("-start_date")
+            )
+        return get_contracts(self.approval)
+
+    def get_contracts_context(self):
+        contracts = list(self.get_contracts())
+        has_ongoing_contract = self.request.from_employer and any(
+            [
+                (not contract.has_ended) and contract.company_id == self.request.current_organization.pk
+                for contract in contracts
+            ]
+        )
+        return {
+            "contracts": contracts,
+            "approval_missing_or_expired": self.approval_missing_or_expired,
+            "has_ongoing_contract": has_ongoing_contract,
+        }
+
+    def get_assignments_context(self):
+        assignments = list(
+            JobSeekerAssignment.objects.filter(job_seeker=self.object)
+            .select_related("professional", "company", "prescriber_organization")
+            .order_by(
+                "-ended_at",  # ended assignments are sorted by ended_at field,
+                "-last_action_at",  # ongoing assignments are sorted by last_action_at
+            )
+        )
+
+        if employers_data := [
+            (assignment.professional_id, assignment.company_id) for assignment in assignments if assignment.company
+        ]:
+            employers_ids, companies_ids = zip(*employers_data)
+            companies_memberships = set(
+                (membership.user_id, membership.company_id)
+                for membership in CompanyMembership.objects.filter(
+                    user__in=employers_ids,
+                    company__in=companies_ids,
+                )
+            )
+        else:
+            companies_memberships = []
+
+        if prescribers_data := [
+            (assignment.professional_id, assignment.prescriber_organization_id)
+            for assignment in assignments
+            if assignment.prescriber_organization
+        ]:
+            prescribers_ids, organizations_ids = zip(*prescribers_data)
+            prescribers_memberships = set(
+                (membership.user_id, membership.organization_id)
+                for membership in PrescriberMembership.objects.filter(
+                    user__in=prescribers_ids,
+                    organization__in=organizations_ids,
+                )
+            )
+        else:
+            prescribers_memberships = []
+
+        active_assignments = []
+        ended_assignments = []
+        for assignment in assignments:
+            # Fill is_still_member
+            if assignment.company:
+                assignment.is_still_member = (
+                    assignment.professional_id,
+                    assignment.company_id,
+                ) in companies_memberships
+            elif assignment.prescriber_organization:
+                assignment.is_still_member = (
+                    assignment.professional_id,
+                    assignment.prescriber_organization_id,
+                ) in prescribers_memberships
+            else:
+                assignment.is_still_member = False
+            # Split ended and ongoing assignmnts
+            if assignment.ended_at:
+                ended_assignments.append(assignment)
+            else:
+                active_assignments.append(assignment)
+
+        return {
+            "active_assignments": active_assignments,
+            "ended_assignments": ended_assignments,
+            "calendar_url": settings.ADVISORS_CALENDAR_URL,
+        }
+
+    def get_orientations(self):
+        orientation_kwargs = {"beneficiary": self.object} | (
+            {"sender_company": self.request.current_organization}
+            if self.request.from_employer
+            else {"sender_prescriber_organization": self.request.current_organization}
+        )
+        orientations_qs = Orientation.objects.filter(**orientation_kwargs)
+        if self.can_view_external:
+            orientations = self.object.orientations.annotate(
+                user_can_see_details=Exists(orientations_qs.filter(pk=OuterRef("pk")))
+            )
+        else:
+            orientations = orientations_qs.annotate(user_can_see_details=Value(True))
+
+        return orientations.order_by("-updated_at", "-created_at", "-pk").select_related(
+            "beneficiary", "sender", "service", "service__structure"
+        )
+
+    def get_orientations_context(self):
+        return {
+            "can_view_external_orientations": self.can_view_external,
+            "orientations": self.get_orientations(),
+        }
 
     def get_context_data(self, **kwargs):
         fallback_back_url = (
@@ -273,51 +441,8 @@ class JobSeekerDetailTabView(BaseJobSeekerDetailView):
 class JobApplicationTabView(BaseJobSeekerDetailView):
     template_name = "job_seekers_views/job_applications.html"
 
-    def get_job_applications(self, can_view_external):
-        if self.request.from_employer:
-            # Retrieve the applications of the job seeker sent by the company or to the company
-            applications_qs = JobApplication.objects.for_company(self.request.current_organization).filter(
-                job_seeker=self.object
-            )
-        else:
-            # Retrieve the applications of the job seeker sent by the prescriber or their organization
-            applications_qs = self.object.job_applications.prescriptions_of(
-                self.request.user,
-                self.request.current_organization,
-            ) | xp_ref_iae_job_applications(self.request).filter(job_seeker=self.object)
-        if can_view_external:
-            applications = self.object.job_applications.annotate(
-                user_can_see_details=Exists(applications_qs.filter(pk=OuterRef("pk"))),
-            ).all()
-        else:
-            applications = applications_qs.annotate(user_can_see_details=Value(True)).all()
-        return applications.select_related(
-            "job_seeker", "to_company", "sender", "sender_company", "sender_prescriber_organization"
-        ).prefetch_related("selected_jobs")
-
     def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        can_view_external = can_view_external_actions(self.object, self.request)
-        job_applications = self.get_job_applications(can_view_external)
-        received_job_applications, sent_job_applications = None, job_applications
-
-        if self.request.from_employer:
-            received_job_applications, sent_job_applications = [], []
-            for job_app in job_applications:
-                if job_app.to_company.id == self.request.current_organization.pk:
-                    received_job_applications.append(job_app)
-                elif job_app.sender_company.id == self.request.current_organization.pk:
-                    sent_job_applications.append(job_app)
-
-        has_external_applications = any(not a.user_can_see_details for a in job_applications)
-
-        return context | {
-            "can_view_external_job_applications": can_view_external,
-            "received_job_applications": received_job_applications,
-            "sent_job_applications": sent_job_applications,
-            "has_external_applications": has_external_applications,
-        }
+        return super().get_context_data(**kwargs) | self.get_job_applications_context()
 
 
 class ContractsTabView(BaseJobSeekerDetailView):
@@ -328,30 +453,8 @@ class ContractsTabView(BaseJobSeekerDetailView):
             self.request.from_employer and self.request.current_organization.is_subject_to_iae_rules
         )
 
-    def get_contracts(self):
-        """
-        Return contracts related to the current PASS IAE.
-        If the job seeker has an expired PASS or no PASS at all,
-        return all of their contracts in the past 2 years.
-        """
-        if self.approval_missing_or_expired:
-            two_years_ago = timezone.localdate() - relativedelta(years=2)
-            return self.object.contracts.exclude(end_date__lt=two_years_ago).order_by("-start_date")
-        return get_contracts(self.approval)
-
     def get_context_data(self, **kwargs):
-        contracts = list(self.get_contracts())
-        has_ongoing_contract = self.request.from_employer and any(
-            [
-                (not contract.has_ended) and contract.company_id == self.request.current_organization.pk
-                for contract in contracts
-            ]
-        )
-        return super().get_context_data(**kwargs) | {
-            "contracts": contracts,
-            "approval_missing_or_expired": self.approval_missing_or_expired,
-            "has_ongoing_contract": has_ongoing_contract,
-        }
+        return super().get_context_data(**kwargs) | self.get_contracts_context()
 
 
 class AdvisorsTabView(BaseJobSeekerDetailView):
@@ -364,103 +467,14 @@ class AdvisorsTabView(BaseJobSeekerDetailView):
     template_name = "job_seekers_views/advisors.html"
 
     def get_context_data(self, **kwargs):
-        assignments = list(
-            JobSeekerAssignment.objects.filter(job_seeker=self.object)
-            .select_related("professional", "company", "prescriber_organization")
-            .order_by(
-                "-ended_at",  # ended assignments are sorted by ended_at field,
-                "-last_action_at",  # ongoing assignments are sorted by last_action_at
-            )
-        )
-
-        if employers_data := [
-            (assignment.professional_id, assignment.company_id) for assignment in assignments if assignment.company
-        ]:
-            employers_ids, companies_ids = zip(*employers_data)
-            companies_memberships = set(
-                (membership.user_id, membership.company_id)
-                for membership in CompanyMembership.objects.filter(
-                    user__in=employers_ids,
-                    company__in=companies_ids,
-                )
-            )
-        else:
-            companies_memberships = []
-
-        if prescribers_data := [
-            (assignment.professional_id, assignment.prescriber_organization_id)
-            for assignment in assignments
-            if assignment.prescriber_organization
-        ]:
-            prescribers_ids, organizations_ids = zip(*prescribers_data)
-            prescribers_memberships = set(
-                (membership.user_id, membership.organization_id)
-                for membership in PrescriberMembership.objects.filter(
-                    user__in=prescribers_ids,
-                    organization__in=organizations_ids,
-                )
-            )
-        else:
-            prescribers_memberships = []
-
-        active_assignments = []
-        ended_assignments = []
-        for assignment in assignments:
-            # Fill is_still_member
-            if assignment.company:
-                assignment.is_still_member = (
-                    assignment.professional_id,
-                    assignment.company_id,
-                ) in companies_memberships
-            elif assignment.prescriber_organization:
-                assignment.is_still_member = (
-                    assignment.professional_id,
-                    assignment.prescriber_organization_id,
-                ) in prescribers_memberships
-            else:
-                assignment.is_still_member = False
-            # Split ended and ongoing assignmnts
-            if assignment.ended_at:
-                ended_assignments.append(assignment)
-            else:
-                active_assignments.append(assignment)
-
-        return super().get_context_data(**kwargs) | {
-            "active_assignments": active_assignments,
-            "ended_assignments": ended_assignments,
-            "calendar_url": settings.ADVISORS_CALENDAR_URL,
-        }
+        return super().get_context_data(**kwargs) | self.get_assignments_context()
 
 
 class OrientationsTabView(BaseJobSeekerDetailView):
     template_name = "job_seekers_views/orientations.html"
 
-    def get_orientations(self, can_view_external):
-        orientation_kwargs = {"beneficiary": self.object} | (
-            {"sender_company": self.request.current_organization}
-            if self.request.from_employer
-            else {"sender_prescriber_organization": self.request.current_organization}
-        )
-        orientations_qs = Orientation.objects.filter(**orientation_kwargs)
-        if can_view_external:
-            orientations = self.object.orientations.annotate(
-                user_can_see_details=Exists(orientations_qs.filter(pk=OuterRef("pk")))
-            )
-        else:
-            orientations = orientations_qs.annotate(user_can_see_details=Value(True))
-
-        return orientations.order_by("-updated_at", "-created_at", "-pk").select_related(
-            "beneficiary", "sender", "service", "service__structure"
-        )
-
     def get_context_data(self, **kwargs):
-        can_view_external = can_view_external_actions(self.object, self.request)
-        orientations = self.get_orientations(can_view_external)
-
-        return super().get_context_data(**kwargs) | {
-            "can_view_external_orientations": can_view_external,
-            "orientations": orientations,
-        }
+        return super().get_context_data(**kwargs) | self.get_orientations_context()
 
 
 class AppointmentsTabView(BaseJobSeekerDetailView):
