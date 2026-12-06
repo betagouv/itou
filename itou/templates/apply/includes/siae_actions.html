@@ -50,7 +50,7 @@
                     </button>
                 {% endif %}
             </div>
-            {% if job_application.to_company.can_use_rdv_service_public %}
+            {% if job_application.to_company.allow_rdv_service_public %}
                 <div class="form-group col-12 col-lg-auto">
                     {% include "apply/includes/buttons/rdv_service_public_propose_appointment.html" with job_application=job_application location="actions" csrf_token=csrf_token only %}
                 </div>
@@ -185,7 +185,7 @@
                 </div>
             </div>
         </div>
-    {% elif job_application.to_company.can_use_rdv_service_public %}
+    {% elif job_application.to_company.allow_rdv_service_public %}
         <div class="form-row align-items-center gx-3">
             <div class="form-group col-12 col-lg-auto">
                 {% include "apply/includes/buttons/rdv_service_public_propose_appointment.html" with job_application=job_application location="actions" csrf_token=csrf_token only %}

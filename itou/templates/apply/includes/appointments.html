@@ -4,7 +4,7 @@
 {% load matomo %}
 
 {% if request.from_employer %}
-    {% if job_application.to_company.can_use_rdv_service_public %}
+    {% if job_application.to_company.allow_rdv_service_public %}
         <div class="d-flex flex-column flex-md-row gap-3 align-items-md-center justify-content-md-between mb-3">
             <h2 class="mb-0">Rendez-vous</h2>
             <div class="d-flex flex-column flex-md-row gap-2">

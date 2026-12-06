@@ -60,7 +60,6 @@ class TestProposeAppointmentButton:
 
     def test_rdv_insertion_experiment(self, client):
         job_application = JobApplicationFactory(
-            to_company__allow_rdv_service_public=True,
             to_company__rdv_solidarites_id=1234,
             sent_by_authorized_prescriber=True,
         )
