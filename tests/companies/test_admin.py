@@ -56,6 +56,31 @@ class TestCompanyAdmin:
         response = admin_client.get(change_url)
         assertContains(response, "Ce n’est qu’un EA revoir")
 
+    def test_allow_rdv_service_public_with_rdv_solidarites_id(self, admin_client):
+        company = CompanyFactory(rdv_solidarites_id=1234)
+
+        response = admin_client.post(
+            reverse("admin:companies_company_change", args=[company.pk]),
+            data={
+                "name": company.name,
+                "rdv_solidarites_id": company.rdv_solidarites_id,
+                "allow_rdv_service_public": "on",
+                "memberships-TOTAL_FORMS": "0",
+                "memberships-INITIAL_FORMS": "0",
+                "job_description_through-TOTAL_FORMS": "0",
+                "job_description_through-INITIAL_FORMS": "0",
+                "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": 1,
+                "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": 0,
+            },
+        )
+        assertContains(
+            response,
+            "La prise de RDV via RDV Service Public n’est pas possible pour une entreprise "
+            "ayant un identifiant d’organisation RDV-Solidarités.",
+        )
+        company.refresh_from_db()
+        assert company.allow_rdv_service_public is False
+
     def test_remove_last_admin_status(self, admin_client, mailoutbox):
         company = CompanyFactory(with_membership=True)
         membership = company.memberships.first()

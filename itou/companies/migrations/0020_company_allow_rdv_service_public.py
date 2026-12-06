@@ -19,4 +19,12 @@ class Migration(migrations.Migration):
                 verbose_name="prise de RDV via RDV Service Public",
             ),
         ),
+        migrations.AddConstraint(
+            model_name="company",
+            constraint=models.CheckConstraint(
+                condition=models.Q(("allow_rdv_service_public", False), ("rdv_solidarites_id", None), _connector="OR"),
+                name="company_rdv_service_public_without_rdv_solidarites",
+                violation_error_message="La prise de RDV via RDV Service Public n’est pas possible pour une entreprise ayant un identifiant d’organisation RDV-Solidarités.",  # noqa: E501
+            ),
+        ),
     ]

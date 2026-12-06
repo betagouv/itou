@@ -401,6 +401,16 @@ class Company(AddressMixin, OrganizationAbstract, AbstractFieldsHistoryModel):
                 condition=Q(siret__regex=r"\A[0-9]{14}\Z"),
                 name="company_siret_regex",
             ),
+            # Temporary: the companies of the RDV-Insertion experiment keep proposing appointments through
+            # RDV-Insertion until they switch to RDV Service Public
+            models.CheckConstraint(
+                condition=Q(allow_rdv_service_public=False) | Q(rdv_solidarites_id=None),
+                name="company_rdv_service_public_without_rdv_solidarites",
+                violation_error_message=(
+                    "La prise de RDV via RDV Service Public n’est pas possible pour une entreprise "
+                    "ayant un identifiant d’organisation RDV-Solidarités."
+                ),
+            ),
         ]
         permissions = [
             ("import_aci_convergence_phc", "Import ACI Convergence / PHC SIRETs"),
@@ -581,13 +591,6 @@ class Company(AddressMixin, OrganizationAbstract, AbstractFieldsHistoryModel):
         Check if this SIAE can use the employee record app
         """
         return self.kind in self.ASP_EMPLOYEE_RECORD_KINDS and self.convention_id
-
-    @property
-    def can_use_rdv_service_public(self):
-        # `rdv_solidarites_id` is only filled for the companies of the RDV-Insertion experiment.
-        # Temporary: they keep proposing appointments through RDV-Insertion (see the `rdv_insertion_invite`
-        # view) until they switch to RDV Service Public.
-        return self.allow_rdv_service_public and not self.rdv_solidarites_id
 
     @property
     def can_upload_prolongation_report(self):
