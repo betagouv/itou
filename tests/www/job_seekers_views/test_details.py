@@ -36,7 +36,12 @@ from tests.approvals.factories import (
     ApprovalFactory,
     ProlongationRequestFactory,
 )
-from tests.companies.factories import CompanyFactory, CompanyMembershipFactory, ContractFactory
+from tests.companies.factories import (
+    CompanyFactory,
+    CompanyMembershipFactory,
+    ContractFactory,
+    ProSupportReportFactory,
+)
 from tests.eligibility.factories import GEIQEligibilityDiagnosisFactory, IAEEligibilityDiagnosisFactory
 from tests.geo.factories import create_qpv
 from tests.insertion.factories import OrientationFactory
@@ -1556,6 +1561,158 @@ class TestInformationsTab(BaseTestDetails):
         client.force_login(authorized_prescriber)
         response = client.get(url)
         assertion(response, qpv_markup, html=True)
+
+
+class TestNavBar:
+    @pytest.fixture
+    def job_seeker(self):
+        return JobSeekerFactory(for_snapshot=True)
+
+    def get_details_url(self, job_seeker):
+        return reverse("job_seekers_views:new_details", kwargs={"public_id": job_seeker.public_id})
+
+    @freeze_time("2026-11-30")
+    def test_job_tab_title_contract(self, client, snapshot, job_seeker, subtests):
+        specs = {
+            "siae_with_ongoing_contract": ContractFactory(
+                job_seeker=job_seeker, start_date="2026-01-01", end_date="2026-12-31", company__with_membership=True
+            ).company,
+            "siae_with_finished_contract": ContractFactory(
+                job_seeker=job_seeker, start_date="2026-01-01", end_date="2026-11-01", company__with_membership=True
+            ).company,
+            "siae_without_contract": CompanyFactory(subject_to_iae_rules=True, with_membership=True),
+            "geiq_or_opcs": CompanyFactory(not_subject_to_iae_rules=True, with_membership=True),
+            "authorized_prescriber_org": PrescriberOrganizationFactory(authorized=True, with_membership=True),
+            "prescriber_org": PrescriberOrganizationFactory(with_membership=True),
+        }
+
+        for organization_kind, organization in specs.items():
+            with subtests.test(organization_kind):
+                user = organization.members.get()
+                client.force_login(user)
+                response = client.get(self.get_details_url(job_seeker))
+                assert pretty_indented(parse_response_to_soup(response, selector="#job-tab-title")) == snapshot(
+                    name=organization_kind
+                )
+
+    @freeze_time("2026-11-30")
+    @pytest.mark.parametrize("approval_exists", [True, False])
+    @pytest.mark.parametrize("hiring_in_future", [True, False])
+    def test_job_tab_title_no_contract_with_hiring_planned(
+        self, client, snapshot, job_seeker, approval_exists, hiring_in_future
+    ):
+        if approval_exists:
+            ApprovalFactory(user=job_seeker, start_at="2026-01-01", end_at="2027-12-31")
+        else:
+            IAEEligibilityDiagnosisFactory(from_prescriber=True, job_seeker=job_seeker)
+        job_application = JobApplicationFactory(
+            sent_by_prescriber=True, job_seeker=job_seeker, to_company__subject_to_iae_rules=True
+        )
+        if hiring_in_future:
+            job_application.hiring_start_at = datetime.date(2026, 12, 1)
+        else:
+            job_application.hiring_start_at = datetime.date(2026, 11, 29)
+        job_application.accept(user=EmployerFactory(membership__company=job_application.to_company))
+        user = PrescriberFactory(membership__organization__authorized=True)
+
+        client.force_login(user)
+        response = client.get(self.get_details_url(job_seeker))
+        assert pretty_indented(parse_response_to_soup(response, selector="#job-tab-title")) == snapshot
+
+    @freeze_time("2026-11-30")
+    @pytest.mark.parametrize(
+        "approval_factory",
+        [
+            partial(ApprovalFactory, start_at="2025-01-01", end_at="2026-12-31"),
+            partial(ApprovalFactory, start_at="2024-10-31", end_at="2026-11-01"),
+            None,
+        ],
+        ids=["ongoing approval", "expired approval", "no approval"],
+    )
+    def test_job_tab_title_approval(self, client, snapshot, job_seeker, approval_factory):
+        if approval_factory:
+            approval_factory(user=job_seeker)
+        user = PrescriberFactory()
+
+        client.force_login(user)
+        response = client.get(self.get_details_url(job_seeker))
+        assert pretty_indented(parse_response_to_soup(response, selector="#job-tab-title")) == snapshot
+
+    @freeze_time("2026-11-30")
+    @pytest.mark.parametrize(
+        "eligibility_diagnosis_factory",
+        [
+            partial(IAEEligibilityDiagnosisFactory, from_prescriber=True),
+            partial(IAEEligibilityDiagnosisFactory, from_prescriber=True, expired=True),
+            None,
+        ],
+        ids=["valid iae eligibility diagnosis", "expired iae eligibility diagnosis", "no iae eligibility diagnosis"],
+    )
+    def test_diagnosis_tab_title_eligibility(self, client, snapshot, job_seeker, eligibility_diagnosis_factory):
+        if eligibility_diagnosis_factory:
+            eligibility_diagnosis_factory(job_seeker=job_seeker)
+        user = PrescriberFactory()
+
+        client.force_login(user)
+        response = client.get(self.get_details_url(job_seeker))
+        assert pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab-title")) == snapshot
+
+    @freeze_time("2026-11-30")
+    @pytest.mark.parametrize(
+        "contract_factory,assert_function",
+        [
+            (partial(ContractFactory, end_date=datetime.date(2025, 1, 1)), assertNotContains),
+            (partial(ContractFactory, end_date=datetime.date(2026, 11, 1)), assertContains),
+            (partial(ContractFactory, end_date=datetime.date(2026, 12, 11)), assertContains),
+        ],
+        ids=["old contract", "contract recently ended", "contract ending soon"],
+    )
+    def test_diagnosis_tab_title_show_pro_support_report_filled(self, client, contract_factory, assert_function):
+        job_seeker = ApprovalFactory(start_at=datetime.date(2026, 1, 1)).user
+        contract = contract_factory(job_seeker=job_seeker)
+        user = PrescriberFactory(membership__organization__authorized=True)
+        # User needs to be an advisor to view the report
+        JobSeekerAssignmentFactory(
+            job_seeker=job_seeker, professional=user, prescriber_organization=user.prescriberorganization_set.get()
+        )
+        filled_report_str = "Bilan d’accompagnement complété le 30/11/2026"
+
+        client.force_login(user)
+        response = client.get(self.get_details_url(job_seeker))
+        assertNotContains(response, filled_report_str)
+
+        ProSupportReportFactory(contract=contract)
+
+        response = client.get(self.get_details_url(job_seeker))
+        assert_function(response, filled_report_str)
+
+    @freeze_time("2026-11-30")
+    def test_assignments_tab_title(self, client, snapshot, job_seeker):
+        # Active assignments
+        JobSeekerAssignmentFactory(job_seeker=job_seeker)
+        JobSeekerAssignmentFactory(job_seeker=job_seeker)
+        # Inactive assignment (should not be counted)
+        JobSeekerAssignmentFactory(job_seeker=job_seeker, ended=True)
+        user = PrescriberFactory()
+
+        client.force_login(user)
+        response = client.get(self.get_details_url(job_seeker))
+        assert pretty_indented(parse_response_to_soup(response, selector="#assignments-tab-title")) == snapshot
+
+    @freeze_time("2026-11-30")
+    @pytest.mark.parametrize(
+        "user_factory",
+        [PrescriberFactory, partial(PrescriberFactory, membership__organization__authorized=True), EmployerFactory],
+        ids=["prescriber", "authorized prescriber", "employer"],
+    )
+    @pytest.mark.parametrize("with_phone", [True, False])
+    def test_informations_tab_title(self, client, snapshot, user_factory, with_phone):
+        job_seeker = JobSeekerFactory(email="test@inclusion.gouv.fr", phone="0600000006" if with_phone else "")
+        user = user_factory()
+
+        client.force_login(user)
+        response = client.get(self.get_details_url(job_seeker))
+        assert pretty_indented(parse_response_to_soup(response, selector="#informations-tab-title")) == snapshot
 
 
 class TestLastAdvisor:

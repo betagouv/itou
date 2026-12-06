@@ -54,7 +54,7 @@
                                                             {% endif %}
                                                         </span>
                                                     {% else %}
-                                                        <strong class="mb-1 text-success">Contrat en cours</strong>
+                                                        <strong class="mb-1 text-success">Contrat en cours{% if approval and approval.is_suspended %} (ou suspendu){% endif %}</strong>
                                                         <span class="d-block text-muted fs-sm lh-sm">
                                                             {% if latest_contract.end_date %}
                                                                 jusqu’au {{ latest_contract.end_date|date:"d/m/Y" }}
@@ -63,6 +63,10 @@
                                                             {% endif %}
                                                         </span>
                                                     {% endif %}
+                                                {% elif approval and approval.state == ApprovalStatus.FUTURE %}
+                                                    <strong class="mb-1 text-success">Embauche à venir le {{ approval.start_at|date:"d/m/Y" }}</strong>
+                                                {% elif planned_hiring_date %}
+                                                    <strong class="mb-1 text-success">Embauche prévue le {{ planned_hiring_date|date:"d/m/Y" }}</strong>
                                                 {% else %}
                                                     <strong class="mb-1">Aucun contrat IAE en cours</strong>
                                                 {% endif %}
@@ -107,14 +111,20 @@
                                         <hr>
                                         {% if iae_eligibility_diagnosis %}
                                             <strong class="mb-1 d-flex align-items-center gap-1">Éligibilité IAE validée</strong>
-                                            {% if not approval %}
+                                            {% if can_view_report and latest_contract.ends_soon or can_view_report and latest_contract.ended_recently %}
+                                                <span class="d-block text-muted fs-sm lh-sm">Bilan d’accompagnement complété le {{ pro_support_report.created_at|date:"d/m/Y" }}</span>
+                                            {% elif not approval %}
                                                 <span class="d-block text-muted fs-sm lh-sm">valable jusqu’au {{ iae_eligibility_diagnosis.expires_at|date:"d/m/Y" }}</span>
                                             {% elif approval.is_valid %}
                                                 <span class="d-block text-muted fs-sm lh-sm">couverte par le PASS IAE</span>
                                             {% endif %}
                                         {% else %}
                                             <strong class="mb-1 d-flex align-items-center gap-1">Éligibilité IAE à valider</strong>
-                                            <span class="d-block text-muted fs-sm lh-sm">par un prescripteur habilité</span>
+                                            {% if can_view_report and latest_contract.ends_soon or can_view_report and latest_contract.ended_recently %}
+                                                <span class="d-block text-muted fs-sm lh-sm">Bilan d’accompagnement complété le {{ pro_support_report.created_at|date:"d/m/Y" }}</span>
+                                            {% else %}
+                                                <span class="d-block text-muted fs-sm lh-sm">par un prescripteur habilité</span>
+                                            {% endif %}
                                         {% endif %}
                                     </div>
                                     <div class="mt-3 mt-md-4 d-flex justify-content-end">

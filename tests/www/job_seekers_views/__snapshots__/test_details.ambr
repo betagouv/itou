@@ -16905,3 +16905,572 @@
   
   '''
 # ---
+# name: TestNavBar.test_assignments_tab_title
+  '''
+  <a aria-controls="assignments-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#assignments-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#assignments-tab" hx-trigger="click once" hx-vals='{"tab": "assignments"}' id="assignments-tab-title" role="tab" tabindex="-1">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Accompagnement
+          </span>
+          <hr/>
+          <strong class="mb-1 d-flex align-items-center gap-1">
+              Intervenants
+              <span class="badge rounded-pill badge-sm bg-info-lighter text-info">
+                  2
+              </span>
+          </strong>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_diagnosis_tab_title_eligibility[expired iae eligibility diagnosis]
+  '''
+  <a aria-controls="diagnosis-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#diagnosis-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-trigger="click once" hx-vals='{"tab": "diagnosis"}' id="diagnosis-tab-title" role="tab" tabindex="-1">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Diagnostic, freins et orientations
+          </span>
+          <hr/>
+          <strong class="mb-1 d-flex align-items-center gap-1">
+              Éligibilité IAE à valider
+          </strong>
+          <span class="d-block text-muted fs-sm lh-sm">
+              par un prescripteur habilité
+          </span>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_diagnosis_tab_title_eligibility[no iae eligibility diagnosis]
+  '''
+  <a aria-controls="diagnosis-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#diagnosis-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-trigger="click once" hx-vals='{"tab": "diagnosis"}' id="diagnosis-tab-title" role="tab" tabindex="-1">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Diagnostic, freins et orientations
+          </span>
+          <hr/>
+          <strong class="mb-1 d-flex align-items-center gap-1">
+              Éligibilité IAE à valider
+          </strong>
+          <span class="d-block text-muted fs-sm lh-sm">
+              par un prescripteur habilité
+          </span>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_diagnosis_tab_title_eligibility[valid iae eligibility diagnosis]
+  '''
+  <a aria-controls="diagnosis-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#diagnosis-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-trigger="click once" hx-vals='{"tab": "diagnosis"}' id="diagnosis-tab-title" role="tab" tabindex="-1">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Diagnostic, freins et orientations
+          </span>
+          <hr/>
+          <strong class="mb-1 d-flex align-items-center gap-1">
+              Éligibilité IAE validée
+          </strong>
+          <span class="d-block text-muted fs-sm lh-sm">
+              valable jusqu’au 30/05/2027
+          </span>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_informations_tab_title[False-authorized prescriber]
+  '''
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Informations personnelles
+          </span>
+          <hr/>
+          <i class="text-disabled">
+              Numéro de téléphone non renseigné
+          </i>
+          <span class="text-muted fs-sm lh-sm text-break">
+              test@inclusion.gouv.fr
+          </span>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_informations_tab_title[False-employer]
+  '''
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Informations personnelles
+          </span>
+          <hr/>
+          <i class="text-disabled">
+              Numéro de téléphone non renseigné
+          </i>
+          <span class="text-muted fs-sm lh-sm text-break">
+              test@inclusion.gouv.fr
+          </span>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_informations_tab_title[False-prescriber]
+  '''
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Informations personnelles
+          </span>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_informations_tab_title[True-authorized prescriber]
+  '''
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Informations personnelles
+          </span>
+          <hr/>
+          <strong>
+              06 00 00 00 06
+          </strong>
+          <span class="text-muted fs-sm lh-sm text-break">
+              test@inclusion.gouv.fr
+          </span>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_informations_tab_title[True-employer]
+  '''
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Informations personnelles
+          </span>
+          <hr/>
+          <strong>
+              06 00 00 00 06
+          </strong>
+          <span class="text-muted fs-sm lh-sm text-break">
+              test@inclusion.gouv.fr
+          </span>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_informations_tab_title[True-prescriber]
+  '''
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Informations personnelles
+          </span>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_approval[expired approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1 text-danger">
+                  PASS IAE expiré
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  depuis le 01/11/2026
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_approval[no approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_approval[ongoing approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1 text-success">
+                  PASS IAE valide
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  jusqu’au 31/12/2026
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_contract[authorized_prescriber_org]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1 text-success">
+                  Contrat en cours
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  jusqu’au 31/12/2026
+              </span>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_contract[geiq_or_opcs]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_contract[prescriber_org]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_contract[siae_with_finished_contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Contrat terminé
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  le 01/11/2026
+              </span>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_contract[siae_with_ongoing_contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1 text-success">
+                  Contrat en cours
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  jusqu’au 31/12/2026
+              </span>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_contract[siae_without_contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Aucun contrat IAE en cours
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_no_contract_with_hiring_planned[False-False]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1 text-success">
+                  Embauche prévue le 29/11/2026
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1 text-success">
+                  PASS IAE valide
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  jusqu’au 27/11/2028
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_no_contract_with_hiring_planned[False-True]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1 text-success">
+                  Embauche prévue le 29/11/2026
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1 text-success">
+                  PASS IAE valide
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  jusqu’au 31/12/2027
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_no_contract_with_hiring_planned[True-False]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1 text-success">
+                  Embauche à venir le 01/12/2026
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1 text-success">
+                  PASS IAE valide (non démarré)
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  démarre le 01/12/2026
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestNavBar.test_job_tab_title_no_contract_with_hiring_planned[True-True]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1 text-success">
+                  Embauche prévue le 01/12/2026
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1 text-success">
+                  PASS IAE valide
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  jusqu’au 31/12/2027
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---

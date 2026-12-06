@@ -23,7 +23,7 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, TemplateView, View
 
-from itou.approvals.enums import ProlongationRequestStatus
+from itou.approvals.enums import ApprovalStatus, ProlongationRequestStatus
 from itou.approvals.models import ProlongationRequest
 from itou.approvals.utils import get_contracts
 from itou.asp.models import Country
@@ -518,7 +518,86 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
         pass
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(**kwargs) | {"active_tab": self.active_tab}
+        context = super().get_context_data(**kwargs)
+
+        iae_eligibility_diagnosis = None
+
+        if self.request.from_iae_actor:
+            iae_eligibility_diagnosis = EligibilityDiagnosis.objects.last_considered_valid(
+                self.object,
+                for_siae=self.request.current_organization if self.request.from_employer else None,
+                prefetch=["selected_administrative_criteria__administrative_criteria"],
+            )
+            if iae_eligibility_diagnosis:
+                # The job_seeker object already contains a lot of information: no need to re-retrieve it
+                iae_eligibility_diagnosis.job_seeker = self.object
+
+        # We need the latest contract to decide whether to display some alerts
+        # or not in the navbar, so might as well fetch all the contracts now.
+        contracts = []
+        latest_contract = None
+        can_view_contracts = False
+        pro_support_report = None
+        can_view_report = False
+        if self.request.from_iae_actor and (self.request.from_authorized_prescriber or self.request.from_employer):
+            contracts = list(self.get_contracts())
+            can_view_contracts = True
+            if self.request.from_authorized_prescriber:
+                latest_contract = contracts[0] if contracts else None
+            elif self.request.from_employer:
+                company_contracts = [c for c in contracts if c.company == self.request.current_organization]
+                # If the employer doesn't have any ongoing contract with
+                # the job seeker, we only keep their company's contracts.
+                if all(c.has_ended for c in company_contracts):
+                    contracts = company_contracts
+                latest_contract = next(
+                    filter(lambda c: c.company == self.request.current_organization, contracts), None
+                )
+
+            # Check if a pro support report has been filled for the latest contract if need be.
+            # If not, a banner will be displayed for authorized prescribers and the employer.
+            if latest_contract:
+                if (
+                    self.approval and self.approval.is_valid and latest_contract.has_ended
+                ) or latest_contract.ends_soon:
+                    pro_support_report = (
+                        ProSupportReport.objects.covering_contract_end_date()
+                        .filter(job_seeker=self.object, contract=latest_contract)
+                        .order_by("-contract_end_date")
+                        .first()
+                    )
+                    can_view_report = bool(
+                        pro_support_report and can_view_pro_support_report(self.request, pro_support_report)
+                    )
+
+        # If `latest_contract` is None but the job seeker has a valid approval,
+        # we need to figure out if the job seeker has been hired elsewhere.
+        # We consider the job seeker has no ongoing contract if their last accepted job application
+        # is more than 2 months old and no contract has been received from the ASP.
+        planned_hiring_date = None
+        if self.approval and self.approval.is_valid and not latest_contract:
+            two_months_ago = timezone.now() - relativedelta(months=2)
+            most_recently_accepted_jobapp = (
+                self.object.job_applications.accepted()
+                .with_accepted_at()
+                .filter(approval=self.approval, accepted_at__gte=two_months_ago)
+                .order_by("-accepted_at")
+                .first()
+            )
+            planned_hiring_date = getattr(most_recently_accepted_jobapp, "hiring_start_at", None)
+
+        return context | {
+            "active_tab": self.active_tab,
+            "approval": self.approval,
+            "ApprovalStatus": ApprovalStatus,
+            "can_view_contracts": can_view_contracts,
+            "contracts": contracts,
+            "latest_contract": latest_contract,
+            "iae_eligibility_diagnosis": iae_eligibility_diagnosis,
+            "planned_hiring_date": planned_hiring_date,
+            "pro_support_report": pro_support_report,
+            "can_view_report": can_view_report,
+        }
 
 
 @readonly_view
