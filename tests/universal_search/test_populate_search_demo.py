@@ -10,7 +10,7 @@ from django.core.management import call_command
 from itou.companies.enums import CompanySource
 from itou.companies.models import Company
 from itou.insertion.models import Service
-from itou.universal_search.management.commands.populate_search_demo import EMPLOYERS_URL
+from itou.universal_search.management.commands.populate_search_demo import EMPLOYERS_URL, items_of
 from itou.universal_search.models import Organization
 from itou.utils import constants as global_constants
 from itou.utils.enums import ItouEnvironment
@@ -102,3 +102,10 @@ def test_the_demo_data_never_go_into_production(settings):
     settings.ITOU_ENVIRONMENT = ItouEnvironment.PROD
     with pytest.raises(RuntimeError):
         call_command("populate_search_demo", "employers")
+
+
+def test_the_export_is_read_one_object_at_a_time_even_when_a_read_cuts_an_object(tmp_path, mocker):
+    mocker.patch("itou.universal_search.management.commands.populate_search_demo.READ_SIZE", 7)
+    items = [{"id": f"dora--{n}", "nom": "Aide [au] permis, à Vannes"} for n in range(5)]
+    (tmp_path / "items.json").write_text(json.dumps(items, indent=1, ensure_ascii=False))
+    assert list(items_of(tmp_path / "items.json")) == items

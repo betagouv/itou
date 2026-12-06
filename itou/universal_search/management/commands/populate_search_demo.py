@@ -3,8 +3,8 @@
 
 import datetime
 import json
-import math
 import pathlib
+import re
 import tempfile
 import time
 
@@ -45,21 +45,41 @@ def as_api(item):
     return item | {"date_maj": day.isoformat()}
 
 
-class OpenDataClient:
-    """data·inclusion's API answered from its open data export; its reference lists are public on the API itself."""
+# Between the objects of a JSON array: its opening bracket, commas, spaces.
+SEPARATORS = re.compile(r"[\s,\[]*")
+READ_SIZE = 1 << 20
 
-    def __init__(self, structures, services):
-        self.items = {"structures": structures, "services": services}
+
+def items_of(path):
+    """The objects of a JSON array file, one at a time: the whole export does not fit in a small instance."""
+    decoder, buffer, position = json.JSONDecoder(), "", 0
+    with open(path, encoding="utf-8") as file:
+        while True:
+            position = SEPARATORS.match(buffer, position).end()
+            if buffer.startswith("]", position):
+                return
+            try:
+                item, position = decoder.raw_decode(buffer, position)
+            except json.JSONDecodeError:
+                chunk = file.read(READ_SIZE)
+                if not chunk:
+                    raise
+                buffer, position = buffer[position:] + chunk, 0
+                continue
+            yield item
+
+
+class OpenDataClient:
+    """data·inclusion's API answered from its open data export, read as it goes; its reference lists are public on
+    the API itself."""
+
+    def __init__(self, structures_path, services_path):
+        self.paths = {"structures": structures_path, "services": services_path}
 
     def page(self, kind, *, page, size, sources):
-        items = [item for item in self.items[kind] if item["source"] in sources]
-        return DataInclusionApiPaginatedResponse(
-            items=[as_api(item) for item in items[(page - 1) * size : page * size]],
-            total=len(items),
-            page=page,
-            size=size,
-            pages=max(1, math.ceil(len(items) / size)),
-        )
+        # Why: the whole collection as one page, so that the export is read once and never held in memory
+        items = (as_api(item) for item in items_of(self.paths[kind]) if item["source"] in sources)
+        return DataInclusionApiPaginatedResponse(items=items, total=0, page=1, size=size, pages=1)
 
     def structures(self, **params):
         return self.page("structures", **params)
@@ -71,7 +91,7 @@ class OpenDataClient:
     def sources(self):
         return [
             {"slug": slug, "nom": slug, "description": ""}
-            for slug in sorted({s["source"] for s in self.items["services"]})
+            for slug in sorted({item["source"] for item in items_of(self.paths["services"])})
         ]
 
     def doc(self, kind):
@@ -138,7 +158,7 @@ class Command(BaseCommand):
 
     def import_services(self, structures_path, services_path):
         importer = import_structures_and_services.Command()
-        client = OpenDataClient(json.loads(structures_path.read_text()), json.loads(services_path.read_text()))
+        client = OpenDataClient(structures_path, services_path)
         importer.import_data_inclusion_reference_data(client)
         sources = [source["slug"] for source in client.sources()]
         # Why: the export holds part of the sources; those of the fixtures it lacks are still referenced
