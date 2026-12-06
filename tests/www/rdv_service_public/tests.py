@@ -105,7 +105,7 @@ class TestProposeAppointment:
         response = client.post(propose_url(job_application))
         oauth_session = client.session[OAUTH_SESSION_KEY]
         assert oauth_session["job_application_id"] == str(job_application.pk)
-        authorize_url = rdv_service_public.get_oauth_client().get_authorize_url(
+        authorize_url = rdv_service_public.RdvServicePublicOAuthClient().get_authorize_url(
             redirect_uri=CALLBACK_URL, state=oauth_session["state"]
         )
         assertRedirects(response, authorize_url, fetch_redirect_response=False)

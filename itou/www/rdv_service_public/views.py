@@ -12,11 +12,11 @@ from django.views.decorators.http import require_GET, require_POST
 from itou.job_applications.models import JobApplication
 from itou.rdv_service_public.models import AppointmentProposal, OAuthToken
 from itou.utils.apis.rdv_service_public import (
+    RdvServicePublicApiClient,
     RdvServicePublicApiError,
     RdvServicePublicInvalidTokenError,
+    RdvServicePublicOAuthClient,
     RdvServicePublicRequestRefusedError,
-    get_api_client,
-    get_oauth_client,
 )
 from itou.utils.auth import check_request
 from itou.utils.brand import product_name
@@ -67,7 +67,9 @@ def _get_error_message(exc):
 def _redirect_to_rdv_service_public_login(request, job_application):
     state = secrets.token_urlsafe(32)
     request.session[OAUTH_SESSION_KEY] = {"state": state, "job_application_id": str(job_application.pk)}
-    authorize_url = get_oauth_client().get_authorize_url(redirect_uri=_get_redirect_uri(request), state=state)
+    authorize_url = RdvServicePublicOAuthClient().get_authorize_url(
+        redirect_uri=_get_redirect_uri(request), state=state
+    )
     return HttpResponseRedirect(authorize_url)
 
 
@@ -76,7 +78,7 @@ def _propose_appointment(request, job_application, access_token, *, can_link_acc
     company = job_application.to_company
     job_application_url = _get_job_application_url(request, job_application)
     try:
-        rdv_plan = get_api_client(access_token).create_rdv_plan(
+        rdv_plan = RdvServicePublicApiClient(access_token).create_rdv_plan(
             user={
                 # A single RDV Service Public user per job seeker and company
                 "external_id": f"{job_seeker.public_id}-{company.pk}",
@@ -183,10 +185,10 @@ def oauth_callback(request):
         return _redirect_with_error(request, job_application, UNAVAILABLE_MESSAGE)
 
     try:
-        token_data = get_oauth_client().get_token(
+        token_data = RdvServicePublicOAuthClient().get_token(
             code=request.GET.get("code", ""), redirect_uri=_get_redirect_uri(request)
         )
-        agent = get_api_client(token_data.access_token).get_me()
+        agent = RdvServicePublicApiClient(token_data.access_token).get_me()
     except RdvServicePublicApiError as exc:
         logger.exception("Error linking a RDV Service Public account")
         return _redirect_with_error(request, job_application, _get_error_message(exc))
