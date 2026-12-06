@@ -9,7 +9,19 @@ from tests.cities.factories import create_city_vannes
 from tests.companies.factories import CompanyFactory
 from tests.universal_search.worlds import services_around_vannes
 from tests.users.factories import JobSeekerAssignmentFactory, JobSeekerFactory, PrescriberFactory
-from tests.utils.testing import parse_response_to_soup
+from tests.utils.testing import parse_response_to_soup, pretty_indented
+
+
+@pytest.mark.parametrize("url_name", ["home", "employers_home", "prescribers_home", "services_home"])
+def test_every_landing_page_shows_the_universal_search_box(client, url_name):
+    response = client.get(reverse(f"search:{url_name}"))
+    assertContains(response, "data-it-universal-search")
+    assertNotContains(response, 'id="searchTab"')
+
+
+def test_the_box(client, snapshot):
+    response = client.get(reverse("search:home"))
+    assert pretty_indented(parse_response_to_soup(response, "form[data-it-universal-search]")) == snapshot
 
 
 def company_in_vannes(**kwargs):

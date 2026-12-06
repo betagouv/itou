@@ -238,9 +238,7 @@
                             <h2>Vue d’ensemble</h2>
                             <div class="c-search mt-3 mt-md-4">
                                 <div class="c-search__bar">
-                                    <form method="get" action="{% url "search:employers_results" %}" role="search">
-                                        {% include "search/includes/siaes_search_form.html" with form=company_search_form is_home=False only %}
-                                    </form>
+                                    {% include "search/universal/includes/box.html" with query="" is_home=False autofocus=False job_seeker=None with_place=False ask_place=False place=None where="" only %}
                                 </div>
                             </div>
                             {% if saved_searches %}
@@ -329,4 +327,5 @@
     {{ block.super }}
     <script src="{% static 'js/sliding_tabs.js' %}"></script>
     <script src='{% static "js/sliding_search.js" %}'></script>
+    <script src='{% static "js/universal_search.js" %}'></script>
 {% endblock %}

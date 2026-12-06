@@ -1,36 +1,33 @@
 # serializer version: 1
 # name: test_home_anonymous
   '''
-  <div aria-labelledby="company-tab" class="tab-pane active" id="home" role="tabpanel" tabindex="0">
-   <div class="c-search">
-    <div class="c-search__bar">
-     <form action="/search/employers/results" aria-label="Rechercher un emploi inclusif" role="search">
+  <form action="/search/results" class="c-universal-search c-universal-search--home" data-it-universal-search="" method="get" role="search">
       <div class="c-search__bar__grid">
-       <div class="input-group input-group-lg flex-nowrap align-items-center">
-        <label class="input-group-text mb-0" for="id_company_city">
-         <span class="visually-hidden">
-          Ville
-         </span>
-         <i aria-hidden="true" class="ri-map-pin-line fw-medium ri-xl text-tertiary">
-         </i>
-        </label>
-        <select class="form-control django-select2" data-ajax--delay="250" data-ajax--url="/autocomplete/cities?slug=" data-allow-clear="false" data-minimum-input-length="1" data-placeholder="Ville ou code postal" data-theme="bootstrap-5" id="id_company_city" lang="fr" name="city" required="">
-        </select>
-       </div>
-       <div class="input-group input-group-lg">
-        <button aria-label="Rechercher un emploi inclusif par ville ou code postal" class="btn btn-block btn-ico btn-primary" type="submit">
-         <i aria-hidden="true" class="ri-search-line ri-xl fw-bold">
-         </i>
-         <span class="me-1">
-          Rechercher
-         </span>
-        </button>
-       </div>
+          <div class="input-group input-group-lg flex-nowrap align-items-center">
+              <label class="input-group-text mb-0" for="universal-search-q">
+                  <span class="visually-hidden">
+                      Rechercher
+                  </span>
+                  <i aria-hidden="true" class="ri-search-line fw-medium ri-xl text-tertiary">
+                  </i>
+              </label>
+              <input aria-autocomplete="list" aria-controls="universal-search-suggestions" aria-expanded="false" autocomplete="off" class="form-control" hx-get="/search/suggestions" hx-include="closest form" hx-indicator="#universal-search-indicator" hx-sync="this:replace" hx-target="#universal-search-suggestions" hx-trigger="suggest" id="universal-search-q" maxlength="120" name="q" placeholder="Un métier, un besoin, une structure, une ville…" role="combobox" type="search" value=""/>
+              <span hidden="" id="universal-search-indicator">
+              </span>
+              <div class="c-universal-search__suggestions" id="universal-search-suggestions">
+              </div>
+          </div>
+          <div class="input-group input-group-lg">
+              <button class="btn btn-block btn-ico btn-primary" type="submit">
+                  <i aria-hidden="true" class="ri-search-line ri-xl fw-bold">
+                  </i>
+                  <span class="me-1">
+                      Rechercher
+                  </span>
+              </button>
+          </div>
       </div>
-     </form>
-    </div>
-   </div>
-  </div>
+  </form>
   
   '''
 # ---

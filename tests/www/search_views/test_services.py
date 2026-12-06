@@ -38,18 +38,6 @@ class TestSearchServices:
     URL = reverse_lazy("search:services_results")
     FIRST_RESULT_LINK = "#services-search-results > .c-box--results:first-child a"
 
-    def test_home_anonymous(self, client, settings, snapshot):
-        settings.PLATEFORME_ACCUEIL_BASE_URL = "https://plateforme.accueil.fr"
-        response = client.get(reverse("search:services_home"))
-        assertContains(
-            response,
-            'data-plateforme-accueil="https://plateforme.accueil.fr?host=localhost%3A8000&amp;no_forms=1"',
-        )
-        soup = parse_response_to_soup(response)
-        [tabButton, tabContent] = soup.find_all(class_="active")
-        assert list(tabButton.stripped_strings) == ["Un service d’insertion", "Service d’insertion"]
-        assert tabContent.prettify() == snapshot
-
     def test_home_connected(self, client):
         client.force_login(EmployerFactory())
         with pytest.warns(RuntimeWarning, match="Access to 'search_home' while authenticated"):

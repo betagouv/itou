@@ -60,7 +60,6 @@ from itou.www.dashboard.forms import (
     EmailTrackingConsentForm,
     PrescriberMembershipsFormSet,
 )
-from itou.www.search_views.forms import CompanySearchForm
 from itou.www.stats import utils as stats_utils
 from itou.www.stats.utils import get_stats_for_institution
 
@@ -183,7 +182,6 @@ def dashboard(request, template_name="dashboard/dashboard.html"):
         "evaluated_siae_notifications": EvaluatedSiae.objects.none(),
         "saved_searches": saved_searches,
         "siae_suspension_text_with_dates": None,
-        "company_search_form": CompanySearchForm(),
         "stalled_job_seekers_count": None,
         "just_enrolled_otp_device_name": None,
         "just_enrolled_otp_alert_id": None,
