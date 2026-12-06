@@ -22,7 +22,7 @@ from pytest_django.asserts import (
     assertTemplateUsed,
 )
 
-from itou.approvals.enums import ProlongationRequestStatus
+from itou.approvals.enums import ApprovalStatus, ProlongationRequestStatus
 from itou.companies.enums import CompanyKind
 from itou.eligibility.enums import AdministrativeCriteriaKind
 from itou.geo.utils import coords_to_geometry
@@ -151,6 +151,13 @@ class BaseTestDetails:
     @staticmethod
     def get_details_url(job_seeker):
         return reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
+
+    def get_new_details_url(self, job_seeker, *, tab=""):
+        return reverse(
+            "job_seekers_views:new_details",
+            kwargs={"public_id": job_seeker.public_id},
+            query={"tab": tab} if tab else {},
+        )
 
 
 class TestJobTab(BaseTestDetails):
@@ -625,6 +632,228 @@ class TestJobTab(BaseTestDetails):
             client.force_login(user)
             response = client.get(self.get_contracts_url(job_seeker))
             assert response.status_code == expected_status
+
+    @pytest.mark.parametrize("approval_status", list(ApprovalStatus) + [None])
+    @freeze_time("2026-12-01")
+    def test_approval_display(self, snapshot, approval_status):
+        approval, iae_eligibility_diagnosis = None, None
+        if approval_status:
+            approval = ApprovalFactory(with_status=approval_status, number="XXXXX1212345")
+            iae_eligibility_diagnosis = approval.eligibility_diagnosis
+        template = load_template("job_seekers_views/includes/job_tab.html")
+        request = get_request(PrescriberFactory())
+        rendered = template.render(
+            Context(
+                {
+                    "request": request,
+                    "ApprovalStatus": ApprovalStatus,
+                    "approval_expires_soon": False,
+                    "approval": approval,
+                    "iae_eligibility_diagnosis": iae_eligibility_diagnosis,
+                    "active_tab": "job",
+                    "pending_prolongation_request": None,
+                    "user_should_suspend_approval": False,
+                    "user_should_prolong_approval": False,
+                    "can_view_approval_details": False,
+                    "can_view_contracts": False,
+                    "latest_contract": None,
+                    "received_job_applications": [],
+                    "sent_job_applications": [],
+                }
+            )
+        )
+        assert pretty_indented(rendered) == snapshot
+
+    @freeze_time("2026-12-01")
+    @pytest.mark.parametrize("latest_contract_has_end_date", [True, False], ids=["with end date", "unknown end date"])
+    @pytest.mark.parametrize("latest_contract_ended", [True, False], ids=["ended contract", "ongoing contract"])
+    def test_contracts_display(self, snapshot, latest_contract_has_end_date, latest_contract_ended):
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+        end_date = None
+        if latest_contract_has_end_date:
+            end_date = datetime.date(2026, 11, 28) if latest_contract_ended else datetime.date(2027, 1, 31)
+
+        latest_contract = ContractFactory(
+            job_seeker=job_seeker,
+            start_date=datetime.date(2026, 1, 1),
+            end_date=end_date,
+            company__name="Tralal’Hair",
+            company__kind=CompanyKind.EI,
+            company__convention__is_active=False
+            if latest_contract_ended and not latest_contract_has_end_date
+            else True,
+        )
+        latest_contract.display_details = True
+        ContractFactory(
+            job_seeker=job_seeker,
+            start_date="2025-03-17",
+            end_date="2025-10-21",
+            company__name="Faudra Tif Hair",
+            company__kind=CompanyKind.EI,
+        )
+        ContractFactory(
+            job_seeker=job_seeker,
+            start_date="2024-06-07",
+            end_date="2025-02-23",
+            company__name="Inter Planet Hair",
+            company__kind=CompanyKind.EI,
+        )
+        request = get_request(PrescriberFactory())
+        template = load_template("job_seekers_views/includes/job_tab.html")
+        rendered = template.render(
+            Context(
+                {
+                    "request": request,
+                    "active_tab": "job",
+                    "approval": None,
+                    "ApprovalStatus": ApprovalStatus,
+                    "approval_expires_soon": False,
+                    "can_view_approval_details": False,
+                    "iae_eligibility_diagnosis": None,
+                    "pending_prolongation_request": None,
+                    "user_should_suspend_approval": False,
+                    "user_should_prolong_approval": False,
+                    "can_view_contracts": True,
+                    "contracts": job_seeker.contracts.order_by("-start_date").all(),
+                    "latest_contract": latest_contract,
+                    "received_job_applications": [],
+                    "sent_job_applications": [],
+                }
+            )
+        )
+        assert pretty_indented(rendered) == snapshot
+
+    @freeze_time("2026-11-30")
+    @pytest.mark.parametrize(
+        "user_factory",
+        [
+            partial(
+                PrescriberFactory,
+                for_snapshot=True,
+                membership__organization__for_snapshot=True,
+            ),
+            partial(
+                PrescriberFactory,
+                for_snapshot=True,
+                membership__organization__for_snapshot=True,
+                membership__organization__authorized=True,
+            ),
+            partial(
+                EmployerFactory,
+                for_snapshot=True,
+                membership__company__for_snapshot=True,
+                membership__company__subject_to_iae_rules=True,
+            ),
+            partial(
+                EmployerFactory,
+                for_snapshot=True,
+                membership__company__for_snapshot=True,
+                membership__company__kind=random.choice([CompanyKind.GEIQ, CompanyKind.OPCS]),
+            ),
+        ],
+        ids=["prescriber", "authorized prescriber", "iae employer", "geiq or opcs"],
+    )
+    def test_tab(self, client, snapshot, user_factory):
+        user = user_factory()
+        job_seeker = JobSeekerFactory(for_snapshot=True)
+        prescriber_organization = user.prescriberorganization_set.first()
+        company = user.company_set.first()
+        is_authorized_prescriber = bool(prescriber_organization and prescriber_organization.is_authorized)
+        is_iae_employer = bool(company and company.is_subject_to_iae_rules)
+        sender_kind = SenderKind.PRESCRIBER if prescriber_organization else SenderKind.EMPLOYER
+
+        # PASS IAE and latest contract
+        approval = ApprovalFactory(user=job_seeker, for_snapshot=True, start_at="2020-02-02", end_at="2026-12-31")
+        extra_kwargs = (
+            {"company": company}
+            if company and is_iae_employer
+            else {"company__name": "Aperture Science", "company__kind": CompanyKind.EI}
+        )
+        ContractFactory(
+            job_seeker=job_seeker,
+            start_date="2024-01-01",
+            end_date="2026-12-31",
+            **extra_kwargs,
+        )
+
+        # Job applications
+        extra_kwargs = {
+            "sender": user,
+            "sender_prescriber_organization": prescriber_organization,
+            "sender_company": company,
+        }
+        if sender_kind is SenderKind.PRESCRIBER:
+            extra_kwargs |= (
+                {"sent_by_authorized_prescriber": True} if is_authorized_prescriber else {"sent_by_prescriber": True}
+            )
+        else:
+            extra_kwargs |= {"sent_by_another_employer": True}
+        JobApplicationFactory(
+            id=uuid.UUID("11111111-1111-1111-1111-111111111111"),
+            job_seeker=job_seeker,
+            to_company__name="Buy n Large",
+            to_company__kind=CompanyKind.EI,
+            created_at=timezone.now() + datetime.timedelta(seconds=10),  # Most recent, stabilize ordering.
+            with_job_seeker_assignment=True,  # allows authorized prescriber to view external job applications
+            **extra_kwargs,
+        )  # sent by user
+        JobApplicationFactory(
+            id=uuid.UUID("11111111-1111-1111-1111-222222222222"),
+            job_seeker=job_seeker,
+            sent_by_job_seeker=True,
+            to_company__name="Lucky Aide",
+            to_company__kind=CompanyKind.EI,
+            created_at=timezone.now(),
+        )  # sent by job seeker
+        membership = CompanyMembershipFactory(
+            user__first_name="Tripatou",
+            user__last_name="Fouillipel",
+            company__name="Wanagro",
+            company__kind=CompanyKind.EI,
+        )
+        JobApplicationFactory(
+            id=uuid.UUID("11111111-1111-1111-1111-333333333333"),
+            job_seeker=job_seeker,
+            sent_by_employer=True,
+            to_company=membership.company,
+            created_at=timezone.now() - datetime.timedelta(seconds=10),
+        )  # autoprescription
+
+        # Previous contracts
+        ContractFactory(
+            company__name="Tralal’Hair",
+            job_seeker=job_seeker,
+            start_date="2020-02-02",
+            end_date="2022-10-10",
+            company__kind=CompanyKind.EI,
+        )
+        ContractFactory(
+            company__name="Faudra Tif Hair",
+            job_seeker=job_seeker,
+            start_date="2022-12-12",
+            end_date="2023-09-09",
+            company__kind=CompanyKind.EI,
+        )
+
+        client.force_login(user)
+        with assertSnapshotQueries(snapshot(name="SQL queries")):
+            response = client.get(self.get_new_details_url(job_seeker))
+        assert (
+            pretty_indented(
+                parse_response_to_soup(
+                    response,
+                    selector="#job-tab",
+                    replace_in_attr=[
+                        (
+                            "href",
+                            f"/approvals/details/{approval.public_id}",
+                            "/approvals/details/[Public ID of Approval]",
+                        )
+                    ],
+                )
+            )
+            == snapshot
+        )
 
 
 class TestDiagnosisTab(BaseTestDetails):

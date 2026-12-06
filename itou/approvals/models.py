@@ -650,9 +650,15 @@ class Approval(PENotificationMixin, CommonApprovalMixin):
 
     get_remainder_display.short_description = "Reliquat"
 
-    def get_time_since_end_display(self):
+    @property
+    def time_since_end_display(self):
         delta = get_timedelta(self.end_at + datetime.timedelta(days=1), timezone.localdate())
         return get_delta_in_days_display(delta, now=self.end_at)
+
+    @property
+    def remainder_until_start_display(self):
+        delta = get_timedelta(timezone.localdate(), self.start_at)
+        return get_delta_in_days_display(delta)
 
     @property
     def remainder_as_date(self):

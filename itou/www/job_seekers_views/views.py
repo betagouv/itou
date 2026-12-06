@@ -25,6 +25,7 @@ from django.views.generic import DetailView, TemplateView, View
 
 from itou.approvals.enums import ApprovalStatus, ProlongationRequestStatus
 from itou.approvals.models import ProlongationRequest
+from itou.approvals.perms import can_view_approval_details
 from itou.approvals.utils import get_contracts
 from itou.asp.models import Country
 from itou.asp.utils import guess_birth_place_from_nir
@@ -508,8 +509,39 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
         }
         return [self.request.htmx and htmx_templates.get(self.active_tab) or "job_seekers_views/new_details.html"]
 
-    def get_job_tab_context(self):
-        pass
+    def get_job_tab_context(self, context):
+        # Approval-related context
+        job_tab_context = {
+            "can_view_approval_details": bool(
+                self.approval and can_view_approval_details(self.request, self.approval)
+            ),
+        }
+
+        # Contracts-related context
+        latest_contract = context["latest_contract"]
+        if context["can_view_contracts"] and latest_contract:
+            latest_contract.display_details = True
+            if latest_contract.has_ended and latest_contract.end_date:
+                SIX_MONTHS_AGO = timezone.localdate() - relativedelta(months=6)
+                latest_contract.display_details = SIX_MONTHS_AGO < latest_contract.end_date
+            if latest_contract.display_details:
+                latest_contract.job = getattr(
+                    JobApplication.objects.accepted()
+                    .select_related("hired_job")
+                    .filter(job_seeker=self.object, to_company=latest_contract.company)
+                    .order_by("-hiring_start_at")
+                    .first(),
+                    "hired_job",
+                    None,
+                )
+        job_tab_context |= {
+            "latest_contract": latest_contract,
+        }
+
+        # Job applications-related context
+        job_tab_context |= self.get_job_applications_context()
+
+        return job_tab_context
 
     def get_diagnosis_tab_context(self):
         pass
@@ -586,7 +618,7 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
             )
             planned_hiring_date = getattr(most_recently_accepted_jobapp, "hiring_start_at", None)
 
-        return context | {
+        context |= {
             "active_tab": self.active_tab,
             "approval": self.approval,
             "ApprovalStatus": ApprovalStatus,
@@ -598,6 +630,11 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
             "pro_support_report": pro_support_report,
             "can_view_report": can_view_report,
         }
+
+        if self.active_tab == "job":
+            context |= self.get_job_tab_context(context)
+
+        return context
 
 
 @readonly_view

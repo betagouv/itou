@@ -1,6 +1,350 @@
+{% load badges %}
+{% load components %}
+{% load progress_bar %}
+{% load str_filters %}
+
 <div class="tab-pane fade{% if active_tab == 'job' %} show active{% endif %}"
      id="job-tab"
      role="tabpanel"
      aria-labelledby="job-tab-title">
-    <div class="c-box mb-3 mb-md-4">TODO</div>
+    {% if active_tab == "job" %}
+        <div class="c-box mb-3 mb-md-4">
+
+            {# Latest contract and PASS IAE #}
+            <div class="row mb-3">
+                <div class="col-12 col-sm">
+                    <h3{% if approval and can_view_approval_details %} class="mb-0"{% endif %}>
+                        {% if can_view_contracts %}Contrat et {% endif %}PASS IAE
+                        {% now "d/m/Y" as today %}
+                        <i class="ri-information-line ri-xl text-info fw-medium"
+                           data-bs-toggle="tooltip"
+                           data-bs-title="{% if can_view_contracts %}Contrats : Extranet IAE 2.0 de l’ASP, données du {{ today }} (quelques jours de décalage possibles) · {% endif %}PASS IAE : {% brand %}, à jour."
+                           aria-label="{% if can_view_contracts %}Contrats : Extranet IAE 2.0 de l’ASP, données du {{ today }} (quelques jours de décalage possibles) · {% endif %}PASS IAE : {% brand %}, à jour."
+                           role="button"
+                           tabindex="0"></i>
+                    </h3>
+                </div>
+                {% if approval and can_view_approval_details %}
+                    <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
+                        <a href="{% url 'approvals:details' public_id=approval.public_id %}?back_url={{ request.get_full_path|urlencode }}"
+                           class="btn btn-ico btn-outline-primary">
+                            <i class="ri-eye-line font-weight-medium" aria-hidden="true"></i>
+                            <span>Afficher le PASS IAE</span>
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+            {% if can_view_contracts %}
+                <ul class="list-data">
+                    {% if latest_contract and latest_contract.display_details %}
+                        <li>
+                            <small>Employeur</small>
+                            <strong>{{ latest_contract.company.display_name }} ({{ latest_contract.company.kind }})</strong>
+                        </li>
+                        <li>
+                            <small>Poste</small>
+                            {% if latest_contract.job %}
+                                <strong>{{ latest_contract.job }}</strong>
+                            {% else %}
+                                <i class="text-disabled">Non renseigné</i>
+                            {% endif %}
+                        </li>
+                        <li>
+                            <small>Contrat</small>
+                            <div>
+                                {% progress_bar latest_contract.start_date latest_contract.end_date extra_classes=latest_contract.has_ended|yesno:"bg-nuance-04,bg-success" %}
+                                <span class="d-block text-muted fs-sm mt-2">
+                                    {% if not latest_contract.has_started %}
+                                        À venir · début dans {{ latest_contract.remainder_until_start_display }}
+                                    {% elif latest_contract.has_ended %}
+                                        {% if latest_contract.end_date %}
+                                            Terminé depuis {{ latest_contract.time_since_end_display }}
+                                        {% else %}
+                                            Pas de date de fin connue
+                                        {% endif %}
+                                    {% elif latest_contract.end_date %}
+                                        {{ latest_contract.remainder_display|lower }} restant{{ latest_contract.remainder.days|pluralizefr }}
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </li>
+                    {% else %}
+                        <li>
+                            <small>Contrat</small>
+                            <div>
+                                <strong>Aucun contrat IAE en cours.</strong>
+                                <span class="d-block text-muted fs-sm">Aucun contrat déclaré dans l’Extranet IAE 2.0 de l’ASP au cours des 2 dernières années.</span>
+                            </div>
+                        </li>
+                    {% endif %}
+                </ul>
+                <hr class="my-3">
+            {% endif %}
+            <ul class="list-data">
+                <li>
+                    <small>PASS IAE</small>
+                    <div>
+                        {% if not approval %}
+                            <strong>Pas de PASS IAE</strong>
+                            <span class="d-block text-muted fs-sm">
+                                {% if iae_eligibility_diagnosis %}
+                                    Il sera délivré à l’embauche dans une structure d’insertion · éligibilité IAE validée le {{ iae_eligibility_diagnosis.created_at|date:"d/m/Y" }} par {{ iae_eligibility_diagnosis.author.get_inverted_full_name }} ({{ iae_eligibility_diagnosis.author_organization.display_name }}) · valable jusqu’au {{ iae_eligibility_diagnosis.expires_at|date:"d/m/Y" }}
+                                {% else %}
+                                    Éligibilité IAE à valider. Un diagnostic doit être réalisé.
+                                {% endif %}
+                            </span>
+                        {% elif approval.state == ApprovalStatus.VALID %}
+                            {% progress_bar approval.start_at approval.end_at extra_classes=approval.expires_soon|yesno:"bg-warning,bg-success" %}
+                            <span class="d-block text-muted fs-sm">
+                                {{ approval.get_remainder_display|lower }} restant{{ approval.remainder.days|pluralizefr }} · n° {{ approval.number_with_spaces }}
+                            </span>
+                        {% elif approval.state == ApprovalStatus.FUTURE %}
+                            {% progress_bar approval.start_at approval.end_at %}
+                            <span class="d-block text-muted fs-sm">
+                                {{ approval.get_state_display }} · {{ approval.remainder_until_start_display|lower }} avant le démarrage du PASS IAE · n° {{ approval.number_with_spaces }}
+                            </span>
+                        {% elif approval.state == ApprovalStatus.SUSPENDED %}
+                            {% progress_bar approval.start_at approval.end_at extra_classes="bg-nuance-04" %}
+                            <span class="d-block text-muted fs-sm">
+                                {{ approval.get_remainder_display|lower }} restant{{ approval.remainder.days|pluralizefr }} · en pause du {{ approval.ongoing_suspension.start_at|date:"d/m/Y" }} au {{ approval.ongoing_suspension.end_at|date:"d/m/Y" }} · n° {{ approval.number_with_spaces }}
+                            </span>
+                        {% else %}
+                            {% progress_bar approval.start_at approval.end_at extra_classes="bg-nuance-04" %}
+                            <span class="d-block text-muted fs-sm">
+                                Expiré depuis {{ approval.time_since_end_display|lower }} ·
+                                {% if approval.waiting_period_has_elapsed %}
+                                    période de carence terminée ·
+                                {% endif %}
+                                n° {{ approval.number_with_spaces }}
+                            </span>
+                        {% endif %}
+                    </div>
+                </li>
+            </ul>
+
+            {# Job applications #}
+            <hr class="my-4">
+            <h3>Candidatures envoyées</h3>
+            {% if sent_job_applications %}
+                <div>
+                    <ul class="list-group list-group-link mb-3">
+                        {% for jobapp in sent_job_applications %}
+                            {% if forloop.counter == 4 %}
+                                <div class="collapse" id="sent-jobapps-collapse">
+                            {% endif %}
+                            <li class="list-group-item list-group-item-action{% if forloop.counter == 4 %} border-top-0{% endif %}">
+                                <div class="d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-center">
+                                    <div class="mb-1 mb-lg-0">
+                                        <span class="d-block text-muted fs-sm">Le {{ jobapp.created_at|date:"d/m/Y" }}</span>
+                                        {% if jobapp.user_can_see_details %}
+                                            <a class="fw-bold text-decoration-none stretched-link"
+                                               href="{% url "apply:details_for_prescriber" job_application_id=jobapp.id %}">
+                                                {{ jobapp.to_company.display_name }} ({{ jobapp.to_company.kind }}) ·
+                                                {% with all_jobs=jobapp.selected_jobs.all %}
+                                                    {% if all_jobs|length == 0 %}
+                                                        Candidature spontanée
+                                                    {% else %}
+                                                        {% for job in all_jobs %}
+                                                            {{ job.display_name }}{% if not forloop.last %}, {% endif %}
+                                                        {% endfor %}
+                                                    {% endif %}
+                                                {% endwith %}
+                                            </a>
+                                        {% else %}
+                                            <strong class="d-block">
+                                                {{ jobapp.to_company.display_name }} ({{ jobapp.to_company.kind }}) ·
+                                                {% with all_jobs=jobapp.selected_jobs.all %}
+                                                    {% if all_jobs|length == 0 %}
+                                                        Candidature spontanée
+                                                    {% else %}
+                                                        {% for job in all_jobs %}
+                                                            {{ job.display_name }}{% if not forloop.last %}, {% endif %}
+                                                        {% endfor %}
+                                                    {% endif %}
+                                                {% endwith %}
+                                                {% if jobapp.sender.is_job_seeker %}
+                                                    <i class="ri-information-line ri-xl text-info fw-medium"
+                                                       data-bs-toggle="tooltip"
+                                                       data-bs-title="Candidature réalisée par {{ jobapp.job_seeker.get_inverted_full_name }}"
+                                                       aria-label="Candidature réalisée par {{ jobapp.job_seeker.get_inverted_full_name }}"
+                                                       role="button"
+                                                       tabindex="0"></i>
+                                                {% else %}
+                                                    <i class="ri-information-line ri-xl text-info fw-medium"
+                                                       data-bs-toggle="tooltip"
+                                                       data-bs-title="Candidature réalisée par une personne extérieure à votre organisation"
+                                                       aria-label="Candidature réalisée par une personne extérieure à votre organisation"
+                                                       role="button"
+                                                       tabindex="0"></i>
+                                                {% endif %}
+                                            </strong>
+                                        {% endif %}
+                                        <span class="d-block text-muted fs-sm">Envoyée par {{ jobapp.sender.get_inverted_full_name }}
+                                            {% if jobapp.sender_organization %}
+                                                ({{ jobapp.sender_organization.display_name }})
+                                            {% elif jobapp.sender.is_professional %}
+                                                (Aucune structure associée)
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    {% job_application_state_badge jobapp extra_classes="badge-sm" %}
+                                </div>
+                            </li>
+                            {% if forloop.last and forloop.counter > 3 %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                    {% if sent_job_applications|length > 3 %}
+                        <button class="btn-link has-collapse-caret"
+                                type="button"
+                                data-it-collapse-text-show="Voir plus "
+                                data-it-collapse-text-hide="Voir moins "
+                                data-bs-toggle="collapse"
+                                data-bs-target="#sent-jobapps-collapse">de candidatures</button>
+                    {% endif %}
+                </div>
+            {% else %}
+                <i>Aucune candidature au cours des 2 dernières années</i>
+            {% endif %}
+            {% if request.from_employer %}
+                <hr class="my-4">
+                <h3>Candidatures reçues</h3>
+                {% if received_job_applications %}
+                    <div>
+                        <ul class="list-group list-group-link mb-3">
+                            {% for jobapp in received_job_applications %}
+                                {% if forloop.counter == 4 %}
+                                    <div class="collapse" id="received-jobapps-collapse">
+                                {% endif %}
+                                <li class="list-group-item list-group-item-action{% if forloop.counter == 4 %} border-top-0{% endif %}">
+                                    <div class="d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-center">
+                                        <div class="mb-1 mb-lg-0">
+                                            <span class="d-block text-muted fs-sm">Le {{ jobapp.created_at|date:"d/m/Y" }}</span>
+                                            {% if jobapp.user_can_see_details %}
+                                                <a class="fw-bold text-decoration-none stretched-link"
+                                                   href="{% url "apply:details_for_company" job_application_id=jobapp.id %}">
+                                                    {{ jobapp.to_company.display_name }} ({{ jobapp.to_company.kind }}) ·
+                                                    {% with all_jobs=jobapp.selected_jobs.all %}
+                                                        {% if all_jobs|length == 0 %}
+                                                            Candidature spontanée
+                                                        {% else %}
+                                                            {% for job in all_jobs %}
+                                                                {{ job.display_name }}{% if not forloop.last %}, {% endif %}
+                                                            {% endfor %}
+                                                        {% endif %}
+                                                    {% endwith %}
+                                                </a>
+                                            {% else %}
+                                                <strong class="d-block">
+                                                    {{ jobapp.to_company.display_name }} ({{ jobapp.to_company.kind }}) ·
+                                                    {% with all_jobs=jobapp.selected_jobs.all %}
+                                                        {% if all_jobs|length == 0 %}
+                                                            Candidature spontanée
+                                                        {% else %}
+                                                            {% for job in all_jobs %}
+                                                                {{ job.display_name }}{% if not forloop.last %}, {% endif %}
+                                                            {% endfor %}
+                                                        {% endif %}
+                                                    {% endwith %}
+                                                    {% if jobapp.sender.is_job_seeker %}
+                                                        <i class="ri-information-line ri-xl text-info fw-medium"
+                                                           data-bs-toggle="tooltip"
+                                                           data-bs-title="Candidature réalisée par {{ jobapp.job_seeker.get_inverted_full_name|mask_unless:can_view_personal_information }}"
+                                                           aria-label="Candidature réalisée par {{ jobapp.job_seeker.get_inverted_full_name|mask_unless:can_view_personal_information }}"
+                                                           role="button"
+                                                           tabindex="0"></i>
+                                                    {% else %}
+                                                        <i class="ri-information-line ri-xl text-info fw-medium"
+                                                           data-bs-toggle="tooltip"
+                                                           data-bs-title="Candidature réalisée par une personne extérieure à votre organisation"
+                                                           aria-label="Candidature réalisée par une personne extérieure à votre organisation"
+                                                           role="button"
+                                                           tabindex="0"></i>
+                                                    {% endif %}
+                                                </strong>
+                                            {% endif %}
+                                            <span class="d-block text-muted fs-sm">Envoyée par {{ jobapp.sender.get_inverted_full_name }}
+                                                {% if jobapp.sender_organization %}
+                                                    ({{ jobapp.sender_organization.display_name }})
+                                                {% elif jobapp.sender.is_professional %}
+                                                    (Aucune structure associée)
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                        {% job_application_state_badge jobapp extra_classes="badge-sm" %}
+                                    </div>
+                                </li>
+                                {% if forloop.last and forloop.counter > 3 %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                        {% if received_job_applications|length > 3 %}
+                            <button class="btn-link has-collapse-caret"
+                                    type="button"
+                                    data-it-collapse-text-show="Voir plus "
+                                    data-it-collapse-text-hide="Voir moins "
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#received-jobapps-collapse">de candidatures</button>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <i>Aucune candidature au cours des 2 dernières années</i>
+                {% endif %}
+            {% endif %}
+
+            {# Contracts #}
+            {% if can_view_contracts %}
+                <hr class="my-4">
+                <h3>Contrats IAE</h3>
+                {% if contracts %}
+                    <div>
+                        <ul class="list-group mb-3">
+                            {% for contract in contracts %}
+                                {% if forloop.counter == 4 %}
+                                    <div class="collapse" id="contracts-collapse">
+                                {% endif %}
+                                <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start{% if forloop.counter == 4 %} border-top-0{% endif %}">
+                                    <div class="mb-1 mb-lg-0">
+                                        <span class="d-block text-muted fs-sm">
+                                            {% if contract.has_ended %}
+                                                {% if contract.end_date %}
+                                                    Du {{ contract.start_date|date:"d/m/Y" }} au {{ contract.end_date|date:"d/m/Y" }}
+                                                {% else %}
+                                                    Démarré le {{ contract.start_date|date:"d/m/Y" }}, date de fin inconnue
+                                                {% endif %}
+                                            {% else %}
+                                                Depuis le {{ contract.start_date|date:"d/m/Y" }}{% if contract.end_date %}, fin prévue le {{ contract.end_date|date:"d/m/Y" }}{% endif %}
+                                            {% endif %}
+                                        </span>
+                                        <strong class="d-block">
+                                            {% if contract.company %}
+                                                {{ contract.company.display_name }} ({{ contract.company.kind }})
+                                            {% else %}
+                                                Structure non renseignée
+                                            {% endif %}
+                                        </strong>
+                                    </div>
+                                </li>
+                                {% if forloop.last and forloop.counter > 3 %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                        {% if contracts|length > 3 %}
+                            <button class="btn-link has-collapse-caret"
+                                    type="button"
+                                    data-it-collapse-text-show="Voir plus "
+                                    data-it-collapse-text-hide="Voir moins "
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#contracts-collapse">de contrats</button>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <i>Aucun contrat IAE au cours des 2 dernières années</i>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endif %}
 </div>
