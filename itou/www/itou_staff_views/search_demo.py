@@ -2,6 +2,7 @@
 
 from django.conf import settings
 from django.contrib import messages
+from django.core.cache import caches
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
@@ -9,7 +10,7 @@ from django.urls import reverse
 from itou.companies.enums import CompanySource
 from itou.companies.models import Company, JobDescription
 from itou.insertion.models import Service
-from itou.universal_search.tasks import populate_search_demo
+from itou.universal_search.tasks import DEMO_STATUS_KEY, populate_search_demo
 from itou.utils.auth import check_user
 from itou.utils.enums import ItouEnvironment
 from itou.utils.readonly import http_methods
@@ -21,10 +22,12 @@ def search_demo(request):
     if settings.ITOU_ENVIRONMENT == ItouEnvironment.PROD:
         raise Http404
     if request.method == "POST":
+        caches["failsafe"].set(DEMO_STATUS_KEY, "En file d’attente", None)
         populate_search_demo()
         messages.success(request, "Remplissage lancé : comptez un quart d’heure.", extra_tags="toast")
         return HttpResponseRedirect(reverse("itou_staff_views:search_demo"))
     context = {
+        "status": caches["failsafe"].get(DEMO_STATUS_KEY, "Jamais lancé"),
         "services": Service.objects.count(),
         "employers": Company.objects.filter(source=CompanySource.STAFF_CREATED).count(),
         "jobs": JobDescription.objects.count(),

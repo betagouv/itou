@@ -1,7 +1,9 @@
 import pytest
+from django.core.cache import caches
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertRedirects
 
+from itou.universal_search.tasks import DEMO_LOCK_KEY, DEMO_STATUS_KEY, populate_search_demo
 from itou.utils.enums import ItouEnvironment
 from tests.users.factories import ItouStaffFactory, PrescriberFactory
 
@@ -13,6 +15,24 @@ def test_staff_fill_a_review_app_with_the_search_demo_data(client, mocker):
     response = client.post(reverse("itou_staff_views:search_demo"))
     assertRedirects(response, reverse("itou_staff_views:search_demo"))
     populate.assert_called_once_with()
+    assertContains(client.get(reverse("itou_staff_views:search_demo")), "État : En file d’attente")
+
+
+def test_the_filling_says_how_it_goes_and_runs_once_at_a_time(mocker):
+    command = mocker.patch("itou.universal_search.tasks.call_command", side_effect=[None, RuntimeError("API down")])
+    with pytest.raises(RuntimeError):
+        populate_search_demo.call_local()
+    assert [c.args for c in command.call_args_list] == [
+        ("populate_search_demo", "services"),
+        ("populate_search_demo", "employers"),
+    ]
+    assert caches["failsafe"].get(DEMO_STATUS_KEY) == "Échec : RuntimeError('API down')"
+    lock = caches["failsafe"].lock(DEMO_LOCK_KEY, timeout=60)
+    lock.acquire()
+    command.reset_mock()
+    populate_search_demo.call_local()
+    command.assert_not_called()
+    lock.release()
 
 
 @pytest.mark.parametrize("environment, user, status", [
