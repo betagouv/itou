@@ -8,6 +8,7 @@ import pytest
 from dateutil.relativedelta import relativedelta
 from django.contrib.gis.geos import Point
 from django.template import Context
+from django.template.defaultfilters import urlencode as urlencode_filter
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -1530,6 +1531,169 @@ class TestDiagnosisTab(BaseTestDetails):
         with assertSnapshotQueries(snapshot(name="SQL queries")):
             response = client.get(self.get_new_details_url(job_seeker, tab="diagnosis"))
         assert pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab")) == snapshot
+
+    @pytest.mark.parametrize("user_kind", ["authorized prescriber", "prescriber", "employer"])
+    def test_eligibility_diagnosis_alert(self, client, user_kind):
+        job_seeker = JobSeekerFactory()
+        match user_kind:
+            case "authorized prescriber":
+                user = PrescriberFactory(membership__organization__authorized=True)
+            case "prescriber":
+                user = PrescriberFactory()
+            case _:
+                user = EmployerFactory()
+        url = self.get_new_details_url(job_seeker, tab="diagnosis")
+        update_eligibility_url = reverse(
+            "eligibility_views:update_iae", kwargs={"job_seeker_public_id": job_seeker.public_id}
+        )
+        find_authorized_prescriber_url = reverse("search:prescribers_results")
+        valide_eligibility_btn = f"""
+            <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
+                <a href="{update_eligibility_url}?back_url={urlencode_filter(url)}" class="btn btn-ico btn-primary">
+                    Valider l’éligibilité
+                </a>
+            </div>
+        """
+        find_authorized_prescriber_btn = f"""
+            <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
+                <a href="{find_authorized_prescriber_url}" class="btn btn-primary">
+                    Trouver un prescripteur habilité
+                </a>
+            </div>
+        """
+
+        client.force_login(user)
+        response = client.get(url)
+        diagnosis_tab_soup = str(parse_response_to_soup(response, selector="#diagnosis-tab"))
+        diagnosis_tab_title_soup = str(parse_response_to_soup(response, selector="#diagnosis-tab-title"))
+        match user_kind:
+            case "authorized prescriber":
+                assertInHTML(valide_eligibility_btn, diagnosis_tab_soup)
+                assertNotInHTML(find_authorized_prescriber_btn, diagnosis_tab_soup)
+                assertInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
+            case "prescriber":
+                assertNotInHTML(valide_eligibility_btn, diagnosis_tab_soup)
+                assertInHTML(find_authorized_prescriber_btn, diagnosis_tab_soup)
+                assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
+            case _:
+                assertNotInHTML(valide_eligibility_btn, diagnosis_tab_soup)
+                assertNotInHTML(find_authorized_prescriber_btn, diagnosis_tab_soup)
+                assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
+
+        IAEEligibilityDiagnosisFactory(from_prescriber=True, job_seeker=job_seeker)
+        response = client.get(url)
+        diagnosis_tab_soup = str(parse_response_to_soup(response, selector="#diagnosis-tab"))
+        diagnosis_tab_title_soup = str(parse_response_to_soup(response, selector="#diagnosis-tab-title"))
+        assertNotInHTML(valide_eligibility_btn, diagnosis_tab_soup)
+        assertNotInHTML(find_authorized_prescriber_btn, diagnosis_tab_soup)
+        assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
+
+    @pytest.mark.parametrize(
+        "user_kind", ["authorized prescriber", "prescriber", "iae employer of job seeker", "other employer"]
+    )
+    @pytest.mark.parametrize("contract_kind", ["ending soon", "ended recently"])
+    @pytest.mark.parametrize("company_email", ["test+siae@inclusion.gouv.fr", ""])
+    def test_pro_support_report_alert(self, client, user_kind, contract_kind, company_email):
+        now = timezone.localdate()
+        ONE_YEAR = relativedelta(years=1)
+        TEN_DAYS = relativedelta(days=10)
+        approval = ApprovalFactory(start_at=now - ONE_YEAR, end_at=now + ONE_YEAR)
+        job_seeker = approval.user
+        match contract_kind:
+            case "ending soon":
+                contract = ContractFactory(
+                    job_seeker=job_seeker,
+                    start_date=approval.start_at,
+                    end_date=now + TEN_DAYS,
+                    company__email=company_email,
+                )
+            case _:  # ended recently
+                contract = ContractFactory(
+                    job_seeker=job_seeker,
+                    start_date=approval.start_at,
+                    end_date=now - TEN_DAYS,
+                    company__email=company_email,
+                )
+        match user_kind:
+            case "authorized prescriber":
+                user = PrescriberFactory(membership__organization__authorized=True)
+            case "prescriber":
+                user = PrescriberFactory()
+            case "iae employer of job seeker":
+                user = EmployerFactory(membership__company=contract.company)
+            case _:
+                user = EmployerFactory()
+        # Only users with the permission to view reports can fill a report or ask for one.
+        # Having an active assignment with the job seeker is a sufficient condition.
+        JobSeekerAssignmentFactory(
+            job_seeker=job_seeker,
+            prescriber_organization=user.prescriberorganization_set.first(),
+            company=user.company_set.first(),
+        )
+        url = self.get_new_details_url(job_seeker, tab="diagnosis")
+
+        client.force_login(user)
+        response = client.get(url)
+        diagnosis_tab_title_soup = str(parse_response_to_soup(response, selector="#diagnosis-tab-title"))
+        match user_kind:
+            case "authorized prescriber":
+                assertTemplateUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+                if company_email:
+                    assertContains(response, "Demander un bilan d’accompagnement")
+                else:
+                    assertNotContains(response, "Demander un bilan d’accompagnement")
+                assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
+            case "prescriber":
+                assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+                assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
+            case "iae employer of job seeker":
+                assertTemplateUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+                assertContains(response, "Remplir le bilan")
+                assertInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
+            case _:  # other employer
+                assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+                assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
+
+        ProSupportReportFactory(contract=contract)
+        response = client.get(url)
+        diagnosis_tab_title_soup = str(parse_response_to_soup(response, selector="#diagnosis-tab-title"))
+        assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
+        assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+
+    @freeze_time("2026-12-12")
+    @pytest.mark.parametrize(
+        "contract_factory",
+        [
+            pytest.param(
+                partial(ContractFactory, end_date=datetime.date(2027, 2, 6)), id="contract does not end soon"
+            ),
+            pytest.param(
+                partial(ContractFactory, end_date=datetime.date(2026, 12, 1)), id="contract ended without approval"
+            ),
+        ],
+    )
+    @pytest.mark.parametrize("user_kind", ["authorized prescriber", "employer"])
+    def test_no_end_of_contract_banner_outside_end_of_journey(self, client, contract_factory, user_kind):
+        # We create an eligibility diagnosis for the job seeker
+        # so that the "action expected" badge doesn't show up.
+        iae_diag = IAEEligibilityDiagnosisFactory(from_prescriber=True)
+        job_seeker = iae_diag.job_seeker
+        contract = contract_factory(job_seeker=job_seeker, start_date=datetime.date(2026, 1, 1))
+        match user_kind:
+            case "authorized prescriber":
+                user = iae_diag.author
+            case _:  # employer
+                user = EmployerFactory(membership__company=contract.company)
+        url = self.get_new_details_url(job_seeker, tab="diagnosis")
+
+        client.force_login(user)
+
+        response = client.get(url)
+        assert not response.context["can_fill_report"]
+        assert not response.context["can_ask_for_report"]
+        assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+        diagnosis_tab_title_soup = str(parse_response_to_soup(response, selector="#diagnosis-tab-title"))
+        assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
 
 
 class TestAssignmentsTab(BaseTestDetails):

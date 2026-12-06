@@ -603,6 +603,7 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
 
         iae_eligibility_diagnosis = None
         can_edit_iae_eligibility = False
+        can_validate_iae_eligibility = False
 
         if self.request.from_iae_actor:
             iae_eligibility_diagnosis = EligibilityDiagnosis.objects.last_considered_valid(
@@ -614,6 +615,8 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
                 # The job_seeker object already contains a lot of information: no need to re-retrieve it
                 iae_eligibility_diagnosis.job_seeker = self.object
                 can_edit_iae_eligibility = self.request.from_authorized_prescriber and self.approval_missing_or_expired
+            else:
+                can_validate_iae_eligibility = self.request.from_authorized_prescriber
 
         # We need the latest contract to decide whether to display some alerts
         # or not in the navbar, so might as well fetch all the contracts now.
@@ -622,6 +625,8 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
         can_view_contracts = False
         pro_support_report = None
         can_view_report = False
+        can_fill_report = False
+        can_ask_for_report = False
         if self.request.from_iae_actor and (self.request.from_authorized_prescriber or self.request.from_employer):
             contracts = list(self.get_contracts())
             can_view_contracts = True
@@ -649,9 +654,11 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
                         .order_by("-contract_end_date")
                         .first()
                     )
-                    can_view_report = bool(
-                        pro_support_report and can_view_pro_support_report(self.request, pro_support_report)
-                    )
+                    if pro_support_report:
+                        can_view_report = can_view_pro_support_report(self.request, pro_support_report)
+                    else:
+                        can_fill_report = bool(self.request.from_employer and latest_contract.end_date)
+                        can_ask_for_report = bool(self.request.from_authorized_prescriber and latest_contract.end_date)
 
         # If `latest_contract` is None but the job seeker has a valid approval,
         # we need to figure out if the job seeker has been hired elsewhere.
@@ -727,10 +734,13 @@ class NewJobSeekerDetailView(BaseJobSeekerDetailView):
             "contracts": contracts,
             "latest_contract": latest_contract,
             "can_edit_iae_eligibility": can_edit_iae_eligibility,
+            "can_validate_iae_eligibility": can_validate_iae_eligibility,
             "iae_eligibility_diagnosis": iae_eligibility_diagnosis,
             "planned_hiring_date": planned_hiring_date,
             "pro_support_report": pro_support_report,
             "can_view_report": can_view_report,
+            "can_fill_report": can_fill_report,
+            "can_ask_for_report": can_ask_for_report,
             "pending_prolongation_request": pending_prolongation_request,
             "user_should_suspend_approval": user_should_suspend_approval,
             "user_should_prolong_approval": user_should_prolong_approval,

@@ -1,4 +1,5 @@
 {% load badges %}
+{% load str_filters %}
 
 <div class="tab-pane fade{% if active_tab == 'diagnosis' %} show active{% endif %}"
      id="diagnosis-tab"
@@ -61,6 +62,9 @@
                         </li>
                     {% endif %}
                 </ul>
+                {% if can_fill_report or can_ask_for_report %}
+                    {% include "job_seekers_views/includes/new_end_of_contract_card_banner.html" with contract=latest_contract pro_support_request_mailto=pro_support_request_mailto job_seeker=job_seeker request=request only %}
+                {% endif %}
                 <hr class="my-4">
             {% endif %}
             <div class="row mb-3">
@@ -86,6 +90,36 @@
                         <strong>Aucun diagnostic d’éligibilité IAE</strong>
                     </li>
                 </ul>
+                {% if request.from_prescriber %}
+                    <div class="alert alert-warning my-4">
+                        <div class="row">
+                            <div class="col-auto pe-0">
+                                <i class="ri-error-warning-line ri-xl text-warning" aria-hidden="true"></i>
+                            </div>
+                            <div class="col">
+                                <p class="mb-2"><strong>Éligibilité IAE à valider</strong></p>
+                                <p class="mb-0">
+                                    {% if can_validate_iae_eligibility %}
+                                        Pour postuler en structure d’insertion, {{ job_seeker.get_inverted_full_name }} a besoin d’un diagnostic d’éligibilité IAE valide. En tant que prescripteur habilité, vous pouvez le réaliser.
+                                    {% else %}
+                                        Votre structure n’est pas habilitée à valider l’éligibilité IAE. Orientez {{ job_seeker.get_inverted_full_name|mask_unless:can_view_personal_information }} vers un prescripteur habilité, ou proposez directement sa candidature : l’employeur fera valider son éligibilité.
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
+                                {% if can_validate_iae_eligibility %}
+                                    <a href="{% url 'eligibility_views:update_iae' job_seeker_public_id=job_seeker.public_id %}?back_url={{ request.get_full_path|urlencode }}"
+                                       class="btn btn-ico btn-primary">Valider l’éligibilité</a>
+                                {% else %}
+                                    <a class="btn btn-primary"
+                                       href="{% url 'search:prescribers_results' %}{% if job_seeker.jobseeker_profile.hexa_commune.city %}?city={{ job_seeker.jobseeker_profile.hexa_commune.city.slug }}{% endif %}">
+                                        Trouver un prescripteur habilité
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
             {% endif %}
             {% if geiq_eligibility_diagnosis %}
                 <hr class="my-4">

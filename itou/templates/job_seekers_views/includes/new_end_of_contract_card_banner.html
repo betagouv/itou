@@ -1,0 +1,45 @@
+{% load components %}
+{% load matomo %}
+
+{% component_alert title=title content=content call_to_action=call_to_action variant="info" extra_classes="mt-3" %}
+    {% fragment as title %}
+        {% if not request.from_employer and contract.has_ended %}
+            Le contrat de travail de ce bénéficiaire a pris fin
+        {% elif not request.from_employer %}
+            Ce bénéficiaire arrive en fin de contrat de travail
+        {% elif contract.has_ended %}
+            Le contrat de travail a pris fin
+        {% else %}
+            Le contrat arrive bientôt à échéance
+        {% endif %}
+    {% endfragment %}
+    {% fragment as content %}
+        <p class="mb-0">
+            {% if request.from_authorized_prescriber and contract.has_ended %}
+                Son contrat s’est terminé le {{ contract.end_date|date:"d/m/Y" }} et son PASS IAE est encore valide. Demandez un bilan à la structure qui l’employait pour préparer la suite de son parcours.
+            {% elif request.from_authorized_prescriber %}
+                Son contrat de travail se termine le {{ contract.end_date|date:"d/m/Y" }}. Demandez un bilan à la structure qui l’emploie pour préparer la suite de son parcours.
+            {% elif contract.has_ended %}
+                Le contrat de ce salarié a pris fin le {{ contract.end_date|date:"d/m/Y" }}, mais son PASS IAE est encore valide. Remplissez le bilan d’accompagnement pour le transmettre à son prescripteur.
+            {% else %}
+                Le contrat de ce salarié arrive à échéance le {{ contract.end_date|date:"d/m/Y" }}. Remplissez le bilan d’accompagnement pour le transmettre à son prescripteur.
+            {% endif %}
+        </p>
+    {% endfragment %}
+    {% if request.from_employer %}
+        {% fragment as call_to_action %}
+            <a class="btn btn-sm btn-primary"
+               href="{% url "job_seekers_views:create_pro_support_report" public_id=job_seeker.public_id %}"
+               {% matomo_event "employeurs" "clic" "remplir-bilan-fiche" %}>Remplir le bilan</a>
+        {% endfragment %}
+    {% elif pro_support_request_mailto %}
+        {% fragment as call_to_action %}
+            <a class="btn btn-sm btn-primary"
+               href="{{ pro_support_request_mailto }}"
+               {% matomo_event "candidat" "clic" "demande-bilan-accompagnement-fiche" %}>Demander un bilan d’accompagnement</a>
+        {% endfragment %}
+    {% else %}
+        {% fragment as call_to_action %}
+        {% endfragment %}
+    {% endif %}
+{% endcomponent_alert %}
