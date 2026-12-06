@@ -25,11 +25,11 @@ class Migration(migrations.Migration):
                 ("created_at", models.DateTimeField(auto_now_add=True, verbose_name="créée le")),
                 (
                     "rdv_service_public_plan_id",
-                    models.IntegerField(unique=True, verbose_name="identifiant du plan RDV-S"),
+                    models.IntegerField(unique=True, verbose_name="identifiant du plan RDV-SP"),
                 ),
                 (
                     "rdv_service_public_user_id",
-                    models.IntegerField(db_index=True, verbose_name="identifiant de la fiche usager RDV-S"),
+                    models.IntegerField(db_index=True, verbose_name="identifiant de la fiche usager RDV-SP"),
                 ),
                 (
                     "company",
