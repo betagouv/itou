@@ -134,16 +134,16 @@ class TestProposeAppointment:
     @pytest.mark.parametrize(
         "api_response, message",
         [
-            (httpx.Response(500), UNAVAILABLE_MESSAGE),
+            pytest.param(httpx.Response(500), UNAVAILABLE_MESSAGE, id="unavailable"),
             # The domain of return_url is not declared in the OAuth application
-            (
+            pytest.param(
                 httpx.Response(
                     422, json={"errors": {"return_url": [{"error": "n'est pas un nom de domaine autorisé"}]}}
                 ),
                 REQUEST_FAILED_MESSAGE,
+                id="refused",
             ),
         ],
-        ids=["unavailable", "refused"],
     )
     def test_rdv_service_public_error(self, client, respx_mock, job_application, employer, api_response, message):
         OAuthTokenFactory(user=employer)
@@ -259,10 +259,9 @@ class TestRefreshTokenAndProposeAppointment:
     @pytest.mark.parametrize(
         "api_response, message",
         [
-            (httpx.Response(500), UNAVAILABLE_MESSAGE),
-            (httpx.Response(401, json={"error": "invalid_client"}), REQUEST_FAILED_MESSAGE),
+            pytest.param(httpx.Response(500), UNAVAILABLE_MESSAGE, id="unavailable"),
+            pytest.param(httpx.Response(401, json={"error": "invalid_client"}), REQUEST_FAILED_MESSAGE, id="refused"),
         ],
-        ids=["unavailable", "refused"],
     )
     def test_refresh_error(self, client, respx_mock, job_application, employer, api_response, message):
         OAuthTokenFactory(user=employer, expires_at=timezone.now())
@@ -339,7 +338,10 @@ class TestOAuthCallback:
         assert_proposal_recorded(job_application, employer)
         assert OAUTH_SESSION_KEY not in client.session
 
-    @pytest.mark.parametrize("with_oauth_session", [False, True], ids=["no_session", "wrong_state"])
+    @pytest.mark.parametrize(
+        "with_oauth_session",
+        [pytest.param(False, id="no_session"), pytest.param(True, id="wrong_state")],
+    )
     def test_invalid_state(self, client, respx_mock, job_application, employer, with_oauth_session):
         client.force_login(employer)
         if with_oauth_session:
@@ -393,10 +395,9 @@ class TestOAuthCallback:
     @pytest.mark.parametrize(
         "api_response, message",
         [
-            (httpx.Response(500), UNAVAILABLE_MESSAGE),
-            (httpx.Response(401, json={"error": "invalid_client"}), REQUEST_FAILED_MESSAGE),
+            pytest.param(httpx.Response(500), UNAVAILABLE_MESSAGE, id="unavailable"),
+            pytest.param(httpx.Response(401, json={"error": "invalid_client"}), REQUEST_FAILED_MESSAGE, id="refused"),
         ],
-        ids=["unavailable", "refused"],
     )
     def test_rdv_service_public_error(self, client, respx_mock, job_application, employer, api_response, message):
         client.force_login(employer)
