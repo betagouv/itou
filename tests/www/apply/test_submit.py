@@ -249,6 +249,7 @@ class TestApply:
         "view_name,post_data",
         [
             ("apply:application_iae_eligibility", {"level_1_1": True}),
+            ("apply:application_barriers", {}),
             ("apply:application_resume", {"message": "Hire me?"}),
         ],
     )
@@ -273,6 +274,7 @@ class TestApply:
         "view_name,post_data",
         [
             ("apply:application_iae_eligibility", {"level_1_1": True}),
+            ("apply:application_barriers", {}),
             ("apply:application_resume", {"message": "Hire me?"}),
         ],
     )
@@ -296,6 +298,7 @@ class TestApply:
         "view_name,post_data",
         [
             ("apply:application_iae_eligibility", {"level_1_1": True}),
+            ("apply:application_barriers", {}),
             ("apply:application_resume", {"message": "Hire me?"}),
         ],
     )
@@ -1572,6 +1575,29 @@ class TestApplyAsAuthorizedPrescriber:
         diag = EligibilityDiagnosis.objects.last_considered_valid(job_seeker=new_job_seeker, for_siae=company)
         assert diag.is_valid is True
         assert diag.expires_at == timezone.localdate() + relativedelta(months=6)
+        next_url = reverse("apply:application_barriers", kwargs={"session_uuid": apply_session_name})
+        assertRedirects(response, next_url)
+
+        # Step peripheral barriers.
+        # ----------------------------------------------------------------------
+        response = client.get(next_url)
+        # « Bénéficiaire du RSA » hints at a financial barrier.
+        barriers_snapshot = pretty_indented(
+            parse_response_to_soup(
+                response,
+                ".c-form > form",
+                replace_in_attr=[
+                    ("href", apply_session_name, "[SessionUUID]"),
+                    ("href", f"/company/{company.pk}", "company/[PK of Company]"),
+                ],
+            )
+        )
+        barriers_snapshot = barriers_snapshot.replace(
+            f"le {date(timezone.localdate(), 'd/m/Y')}, lors", "le [date], lors"
+        )
+        assert barriers_snapshot == snapshot(name="barriers_step")
+        response = client.post(next_url, {"barriers": ["FINANCIAL"]})
+        assert new_job_seeker.barriers_statements.first().barriers == ["FINANCIAL"]
 
         # Check JobSeekerAssignment
         # ----------------------------------------------------------------------
@@ -3224,7 +3250,7 @@ class TestApplicationView:
         )
         assertRedirects(
             response,
-            reverse("apply:application_resume", kwargs={"session_uuid": apply_session.name}),
+            reverse("apply:application_barriers", kwargs={"session_uuid": apply_session.name}),
             fetch_redirect_response=False,
         )
         assert [eligibility_diagnosis] == list(
@@ -3238,7 +3264,7 @@ class TestApplicationView:
         )
         assertRedirects(
             response,
-            reverse("apply:application_resume", kwargs={"session_uuid": apply_session.name}),
+            reverse("apply:application_barriers", kwargs={"session_uuid": apply_session.name}),
             fetch_redirect_response=False,
         )
         new_eligibility_diagnosis = (
@@ -3391,6 +3417,10 @@ class TestApplicationView:
             # ----------------------------------------------------------------------
             # job seeker is getting RSA
             response = client.post(next_url, {"level_1_1": True})
+            next_url = reverse("apply:application_barriers", kwargs={"session_uuid": apply_session_name})
+            assertRedirects(response, next_url)
+            # Peripheral barriers: none identified.
+            response = client.post(next_url)
 
         next_url = reverse("apply:application_resume", kwargs={"session_uuid": apply_session_name})
         assertRedirects(response, next_url)

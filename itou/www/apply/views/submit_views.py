@@ -34,7 +34,7 @@ from itou.utils.views import with_triggers_context
 from itou.www.apply.forms import ApplicationJobsForm, SubmitJobApplicationForm
 from itou.www.apply.views import constants as apply_view_constants
 from itou.www.apply.views.common import previous_applications_queryset
-from itou.www.eligibility_views.views import BaseIAEEligibilityViewForPrescriber
+from itou.www.eligibility_views.views import BaseBarriersView, BaseIAEEligibilityViewForPrescriber
 from itou.www.geiq_eligibility_views.forms import GEIQAdministrativeCriteriaForm
 from itou.www.job_seekers_views.enums import JobSeekerSessionKinds
 from itou.www.job_seekers_views.forms import CreateOrUpdateJobSeekerStep2Form
@@ -527,6 +527,9 @@ class ApplicationIAEEligibilityView(CheckApplySessionMixin, ApplicationBaseView,
 
     get_success_url = get_next_url
 
+    def get_barriers_url(self):
+        return reverse("apply:application_barriers", kwargs={"session_uuid": self.apply_session.name})
+
     def dispatch(self, request, *args, **kwargs):
         if self.get_eligibility_step_url() is None:
             return HttpResponseRedirect(self.get_next_url())
@@ -535,6 +538,31 @@ class ApplicationIAEEligibilityView(CheckApplySessionMixin, ApplicationBaseView,
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["progress"] = 50
+        context["full_content_width"] = True
+        return context
+
+
+class ApplicationBarriersView(UserPassesTestMixin, CheckApplySessionMixin, ApplicationBaseView, BaseBarriersView):
+    template_name = "apply/submit/application/barriers.html"
+
+    def test_func(self):
+        return self.request.from_authorized_prescriber
+
+    def get_back_url(self):
+        return reverse("apply:application_iae_eligibility", kwargs={"session_uuid": self.apply_session.name})
+
+    def get_success_url(self):
+        return reverse("apply:application_resume", kwargs={"session_uuid": self.apply_session.name})
+
+    def dispatch(self, request, *args, **kwargs):
+        # Same conditions as the IAE eligibility step, which it follows.
+        if self.company.kind == CompanyKind.GEIQ or self.get_eligibility_step_url() is None:
+            return HttpResponseRedirect(self.get_success_url())
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["progress"] = 66
         context["full_content_width"] = True
         return context
 
@@ -720,7 +748,11 @@ class ApplicationResumeView(CheckApplySessionMixin, ApplicationBaseView):
         return self.render_to_response(self.get_context_data(**kwargs))
 
     def get_back_url(self):
-        return self.get_eligibility_step_url() or reverse(
+        eligibility_step_url = self.get_eligibility_step_url()
+        if eligibility_step_url and self.company.kind != CompanyKind.GEIQ:
+            # The peripheral barriers step follows the IAE eligibility step.
+            return reverse("apply:application_barriers", kwargs={"session_uuid": self.apply_session.name})
+        return eligibility_step_url or reverse(
             "apply:application_jobs", kwargs={"session_uuid": self.apply_session.name}
         )
 

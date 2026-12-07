@@ -1,0 +1,17 @@
+{% extends "apply/submit/application/base.html" %}
+{% load buttons_form %}
+
+{% block progress_title %}{{ block.super }} - Freins périphériques{% endblock %}
+{% block step_title %}L’usager a-t-il des freins périphériques identifiés ?{% endblock %}
+
+{% block form_content %}
+    {% include "eligibility/includes/iae/barriers.html" %}
+{% endblock %}
+
+{% block form_submit_button %}
+    {% if reset_url %}
+        {% itou_buttons_form primary_label="Suivant" secondary_url=back_url reset_url=reset_url show_mandatory_fields_mention=False %}
+    {% else %}
+        {% itou_buttons_form primary_label="Suivant" secondary_url=back_url show_mandatory_fields_mention=False %}
+    {% endif %}
+{% endblock %}

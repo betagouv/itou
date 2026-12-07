@@ -195,6 +195,11 @@ class TestApplyAsPrescriber:
         response = client.post(next_url, {"level_1_1": True})
 
         assert EligibilityDiagnosis.objects.has_considered_valid(job_seeker, for_siae=guerande_company)
+        next_url = reverse("apply:application_barriers", kwargs={"session_uuid": apply_session_name})
+        assertRedirects(response, next_url)
+
+        # Peripheral barriers: none identified.
+        response = client.post(next_url)
 
         next_url = reverse("apply:application_resume", kwargs={"session_uuid": apply_session_name})
         assertRedirects(response, next_url)
