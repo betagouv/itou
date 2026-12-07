@@ -1,9 +1,10 @@
 import pytest
 from django.urls import reverse
+from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
 from itoutils.django.testing import assertSnapshotQueries
 
 from itou.asp.models import Commune
-from tests.cities.factories import create_test_cities
+from tests.cities.factories import create_city_vannes, create_test_cities
 from tests.companies.factories import CompanyFactory
 from tests.jobs.factories import create_test_romes_and_appellations
 
@@ -260,6 +261,51 @@ class TestSelect2CitiesAutocomplete:
                 {"id": city_slug_to_pk["la-courneuve-93"], "text": "La Courneuve (93)"},
             ]
         }
+
+
+class TestServicesLocationsAutocomplete:
+    @pytest.mark.parametrize(
+        "term,expected",
+        [
+            ("bret", [{"id": "region:53", "text": "Bretagne (région)"}]),
+            ("finistere", [{"id": "department:29", "text": "Finistère (département)"}]),
+            ("56", [{"id": "department:56", "text": "Morbihan (département)"}]),
+            (
+                "morbihan",
+                [
+                    {"id": "department:56", "text": "Morbihan (département)"},
+                    {"id": "epci:200067932", "text": "Golfe du Morbihan - Vannes Agglomération (EPCI)"},
+                ],
+            ),
+            (
+                "vannes",
+                [
+                    {"id": "epci:200067932", "text": "Golfe du Morbihan - Vannes Agglomération (EPCI)"},
+                    {"id": "vannes-56", "text": "Vannes (56)"},
+                ],
+            ),
+            (
+                "r",
+                [
+                    {"id": "region:53", "text": "Bretagne (région)"},
+                    {"id": "department:29", "text": "Finistère (département)"},
+                    {"id": "department:56", "text": "Morbihan (département)"},
+                    {"id": "epci:200067932", "text": "Golfe du Morbihan - Vannes Agglomération (EPCI)"},
+                ],
+            ),
+            ("56000", [{"id": "vannes-56", "text": "Vannes (56)"}]),
+            ("   ", []),
+        ],
+    )
+    def test_autocomplete(self, client, term, expected):
+        Region.objects.create(code="53", name="Bretagne")
+        Department.objects.create(code="29", name="Finistère", region="53")
+        Department.objects.create(code="56", name="Morbihan", region="53")
+        EPCI.objects.create(code="200067932", name="Golfe du Morbihan - Vannes Agglomération")
+        create_city_vannes()
+
+        response = client.get(reverse("autocomplete:services_locations"), {"term": term})
+        assert response.json() == {"results": expected}
 
 
 class TestCommunesAutocomplete:

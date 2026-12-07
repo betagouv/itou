@@ -1,10 +1,11 @@
 # serializer version: 1
 # name: TestSearchServices.test_funding_labels_filter[SQL queries]
   dict({
-    'num_queries': 7,
+    'num_queries': 6,
     'queries': list([
       dict({
         'origin': list([
+          'ServiceSearchLocationField.to_python[www/search_views/forms.py]',
           'search_services_results[www/search_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -227,33 +228,6 @@
       }),
       dict({
         'origin': list([
-          'RemoteAutocompleteSelect2Widget.optgroups[utils/widgets.py]',
-          'VariableNode[search/includes/services_search_form.html]',
-          'IncludeNode[search/services/results.html]',
-          'BlockNode[layout/base.html]',
-          'ExtendsNode[search/services/results.html]',
-          'search_services_results[www/search_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT "cities_city"."id",
-                 "cities_city"."name",
-                 "cities_city"."normalized_name",
-                 "cities_city"."slug",
-                 "cities_city"."department",
-                 "cities_city"."post_codes",
-                 "cities_city"."code_insee",
-                 "cities_city"."siren_epci",
-                 "cities_city"."coords",
-                 "cities_city"."edition_mode",
-                 "cities_city"."last_synced_at"
-          FROM "cities_city"
-          WHERE "cities_city"."slug" IN (%s)
-          ORDER BY RANDOM() ASC
-        ''',
-      }),
-      dict({
-        'origin': list([
           'ForNode[search/services/includes/results.html]',
           'IncludeNode[search/services/results.html]',
           'BlockNode[layout/base.html]',
@@ -426,8 +400,8 @@
          <i aria-hidden="true" class="ri-map-pin-line fw-medium ri-xl text-tertiary">
          </i>
         </label>
-        <select class="form-control django-select2" data-ajax--url="/autocomplete/cities?slug=" data-allow-clear="true" data-minimum-input-length="2" data-placeholder="Ville ou code postal" data-service-search-city="true" data-theme="bootstrap-5" id="id_services_loc" lang="fr" name="loc">
-         <option value="">
+        <select class="form-control django-select2" data-ajax--delay="250" data-ajax--url="/autocomplete/services-locations" data-allow-clear="true" data-minimum-input-length="2" data-placeholder="Ville, code postal, département ou région" data-service-search-city="true" data-theme="bootstrap-5" id="id_services_loc" lang="fr" name="loc">
+         <option selected="" value="">
          </option>
         </select>
        </div>
@@ -447,7 +421,7 @@
         </div>
        </div>
        <div class="input-group input-group-lg">
-        <button aria-label="Rechercher un service d'insertion par ville ou code postal" class="btn btn-block btn-ico btn-primary js-search-button" type="submit">
+        <button aria-label="Rechercher un service d'insertion par ville, département, région..." class="btn btn-block btn-ico btn-primary js-search-button" type="submit">
          <i aria-hidden="true" class="ri-search-line ri-xl fw-bold">
          </i>
          <span class="me-1">

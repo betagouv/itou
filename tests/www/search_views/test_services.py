@@ -4,13 +4,14 @@ import pytest
 from data_inclusion.schema import v1 as data_inclusion_v1
 from django.test import override_settings
 from django.urls import reverse, reverse_lazy
+from itoutils.django.decoupage_administratif.models import Department
 from itoutils.django.testing import assertSnapshotQueries
 from pytest_django.asserts import assertContains, assertNotContains, assertQuerySetEqual
 
 from itou.insertion.enums import GenericReferenceItemKind
 from itou.insertion.models import Service
 from itou.www.search_views.forms import ServiceSearchForm
-from tests.cities.factories import create_city_vannes
+from tests.cities.factories import create_city_geispolsheim, create_city_vannes
 from tests.insertion.factories import (
     IN_PERSON_RECEPTION_VALUE,
     REMOTE_RECEPTION_VALUE,
@@ -55,8 +56,9 @@ class TestSearchServices:
         with pytest.warns(RuntimeWarning, match="Access to 'search_home' while authenticated"):
             client.get(reverse("search:services_home"))
 
-    def test_invalid_query_parameters(self, client):
-        response = client.get(self.URL, {"loc": "foo-44", "categories": ["foobar"]})
+    @pytest.mark.parametrize("loc", ["foo-44", "department:99", "planet:1"])
+    def test_invalid_query_parameters(self, client, loc):
+        response = client.get(self.URL, {"loc": loc, "categories": ["foobar"]})
         assertContains(response, "Rechercher un service d'insertion")
         assertContains(response, "Sélectionnez un choix valide. Ce choix ne fait pas partie de ceux disponibles.")
 
@@ -409,6 +411,21 @@ class TestSearchServices:
         params = {"loc": vannes.slug, "reception": "tous"}
         response = client.get(self.URL, params)
         assertQuerySetEqual(response.context["results"], [in_person, remote])
+
+    def test_search_area(self, client):
+        Department.objects.create(code="56", name="Morbihan", region="53")
+        vannes = create_city_vannes()
+        far_in_area = ServiceFactory(
+            coordinates=create_city_geispolsheim().coords, city="Vannes", insee_city=vannes, name=KEYWORD
+        )
+        ServiceFactory(coordinates=vannes.coords, city="Vannes", name=KEYWORD)
+        Service.include_inactive.update_search_index()
+
+        response = client.get(self.URL, {"loc": "department:56", "keyword": KEYWORD})
+        assertQuerySetEqual(response.context["results"], [far_in_area])
+        assertContains(response, f"«\N{NO-BREAK SPACE}{KEYWORD}\N{NO-BREAK SPACE}» autour de Morbihan (56)")
+        assertContains(response, '<option value="department:56" selected>Morbihan (département)</option>', html=True)
+        assertNotContains(response, "de votre lieu de recherche")
 
     def test_search_keyword_only(self, client):
         vannes = create_city_vannes()

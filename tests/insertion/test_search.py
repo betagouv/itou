@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.gis.geos import Point
+from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
 
 from itou.insertion.enums import GenericReferenceItemKind
 from itou.insertion.models import Service, WordFrequency
@@ -43,6 +44,29 @@ class TestServiceFilterSearch:
 
         results = self._search(loc=vannes, reception=reception)
         assert list(results) == [gare_de_vannes]
+
+    @pytest.mark.parametrize(
+        "area",
+        [Region(code="53"), Department(code="56"), EPCI(code="200067932")],
+        ids=["region", "department", "epci"],
+    )
+    @pytest.mark.parametrize(
+        "reception,expected",
+        [(IN_PERSON_RECEPTION_VALUE, {"in_person"}), ("", {"in_person", "remote"})],
+    )
+    def test_area_returns_services_located_inside_regardless_of_distance(self, area, reception, expected):
+        Department.objects.create(code="56", name="Morbihan", region="53")
+        vannes = create_city_vannes()
+        vannes.siren_epci = "200067932"
+        vannes.save()
+        geispolsheim = create_city_geispolsheim()
+        ServiceFactory(uid="in_person", coordinates=geispolsheim.coords, insee_city=vannes, eligibility_zones=["67"])
+        ServiceFactory(uid="remote", insee_city=vannes, receptions=[RemoteReceptionFactory()])
+        ServiceFactory(uid="outside", coordinates=vannes.coords, insee_city=geispolsheim)
+        ServiceFactory(uid="no_insee_city", coordinates=vannes.coords)
+
+        results = self._search(loc=area, reception=reception)
+        assert {service.uid for service in results} == expected
 
     def test_in_person_excludes_neighbour_commune_not_covering_city(self):
         vannes = create_city_vannes()
@@ -321,6 +345,13 @@ class TestMixedSearchAndOrder:
         return Service.objects.search(
             loc=loc, thematics=thematics, reception=reception, service_types=[], keyword=keyword
         )
+
+    def test_area_search_orders_by_quality(self):
+        vannes = create_city_vannes()
+        low = ServiceFactory(insee_city=vannes, score_qualite=0.2)
+        high = ServiceFactory(insee_city=vannes, score_qualite=0.9)
+
+        assert list(self._search(loc=Department(code="56"))) == [high, low]
 
     def test_filter_search_orders_in_person_first_then_by_distance(self):
         vannes = create_city_vannes()

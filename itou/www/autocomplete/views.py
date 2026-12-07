@@ -4,12 +4,14 @@ from django.contrib.auth.decorators import login_not_required
 from django.db.models import F, Q, Value
 from django.db.models.functions import Least, Lower, NullIf, StrIndex
 from django.http import JsonResponse
+from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
 from unidecode import unidecode
 
 from itou.asp.models import Commune
 from itou.cities.models import City
 from itou.jobs.models import Appellation
 from itou.utils.readonly import readonly_view
+from itou.www.search_views.forms import ServiceSearchLocationField
 
 
 # Consider that after 50 matches the user should refine its search.
@@ -64,6 +66,31 @@ def cities_autocomplete(request):
         ]
 
     return JsonResponse({"results": cities}, safe=False)
+
+
+@login_not_required
+@readonly_view
+def services_locations_autocomplete(request):
+    """Regions, departments, EPCIs then cities, compliant with Select2."""
+    term = request.GET.get("term", "").strip()
+    locations = []
+
+    if term:
+        if term.isdigit():
+            cities = City.objects.filter(post_codes__contains=[term]).order_by("name", "department")
+        else:
+            cities = autocomplete_name(City.objects.all(), term, extra_ordering_by="department")
+        name_filter = Q(name__unaccent__icontains=term)
+        for location in [
+            *Region.objects.filter(name_filter).order_by("name"),
+            *Department.objects.filter(name_filter | Q(code__iexact=term)).order_by("code"),
+            *EPCI.objects.filter(name_filter).order_by("name")[:MAX_CITIES_TO_RETURN],
+            *cities[:MAX_CITIES_TO_RETURN],
+        ][:MAX_CITIES_TO_RETURN]:
+            value, text = ServiceSearchLocationField.choice(location)
+            locations.append({"id": value, "text": text})
+
+    return JsonResponse({"results": locations})
 
 
 @login_not_required

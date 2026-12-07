@@ -23,10 +23,12 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 from django_xworkflows import models as xwf_models
+from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
 from xworkflows import after_transition, before_transition
 
 import itou.insertion.notifications as orientation_notifications
 from itou.api.inbound_parsing.enums import InboundParsingKind
+from itou.cities.models import City
 from itou.companies.models import Company
 from itou.emails.utils import get_email_message
 from itou.files.models import File
@@ -204,7 +206,7 @@ class ServiceQuerySet(models.QuerySet):
     def _get_annotations(self, loc, reception):
         annotations = {}
 
-        if loc:
+        if isinstance(loc, City):
             annotations["distance"] = Distance("coordinates", loc.coords) / 1000
             annotations["distance_score"] = models.ExpressionWrapper(
                 1 - models.F("distance") / SERVICE_SEARCH_RADIUS_KM, output_field=models.FloatField()
@@ -229,7 +231,7 @@ class ServiceQuerySet(models.QuerySet):
                     genericreferenceitem_id__in=GenericReferenceItem.remote_reception_ids(),
                 )
             )
-            if loc:
+            if isinstance(loc, City):
                 # Out-of-range yet eligible remote services may be relevant, so we give them a distance_score of .5
                 # (as data·inclusion)
                 annotations["distance_score"] = models.Case(
@@ -244,7 +246,16 @@ class ServiceQuerySet(models.QuerySet):
 
     def _get_filters(self, loc, reception):
         filters = []
-        if loc:
+        match loc:
+            case Region():
+                filters.append(
+                    models.Q(insee_city__department__in=Department.objects.filter(region=loc.code).values("code"))
+                )
+            case Department():
+                filters.append(models.Q(insee_city__department=loc.code))
+            case EPCI():
+                filters.append(models.Q(insee_city__siren_epci=loc.code))
+        if isinstance(loc, City):
             null_coordinates_filter = models.Q(coordinates__isnull=False)
             filters.append(null_coordinates_filter)
 
@@ -262,20 +273,20 @@ class ServiceQuerySet(models.QuerySet):
         if reception == data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value:
             in_person_filter = models.Q(receptions__id__in=GenericReferenceItem.in_person_reception_ids())
             filters.append(in_person_filter)
-            if loc:
+            if isinstance(loc, City):
                 filters.append(within_city)
         elif reception == data_inclusion_v1.ModeAccueil.A_DISTANCE.value:
             remote_filter = models.Q(receptions__id__in=GenericReferenceItem.remote_reception_ids())
             filters.append(remote_filter)
         else:
-            if loc:
+            if isinstance(loc, City):
                 all_receptions_filter = models.Q(is_in_person=True) & within_city | models.Q(is_remote=True)
                 filters.append(all_receptions_filter)
 
         return filters
 
     def _get_excludes(self, loc):
-        return {"city": ""} if loc else {}
+        return {"city": ""} if isinstance(loc, City) else {}
 
     def filter_search(self, *, loc, thematics, reception, service_types):
         # NOTE(vperron): always search with ids directly instead of letting Django create JOINs with .through
@@ -351,10 +362,11 @@ class ServiceQuerySet(models.QuerySet):
         - filter_search with city only: distance
         - filter_search with city and keyword_search: 0.5×distance + 0.5×keyword_search_score
         - filter_search without city and keyword_search: keyword_search_score, then the service’s score_qualite
+        - filter_search with a region, department or EPCI only: the service’s score_qualite
         """
         queryset = self.filter_search(loc=loc, thematics=thematics, reception=reception, service_types=service_types)
 
-        if loc:
+        if isinstance(loc, City):
             queryset = queryset.order_by("-distance_score", "pk")
 
             if reception not in [
@@ -362,11 +374,13 @@ class ServiceQuerySet(models.QuerySet):
                 data_inclusion_v1.ModeAccueil.A_DISTANCE,
             ]:
                 queryset = queryset.order_by("-is_in_person", "-distance_score", "pk")
+        elif loc:
+            queryset = queryset.order_by("-score_qualite", "pk")
 
         if keyword:
             queryset = queryset.keyword_search(keyword)
 
-            if loc:
+            if isinstance(loc, City):
                 queryset = queryset.annotate(
                     total_score=models.F("distance_score") * 0.5 + models.F("search_score") * 0.5
                 ).order_by("-total_score", "pk")
