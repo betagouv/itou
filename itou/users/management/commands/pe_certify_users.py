@@ -102,6 +102,11 @@ class Command(BaseCommand):
                         )
                     else:
                         self.logger.info("SWAP DETECTED: user pk=%d", user.pk)
+                        initial_birth_name = user.jobseeker_profile.birth_name
+                        user.jobseeker_profile.birth_name, user.first_name = (
+                            user.first_name,
+                            user.jobseeker_profile.birth_name or user.last_name,
+                        )
                         # If the birth name was not known (which means
                         # that the last name _was_ known, otherwise we
                         # would not end up in this function), then
@@ -109,13 +114,10 @@ class Command(BaseCommand):
                         # the last name was actually the first name,
                         # and the first name was actually the _birth_
                         # name. The last name being unknown, we set it
-                        # to the birth name as well.
-                        clear_last_name = not user.jobseeker_profile.birth_name
-                        user.jobseeker_profile.birth_name, user.first_name = (
-                            user.first_name,
-                            user.jobseeker_profile.birth_name or user.last_name,
-                        )
-                        if clear_last_name:
+                        # to the birth name as well. This also holds
+                        # if the last name was the same as the initial
+                        # birth name.
+                        if not initial_birth_name or (initial_birth_name.casefold() == user.last_name.casefold()):
                             user.last_name = user.jobseeker_profile.birth_name
                         certify_user(user, response2)
                         swapped_users.append(user)
