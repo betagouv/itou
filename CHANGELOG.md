@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## 2026-12-07
+
+### Ajouté
+
+- [Connexion : Proposer de se déconnecter post-activation 2FA](https://github.com/gip-inclusion/les-emplois/pull/9424)
+- [Employeur : Afficher le statut du bilan d’accompagnement dans la vue fins de parcours](https://github.com/gip-inclusion/les-emplois/pull/9333)
+- [Employeur : Choisir le prescripteur habilité qui reçoit le bilan d’accompagnement](https://github.com/gip-inclusion/les-emplois/pull/9338)
+
+### Modifié
+
+- [Accompagnements : Afficher le renouvellement du contrat sur un bilan d’accompagnement](https://github.com/gip-inclusion/les-emplois/pull/9309)
+- [Admin : Permettre l'édition des utilisateurs sans email](https://github.com/gip-inclusion/les-emplois/pull/9422)
+- [API : Refonte de la doc de l'API](https://github.com/gip-inclusion/les-emplois/pull/9398)
+- [Employeur : Ne compter dans la pastille « Fins de contrats » que les bilans d’accompagnement à remplir](https://github.com/gip-inclusion/les-emplois/pull/9337)
+- [Fiche entreprise : Rendre de nouveau visibles les structures dont la convention est réactivée](https://github.com/gip-inclusion/les-emplois/pull/9259)
+- [Insertion : Modification des mails de mise en relation (signature et coordonnées)](https://github.com/gip-inclusion/les-emplois/pull/9205)
+- [Vie privée : Interdire l’extraction automatisée de données dans les CGU](https://github.com/gip-inclusion/les-emplois/pull/9474)
+
 ## 2026-11-30
 
 ### Ajouté
