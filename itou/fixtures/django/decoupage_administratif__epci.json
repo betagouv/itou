@@ -1,0 +1,86 @@
+[
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "200039204",
+  "fields": {
+    "name": "CC de Lacq-Orthez"
+  }
+},
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "200039865",
+  "fields": {
+    "name": "Metz Métropole"
+  }
+},
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "200039907",
+  "fields": {
+    "name": "CC du Sud Messin"
+  }
+},
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "200054781",
+  "fields": {
+    "name": "Métropole du Grand Paris"
+  }
+},
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "200065647",
+  "fields": {
+    "name": "CA Pays de Montbéliard Agglomération"
+  }
+},
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "200067239",
+  "fields": {
+    "name": "CC des Luys en Béarn"
+  }
+},
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "200067254",
+  "fields": {
+    "name": "CA Pau Béarn Pyrénées"
+  }
+},
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "200069052",
+  "fields": {
+    "name": "CA Grand Belfort"
+  }
+},
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "243300316",
+  "fields": {
+    "name": "Bordeaux Métropole"
+  }
+},
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "243400017",
+  "fields": {
+    "name": "Montpellier Méditerranée Métropole"
+  }
+},
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "245700695",
+  "fields": {
+    "name": "CC de Cattenom et Environs"
+  }
+},
+{
+  "model": "decoupage_administratif.epci",
+  "pk": "246300701",
+  "fields": {
+    "name": "Clermont Auvergne Métropole"
+  }
+}
+]
