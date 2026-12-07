@@ -12,16 +12,16 @@ RDV_INSERTION_INVITATIONS = 'id="rdvi-invitation-requests"'
 NO_EMAIL_WARNING = "Aucun moyen de contacter ce candidat. Complétez ses informations via Modifier."
 
 
-def details_url(job_application):
-    return reverse("apply:details_for_company", kwargs={"job_application_id": job_application.pk})
-
-
-def propose_form(job_application):
-    url = reverse("rdv_service_public:propose_appointment", kwargs={"job_application_id": job_application.pk})
-    return f'action="{url}"'
-
-
 class TestProposeAppointmentButton:
+    @staticmethod
+    def details_url(job_application):
+        return reverse("apply:details_for_company", kwargs={"job_application_id": job_application.pk})
+
+    @staticmethod
+    def propose_form(job_application):
+        url = reverse("rdv_service_public:propose_appointment", kwargs={"job_application_id": job_application.pk})
+        return f'action="{url}"'
+
     @pytest.mark.parametrize("accepted", [False, True], ids=["pending", "accepted"])
     def test_buttons(self, client, accepted):
         job_application = JobApplicationFactory(
@@ -31,12 +31,12 @@ class TestProposeAppointmentButton:
         )
         client.force_login(job_application.to_company.members.get())
 
-        response = client.get(details_url(job_application))
+        response = client.get(self.details_url(job_application))
         assertContains(response, APPOINTMENTS_TAB)
         assertContains(response, APPOINTMENTS_TAB_RDV_SERVICE_PUBLIC_EVENT)
         assertNotContains(response, APPOINTMENTS_TAB_RDV_INSERTION_EVENT)
         # In the actions bar and in the appointments tab
-        assertContains(response, propose_form(job_application), count=2)
+        assertContains(response, self.propose_form(job_application), count=2)
         assertContains(
             response, "Cette candidature vous intéresse ? Proposez un entretien ou une réunion d’information."
         )
@@ -50,17 +50,17 @@ class TestProposeAppointmentButton:
         )
         client.force_login(job_application.to_company.members.get())
 
-        response = client.get(details_url(job_application))
-        assertNotContains(response, propose_form(job_application))
+        response = client.get(self.details_url(job_application))
+        assertNotContains(response, self.propose_form(job_application))
         assertContains(response, NO_EMAIL_WARNING, count=2)
 
     def test_company_not_allowed(self, client):
         job_application = JobApplicationFactory(sent_by_authorized_prescriber=True)
         client.force_login(job_application.to_company.members.get())
 
-        response = client.get(details_url(job_application))
+        response = client.get(self.details_url(job_application))
         assertNotContains(response, APPOINTMENTS_TAB)
-        assertNotContains(response, propose_form(job_application))
+        assertNotContains(response, self.propose_form(job_application))
 
     def test_rdv_insertion_experiment(self, client):
         job_application = JobApplicationFactory(
@@ -69,8 +69,8 @@ class TestProposeAppointmentButton:
         )
         client.force_login(job_application.to_company.members.get())
 
-        response = client.get(details_url(job_application))
+        response = client.get(self.details_url(job_application))
         assertContains(response, RDV_INSERTION_INVITATIONS)
         assertContains(response, APPOINTMENTS_TAB_RDV_INSERTION_EVENT)
         assertNotContains(response, APPOINTMENTS_TAB_RDV_SERVICE_PUBLIC_EVENT)
-        assertNotContains(response, propose_form(job_application))
+        assertNotContains(response, self.propose_form(job_application))
