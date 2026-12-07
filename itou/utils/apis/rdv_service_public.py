@@ -9,7 +9,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.utils.http import urlencode
 
 
-API_TIMEOUT_SECONDS = 5.0
+API_TIMEOUT_SECONDS = 3.0
 OAUTH_SCOPE = "write"
 
 
