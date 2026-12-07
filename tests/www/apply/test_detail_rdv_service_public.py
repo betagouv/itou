@@ -6,10 +6,10 @@ from itou.job_applications.enums import JobApplicationState
 from tests.job_applications.factories import JobApplicationFactory
 
 
-APPOINTMENTS_TAB = 'id="appointments-tab"'
-APPOINTMENTS_TAB_RDV_SERVICE_PUBLIC_EVENT = 'data-matomo-option="appointments-rdv-service-public"'
-APPOINTMENTS_TAB_RDV_INSERTION_EVENT = 'data-matomo-option="appointments"'
-RDV_INSERTION_INVITATIONS = 'id="rdvi-invitation-requests"'
+APPOINTMENTS_TAB_ID = ' id="appointments-tab"'
+RDV_SERVICE_PUBLIC_TAB_MATOMO_OPTION = ' data-matomo-option="appointments-rdv-service-public"'
+RDV_INSERTION_TAB_MATOMO_OPTION = ' data-matomo-option="appointments"'
+RDV_INSERTION_INVITATIONS_ID = ' id="rdvi-invitation-requests"'
 NO_EMAIL_WARNING = "Aucun moyen de contacter ce candidat. Complétez ses informations via Modifier."
 
 
@@ -19,9 +19,9 @@ class TestProposeAppointmentButton:
         return reverse("apply:details_for_company", kwargs={"job_application_id": job_application.pk})
 
     @staticmethod
-    def propose_form(job_application):
+    def propose_form_action(job_application):
         url = reverse("rdv_service_public:propose_appointment", kwargs={"job_application_id": job_application.pk})
-        return f'action="{url}"'
+        return f' action="{url}"'
 
     @pytest.mark.parametrize("state", [JobApplicationState.NEW, JobApplicationState.ACCEPTED])
     def test_buttons(self, client, state):
@@ -33,15 +33,15 @@ class TestProposeAppointmentButton:
         client.force_login(job_application.to_company.members.get())
 
         response = client.get(self.details_url(job_application))
-        assertContains(response, APPOINTMENTS_TAB)
-        assertContains(response, APPOINTMENTS_TAB_RDV_SERVICE_PUBLIC_EVENT)
-        assertNotContains(response, APPOINTMENTS_TAB_RDV_INSERTION_EVENT)
+        assertContains(response, APPOINTMENTS_TAB_ID)
+        assertContains(response, RDV_SERVICE_PUBLIC_TAB_MATOMO_OPTION)
+        assertNotContains(response, RDV_INSERTION_TAB_MATOMO_OPTION)
         # In the actions bar and in the appointments tab
-        assertContains(response, self.propose_form(job_application), count=2)
+        assertContains(response, self.propose_form_action(job_application), count=2)
         assertContains(
             response, "Cette candidature vous intéresse ? Proposez un entretien ou une réunion d’information."
         )
-        assertNotContains(response, RDV_INSERTION_INVITATIONS)
+        assertNotContains(response, RDV_INSERTION_INVITATIONS_ID)
 
     def test_job_seeker_without_email(self, client):
         job_application = JobApplicationFactory(
@@ -52,7 +52,7 @@ class TestProposeAppointmentButton:
         client.force_login(job_application.to_company.members.get())
 
         response = client.get(self.details_url(job_application))
-        assertNotContains(response, self.propose_form(job_application))
+        assertNotContains(response, self.propose_form_action(job_application))
         assertContains(response, NO_EMAIL_WARNING, count=2)
 
     def test_company_not_allowed(self, client):
@@ -60,8 +60,8 @@ class TestProposeAppointmentButton:
         client.force_login(job_application.to_company.members.get())
 
         response = client.get(self.details_url(job_application))
-        assertNotContains(response, APPOINTMENTS_TAB)
-        assertNotContains(response, self.propose_form(job_application))
+        assertNotContains(response, APPOINTMENTS_TAB_ID)
+        assertNotContains(response, self.propose_form_action(job_application))
 
     def test_rdv_insertion_experiment(self, client):
         job_application = JobApplicationFactory(
@@ -71,7 +71,7 @@ class TestProposeAppointmentButton:
         client.force_login(job_application.to_company.members.get())
 
         response = client.get(self.details_url(job_application))
-        assertContains(response, RDV_INSERTION_INVITATIONS)
-        assertContains(response, APPOINTMENTS_TAB_RDV_INSERTION_EVENT)
-        assertNotContains(response, APPOINTMENTS_TAB_RDV_SERVICE_PUBLIC_EVENT)
-        assertNotContains(response, self.propose_form(job_application))
+        assertContains(response, RDV_INSERTION_INVITATIONS_ID)
+        assertContains(response, RDV_INSERTION_TAB_MATOMO_OPTION)
+        assertNotContains(response, RDV_SERVICE_PUBLIC_TAB_MATOMO_OPTION)
+        assertNotContains(response, self.propose_form_action(job_application))
