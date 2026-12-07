@@ -6,6 +6,8 @@ from tests.job_applications.factories import JobApplicationFactory
 
 
 APPOINTMENTS_TAB = 'id="appointments-tab"'
+APPOINTMENTS_TAB_RDV_SERVICE_PUBLIC_EVENT = 'data-matomo-option="appointments-rdv-service-public"'
+APPOINTMENTS_TAB_RDV_INSERTION_EVENT = 'data-matomo-option="appointments"'
 RDV_INSERTION_INVITATIONS = 'id="rdvi-invitation-requests"'
 NO_EMAIL_WARNING = "Aucun moyen de contacter ce candidat. Complétez ses informations via Modifier."
 
@@ -31,6 +33,8 @@ class TestProposeAppointmentButton:
 
         response = client.get(details_url(job_application))
         assertContains(response, APPOINTMENTS_TAB)
+        assertContains(response, APPOINTMENTS_TAB_RDV_SERVICE_PUBLIC_EVENT)
+        assertNotContains(response, APPOINTMENTS_TAB_RDV_INSERTION_EVENT)
         # In the actions bar and in the appointments tab
         assertContains(response, propose_form(job_application), count=2)
         assertContains(
@@ -67,4 +71,6 @@ class TestProposeAppointmentButton:
 
         response = client.get(details_url(job_application))
         assertContains(response, RDV_INSERTION_INVITATIONS)
+        assertContains(response, APPOINTMENTS_TAB_RDV_INSERTION_EVENT)
+        assertNotContains(response, APPOINTMENTS_TAB_RDV_SERVICE_PUBLIC_EVENT)
         assertNotContains(response, propose_form(job_application))

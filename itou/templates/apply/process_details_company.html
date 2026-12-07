@@ -38,7 +38,7 @@
                    role="tab"
                    aria-controls="appointments"
                    aria-selected="false"
-                   {% matomo_event "candidature" "clic-onglet" "appointments" %}>
+                   {% matomo_event "candidature" "clic-onglet" job_application.to_company.allow_rdv_service_public|yesno:"appointments-rdv-service-public,appointments" %}>
                     <span>Rendez-vous</span>
                     {% if job_application.upcoming_participations_count %}
                         <span id="upcoming-appointments-count"
