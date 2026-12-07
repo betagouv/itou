@@ -1,0 +1,24 @@
+{% extends "apply/process_base.html" %}
+{% load components %}
+{% load str_filters %}
+
+{% block title %}
+    Accepter la candidature de {{ job_application.job_seeker.get_inverted_full_name }}
+    {{ block.super }}
+{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>Accepter la candidature de {{ job_application.job_seeker.get_inverted_full_name|mask_unless:can_view_personal_information }}</h1>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock %}
+
+{% block content_extend %}
+    {% include "eligibility/includes/iae/barriers_section.html" %}
+{% endblock %}
+
+{% block archived %}
+    {# Overwrites the original block because we don't want to display the 'archived' section in the form #}
+{% endblock archived %}

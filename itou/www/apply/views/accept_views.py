@@ -25,7 +25,7 @@ from itou.www.apply.forms import (
     AcceptForm,
 )
 from itou.www.apply.views import common as common_views, constants as apply_view_constants
-from itou.www.eligibility_views.views import BaseIAEEligibilityViewForEmployer
+from itou.www.eligibility_views.views import BaseBarriersView, BaseIAEEligibilityViewForEmployer
 
 
 logger = logging.getLogger(__name__)
@@ -202,6 +202,9 @@ class IAEEligibilityForAcceptView(
     def get_success_url(self):
         return reverse("apply:accept_confirmation", kwargs={"session_uuid": self.accept_session.name})
 
+    def get_barriers_url(self):
+        return reverse("apply:accept_barriers", kwargs={"session_uuid": self.accept_session.name})
+
     def get_back_url(self):
         return self.get_contract_infos_url()
 
@@ -212,6 +215,31 @@ class IAEEligibilityForAcceptView(
         context = super().get_context_data(**kwargs)
         context["job_application"] = self.job_application
         context["back_url"] = self.get_back_url()
+        return context
+
+
+class BarriersForAcceptView(AcceptWizardMixin, common_views.JobSeekerAndContractInfosNeededMixin, BaseBarriersView):
+    """Reached from the IAE eligibility step, once the employer submitted the criteria."""
+
+    template_name = "apply/process_barriers.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not self.company.is_subject_to_iae_rules:
+            raise Http404()
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_success_url(self):
+        return reverse("apply:accept_confirmation", kwargs={"session_uuid": self.accept_session.name})
+
+    def get_back_url(self):
+        # The eligibility step is skipped once a diagnosis exists: go back to the step before it.
+        return self.get_contract_infos_url()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["job_application"] = self.job_application
+        context["can_view_personal_information"] = True  # SIAE members have access to personal info
+        context["cancel_url"] = self.get_reset_url()
         return context
 
 

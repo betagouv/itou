@@ -698,9 +698,26 @@ class TestDirectHireFullProcess:
                 f"{criterion3.key}": "on",
             },
         )
+        barriers_url = reverse("apply:barriers_for_hire", kwargs={"session_uuid": hire_session_name})
+        assertRedirects(response, barriers_url, fetch_redirect_response=False)
+
+        # Peripheral barriers step
+        # ----------------------------------------------------------------------
+        response = client.get(barriers_url)
+        barriers_soup = parse_response_to_soup(
+            response,
+            ".c-box form",
+            replace_in_attr=[
+                ("href", hire_session_name, "[SessionUUID]"),
+                ("href", job_seeker_session_name, "[JobSeekerSessionUUID]"),
+            ],
+        )
+        assert pretty_indented(barriers_soup) == snapshot(name="barriers")
+        response = client.post(barriers_url, data={"barriers": ["FINANCIAL"]})
 
         confirmation_url = reverse("apply:hire_confirmation", kwargs={"session_uuid": hire_session_name})
         assertRedirects(response, confirmation_url, fetch_redirect_response=False)
+        assert new_job_seeker.barriers_statements.first().barriers == ["FINANCIAL"]
         diag = EligibilityDiagnosis.objects.last_considered_valid(job_seeker=new_job_seeker, for_siae=company)
         assert diag.expires_at == timezone.localdate() + EligibilityDiagnosis.EMPLOYER_DIAGNOSIS_VALIDITY_TIMEDELTA
 
@@ -1683,7 +1700,7 @@ class TestEligibilityForHire:
         )
         assertRedirects(
             response,
-            reverse("apply:hire_confirmation", kwargs={"session_uuid": hire_session.name}),
+            reverse("apply:barriers_for_hire", kwargs={"session_uuid": hire_session.name}),
             fetch_redirect_response=False,
         )
         assert self.job_seeker.has_valid_diagnosis(for_siae=company)

@@ -1,0 +1,25 @@
+{% comment %}
+    Peripheral barriers step content, right after the IAE eligibility criteria (see BaseBarriersView).
+    The form is the barriers form: `form`.
+{% endcomment %}
+{% load components %}
+
+{% if last_barriers_statement %}
+    {% component_info c_info__summary=c_info__summary c_info__detail=c_info__detail extra_classes="mb-3" %}
+        {% fragment as c_info__summary %}
+            {% if last_barriers_statement.barriers %}
+                Freins précochés d’après la déclaration du {{ last_barriers_statement.created_at|date:"d/m/Y" }}, lors de la {{ last_barriers_statement.get_source_display }}
+            {% else %}
+                Aucun frein n’avait été identifié le {{ last_barriers_statement.created_at|date:"d/m/Y" }}, lors de la {{ last_barriers_statement.get_source_display }}
+            {% endif %}
+        {% endfragment %}
+        {% fragment as c_info__detail %}
+            {% if last_barriers_statement.barriers %}
+                Vérifiez qu’ils sont toujours d’actualité : décochez ceux qui ne le sont plus et cochez les freins identifiés depuis.
+            {% else %}
+                Cochez les freins identifiés depuis, le cas échéant.
+            {% endif %}
+        {% endfragment %}
+    {% endcomponent_info %}
+{% endif %}
+{% include "job_seekers_views/includes/barriers_fieldset.html" with barriers_form=form %}

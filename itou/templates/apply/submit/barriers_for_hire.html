@@ -1,0 +1,6 @@
+{% extends "apply/submit_base.html" %}
+
+{% block content_extend %}
+    {{ block.super }}
+    {% include "eligibility/includes/iae/barriers_section.html" %}
+{% endblock %}

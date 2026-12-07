@@ -325,10 +325,14 @@ class TestProcessAcceptViewsInWizard:
             job_application.job_seeker, for_siae=job_application.to_company
         )
         response = client.post(eligibility_url, data={f"{criterion1.key}": "true"})
-        assertRedirects(response, self.get_confirm_step_url(session_uuid), fetch_redirect_response=False)
+        barriers_url = reverse("apply:accept_barriers", kwargs={"session_uuid": session_uuid})
+        assertRedirects(response, barriers_url, fetch_redirect_response=False)
         assert EligibilityDiagnosis.objects.has_considered_valid(
             job_application.job_seeker, for_siae=job_application.to_company
         )
+        # Peripheral barriers: none identified.
+        response = client.post(barriers_url)
+        assertRedirects(response, self.get_confirm_step_url(session_uuid), fetch_redirect_response=False)
 
         # If you go back to contract infos, data is pre-filled
         response = client.get(self.get_contract_info_step_url(session_uuid))
@@ -2755,7 +2759,22 @@ class TestIAEEligibility:
             f"{criterion3.key}": "true",
         }
         response = client.post(url, data=post_data)
+        barriers_url = reverse("apply:accept_barriers", kwargs={"session_uuid": session_uuid})
+        assertRedirects(response, barriers_url)
+
+        # Peripheral barriers step.
+        response = client.get(barriers_url)
+        assertContains(response, "L’usager a-t-il des freins périphériques identifiés\u202f?")
+        response = client.post(barriers_url, data={"barriers": ["DIGITAL"]})
         assertRedirects(response, reverse("apply:accept_confirmation", kwargs={"session_uuid": session_uuid}))
+
+        # Check peripheral barriers.
+        barriers_statement = job_application.job_seeker.barriers_statements.get()
+        assert barriers_statement.barriers == ["DIGITAL"]
+        assert barriers_statement.source == "IAE_ELIGIBILITY"
+        assert barriers_statement.author == employer
+        assert barriers_statement.author_company == job_application.to_company
+        assert barriers_statement.author_prescriber_organization is None
 
         has_considered_valid_diagnoses = EligibilityDiagnosis.objects.has_considered_valid(
             job_application.job_seeker, for_siae=job_application.to_company

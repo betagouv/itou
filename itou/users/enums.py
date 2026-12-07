@@ -68,6 +68,7 @@ class JobSeekerCreationSource(models.TextChoices):
 
 class BarriersStatementSource(models.TextChoices):
     JOB_SEEKER_CREATION = "JOB_SEEKER_CREATION", "création du compte usager"
+    IAE_ELIGIBILITY = "IAE_ELIGIBILITY", "validation de l’éligibilité IAE"
 
 
 class ActionKind(models.TextChoices):

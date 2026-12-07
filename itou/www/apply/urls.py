@@ -46,6 +46,11 @@ urlpatterns = [
         name="application_iae_eligibility",
     ),
     path(
+        "<uuid:session_uuid>/create/barriers",
+        submit_views.ApplicationBarriersView.as_view(),
+        name="application_barriers",
+    ),
+    path(
         "<uuid:session_uuid>/create/geiq_eligibility",
         submit_views.ApplicationGEIQEligibilityView.as_view(),
         name="application_geiq_eligibility",
@@ -71,6 +76,12 @@ urlpatterns = [
         "<uuid:session_uuid>/hire/iae-eligibility",
         hire_views.IAEEligibilityForHireView.as_view(),
         name="iae_eligibility_for_hire",
+        kwargs={"hire_process": True},
+    ),
+    path(
+        "<uuid:session_uuid>/hire/barriers",
+        hire_views.BarriersForHireView.as_view(),
+        name="barriers_for_hire",
         kwargs={"hire_process": True},
     ),
     path(
@@ -214,6 +225,11 @@ urlpatterns = [
         "<uuid:session_uuid>/accept/eligibility/iae",
         accept_views.IAEEligibilityForAcceptView.as_view(),
         name="accept_iae_eligibility",
+    ),
+    path(
+        "<uuid:session_uuid>/accept/barriers",
+        accept_views.BarriersForAcceptView.as_view(),
+        name="accept_barriers",
     ),
     path(
         "<uuid:session_uuid>/accept/confirm",

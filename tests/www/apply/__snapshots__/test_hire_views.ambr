@@ -1897,6 +1897,126 @@
     ]),
   })
 # ---
+# name: TestDirectHireFullProcess.test_hire_as_company[barriers]
+  '''
+  <form class="js-prevent-multiple-submit" method="post" role="form">
+      <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
+      <div class="c-info mb-3">
+          <span class="c-info__summary">
+              Aucun frein n’avait été identifié le 22/08/2025, lors de la création du compte usager
+          </span>
+          <div class="c-info__detail">
+              Cochez les freins identifiés depuis, le cas échéant.
+          </div>
+      </div>
+      <fieldset class="form-group">
+          <legend class="form-label fs-base fw-bold">
+              Freins périphériques identifiés
+          </legend>
+          <div class="form-check">
+              <input class="form-check-input" id="id_barriers_0" name="barriers" type="checkbox" value="HEALTH"/>
+              <label class="form-check-label" for="id_barriers_0">
+                  Santé
+              </label>
+          </div>
+          <div class="form-check">
+              <input class="form-check-input" id="id_barriers_1" name="barriers" type="checkbox" value="MOBILITY"/>
+              <label class="form-check-label" for="id_barriers_1">
+                  Mobilité
+              </label>
+          </div>
+          <div class="form-check">
+              <input class="form-check-input" id="id_barriers_2" name="barriers" type="checkbox" value="FAMILY"/>
+              <label class="form-check-label" for="id_barriers_2">
+                  Situation personnelle ou familiale
+              </label>
+          </div>
+          <div class="form-check mb-2">
+              <input aria-describedby="id_barriers_3-helptext" checked="" class="form-check-input" id="id_barriers_3" name="barriers" type="checkbox" value="FINANCIAL"/>
+              <label class="form-check-label" for="id_barriers_3">
+                  Situation financière
+              </label>
+              <div class="form-text" id="id_barriers_3-helptext">
+                  Présélectionné d’après les critères d’éligibilité : Allocataire ASS.
+              </div>
+          </div>
+          <div class="form-check">
+              <input class="form-check-input" id="id_barriers_4" name="barriers" type="checkbox" value="DIGITAL"/>
+              <label class="form-check-label" for="id_barriers_4">
+                  Situation numérique
+              </label>
+          </div>
+          <div class="form-check">
+              <input class="form-check-input" id="id_barriers_5" name="barriers" type="checkbox" value="LEGAL"/>
+              <label class="form-check-label" for="id_barriers_5">
+                  Situation administrative ou juridique
+              </label>
+          </div>
+          <div class="form-check">
+              <input class="form-check-input" id="id_barriers_6" name="barriers" type="checkbox" value="LITERACY"/>
+              <label class="form-check-label" for="id_barriers_6">
+                  Situation en français ou en calcul
+              </label>
+          </div>
+      </fieldset>
+      <div class="row">
+          <div class="col-12">
+              <hr class="mb-3"/>
+              <div class="form-row align-items-center justify-content-end gx-3">
+                  <div class="form-group col-12 col-lg order-3 order-lg-1">
+                      <button aria-label="Annuler la saisie de ce formulaire" class="btn btn-link btn-ico ps-lg-0 w-100 w-lg-auto" data-bs-target="#confirm_reset_modal" data-bs-toggle="modal" type="button">
+                          <i aria-hidden="true" class="ri-close-line ri-lg">
+                          </i>
+                          <span>
+                              Annuler
+                          </span>
+                      </button>
+                  </div>
+                  <div class="form-group col col-lg-auto order-1 order-lg-2">
+                      <a aria-label="Retourner à l’étape précédente" class="btn btn-block btn-outline-primary" href="/apply/[SessionUUID]/hire/contract">
+                          <span>
+                              Retour
+                          </span>
+                      </a>
+                  </div>
+                  <div class="form-group col col-lg-auto order-2 order-lg-3">
+                      <button aria-label="Passer à l’étape suivante" class="btn btn-block btn-primary" type="submit">
+                          <span>
+                              Suivant
+                          </span>
+                      </button>
+                  </div>
+              </div>
+          </div>
+      </div>
+      <div aria-hidden="true" class="modal fade" id="confirm_reset_modal" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                  <div class="modal-header">
+                      <h3 class="modal-title">
+                          Êtes-vous sûr de vouloir annuler ?
+                      </h3>
+                  </div>
+                  <div class="modal-body">
+                      Les informations renseignées ne seront pas enregistrées.
+                      <br/>
+                      Cette action est irréversible.
+                  </div>
+                  <div class="modal-footer">
+                      <button class="btn btn-outline-primary" data-bs-dismiss="modal" type="button">
+                          Retour
+                      </button>
+                      <a class="btn btn-danger" href="/job-seekers/[SessionUUID]/hire/check-infos">
+                          Confirmer l'annulation
+                      </a>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </form>
+  
+  '''
+# ---
 # name: TestDirectHireFullProcess.test_hire_as_company[personal-infos]
   '''
   <div class="personal-infos">

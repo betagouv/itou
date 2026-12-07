@@ -1,0 +1,38 @@
+{% extends "layout/base.html" %}
+{% load buttons_form %}
+{% load components %}
+{% load django_bootstrap5 %}
+
+{% block title %}Freins périphériques - {{ job_seeker.get_inverted_full_name }} {{ block.super }}{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>Freins périphériques de {{ job_seeker.get_inverted_full_name }}</h1>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock %}
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="s-section__row row">
+                <div class="s-section__col col-12 col-xxl-8 col-xxxl-9">
+                    <div class="c-form">
+                        <h2 class="h3">L’usager a-t-il des freins périphériques identifiés ?</h2>
+
+                        <div id="form_errors">{% bootstrap_form_errors form type="all" %}</div>
+
+                        <form method="post">
+                            {% csrf_token %}
+
+                            {% include "eligibility/includes/iae/barriers.html" %}
+
+                            {% itou_buttons_form primary_label="Valider" secondary_url=back_url reset_url=reset_url show_mandatory_fields_mention=False %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

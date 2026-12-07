@@ -25,7 +25,7 @@ from itou.utils.session import SessionNamespace, SessionNamespaceException
 from itou.utils.urls import get_safe_url
 from itou.www.apply.views import common as common_views
 from itou.www.apply.views.submit_views import _check_job_seeker_approval
-from itou.www.eligibility_views.views import BaseIAEEligibilityViewForEmployer
+from itou.www.eligibility_views.views import BaseBarriersView, BaseIAEEligibilityViewForEmployer
 
 
 logger = logging.getLogger(__name__)
@@ -202,6 +202,9 @@ class IAEEligibilityForHireView(
     def get_success_url(self):
         return reverse("apply:hire_confirmation", kwargs={"session_uuid": self.hire_session.name})
 
+    def get_barriers_url(self):
+        return reverse("apply:barriers_for_hire", kwargs={"session_uuid": self.hire_session.name})
+
     def get_cancel_url(self):
         return reverse(
             "job_seekers_views:check_job_seeker_info_for_hire", kwargs={"session_uuid": self.hire_session.name}
@@ -213,6 +216,31 @@ class IAEEligibilityForHireView(
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["hire_process"] = True
+        return context
+
+
+class BarriersForHireView(common_views.JobSeekerAndContractInfosNeededMixin, HireWizardMixin, BaseBarriersView):
+    """Reached from the IAE eligibility step, once the employer submitted the criteria."""
+
+    template_name = "apply/submit/barriers_for_hire.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not self.company.is_subject_to_iae_rules:
+            raise Http404()
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_success_url(self):
+        return reverse("apply:hire_confirmation", kwargs={"session_uuid": self.hire_session.name})
+
+    def get_back_url(self):
+        # The eligibility step is skipped once a diagnosis exists: go back to the step before it.
+        return self.get_contract_infos_url()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["cancel_url"] = reverse(
+            "job_seekers_views:check_job_seeker_info_for_hire", kwargs={"session_uuid": self.hire_session.name}
+        )
         return context
 
 

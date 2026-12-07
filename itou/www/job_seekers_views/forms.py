@@ -24,6 +24,7 @@ from itou.companies.enums import (
     ProSupportReportSolution,
 )
 from itou.companies.models import ProSupportReport
+from itou.eligibility.enums import AdministrativeCriteriaKind
 from itou.emails.utils import redact_email_address, validate_email_address
 from itou.prescribers.models import PrescriberOrganization
 from itou.users.enums import AssignmentEndReason, LackOfPoleEmploiId, UserKind
@@ -534,6 +535,30 @@ def suggest_barriers(situation):
     return suggestions
 
 
+# Administrative criteria hinting at a peripheral barrier, consistent with SITUATION_BARRIER_HINTS.
+CRITERIA_BARRIER_HINTS = {
+    ProSupportReportBarrier.HEALTH: [AdministrativeCriteriaKind.TH],
+    ProSupportReportBarrier.MOBILITY: [AdministrativeCriteriaKind.PM],
+    ProSupportReportBarrier.FAMILY: [AdministrativeCriteriaKind.PI, AdministrativeCriteriaKind.ASE],
+    ProSupportReportBarrier.FINANCIAL: [
+        AdministrativeCriteriaKind.RSA,
+        AdministrativeCriteriaKind.ASS,
+        AdministrativeCriteriaKind.AAH,
+    ],
+    ProSupportReportBarrier.LEGAL: [AdministrativeCriteriaKind.REF_DA, AdministrativeCriteriaKind.DETENTION_MJ],
+    ProSupportReportBarrier.LITERACY: [AdministrativeCriteriaKind.FLE],
+}
+
+
+def suggest_barriers_from_criteria(criteria):
+    """Barriers hinted at by eligibility administrative criteria, with the names of those criteria."""
+    suggestions = {}
+    for barrier, kinds in CRITERIA_BARRIER_HINTS.items():
+        if reasons := [criterion.name for criterion in criteria if criterion.kind in kinds]:
+            suggestions[barrier] = reasons
+    return suggestions
+
+
 class JobSeekerBarriersForm(forms.Form):
     barriers = forms.MultipleChoiceField(
         label="Freins périphériques identifiés",
@@ -541,13 +566,13 @@ class JobSeekerBarriersForm(forms.Form):
         required=False,
     )
 
-    def __init__(self, *args, suggestions=None, **kwargs):
+    def __init__(self, *args, suggestions=None, suggested_from="la situation de l’usager", **kwargs):
         super().__init__(*args, **kwargs)
         suggestions = suggestions or {}
         self.fields["barriers"].widget = CheckboxSelectMultipleWithHelpTexts(
             choices=self.fields["barriers"].choices,
             help_texts={
-                barrier: f"Présélectionné d’après la situation de l’usager : {', '.join(reasons)}."
+                barrier: f"Présélectionné d’après {suggested_from} : {', '.join(reasons)}."
                 for barrier, reasons in suggestions.items()
             },
         )

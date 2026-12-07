@@ -1,0 +1,10 @@
+{# This template is shown only to SIAEs, after eligibility_section.html. #}
+{% load buttons_form %}
+<div class="c-box mb-3 mb-md-4">
+    <h2 class="h3">L’usager a-t-il des freins périphériques identifiés ?</h2>
+    <form method="post" role="form" class="js-prevent-multiple-submit">
+        {% csrf_token %}
+        {% include "eligibility/includes/iae/barriers.html" %}
+        {% itou_buttons_form primary_label="Suivant" secondary_url=back_url reset_url=cancel_url show_mandatory_fields_mention=False %}
+    </form>
+</div>
