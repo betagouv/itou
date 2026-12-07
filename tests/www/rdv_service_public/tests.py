@@ -157,7 +157,7 @@ class TestProposeAppointment:
             [
                 messages.Message(
                     messages.ERROR,
-                    "RDV Service Public n'accepte pas le numéro de téléphone du candidat. "
+                    "RDV Service Public n’accepte pas le numéro de téléphone du candidat. "
                     "Corrigez-le via Modifier, puis recommencez.",
                 )
             ],

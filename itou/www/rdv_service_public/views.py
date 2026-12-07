@@ -29,7 +29,7 @@ OAUTH_SESSION_KEY = "rdv_service_public_oauth"
 PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY = "rdv_service_public_pending_appointment_proposal"
 TECHNICAL_ERROR_MESSAGE = "Une erreur technique est survenue. Merci de recommencer."
 UNAVAILABLE_MESSAGE = "RDV Service Public est momentanément indisponible. Merci de réessayer plus tard."
-REQUEST_FAILED_MESSAGE = "Votre demande n'a pas pu aboutir."
+REQUEST_FAILED_MESSAGE = "Votre demande n’a pas pu aboutir."
 
 
 def _get_job_application(request, job_application_id):
@@ -103,7 +103,7 @@ def _propose_appointment(request, job_application, access_token, *, can_link_acc
             return _redirect_with_error(
                 request,
                 job_application,
-                "RDV Service Public n'accepte pas le numéro de téléphone du candidat. "
+                "RDV Service Public n’accepte pas le numéro de téléphone du candidat. "
                 "Corrigez-le via Modifier, puis recommencez.",
             )
         logger.exception("Error creating a rdv_plan in RDV Service Public")
