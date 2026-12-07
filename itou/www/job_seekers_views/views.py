@@ -23,7 +23,6 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, TemplateView, View
 
-from itou.approvals.constants import APPROVAL_ENDING_SOON_DAYS
 from itou.approvals.enums import ProlongationRequestStatus
 from itou.approvals.models import ProlongationRequest
 from itou.approvals.utils import get_contracts
@@ -238,9 +237,6 @@ class JobSeekerDetailTabView(BaseJobSeekerDetailView):
                     pro_support_request_mailto = _build_pro_support_request_mailto(
                         company_email, self.object.get_full_name(), contract_ended=contract_ended
                     )
-        approval_expires_soon = (
-            self.approval and self.approval.is_valid and self.approval.remainder.days < APPROVAL_ENDING_SOON_DAYS
-        )
 
         # Unless a report remains to be filled, the latest report the user can view replaces this banner.
         pro_support_report = None
@@ -258,7 +254,6 @@ class JobSeekerDetailTabView(BaseJobSeekerDetailView):
 
         return context | {
             "approval": self.approval,
-            "approval_expires_soon": approval_expires_soon,
             "approval_missing_or_expired": self.approval_missing_or_expired,
             "contract_end_date": contract_end_date,
             "contract_ended": contract_ended,
