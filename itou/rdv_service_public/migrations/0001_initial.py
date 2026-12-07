@@ -3,6 +3,7 @@
 import uuid
 
 import django.db.models.deletion
+import django.utils.timezone
 import encrypted_fields.fields
 from django.conf import settings
 from django.db import migrations, models
@@ -87,7 +88,10 @@ class Migration(migrations.Migration):
                     "rdv_service_public_agent_id",
                     models.IntegerField(unique=True, verbose_name="identifiant de l’agent RDV-SP"),
                 ),
-                ("created_at", models.DateTimeField(auto_now_add=True, verbose_name="date de création")),
+                (
+                    "created_at",
+                    models.DateTimeField(default=django.utils.timezone.now, verbose_name="date de création"),
+                ),
                 ("updated_at", models.DateTimeField(auto_now=True, verbose_name="date de modification")),
                 (
                     "user",

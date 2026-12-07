@@ -28,7 +28,7 @@ class OAuthToken(models.Model):
     refresh_token = EncryptedCharField(verbose_name="jeton de rafraîchissement")
     expires_at = models.DateTimeField(verbose_name="date d’expiration du jeton d’accès")
     rdv_service_public_agent_id = models.IntegerField(verbose_name="identifiant de l’agent RDV-SP", unique=True)
-    created_at = models.DateTimeField(verbose_name="date de création", auto_now_add=True)
+    created_at = models.DateTimeField(verbose_name="date de création", default=timezone.now)
     updated_at = models.DateTimeField(verbose_name="date de modification", auto_now=True)
 
     class Meta:
