@@ -826,7 +826,9 @@ SECURE_CSP = {
 }
 
 BYPASS_TERMS_ACCEPTANCE = os.getenv("BYPASS_TERMS_ACCEPTANCE", "False") == "True"
-REQUIRE_EMAIL_TRACKING_CONSENT = os.getenv("REQUIRE_EMAIL_TRACKING_CONSENT", "False") == "True"
+# In-app collection of the email tracking consent (consent page, profile field).
+# Off while the consent is collected through a Brevo form.
+EMAIL_TRACKING_CONSENT_ENABLED = os.getenv("EMAIL_TRACKING_CONSENT_ENABLED", "False") == "True"
 
 # DORA
 # ------------------------------------------------------------------------------

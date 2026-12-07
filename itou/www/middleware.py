@@ -223,7 +223,7 @@ class EmailTrackingConsentMiddleware(ComplianceMiddleware):
     redirect_view_name = "dashboard:email_tracking_consent"
 
     def must_redirect(self, request):
-        if not settings.REQUIRE_EMAIL_TRACKING_CONSENT:
+        if not settings.EMAIL_TRACKING_CONSENT_ENABLED:
             return False
         return request.user.must_answer_email_tracking_consent
 
