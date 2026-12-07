@@ -28,7 +28,12 @@ from itou.eligibility.enums import AdministrativeCriteriaKind
 from itou.geo.utils import coords_to_geometry
 from itou.job_applications.enums import SenderKind
 from itou.rdv_insertion.enums import MotifCategoryType
-from itou.users.enums import ActionKind, AssignmentEndReason, JobSeekerAssignmentDisplayMode
+from itou.users.enums import (
+    ActionKind,
+    AssignmentEndReason,
+    BarriersStatementSource,
+    JobSeekerAssignmentDisplayMode,
+)
 from itou.users.models import JobSeekerAssignment
 from itou.utils.mocks.rdv_insertion import RDV_INSERTION_USER_SEARCH_BODY
 from itou.www.job_seekers_views.views import can_view_external_actions
@@ -44,6 +49,7 @@ from tests.job_applications.factories import JobApplicationFactory
 from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
 from tests.rdv_insertion.factories import ParticipationFactory
 from tests.users.factories import (
+    BarriersStatementFactory,
     EmployerFactory,
     ItouStaffFactory,
     JobSeekerAssignmentFactory,
@@ -2052,3 +2058,68 @@ class TestAppointmentsTab:
 
         assertNotContains(client.get(details_url), appointments_url)
         assertContains(client.get(appointments_url), "Aucun rendez-vous à afficher.")
+
+
+class TestBarriersSection:
+    def _get(self, client, job_seeker):
+        client.force_login(PrescriberFactory(membership__organization__authorized=True))
+        response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
+        return parse_response_to_soup(response, "#freins-peripheriques")
+
+    @pytest.mark.parametrize(
+        "user_factory,visible",
+        [
+            (partial(PrescriberFactory, membership__organization__authorized=True), True),
+            (partial(EmployerFactory, membership__company__subject_to_iae_rules=True), True),
+            (partial(PrescriberFactory, membership__organization__authorized=False), False),
+            (lambda: CompanyFactory(kind=CompanyKind.GEIQ, with_membership=True).members.get(), False),
+        ],
+        ids=["authorized_prescriber", "iae_employer", "prescriber", "geiq_employer"],
+    )
+    def test_visibility(self, client, user_factory, visible):
+        job_seeker = JobSeekerFactory()
+        BarriersStatementFactory(job_seeker=job_seeker, barriers=["HEALTH"])
+        client.force_login(user_factory())
+        response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
+        assert response.status_code == 200
+        if visible:
+            assertContains(response, 'id="freins-peripheriques"')
+        else:
+            assertNotContains(response, 'id="freins-peripheriques"')
+            assertNotContains(response, "Santé")
+
+    def test_not_filled(self, client):
+        section = self._get(client, JobSeekerFactory())
+        assert "Non renseigné" in section.get_text()
+
+    def test_no_barrier(self, client):
+        job_seeker = JobSeekerFactory()
+        with freeze_time("2026-11-12"):
+            BarriersStatementFactory(job_seeker=job_seeker, barriers=[])
+        text = " ".join(self._get(client, job_seeker).get_text().split())
+        assert "Aucun frein identifié" in text
+        assert "Mis à jour" not in text
+
+    def test_origin_of_each_barrier(self, client):
+        job_seeker = JobSeekerFactory()
+        with freeze_time("2026-11-12"):
+            BarriersStatementFactory(job_seeker=job_seeker, barriers=["HEALTH", "MOBILITY"])
+        with freeze_time("2026-11-20"):
+            BarriersStatementFactory(
+                job_seeker=job_seeker, barriers=["HEALTH"], source=BarriersStatementSource.IAE_ELIGIBILITY
+            )
+        with freeze_time("2026-12-01"):
+            # Mobility is ticked again: it originates from this statement.
+            BarriersStatementFactory(
+                job_seeker=job_seeker,
+                barriers=["FINANCIAL", "MOBILITY", "HEALTH"],
+                source=BarriersStatementSource.IAE_ELIGIBILITY,
+            )
+
+        section = self._get(client, job_seeker)
+        items = [" ".join(li.get_text().split()) for li in section.select("li li")]
+        assert items == [
+            "Santé Renseigné le 12/11/2026, lors de la création du compte usager",
+            "Mobilité Renseigné le 01/12/2026, lors de la validation de l’éligibilité IAE",
+            "Situation financière Renseigné le 01/12/2026, lors de la validation de l’éligibilité IAE",
+        ]

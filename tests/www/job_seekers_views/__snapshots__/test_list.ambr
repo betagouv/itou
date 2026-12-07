@@ -1,7 +1,7 @@
 # serializer version: 1
 # name: test_create_pro_support_report_banner_on_job_seeker_card_for_employer[contract_ended]
   dict({
-    'num_queries': 25,
+    'num_queries': 26,
     'queries': list([
       dict({
         'origin': list([
@@ -787,6 +787,28 @@
                  AND "users_jobseekerassignment"."job_seeker_id" = %s)
           ORDER BY "users_jobseekerassignment"."last_action_at" DESC
           LIMIT 1
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'get_barriers_summary[www/job_seekers_views/views.py]',
+          'JobSeekerDetailTabView.get_context_data[www/job_seekers_views/views.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "users_barriersstatement"."id",
+                 "users_barriersstatement"."created_at",
+                 "users_barriersstatement"."job_seeker_id",
+                 "users_barriersstatement"."barriers",
+                 "users_barriersstatement"."suggested_barriers",
+                 "users_barriersstatement"."source",
+                 "users_barriersstatement"."author_id",
+                 "users_barriersstatement"."author_prescriber_organization_id",
+                 "users_barriersstatement"."author_company_id"
+          FROM "users_barriersstatement"
+          WHERE "users_barriersstatement"."job_seeker_id" = %s
+          ORDER BY "users_barriersstatement"."created_at" DESC,
+                   "users_barriersstatement"."id" DESC
         ''',
       }),
       dict({
@@ -1130,7 +1152,7 @@
 # ---
 # name: test_create_pro_support_report_banner_on_job_seeker_card_for_employer[contract_ends_soon]
   dict({
-    'num_queries': 25,
+    'num_queries': 26,
     'queries': list([
       dict({
         'origin': list([
@@ -1916,6 +1938,28 @@
                  AND "users_jobseekerassignment"."job_seeker_id" = %s)
           ORDER BY "users_jobseekerassignment"."last_action_at" DESC
           LIMIT 1
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'get_barriers_summary[www/job_seekers_views/views.py]',
+          'JobSeekerDetailTabView.get_context_data[www/job_seekers_views/views.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "users_barriersstatement"."id",
+                 "users_barriersstatement"."created_at",
+                 "users_barriersstatement"."job_seeker_id",
+                 "users_barriersstatement"."barriers",
+                 "users_barriersstatement"."suggested_barriers",
+                 "users_barriersstatement"."source",
+                 "users_barriersstatement"."author_id",
+                 "users_barriersstatement"."author_prescriber_organization_id",
+                 "users_barriersstatement"."author_company_id"
+          FROM "users_barriersstatement"
+          WHERE "users_barriersstatement"."job_seeker_id" = %s
+          ORDER BY "users_barriersstatement"."created_at" DESC,
+                   "users_barriersstatement"."id" DESC
         ''',
       }),
       dict({

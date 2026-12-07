@@ -64,6 +64,9 @@
                                     {% if geiq_eligibility_diagnosis %}
                                         {% include "job_seekers_views/includes/eligibility_diagnosis.html" with eligibility_diagnosis=geiq_eligibility_diagnosis kind="GEIQ" with_allowance=request.from_employer request=request only %}
                                     {% endif %}
+                                    {% if can_view_barriers %}
+                                        {% include "job_seekers_views/includes/barriers.html" with barriers_summary=barriers_summary only %}
+                                    {% endif %}
                                 </div>
                                 <div class="col-12 col-xxl-4 col-xxxl-3 order-2 order-xxl-3">
                                     {% if approval %}
