@@ -2399,6 +2399,8 @@ class TestAutocomplete:
             to_company=company,
             sender_prescriber_organization__name="Association de Prescripteurs",
             sent_by_authorized_prescriber=True,
+            sender_prescriber_organization__membership__user__first_name="Paul",
+            sender_prescriber_organization__membership__user__last_name="Martin",
             job_seeker__first_name="Roger",
             job_seeker__last_name="Smith",
         )
@@ -2406,6 +2408,8 @@ class TestAutocomplete:
             to_company=company,
             sent_by_another_employer=True,
             sender_company__brand="L'entreprise envoyeuse",
+            sender_company__membership__user__first_name="Marie",
+            sender_company__membership__user__last_name="Durand",
             job_seeker__first_name="Samantha",
             job_seeker__last_name="Brown",
         )
