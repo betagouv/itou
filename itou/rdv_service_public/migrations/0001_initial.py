@@ -77,15 +77,15 @@ class Migration(migrations.Migration):
             name="OAuthToken",
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
-                ("access_token", encrypted_fields.fields.EncryptedCharField(verbose_name="jeton d'accès")),
+                ("access_token", encrypted_fields.fields.EncryptedCharField(verbose_name="jeton d’accès")),
                 (
                     "refresh_token",
                     encrypted_fields.fields.EncryptedCharField(verbose_name="jeton de rafraîchissement"),
                 ),
-                ("expires_at", models.DateTimeField(verbose_name="date d'expiration du jeton d'accès")),
+                ("expires_at", models.DateTimeField(verbose_name="date d’expiration du jeton d’accès")),
                 (
                     "rdv_service_public_agent_id",
-                    models.IntegerField(unique=True, verbose_name="identifiant de l'agent RDV-SP"),
+                    models.IntegerField(unique=True, verbose_name="identifiant de l’agent RDV-SP"),
                 ),
                 ("created_at", models.DateTimeField(auto_now_add=True, verbose_name="date de création")),
                 ("updated_at", models.DateTimeField(auto_now=True, verbose_name="date de modification")),
