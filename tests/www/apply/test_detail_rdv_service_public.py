@@ -2,6 +2,7 @@ import pytest
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
+from itou.job_applications.enums import JobApplicationState
 from tests.job_applications.factories import JobApplicationFactory
 
 
@@ -22,12 +23,12 @@ class TestProposeAppointmentButton:
         url = reverse("rdv_service_public:propose_appointment", kwargs={"job_application_id": job_application.pk})
         return f'action="{url}"'
 
-    @pytest.mark.parametrize("accepted", [False, True], ids=["pending", "accepted"])
-    def test_buttons(self, client, accepted):
+    @pytest.mark.parametrize("state", [JobApplicationState.NEW, JobApplicationState.ACCEPTED])
+    def test_buttons(self, client, state):
         job_application = JobApplicationFactory(
             to_company__allow_rdv_service_public=True,
             sent_by_authorized_prescriber=True,
-            with_approval=accepted,
+            state=state,
         )
         client.force_login(job_application.to_company.members.get())
 
