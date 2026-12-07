@@ -9,7 +9,6 @@ from itou.common_apps.organizations.views import BaseTransferView
 from itou.prescribers.admin_forms import PrescriberOrganizationAdminForm
 from itou.prescribers.enums import (
     PrescriberAuthorizationLogSource,
-    PrescriberAuthorizationLogStatus,
     PrescriberAuthorizationStatus,
     PrescriberOrganizationKind,
 )
@@ -293,19 +292,7 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
                     )
                     self.message_user(request, msg, messages.ERROR)
                     return HttpResponseRedirect(request.get_full_path())
-                log = PrescriberAuthorizationLog.objects.create(
-                    organization=obj,
-                    user=request.user,
-                    source=PrescriberAuthorizationLogSource.ADMIN,
-                    authorization_kind=obj.kind,
-                    new_status=PrescriberAuthorizationLogStatus.REFUSED,
-                )
-                obj.authorization_status = PrescriberAuthorizationStatus.REFUSED
-                obj.authorization_updated_at = log.timestamp
-                obj.authorization_updated_by = request.user
-                obj.kind = PrescriberOrganizationKind.OTHER
-                obj.save()
-                obj.refused_prescriber_organization_email().send()
+                obj.refuse_authorization(request.user, source=PrescriberAuthorizationLogSource.ADMIN)
             else:
                 raise PermissionDenied()
 
@@ -319,18 +306,7 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
                     )
                     self.message_user(request, msg, messages.ERROR)
                     return HttpResponseRedirect(request.get_full_path())
-                log = PrescriberAuthorizationLog.objects.create(
-                    organization=obj,
-                    user=request.user,
-                    source=PrescriberAuthorizationLogSource.ADMIN,
-                    authorization_kind=obj.kind,
-                    new_status=PrescriberAuthorizationLogStatus.VALIDATED,
-                )
-                obj.authorization_status = PrescriberAuthorizationStatus.VALIDATED
-                obj.authorization_updated_at = log.timestamp
-                obj.authorization_updated_by = request.user
-                obj.save()
-                obj.validated_prescriber_organization_email().send()
+                obj.accept_authorization(request.user, source=PrescriberAuthorizationLogSource.ADMIN)
             else:
                 raise PermissionDenied()
 
