@@ -54,9 +54,12 @@ def propose_url(job_application):
     return reverse("rdv_service_public:propose_appointment", kwargs={"job_application_id": job_application.pk})
 
 
+def job_application_path(job_application):
+    return reverse("apply:details_for_company", kwargs={"job_application_id": job_application.pk})
+
+
 def job_application_url(job_application):
-    path = reverse("apply:details_for_company", kwargs={"job_application_id": job_application.pk})
-    return f"http://testserver{path}"
+    return f"http://localhost:8000{job_application_path(job_application)}"
 
 
 def mock_create_rdv_plan(respx_mock, job_application, access_token):
@@ -141,7 +144,7 @@ class TestProposeAppointment:
         client.force_login(employer)
 
         response = client.post(propose_url(job_application))
-        assertRedirects(response, job_application_url(job_application), fetch_redirect_response=False)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
         assertMessages(response, [messages.Message(messages.ERROR, message)])
         assert not AppointmentProposal.objects.exists()
 
@@ -151,7 +154,7 @@ class TestProposeAppointment:
         client.force_login(employer)
 
         response = client.post(propose_url(job_application))
-        assertRedirects(response, job_application_url(job_application), fetch_redirect_response=False)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
         assertMessages(
             response,
             [
@@ -186,7 +189,7 @@ class TestProposeAppointment:
         client.force_login(job_application.to_company.members.get())
 
         response = client.post(propose_url(job_application))
-        assertRedirects(response, job_application_url(job_application), fetch_redirect_response=False)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
         assertMessages(
             response,
             [
@@ -261,7 +264,7 @@ class TestRefreshTokenAndProposeAppointment:
         respx_mock.post(TOKEN_URL).mock(return_value=api_response)
 
         response = client.get(self.url)
-        assertRedirects(response, job_application_url(job_application), fetch_redirect_response=False)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
         assertMessages(response, [messages.Message(messages.ERROR, message)])
         assert OAuthToken.objects.exists()
 
@@ -347,7 +350,7 @@ class TestOAuthCallback:
         self.start_oauth(client, job_application)
 
         response = client.get(self.url, {"error": "access_denied", "state": "the-state"})
-        assertRedirects(response, job_application_url(job_application), fetch_redirect_response=False)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
         assertMessages(
             response,
             [
@@ -365,7 +368,7 @@ class TestOAuthCallback:
         self.start_oauth(client, job_application)
 
         response = client.get(self.url, {"error": "invalid_scope", "state": "the-state"})
-        assertRedirects(response, job_application_url(job_application), fetch_redirect_response=False)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
         assertMessages(response, [messages.Message(messages.ERROR, UNAVAILABLE_MESSAGE)])
 
     @pytest.mark.parametrize(
@@ -382,7 +385,7 @@ class TestOAuthCallback:
         respx_mock.post(TOKEN_URL).mock(return_value=api_response)
 
         response = client.get(self.url, {"code": "the-code", "state": "the-state"})
-        assertRedirects(response, job_application_url(job_application), fetch_redirect_response=False)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
         assertMessages(response, [messages.Message(messages.ERROR, message)])
         assert not OAuthToken.objects.exists()
 
@@ -394,7 +397,7 @@ class TestOAuthCallback:
         self.mock_get_me(respx_mock, email="bob@example.com")
 
         response = client.get(self.url, {"code": "the-code", "state": "the-state"})
-        assertRedirects(response, job_application_url(job_application), fetch_redirect_response=False)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
         assertMessages(
             response,
             [
@@ -417,6 +420,6 @@ class TestOAuthCallback:
 
         response = client.get(self.url, {"code": "the-code", "state": "the-state"})
         # No new authorization, to avoid a redirection loop
-        assertRedirects(response, job_application_url(job_application), fetch_redirect_response=False)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
         assertMessages(response, [messages.Message(messages.ERROR, UNAVAILABLE_MESSAGE)])
         assert not OAuthToken.objects.exists()

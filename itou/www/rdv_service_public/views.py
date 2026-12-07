@@ -41,9 +41,8 @@ def _get_job_application(request, job_application_id):
     return job_application
 
 
-def _get_job_application_url(request, job_application):
-    path = reverse("apply:details_for_company", kwargs={"job_application_id": job_application.pk})
-    return get_absolute_url(path, host=request.get_host())
+def _get_job_application_path(job_application):
+    return reverse("apply:details_for_company", kwargs={"job_application_id": job_application.pk})
 
 
 def _get_redirect_uri(request):
@@ -53,7 +52,7 @@ def _get_redirect_uri(request):
 
 def _redirect_with_error(request, job_application, message):
     messages.error(request, message)
-    return HttpResponseRedirect(_get_job_application_url(request, job_application))
+    return HttpResponseRedirect(_get_job_application_path(job_application))
 
 
 def _get_error_message(exc):
@@ -75,7 +74,7 @@ def _redirect_to_rdv_service_public_login(request, job_application):
 def _propose_appointment(request, job_application, access_token, *, can_link_account_again):
     job_seeker = job_application.job_seeker
     company = job_application.to_company
-    job_application_url = _get_job_application_url(request, job_application)
+    job_application_url = get_absolute_url(_get_job_application_path(job_application))
     try:
         rdv_plan = RdvServicePublicApiClient(access_token).create_rdv_plan(
             user={
