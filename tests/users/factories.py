@@ -18,6 +18,7 @@ from itou.users import models
 from itou.users.enums import (
     ActionKind,
     AssignmentEndReason,
+    BarriersStatementSource,
     IdentityProvider,
     JobSeekerAssignmentDisplayMode,
     Title,
@@ -583,3 +584,13 @@ class JobSeekerAssignmentFactory(AutoNowOverrideMixin, factory.django.DjangoMode
                 case _:
                     raise ValueError(f"Invalid display_mode={extracted}")
             obj.save()
+
+
+class BarriersStatementFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = models.BarriersStatement
+
+    job_seeker = factory.SubFactory(JobSeekerFactory)
+    barriers = factory.LazyFunction(lambda: ["HEALTH", "MOBILITY"])
+    source = BarriersStatementSource.JOB_SEEKER_CREATION
+    author = factory.SubFactory(PrescriberFactory)

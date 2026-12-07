@@ -208,6 +208,7 @@ class TestApply:
             "job_seekers_views:create_job_seeker_step_1_for_sender",
             "job_seekers_views:create_job_seeker_step_2_for_sender",
             "job_seekers_views:create_job_seeker_step_3_for_sender",
+            "job_seekers_views:create_job_seeker_step_4_for_sender",
             "job_seekers_views:create_job_seeker_step_end_for_sender",
         }
         user = JobSeekerFactory()
@@ -1154,6 +1155,14 @@ class TestApplyAsAuthorizedPrescriber:
         assert client.session[job_seeker_session_name] == expected_job_seeker_session
 
         next_url = reverse(
+            "job_seekers_views:create_job_seeker_step_4_for_sender",
+            kwargs={"session_uuid": job_seeker_session_name},
+        )
+        assertRedirects(response, next_url)
+
+        # Peripheral barriers: none identified.
+        response = client.post(next_url)
+        next_url = reverse(
             "job_seekers_views:create_job_seeker_step_end_for_sender",
             kwargs={"session_uuid": job_seeker_session_name},
         )
@@ -1471,6 +1480,14 @@ class TestApplyAsAuthorizedPrescriber:
         }
         assert client.session[job_seeker_session_name] == expected_job_seeker_session
 
+        next_url = reverse(
+            "job_seekers_views:create_job_seeker_step_4_for_sender",
+            kwargs={"session_uuid": job_seeker_session_name},
+        )
+        assertRedirects(response, next_url)
+
+        # Peripheral barriers: none identified.
+        response = client.post(next_url)
         next_url = reverse(
             "job_seekers_views:create_job_seeker_step_end_for_sender",
             kwargs={"session_uuid": job_seeker_session_name},
@@ -1999,6 +2016,14 @@ class TestApplyAsPrescriber:
         }
         assert client.session[job_seeker_session_name] == expected_job_seeker_session
 
+        next_url = reverse(
+            "job_seekers_views:create_job_seeker_step_4_for_sender",
+            kwargs={"session_uuid": job_seeker_session_name},
+        )
+        assertRedirects(response, next_url)
+
+        # Peripheral barriers: none identified.
+        response = client.post(next_url)
         next_url = reverse(
             "job_seekers_views:create_job_seeker_step_end_for_sender",
             kwargs={"session_uuid": job_seeker_session_name},
@@ -2730,6 +2755,14 @@ class TestApplyAsCompany:
         }
         assert client.session[job_seeker_session_name] == expected_job_seeker_session
 
+        next_url = reverse(
+            "job_seekers_views:create_job_seeker_step_4_for_sender",
+            kwargs={"session_uuid": job_seeker_session_name},
+        )
+        assertRedirects(response, next_url)
+
+        # Peripheral barriers: none identified.
+        response = client.post(next_url)
         next_url = reverse(
             "job_seekers_views:create_job_seeker_step_end_for_sender",
             kwargs={"session_uuid": job_seeker_session_name},

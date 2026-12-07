@@ -1,0 +1,25 @@
+{% comment %}
+    Peripheral barriers checkboxes.
+
+    Usage:
+        {% include "job_seekers_views/includes/barriers_fieldset.html" with barriers_form=form %}
+{% endcomment %}
+<fieldset class="form-group">
+    <legend class="form-label fs-base fw-bold">{{ barriers_form.barriers.label }}</legend>
+    {% for checkbox in barriers_form.barriers %}
+        <div class="form-check{% if checkbox.data.help_text %} mb-2{% endif %}">
+            <input class="form-check-input{% if barriers_form.barriers.errors %} is-invalid{% endif %}"
+                   type="checkbox"
+                   name="{{ checkbox.data.name }}"
+                   value="{{ checkbox.data.value }}"
+                   id="{{ checkbox.id_for_label }}"
+                   {% if checkbox.data.selected %}checked{% endif %}
+                   {% if checkbox.data.help_text %}aria-describedby="{{ checkbox.id_for_label }}-helptext"{% endif %}>
+            <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+            {% if checkbox.data.help_text %}
+                <div id="{{ checkbox.id_for_label }}-helptext" class="form-text">{{ checkbox.data.help_text }}</div>
+            {% endif %}
+        </div>
+    {% endfor %}
+    {% for error in barriers_form.barriers.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+</fieldset>

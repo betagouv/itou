@@ -948,7 +948,7 @@
 # ---
 # name: TestAnonymizeProfessionalManagementCommand.test_num_queries[anonymize_professionals_queries]
   dict({
-    'num_queries': 95,
+    'num_queries': 97,
     'queries': list([
       dict({
         'origin': list([
@@ -1175,6 +1175,11 @@
                              (SELECT %s AS "a"
                               FROM "users_jobseekerassignment" "U0"
                               WHERE "U0"."professional_id" = ("users_user"."id")
+                              LIMIT 1)
+                           OR EXISTS
+                             (SELECT %s AS "a"
+                              FROM "users_barriersstatement" "U0"
+                              WHERE "U0"."author_id" = ("users_user"."id")
                               LIMIT 1)
                            OR EXISTS
                              (SELECT %s AS "a"
@@ -3589,6 +3594,31 @@
         ]),
         'sql': '''
           DELETE
+          FROM "users_barriersstatement"
+          WHERE "users_barriersstatement"."job_seeker_id" IN (%s,
+                                                              %s,
+                                                              %s,
+                                                              %s,
+                                                              %s,
+                                                              %s,
+                                                              %s,
+                                                              %s,
+                                                              %s)
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'anonymize_and_delete_professionals[archive/anonymize.py]',
+          'Command.anonymize_professionals_after_grace_period[archive/management/commands/anonymize_professionals.py]',
+          'Command.handle[archive/management/commands/anonymize_professionals.py]',
+          'wrapper[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+        ]),
+        'sql': '''
+          DELETE
           FROM "prescribers_prescribermembership"
           WHERE "prescribers_prescribermembership"."user_id" IN (%s,
                                                                  %s,
@@ -3874,6 +3904,31 @@
                                                                           %s,
                                                                           %s,
                                                                           %s)
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'anonymize_and_delete_professionals[archive/anonymize.py]',
+          'Command.anonymize_professionals_after_grace_period[archive/management/commands/anonymize_professionals.py]',
+          'Command.handle[archive/management/commands/anonymize_professionals.py]',
+          'wrapper[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+        ]),
+        'sql': '''
+          UPDATE "users_barriersstatement"
+          SET "author_id" = %s
+          WHERE "users_barriersstatement"."author_id" IN (%s,
+                                                          %s,
+                                                          %s,
+                                                          %s,
+                                                          %s,
+                                                          %s,
+                                                          %s,
+                                                          %s,
+                                                          %s)
         ''',
       }),
       dict({

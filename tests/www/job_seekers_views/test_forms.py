@@ -1,4 +1,6 @@
+from itou.companies.enums import ProSupportReportBarrier
 from itou.www.job_seekers_views import forms as job_seekers_forms
+from itou.www.job_seekers_views.forms import suggest_barriers
 from tests.users.factories import JobSeekerFactory, JobSeekerProfileFactory, ProfessionalFactory
 
 
@@ -49,3 +51,28 @@ class TestCheckJobSeekerNirForm:
             "Vous ne pouvez postuler pour cet utilisateur car ce numéro de sécurité sociale "
             "n'est pas associé à un compte usager."
         ) == form.errors["__all__"][0]
+
+
+def test_suggest_barriers():
+    assert suggest_barriers({}) == {}
+    assert suggest_barriers(
+        {
+            "resourceless": True,
+            "rsa_allocation": True,
+            "ass_allocation": False,
+            "rqth_employee": True,
+            "isolated_parent": True,
+            "ase_exit": True,
+            "refugee": True,
+            "low_level_in_french": True,
+            "mobility_issue": True,
+            "housing_issue": True,  # No barrier among the 7 matches it
+        }
+    ) == {
+        ProSupportReportBarrier.HEALTH: ["Titulaire de la RQTH"],
+        ProSupportReportBarrier.MOBILITY: ["Problème de mobilité"],
+        ProSupportReportBarrier.FAMILY: ["Parent isolé", "Sortant de l'ASE (Aide Sociale à l'Enfance)"],
+        ProSupportReportBarrier.FINANCIAL: ["Sans ressources", "Bénéficiaire du RSA"],
+        ProSupportReportBarrier.LEGAL: ["Réfugié statutaire ou bénéficiaire de la protection subsidiaire"],
+        ProSupportReportBarrier.LITERACY: ["Maîtrise de la langue française inférieure au niveau A1"],
+    }
