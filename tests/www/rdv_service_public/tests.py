@@ -371,6 +371,18 @@ class TestOAuthCallback:
         assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
         assertMessages(response, [messages.Message(messages.ERROR, UNAVAILABLE_MESSAGE)])
 
+    def test_missing_code(self, client, respx_mock, job_application, employer):
+        client.force_login(employer)
+        self.start_oauth(client, job_application)
+
+        response = client.get(self.url, {"state": "the-state"})
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
+        assertMessages(
+            response, [messages.Message(messages.ERROR, "Une erreur technique est survenue. Merci de recommencer.")]
+        )
+        assert not respx_mock.calls.called
+        assert not OAuthToken.objects.exists()
+
     @pytest.mark.parametrize(
         "api_response, message",
         [

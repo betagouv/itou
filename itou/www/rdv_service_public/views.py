@@ -183,9 +183,13 @@ def oauth_callback(request):
         return _redirect_with_error(request, job_application, UNAVAILABLE_MESSAGE)
 
     try:
-        token_data = RdvServicePublicOAuthClient().get_token(
-            code=request.GET.get("code", ""), redirect_uri=_get_redirect_uri(request)
-        )
+        code = request.GET["code"]
+    except KeyError:
+        logger.error("RDV Service Public authorization returned no code")
+        return _redirect_with_error(request, job_application, TECHNICAL_ERROR_MESSAGE)
+
+    try:
+        token_data = RdvServicePublicOAuthClient().get_token(code=code, redirect_uri=_get_redirect_uri(request))
         agent = RdvServicePublicApiClient(token_data.access_token).get_me()
     except RdvServicePublicApiError as exc:
         logger.exception("Error linking a RDV Service Public account")
