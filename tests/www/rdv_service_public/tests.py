@@ -120,8 +120,15 @@ class TestProposeAppointment:
         client.force_login(employer)
 
         response = client.post(propose_url(job_application))
-        assert response.status_code == 302
-        assert response.url.startswith(f"{BASE_URL}/oauth/authorize?")
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
+        assertMessages(
+            response,
+            [
+                messages.Message(
+                    messages.ERROR, "Votre connexion à RDV Service Public n’est plus valide. Merci de recommencer."
+                )
+            ],
+        )
         assert not OAuthToken.objects.exists()
 
     @pytest.mark.parametrize(
@@ -422,16 +429,3 @@ class TestOAuthCallback:
         )
         assert not OAuthToken.objects.exists()
         assert not AppointmentProposal.objects.exists()
-
-    def test_token_revoked_right_after_linking(self, client, respx_mock, job_application, employer):
-        client.force_login(employer)
-        self.start_oauth(client, job_application)
-        self.mock_get_token(respx_mock)
-        self.mock_get_me(respx_mock, email=employer.email)
-        respx_mock.post(RDV_PLANS_URL).respond(401)
-
-        response = client.get(self.url, {"code": "the-code", "state": "the-state"})
-        # No new authorization, to avoid a redirection loop
-        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
-        assertMessages(response, [messages.Message(messages.ERROR, UNAVAILABLE_MESSAGE)])
-        assert not OAuthToken.objects.exists()

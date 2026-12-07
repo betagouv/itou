@@ -71,7 +71,7 @@ def _redirect_to_rdv_service_public_login(request, job_application):
     return HttpResponseRedirect(authorize_url)
 
 
-def _propose_appointment(request, job_application, access_token, *, can_link_account_again):
+def _propose_appointment(request, job_application, access_token):
     job_seeker = job_application.job_seeker
     company = job_application.to_company
     job_application_url = get_absolute_url(_get_job_application_path(job_application))
@@ -91,11 +91,13 @@ def _propose_appointment(request, job_application, access_token, *, can_link_acc
         )
     except RdvServicePublicApiError as exc:
         if isinstance(exc, RdvServicePublicInvalidTokenError):
-            # The user revoked the access in RDV Service Public
+            # The user revoked the access in RDV Service Public: the next attempt links the account again
             OAuthToken.objects.filter(user=request.user).delete()
-            # Never right after linking the account, to avoid a redirection loop
-            if can_link_account_again:
-                return _redirect_to_rdv_service_public_login(request, job_application)
+            return _redirect_with_error(
+                request,
+                job_application,
+                "Votre connexion à RDV Service Public n’est plus valide. Merci de recommencer.",
+            )
         if isinstance(exc, RdvServicePublicRequestRefusedError) and "phone_number" in exc.invalid_fields:
             # The phone number is free text in Les Emplois, RDV Service Public checks it
             return _redirect_with_error(
@@ -137,7 +139,7 @@ def propose_appointment(request, job_application_id):
         # In the session rather than in the URL: otherwise, a malicious link could create an appointment proposal
         request.session[PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY] = str(job_application.pk)
         return HttpResponseRedirect(reverse("rdv_service_public:refresh_token_and_propose_appointment"))
-    return _propose_appointment(request, job_application, token.access_token, can_link_account_again=True)
+    return _propose_appointment(request, job_application, token.access_token)
 
 
 @transaction.non_atomic_requests  # The new token must be committed even if the proposal fails
@@ -158,7 +160,7 @@ def refresh_token_and_propose_appointment(request):
     if token is None:
         return _redirect_to_rdv_service_public_login(request, job_application)
     with transaction.atomic():
-        return _propose_appointment(request, job_application, token.access_token, can_link_account_again=True)
+        return _propose_appointment(request, job_application, token.access_token)
 
 
 @transaction.non_atomic_requests  # The token must be committed even if the proposal fails
@@ -206,4 +208,4 @@ def oauth_callback(request):
 
     OAuthToken.save_for_user(request.user, token_data, agent_id=agent.id)
     with transaction.atomic():
-        return _propose_appointment(request, job_application, token_data.access_token, can_link_account_again=False)
+        return _propose_appointment(request, job_application, token_data.access_token)
