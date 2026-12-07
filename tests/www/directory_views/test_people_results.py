@@ -409,19 +409,17 @@ def test_search_kind_other_prescriber_org_label(client):
 
     client.force_login(membership.user)
     response = client.get(reverse("directory:people_results"))
-    assertContains(
-        response,
-        """
-        <li class="dropdown-item">
-            <div class="form-check">
-                <input id="id_kind_4" class="form-check-input" name="kind" type="checkbox" value="Autre">
-                <label for="id_kind_4" class="form-check-label">Autres orienteurs</label>
-            </div>
-        </li>
-        """,
-        html=True,
-        count=1,
+    page = parse_response_to_soup(response)
+    [autre_checkbox] = page.find_all(
+        "input",
+        attrs={
+            "name": "kind",
+            "type": "checkbox",
+            "value": "Autre",
+        },
     )
+    [label] = page.find_all("label", attrs={"for": autre_checkbox.attrs["id"]})
+    assert label.text == "Autres orienteurs"
 
 
 def test_search_filters_combined_with_and(client):
