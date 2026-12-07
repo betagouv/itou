@@ -143,6 +143,29 @@ def get_last_assignment(request, job_seeker, from_all_coworkers=False, archived=
     )
 
 
+def get_barriers_summary(job_seeker):
+    """The barriers of the latest statement, each with the statement where it was first declared.
+
+    A barrier's origin is the oldest statement of the uninterrupted run of statements declaring it: a barrier
+    that was unticked then ticked again originates from the statement where it was ticked again.
+    """
+    statements = list(job_seeker.barriers_statements.all())  # Latest first.
+    if not statements:
+        return None
+    latest = statements[0]
+    barriers = []
+    for barrier in ProSupportReportBarrier:
+        if barrier not in latest.barriers:
+            continue
+        origin = latest
+        for statement in statements[1:]:
+            if barrier not in statement.barriers:
+                break
+            origin = statement
+        barriers.append({"label": barrier.label, "origin": origin})
+    return {"barriers": barriers}
+
+
 class BaseJobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
     model = User
     queryset = User.objects.select_related("jobseeker_profile").filter(kind=UserKind.JOB_SEEKER)
@@ -265,6 +288,11 @@ class JobSeekerDetailTabView(BaseJobSeekerDetailView):
             if pro_support_report and not can_view_pro_support_report(self.request, pro_support_report):
                 pro_support_report = None
 
+        # Barriers include health data: authorized prescribers and IAE employers only.
+        can_view_barriers = context["can_view_personal_information"] and (
+            self.request.from_authorized_prescriber or (self.request.from_employer and self.request.from_iae_actor)
+        )
+
         return context | {
             "approval": self.approval,
             "approval_expires_soon": approval_expires_soon,
@@ -281,6 +309,8 @@ class JobSeekerDetailTabView(BaseJobSeekerDetailView):
             "immersion_convention_url": immersion_convention_url(),
             "immersion_search_url": immersion_search_url(self.object),
             "last_user_assignment": get_last_assignment(self.request, self.object),
+            "can_view_barriers": can_view_barriers,
+            "barriers_summary": get_barriers_summary(self.object) if can_view_barriers else None,
         }
 
 

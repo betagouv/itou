@@ -1,0 +1,27 @@
+{# Peripheral barriers of the job seeker, see get_barriers_summary. #}
+<div class="c-box mb-3 mb-md-4" id="freins-peripheriques">
+    <h3>Freins périphériques</h3>
+    {% if barriers_summary %}
+        <ul class="list-data mb-0">
+            <li>
+                <small>Freins identifiés</small>
+                {% if barriers_summary.barriers %}
+                    <ul>
+                        {% for barrier in barriers_summary.barriers %}
+                            <li>
+                                {{ barrier.label }}
+                                <span class="d-block fs-sm fw-normal">Renseigné le {{ barrier.origin.created_at|date:"d/m/Y" }}, lors de la {{ barrier.origin.get_source_display }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <strong>Aucun frein identifié</strong>
+                {% endif %}
+            </li>
+        </ul>
+    {% else %}
+        <p class="mb-0">
+            <i class="text-disabled">Non renseigné</i>
+        </p>
+    {% endif %}
+</div>
