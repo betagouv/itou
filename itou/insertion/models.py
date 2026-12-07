@@ -255,20 +255,21 @@ class ServiceQuerySet(models.QuerySet):
             )
             filters.append(eligibility_filter)
 
+            within_city = models.Q(insee_city=loc) | models.Q(
+                coordinates__dwithin=(loc.coords, D(km=SERVICE_SEARCH_RADIUS_KM))
+            )
+
         if reception == data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value:
             in_person_filter = models.Q(receptions__id__in=GenericReferenceItem.in_person_reception_ids())
             filters.append(in_person_filter)
             if loc:
-                overlap_in_person_filter = models.Q(coordinates__dwithin=(loc.coords, D(km=SERVICE_SEARCH_RADIUS_KM)))
-                filters.append(overlap_in_person_filter)
+                filters.append(within_city)
         elif reception == data_inclusion_v1.ModeAccueil.A_DISTANCE.value:
             remote_filter = models.Q(receptions__id__in=GenericReferenceItem.remote_reception_ids())
             filters.append(remote_filter)
         else:
             if loc:
-                all_receptions_filter = models.Q(is_in_person=True) & models.Q(
-                    coordinates__dwithin=(loc.coords, D(km=SERVICE_SEARCH_RADIUS_KM))
-                ) | models.Q(is_remote=True)
+                all_receptions_filter = models.Q(is_in_person=True) & within_city | models.Q(is_remote=True)
                 filters.append(all_receptions_filter)
 
         return filters

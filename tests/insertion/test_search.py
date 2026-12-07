@@ -33,6 +33,17 @@ class TestServiceFilterSearch:
         results = self._search(loc=vannes, reception=IN_PERSON_RECEPTION_VALUE)
         assert list(results) == [near]
 
+    @pytest.mark.parametrize("reception", [IN_PERSON_RECEPTION_VALUE, ""])
+    def test_in_person_in_city_beyond_radius(self, mocker, reception):
+        mocker.patch("itou.insertion.models.SERVICE_SEARCH_RADIUS_KM", 1)
+        vannes = create_city_vannes()
+        # Both are beyond the radius: Vannes train station is 4.8 km away from the city center, Séné town hall 7.4 km.
+        gare_de_vannes = ServiceFactory(coordinates=Point(-2.755624, 47.664036), city="Vannes", insee_city=vannes)
+        ServiceFactory(coordinates=Point(-2.737512, 47.619581), city="Séné")
+
+        results = self._search(loc=vannes, reception=reception)
+        assert list(results) == [gare_de_vannes]
+
     def test_in_person_excludes_neighbour_commune_not_covering_city(self):
         vannes = create_city_vannes()
         unspecified = ServiceFactory(coordinates=Point(-2.75, 47.70), city="Theix", eligibility_zones=[])
