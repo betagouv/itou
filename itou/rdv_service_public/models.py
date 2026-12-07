@@ -109,7 +109,7 @@ class AppointmentProposal(models.Model):
         on_delete=models.RESTRICT,
         related_name="+",
     )
-    created_at = models.DateTimeField(verbose_name="créée le", auto_now_add=True)
+    created_at = models.DateTimeField(verbose_name="créée le", default=timezone.now)
     rdv_service_public_plan_id = models.IntegerField(verbose_name="identifiant du plan RDV-SP", unique=True)
     rdv_service_public_user_id = models.IntegerField(
         verbose_name="identifiant de la fiche usager RDV-SP", db_index=True

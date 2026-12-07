@@ -23,7 +23,7 @@ class Migration(migrations.Migration):
             name="AppointmentProposal",
             fields=[
                 ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
-                ("created_at", models.DateTimeField(auto_now_add=True, verbose_name="créée le")),
+                ("created_at", models.DateTimeField(default=django.utils.timezone.now, verbose_name="créée le")),
                 (
                     "rdv_service_public_plan_id",
                     models.IntegerField(unique=True, verbose_name="identifiant du plan RDV-SP"),
