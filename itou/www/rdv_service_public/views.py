@@ -1,12 +1,11 @@
 import logging
-import secrets
 
 from django.contrib import messages
 from django.db import transaction
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from django.utils.crypto import constant_time_compare
+from django.utils.crypto import constant_time_compare, get_random_string
 from django.views.decorators.http import require_GET, require_POST
 
 from itou.job_applications.models import JobApplication
@@ -65,7 +64,7 @@ def _get_error_message(exc):
 
 
 def _redirect_to_rdv_service_public_login(request, job_application):
-    state = secrets.token_urlsafe(32)
+    state = get_random_string(32)
     request.session[OAUTH_SESSION_KEY] = {"state": state, "job_application_id": str(job_application.pk)}
     authorize_url = RdvServicePublicOAuthClient().get_authorize_url(
         redirect_uri=_get_redirect_uri(request), state=state
