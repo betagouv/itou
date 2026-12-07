@@ -8,7 +8,7 @@
         <div class="d-flex flex-column flex-md-row gap-3 align-items-md-center justify-content-md-between mb-3">
             <h2 class="mb-0">Rendez-vous</h2>
             <div class="d-flex flex-column flex-md-row gap-2">
-                {% include "apply/includes/buttons/rdv_service_public_propose_appointment.html" with job_application=job_application location="tab" csrf_token=csrf_token only %}
+                {% include "apply/includes/buttons/rdv_service_public_propose_appointment.html" with job_application=job_application in_actions_bar=False csrf_token=csrf_token only %}
             </div>
         </div>
         {% component_info c_info__summary=c_info__summary extra_classes="mb-3 mb-md-4" %}
