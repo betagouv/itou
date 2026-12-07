@@ -283,7 +283,7 @@ class TestIsActiveManager:
         ServiceFactory(coordinates=vannes.coords, city="Vannes", is_active=False)
 
         results = Service.objects.search(
-            city=vannes,
+            loc=vannes,
             thematics=[THEMATIC_VALUE],
             reception=IN_PERSON_RECEPTION_VALUE,
             service_types=[],

@@ -210,7 +210,7 @@
   Cette demande a été automatiquement annulée.
   
   Vous pouvez rechercher un autre service pour votre bénéficiaire :
-  http://localhost:8000/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35
+  http://localhost:8000/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35
   
   -- 
   [TEST] Cet email est envoyé depuis un environnement de démonstration, merci de ne pas en tenir compte [TEST]
@@ -232,7 +232,7 @@
   Cette demande a été automatiquement annulée.
   
   Vous pouvez rechercher un autre service pour votre bénéficiaire :
-  http://localhost:8000/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35
+  http://localhost:8000/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35
   
   -- 
   [TEST] Cet email est envoyé depuis un environnement de démonstration, merci de ne pas en tenir compte [TEST]
@@ -781,7 +781,7 @@
   Encore une autre raison personnalisée.
   
   Vous souhaitez faire une nouvelle recherche pour trouver un service adapté au besoin de votre bénéficiaire ? Relancer la recherche :
-  http://localhost:8000/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35
+  http://localhost:8000/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35
   
   -- 
   [TEST] Cet email est envoyé depuis un environnement de démonstration, merci de ne pas en tenir compte [TEST]
@@ -818,7 +818,7 @@
   Encore une autre raison personnalisée.
   
   Vous souhaitez faire une nouvelle recherche pour trouver un service adapté au besoin de votre bénéficiaire ? Relancer la recherche :
-  http://localhost:8000/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35
+  http://localhost:8000/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35
   
   -- 
   [TEST] Cet email est envoyé depuis un environnement de démonstration, merci de ne pas en tenir compte [TEST]

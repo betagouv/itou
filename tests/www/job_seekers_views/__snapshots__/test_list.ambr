@@ -6276,7 +6276,7 @@
                                   L’usager n’est plus sans solution
                               </button>
                           </form>
-                          <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=22222222-2222-2222-2222-222222222222&back_url=%2Fjob-seekers%2Flist&city=brest-29">
+                          <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=22222222-2222-2222-2222-222222222222&back_url=%2Fjob-seekers%2Flist&loc=brest-29">
                               Orienter vers un service d’insertion
                           </a>
                           <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="edit-assignment-from-list" href="/job-seekers/22222222-2222-2222-2222-222222222222/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/list">
@@ -6331,7 +6331,7 @@
                                   L’usager est sans solution
                               </button>
                           </form>
-                          <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=33333333-3333-3333-3333-333333333333&back_url=%2Fjob-seekers%2Flist&city=brest-29">
+                          <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=33333333-3333-3333-3333-333333333333&back_url=%2Fjob-seekers%2Flist&loc=brest-29">
                               Orienter vers un service d’insertion
                           </a>
                           <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="edit-assignment-from-list" href="/job-seekers/33333333-3333-3333-3333-333333333333/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/list">
@@ -6393,7 +6393,7 @@
                                   L’usager n’est plus sans solution
                               </button>
                           </form>
-                          <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=11111111-1111-1111-1111-111111111111&back_url=%2Fjob-seekers%2Flist&city=brest-29">
+                          <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=11111111-1111-1111-1111-111111111111&back_url=%2Fjob-seekers%2Flist&loc=brest-29">
                               Orienter vers un service d’insertion
                           </a>
                           <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="edit-assignment-from-list" href="/job-seekers/11111111-1111-1111-1111-111111111111/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/list">
@@ -7321,7 +7321,7 @@
                       <a class="dropdown-item" href="/eligibility/update/iae/22222222-2222-2222-2222-222222222222?back_url=/job-seekers/list-organization">
                           Valider son éligibilité IAE
                       </a>
-                      <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=22222222-2222-2222-2222-222222222222&back_url=%2Fjob-seekers%2Flist-organization&city=brest-29">
+                      <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=22222222-2222-2222-2222-222222222222&back_url=%2Fjob-seekers%2Flist-organization&loc=brest-29">
                           Orienter vers un service d’insertion
                       </a>
                       <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="create-assignment-from-list" href="/job-seekers/22222222-2222-2222-2222-222222222222/assignments/create?back_url=/job-seekers/list-organization">
@@ -7372,7 +7372,7 @@
                       <a class="dropdown-item" href="/eligibility/update/iae/11111111-1111-1111-1111-111111111111?back_url=/job-seekers/list-organization">
                           Mettre à jour son éligibilité IAE
                       </a>
-                      <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=11111111-1111-1111-1111-111111111111&back_url=%2Fjob-seekers%2Flist-organization&city=brest-29">
+                      <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=11111111-1111-1111-1111-111111111111&back_url=%2Fjob-seekers%2Flist-organization&loc=brest-29">
                           Orienter vers un service d’insertion
                       </a>
                       <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="edit-assignment-from-list" href="/job-seekers/11111111-1111-1111-1111-111111111111/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/list-organization">
@@ -7423,7 +7423,7 @@
                       <a class="dropdown-item" href="/eligibility/update/iae/33333333-3333-3333-3333-333333333333?back_url=/job-seekers/list-organization">
                           Valider son éligibilité IAE
                       </a>
-                      <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=33333333-3333-3333-3333-333333333333&back_url=%2Fjob-seekers%2Flist-organization&city=brest-29">
+                      <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-list" href="/search/services/results?job_seeker_public_id=33333333-3333-3333-3333-333333333333&back_url=%2Fjob-seekers%2Flist-organization&loc=brest-29">
                           Orienter vers un service d’insertion
                       </a>
                       <a class="dropdown-item" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="create-assignment-from-list" href="/job-seekers/33333333-3333-3333-3333-333333333333/assignments/create?back_url=/job-seekers/list-organization">

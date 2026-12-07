@@ -201,11 +201,11 @@ class Structure(GeolocatedAddressMixin, models.Model):
 
 
 class ServiceQuerySet(models.QuerySet):
-    def _get_annotations(self, city, reception):
+    def _get_annotations(self, loc, reception):
         annotations = {}
 
-        if city:
-            annotations["distance"] = Distance("coordinates", city.coords) / 1000
+        if loc:
+            annotations["distance"] = Distance("coordinates", loc.coords) / 1000
             annotations["distance_score"] = models.ExpressionWrapper(
                 1 - models.F("distance") / SERVICE_SEARCH_RADIUS_KM, output_field=models.FloatField()
             )
@@ -229,7 +229,7 @@ class ServiceQuerySet(models.QuerySet):
                     genericreferenceitem_id__in=GenericReferenceItem.remote_reception_ids(),
                 )
             )
-            if city:
+            if loc:
                 # Out-of-range yet eligible remote services may be relevant, so we give them a distance_score of .5
                 # (as data·inclusion)
                 annotations["distance_score"] = models.Case(
@@ -242,15 +242,13 @@ class ServiceQuerySet(models.QuerySet):
 
         return annotations
 
-    def _get_filters(self, city, reception):
+    def _get_filters(self, loc, reception):
         filters = []
-        if city:
+        if loc:
             null_coordinates_filter = models.Q(coordinates__isnull=False)
             filters.append(null_coordinates_filter)
 
-            eligibility_codes = [
-                code for code in [city.code_insee, city.department, city.siren_epci, "france"] if code
-            ]
+            eligibility_codes = [code for code in [loc.code_insee, loc.department, loc.siren_epci, "france"] if code]
             # An empty eligibility zone means national availability (aligned on data·inclusion).
             eligibility_filter = models.Q(eligibility_zones__overlap=eligibility_codes) | models.Q(
                 eligibility_zones=[]
@@ -260,25 +258,25 @@ class ServiceQuerySet(models.QuerySet):
         if reception == data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value:
             in_person_filter = models.Q(receptions__id__in=GenericReferenceItem.in_person_reception_ids())
             filters.append(in_person_filter)
-            if city:
-                overlap_in_person_filter = models.Q(coordinates__dwithin=(city.coords, D(km=SERVICE_SEARCH_RADIUS_KM)))
+            if loc:
+                overlap_in_person_filter = models.Q(coordinates__dwithin=(loc.coords, D(km=SERVICE_SEARCH_RADIUS_KM)))
                 filters.append(overlap_in_person_filter)
         elif reception == data_inclusion_v1.ModeAccueil.A_DISTANCE.value:
             remote_filter = models.Q(receptions__id__in=GenericReferenceItem.remote_reception_ids())
             filters.append(remote_filter)
         else:
-            if city:
+            if loc:
                 all_receptions_filter = models.Q(is_in_person=True) & models.Q(
-                    coordinates__dwithin=(city.coords, D(km=SERVICE_SEARCH_RADIUS_KM))
+                    coordinates__dwithin=(loc.coords, D(km=SERVICE_SEARCH_RADIUS_KM))
                 ) | models.Q(is_remote=True)
                 filters.append(all_receptions_filter)
 
         return filters
 
-    def _get_excludes(self, city):
-        return {"city": ""} if city else {}
+    def _get_excludes(self, loc):
+        return {"city": ""} if loc else {}
 
-    def filter_search(self, *, city, thematics, reception, service_types):
+    def filter_search(self, *, loc, thematics, reception, service_types):
         # NOTE(vperron): always search with ids directly instead of letting Django create JOINs with .through
         # as it might become horrribly slow on those tables
         thematic_ids = list(GenericReferenceItem.objects.filter(value__in=thematics).values_list("id", flat=True))
@@ -290,14 +288,14 @@ class ServiceQuerySet(models.QuerySet):
                         genericreferenceitem_id__in=thematic_ids,
                     )
                 ),
-                **self._get_annotations(city, reception),
+                **self._get_annotations(loc, reception),
             )
             .filter(
                 has_thematic=True,
-                *self._get_filters(city, reception),
+                *self._get_filters(loc, reception),
                 **({"kind__value__in": service_types} if service_types else {}),
             )
-            .exclude(**self._get_excludes(city))
+            .exclude(**self._get_excludes(loc))
         )
 
         return queryset
@@ -346,16 +344,16 @@ class ServiceQuerySet(models.QuerySet):
             query |= multi_word_query
         return self.filter(search_vector=query).annotate(search_score=Round(rank, 2))
 
-    def search(self, *, city, thematics, reception, service_types, keyword):
+    def search(self, *, loc, thematics, reception, service_types, keyword):
         """
         Combines filter_search and keyword_search. The orders are computed as in data·inclusion:
         - filter_search with city only: distance
         - filter_search with city and keyword_search: 0.5×distance + 0.5×keyword_search_score
         - filter_search without city and keyword_search: keyword_search_score, then the service’s score_qualite
         """
-        queryset = self.filter_search(city=city, thematics=thematics, reception=reception, service_types=service_types)
+        queryset = self.filter_search(loc=loc, thematics=thematics, reception=reception, service_types=service_types)
 
-        if city:
+        if loc:
             queryset = queryset.order_by("-distance_score", "pk")
 
             if reception not in [
@@ -367,7 +365,7 @@ class ServiceQuerySet(models.QuerySet):
         if keyword:
             queryset = queryset.keyword_search(keyword)
 
-            if city:
+            if loc:
                 queryset = queryset.annotate(
                     total_score=models.F("distance_score") * 0.5 + models.F("search_score") * 0.5
                 ).order_by("-total_score", "pk")
@@ -1073,7 +1071,7 @@ class Orientation(xwf_models.WorkflowEnabled, models.Model):
     def new_service_search_url(self):
         query = {"job_seeker_public_id": self.beneficiary.public_id}
         if (city_slug := self.beneficiary.city_slug) and self.sender_can_view_personal_information:
-            query["city"] = city_slug
+            query["loc"] = city_slug
         return get_absolute_url(reverse("search:services_results", query=query))
 
     @before_transition(OrientationTransition.ACCEPT, OrientationTransition.REFUSE)

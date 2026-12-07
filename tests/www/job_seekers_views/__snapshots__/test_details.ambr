@@ -1605,7 +1605,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-advisors" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fadvisors%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-advisors" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fadvisors%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -1842,7 +1842,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-advisors" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fadvisors%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-advisors" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fadvisors%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -2181,7 +2181,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-appointments" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fappointments%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-appointments" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fappointments%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -2387,7 +2387,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-contracts" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fcontracts%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-contracts" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fcontracts%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -2534,7 +2534,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-contracts" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fcontracts%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-contracts" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fcontracts%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -2706,7 +2706,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-contracts" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fcontracts%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-contracts" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fcontracts%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -2950,7 +2950,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-contracts" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fcontracts%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-contracts" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fcontracts%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -3219,7 +3219,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-contracts" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fcontracts%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-contracts" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fcontracts%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -4060,7 +4060,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-orientations" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Forientations%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-orientations" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Forientations%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -4329,7 +4329,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-orientations" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Forientations%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-orientations" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Forientations%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -4537,7 +4537,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-orientations" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Forientations%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-orientations" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Forientations%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -4740,7 +4740,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -5105,7 +5105,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -5452,7 +5452,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -5758,7 +5758,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -6164,7 +6164,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -6497,7 +6497,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-job-applications" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fjob_applications%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-job-applications" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fjob_applications%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -7547,7 +7547,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-job-applications" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fjob_applications%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-job-applications" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fjob_applications%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -8318,7 +8318,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-job-applications" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fjob_applications%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-job-applications" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fjob_applications%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -9411,7 +9411,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-job-applications" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fjob_applications%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-job-applications" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fjob_applications%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -10432,7 +10432,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -10805,7 +10805,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -11166,7 +11166,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -11465,7 +11465,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -11819,7 +11819,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -12180,7 +12180,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -12474,7 +12474,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -13889,7 +13889,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>
@@ -15548,7 +15548,7 @@
                               </p>
                           </div>
                           <div aria-label="Actions sur l’usager" class="c-title__cta" role="group">
-                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&city=rennes-35">
+                              <a class="btn btn-lg btn-ico btn-secondary" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="services-search-from-details-general" href="/search/services/results?job_seeker_public_id=7614fc4b-aef9-4694-ab17-12324300180a&back_url=%2Fjob-seekers%2Fdetails%2F7614fc4b-aef9-4694-ab17-12324300180a&loc=rennes-35">
                                   <i aria-hidden="true" class="ri-user-location-line fw-medium">
                                   </i>
                                   <span>

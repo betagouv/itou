@@ -418,13 +418,13 @@ def _must_refresh_funding_labels_filter(request):
 @login_not_required
 @readonly_view
 def search_services_results(request, template_name="search/services/results.html"):
-    city, keyword = None, None
+    loc, keyword = None, None
     form = ServiceSearchForm(data=request.GET or None)
     services = Service.objects.none()
     display_funding_labels_filter = False
 
     if form.is_valid():
-        city = form.cleaned_data["city"]
+        loc = form.cleaned_data["loc"]
         keyword = form.cleaned_data["keyword"]
         if categories := form.cleaned_data["categories"]:
             thematics = [
@@ -436,7 +436,7 @@ def search_services_results(request, template_name="search/services/results.html
         if reception == form.RECEPTION_ALL_VALUE:
             reception = ""
         services = Service.objects.search(
-            city=city,
+            loc=loc,
             thematics=thematics,
             reception=reception,
             service_types=form.cleaned_data["services"],
@@ -474,7 +474,7 @@ def search_services_results(request, template_name="search/services/results.html
 
     context = {
         "form": form,
-        "city": city,
+        "loc": loc,
         "keyword": keyword,
         "display_funding_labels_filter": display_funding_labels_filter,
         "refresh_funding_labels_filter": _must_refresh_funding_labels_filter(request),

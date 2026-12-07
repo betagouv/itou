@@ -217,7 +217,7 @@ class ResultsDependentMultipleChoiceField(forms.MultipleChoiceField):
 class ServiceSearchForm(forms.Form):
     RECEPTION_ALL_VALUE = "tous"
 
-    city = forms.ModelChoiceField(
+    loc = forms.ModelChoiceField(
         queryset=City.objects,
         label="Ville",
         to_field_name="slug",
@@ -271,7 +271,7 @@ class ServiceSearchForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        if not cleaned_data.get("city") and not cleaned_data.get("keyword"):
+        if not cleaned_data.get("loc") and not cleaned_data.get("keyword"):
             raise forms.ValidationError("Veuillez renseigner une ville et/ou un mot-clé.")
 
 

@@ -4,12 +4,12 @@
 
 <div class="c-search__bar__grid">
     <div class="input-group {% if is_home %}input-group-lg{% else %}input-group-xl input-group-search{% endif %} flex-nowrap align-items-center">
-        <label class="input-group-text mb-0" for="{{ form.city.id_for_label }}">
-            <span class="visually-hidden">{{ form.city.label }}</span>
+        <label class="input-group-text mb-0" for="{{ form.loc.id_for_label }}">
+            <span class="visually-hidden">{{ form.loc.label }}</span>
             <i class="ri-map-pin-line fw-medium ri-xl {% if is_home %}text-tertiary{% else %}text-disabled{% endif %}"
                aria-hidden="true"></i>
         </label>
-        {{ form.city }}
+        {{ form.loc }}
     </div>
     <div class="input-group input-group-search {% if is_home %}input-group-lg{% else %}input-group-xl{% endif %} flex-nowrap align-items-center">
         <label class="input-group-text input-group-text-compass mb-0" for="{{ form.keyword.id_for_label }}">

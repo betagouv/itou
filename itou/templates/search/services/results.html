@@ -5,8 +5,8 @@
 {% load url_add_query %}
 
 {% block title %}
-    {% if city and keyword %}
-        Service{{ results.paginator.count|pluralizefr }} d'insertion « {{ keyword }} » autour de {{ city }}
+    {% if loc and keyword %}
+        Service{{ results.paginator.count|pluralizefr }} d'insertion « {{ keyword }} » autour de {{ loc }}
         {% include "includes/pagination_for_title.html" with page=results only %}
     {% else %}
         Rechercher un service d'insertion
@@ -66,7 +66,7 @@
                                 {% include "includes/btn_dropdown_filter/checkboxes.html" with field=form.services only %}
                                 {% include "search/services/includes/funding_labels_filter.html" with form=form display_funding_labels_filter=display_funding_labels_filter request=request only %}
                                 <div class="ms-lg-auto">
-                                    <a href="{% url_add_query request.path city=request.GET.city|default:None keyword=request.GET.keyword|default:None %}"
+                                    <a href="{% url_add_query request.path loc=request.GET.loc|default:None keyword=request.GET.keyword|default:None %}"
                                        class="btn btn-ico btn-dropdown-filter"
                                        aria-label="Réinitialiser les filtres actifs"
                                        hx-boost="true"
