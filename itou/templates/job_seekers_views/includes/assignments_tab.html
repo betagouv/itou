@@ -29,7 +29,7 @@
             {% if appointments %}
                 <hr class="my-4">
                 <h3>Rendez-vous</h3>
-                <div>
+                <div id="appointments-content">
                     <ul class="list-group list-group-link mb-3">
                         {% for appointment in appointments %}
                             {% url "job_seekers_views:appointment_details" public_id=job_seeker.public_id rdv_insertion_id=appointment.rdv_insertion_id as details_url %}

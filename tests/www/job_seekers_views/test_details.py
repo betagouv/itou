@@ -160,10 +160,7 @@ ACTION_EXPECTED_BADGE = (
 
 class BaseTestDetails:
     @staticmethod
-    def get_details_url(job_seeker):
-        return reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
-
-    def get_new_details_url(self, job_seeker, *, tab=""):
+    def get_details_url(job_seeker, *, tab=""):
         return reverse(
             "job_seekers_views:new_details",
             kwargs={"public_id": job_seeker.public_id},
@@ -172,14 +169,6 @@ class BaseTestDetails:
 
 
 class TestJobTab(BaseTestDetails):
-    @staticmethod
-    def get_job_applications_url(job_seeker):
-        return reverse("job_seekers_views:job_applications", kwargs={"public_id": job_seeker.public_id})
-
-    @staticmethod
-    def get_contracts_url(job_seeker):
-        return reverse("job_seekers_views:contracts", kwargs={"public_id": job_seeker.public_id})
-
     def test_anonymous_user(self, client):
         job_seeker = JobSeekerFactory()
         url = self.get_details_url(job_seeker)
@@ -283,15 +272,8 @@ class TestJobTab(BaseTestDetails):
             )
 
         client.force_login(user)
-        response = client.get(self.get_contracts_url(job_seeker))
-        assert (
-            pretty_indented(
-                parse_response_to_soup(
-                    response, "#main", replace_in_attr=[("href", str(approval.public_id), "[Public ID of Approval]")]
-                )
-            )
-            == snapshot
-        )
+        response = client.get(self.get_details_url(job_seeker))
+        assert pretty_indented(parse_response_to_soup(response, "#job-tab")) == snapshot
 
     @freeze_time("2026-11-04")
     @pytest.mark.parametrize(
@@ -336,8 +318,8 @@ class TestJobTab(BaseTestDetails):
             )
 
         client.force_login(user)
-        response = client.get(self.get_contracts_url(job_seeker))
-        assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot
+        response = client.get(self.get_details_url(job_seeker))
+        assert pretty_indented(parse_response_to_soup(response, "#job-tab")) == snapshot
 
     @pytest.mark.parametrize("approval_status", list(ApprovalStatus) + [None])
     @freeze_time("2026-12-01")
@@ -543,7 +525,7 @@ class TestJobTab(BaseTestDetails):
 
         client.force_login(user)
         with assertSnapshotQueries(snapshot(name="SQL queries")):
-            response = client.get(self.get_new_details_url(job_seeker))
+            response = client.get(self.get_details_url(job_seeker))
         assert (
             pretty_indented(
                 parse_response_to_soup(
@@ -564,7 +546,7 @@ class TestJobTab(BaseTestDetails):
     def test_pending_prolongation_request_alert(self, client, subtests):
         pending_prolongation_request = ProlongationRequestFactory()
         job_seeker = pending_prolongation_request.approval.user
-        url = self.get_new_details_url(job_seeker)
+        url = self.get_details_url(job_seeker)
         prolongation_request_url = reverse(
             "approvals:prolongation_request_show", kwargs={"prolongation_request_id": pending_prolongation_request.id}
         )
@@ -632,7 +614,7 @@ class TestJobTab(BaseTestDetails):
             if has_contract
             else None
         )
-        url = self.get_new_details_url(job_seeker)
+        url = self.get_details_url(job_seeker)
         suspend_approval_url = reverse("approvals:suspend", kwargs={"approval_id": approval.id})
         alert_suspend_warning = f"""
             <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary">
@@ -693,7 +675,7 @@ class TestJobTab(BaseTestDetails):
         accepted_at = now - relativedelta(days=10) if has_recently_accepted_jobapp else now - relativedelta(months=3)
         with freeze_time(accepted_at):
             accepted_jobapp.accept(user=EmployerFactory(membership__company=accepted_jobapp.to_company))
-        url = self.get_new_details_url(job_seeker)
+        url = self.get_details_url(job_seeker)
         suspend_approval_url = reverse("approvals:suspend", kwargs={"approval_id": approval.id})
         alert_suspend_warning = f"""
             <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary">
@@ -755,7 +737,7 @@ class TestJobTab(BaseTestDetails):
         approval = ApprovalFactory(start_at=now - relativedelta(days=720))
         job_seeker = approval.user
         contract = ContractFactory(job_seeker=job_seeker, end_date=approval.end_at + relativedelta(days=1))
-        url = self.get_new_details_url(job_seeker)
+        url = self.get_details_url(job_seeker)
         declare_prolongation_url = reverse("approvals:declare_prolongation", kwargs={"approval_id": approval.id})
         alert_prolongation_warning = f"""
             <a href="{declare_prolongation_url}?back_url={url}" class="btn btn-sm btn-primary">
@@ -794,10 +776,6 @@ class TestJobTab(BaseTestDetails):
 
 
 class TestDiagnosisTab(BaseTestDetails):
-    @staticmethod
-    def get_orientations_url(job_seeker):
-        return reverse("job_seekers_views:orientations", kwargs={"public_id": job_seeker.public_id})
-
     @freeze_time("2024-08-14")
     def test_single_iae_diag_from_prescriber(self, client, snapshot):
         job_seeker = JobSeekerFactory(for_snapshot=True)
@@ -813,25 +791,25 @@ class TestDiagnosisTab(BaseTestDetails):
             author=prescriber_membership.user,
             criteria_kinds=[AdministrativeCriteriaKind.RSA, AdministrativeCriteriaKind.ZRR],
         )
-        url = self.get_details_url(job_seeker)
+        url = self.get_details_url(job_seeker, tab="diagnosis")
 
         iae_employer = CompanyMembershipFactory(company__subject_to_iae_rules=True).user
 
         client.force_login(prescriber_membership.user)
         response = client.get(url)
-        soup = parse_response_to_soup(response, selector="#main")
+        soup = parse_response_to_soup(response, selector="#diagnosis-tab")
         assert pretty_indented(soup) == snapshot(name="snapshot with diag_and_update_eligibility")
 
         client.force_login(iae_employer)
         response = client.get(url)
-        soup = parse_response_to_soup(response, selector="#main")
+        soup = parse_response_to_soup(response, selector="#diagnosis-tab")
         assert pretty_indented(soup) == snapshot(name="snapshot with diag")
 
         non_iae_employer = CompanyMembershipFactory(company__not_subject_to_iae_rules=True).user
 
         client.force_login(non_iae_employer)
         response = client.get(url)
-        soup = parse_response_to_soup(response, selector="#main")
+        soup = parse_response_to_soup(response, selector="#diagnosis-tab")
         assert pretty_indented(soup) == snapshot(name="snapshot without diag")
 
     @freeze_time("2024-08-14")
@@ -849,24 +827,24 @@ class TestDiagnosisTab(BaseTestDetails):
             author=prescriber_membership.user,
             criteria_kinds=[AdministrativeCriteriaKind.AAH, AdministrativeCriteriaKind.PM],
         )
-        url = self.get_details_url(job_seeker)
+        url = self.get_details_url(job_seeker, tab="diagnosis")
 
         geiq_employer = CompanyMembershipFactory(company__kind=CompanyKind.GEIQ).user
 
         client.force_login(geiq_employer)
         response = client.get(url)
-        soup = parse_response_to_soup(response, selector="#main")
+        soup = parse_response_to_soup(response, selector="#diagnosis-tab")
         assert pretty_indented(soup) == snapshot(name="snapshot with diag and details")
 
         client.force_login(prescriber_membership.user)
         response = client.get(url)
-        soup = parse_response_to_soup(response, selector="#main")
+        soup = parse_response_to_soup(response, selector="#diagnosis-tab")
         assert pretty_indented(soup) == snapshot(name="snapshot with diag but without details")
 
         non_geiq_employer = CompanyMembershipFactory(company__subject_to_iae_rules=True).user
         client.force_login(non_geiq_employer)
         response = client.get(url)
-        soup = parse_response_to_soup(response, selector="#main")
+        soup = parse_response_to_soup(response, selector="#diagnosis-tab")
         assert pretty_indented(soup) == snapshot(name="snapshot without diag")
 
     @freeze_time("2024-08-14")
@@ -889,11 +867,11 @@ class TestDiagnosisTab(BaseTestDetails):
             author_prescriber_organization=prescriber_membership.organization,
             author=prescriber_membership.user,
         )
-        url = self.get_details_url(job_seeker)
+        url = self.get_details_url(job_seeker, tab="diagnosis")
 
         client.force_login(prescriber_membership.user)
         response = client.get(url)
-        soup = parse_response_to_soup(response, selector="#main")
+        soup = parse_response_to_soup(response, selector="#diagnosis-tab")
         assert pretty_indented(soup) == snapshot(name="snapshot with GEIQ & IAE diag")
 
     @freeze_time("2024-08-14")
@@ -924,47 +902,39 @@ class TestDiagnosisTab(BaseTestDetails):
             author_siae=iae_membership.company,
             author=iae_membership.user,
         )
-        url = self.get_details_url(job_seeker)
+        url = self.get_details_url(job_seeker, tab="diagnosis")
 
         authorized_prescriber = PrescriberMembershipFactory(organization__authorized=True).user
         client.force_login(authorized_prescriber)
         response = client.get(url)
-        soup = parse_response_to_soup(response, selector="#main")
+        soup = parse_response_to_soup(response, selector="#diagnosis-tab")
         assert pretty_indented(soup) == snapshot(name="snapshot with both diag")
 
         client.force_login(geiq_membership.user)
         response = client.get(url)
-        soup = parse_response_to_soup(response, selector="#main")
+        soup = parse_response_to_soup(response, selector="#diagnosis-tab")
         assert pretty_indented(soup) == snapshot(name="snapshot with GEIQ diag")
 
         client.force_login(iae_membership.user)
         response = client.get(url)
-        soup = parse_response_to_soup(response, selector="#main")
+        soup = parse_response_to_soup(response, selector="#diagnosis-tab")
         assert pretty_indented(soup) == snapshot(name="snapshot with IAE diag")
 
-    def test_update_iae_eligibility_buttons(self, client):
+    def test_update_iae_eligibility_button(self, client):
         update_eligibility_str = "Mettre à jour son éligibilité IAE"
-        validate_eligibility_str = "Valider son éligibilité IAE"
 
         authorized_prescriber = PrescriberFactory(membership__organization__authorized=True)
         unauthorized_prescriber = PrescriberFactory(membership__organization__authorized=False)
 
         job_seeker = JobSeekerFactory()
-        url = self.get_details_url(job_seeker)
+        url = self.get_details_url(job_seeker, tab="diagnosis")
 
-        # A unauthorized prescriber doesn't see the button
-        client.force_login(unauthorized_prescriber)
-        response = client.get(url)
-        assertNotContains(response, update_eligibility_str)
-        assertNotContains(response, validate_eligibility_str)
-
-        # A authorized prescriber will the see the validate button as the jobseeker has no diagnostic
+        # A authorized prescriber will not see the update button as the jobseeker has no diagnosis
         client.force_login(authorized_prescriber)
         response = client.get(url)
         assertNotContains(response, update_eligibility_str)
-        assertContains(response, validate_eligibility_str)
 
-        # Same if the jobseeker has an old approval and diagnostic :
+        # Same if the jobseeker has an old approval and an expired diagnosis :
         ApprovalFactory(
             user=job_seeker,
             start_at=datetime.date(2021, 1, 1),
@@ -972,19 +942,22 @@ class TestDiagnosisTab(BaseTestDetails):
         )
         response = client.get(url)
         assertNotContains(response, update_eligibility_str)
-        assertContains(response, validate_eligibility_str)
 
-        # With a valid diagnostic, we see the update button
+        # With a valid diagnosis, we see the update button
         IAEEligibilityDiagnosisFactory(job_seeker=job_seeker, from_prescriber=True)
         response = client.get(url)
         assertContains(response, update_eligibility_str)
-        assertNotContains(response, validate_eligibility_str)
+
+        # A unauthorized prescriber doesn't see the button
+        client.force_login(unauthorized_prescriber)
+        response = client.get(url)
+        assertNotContains(response, update_eligibility_str)
 
         # With a valid Approval, no link
+        client.force_login(authorized_prescriber)
         ApprovalFactory(user=job_seeker)
         response = client.get(url)
         assertNotContains(response, update_eligibility_str)
-        assertNotContains(response, validate_eligibility_str)
 
     @freeze_time("2026-09-24")
     def test_end_of_contract_banner(self, client, snapshot):
@@ -1004,9 +977,9 @@ class TestDiagnosisTab(BaseTestDetails):
 
         client.force_login(prescriber)
 
-        response = client.get(self.get_details_url(job_seeker))
-        assertTemplateUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
-        assert pretty_indented(parse_response_to_soup(response, selector="#main")) == snapshot
+        response = client.get(self.get_details_url(job_seeker, tab="diagnosis"))
+        assertTemplateUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+        assert pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab")) == snapshot
 
         # Banner does not appear if the contract does not end soon
         job_seeker = ContractFactory(
@@ -1015,7 +988,7 @@ class TestDiagnosisTab(BaseTestDetails):
             end_date=in_ninety_days,
         ).job_seeker
         response = client.get(self.get_details_url(job_seeker))
-        assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+        assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
 
         # Banner does not appear if the contract has ended without a valid PASS IAE
         job_seeker = ContractFactory(
@@ -1026,11 +999,11 @@ class TestDiagnosisTab(BaseTestDetails):
             end_date=ten_days_ago,
         ).job_seeker
         response = client.get(self.get_details_url(job_seeker))
-        assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+        assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
 
         # With a valid PASS IAE, a support report can still be requested
         ApprovalFactory(user=job_seeker, start_at=a_year_ago, end_at=in_ninety_days)
-        response = client.get(self.get_details_url(job_seeker))
+        response = client.get(self.get_details_url(job_seeker, tab="diagnosis"))
         assertContains(response, "Le contrat de travail de ce bénéficiaire a pris fin")
         assertContains(response, "Son contrat s’est terminé le 14/09/2026 et son PASS IAE est encore valide.")
         assertContains(response, "mailto:siae@test.local")
@@ -1056,7 +1029,7 @@ class TestDiagnosisTab(BaseTestDetails):
             start_date=a_year_ago,
             end_date=in_ten_days,
         )
-        url = self.get_details_url(job_seeker)
+        url = self.get_details_url(job_seeker, tab="diagnosis")
 
         test_cases = {
             "prescriber": (prescriber, assertTemplateNotUsed),
@@ -1069,14 +1042,14 @@ class TestDiagnosisTab(BaseTestDetails):
             with subtests.test(test_label):
                 client.force_login(user)
                 response = client.get(url)
-                assert_function(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+                assert_function(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
 
         # An SIAE employer can only see the banner if the ending contract is with their own company
         contract.company = CompanyFactory()
         contract.save()
         client.force_login(siae_employer)
         response = client.get(url)
-        assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
+        assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
 
     @pytest.mark.parametrize(
         "user_factory",
@@ -1096,7 +1069,7 @@ class TestDiagnosisTab(BaseTestDetails):
         ids=["prescriber", "authorized prescriber", "employer"],
     )
     @freeze_time("2026-09-25")
-    def test_orientations_tab(self, client, snapshot, user_factory):
+    def test_orientations_list(self, client, snapshot, user_factory):
         job_seeker = JobSeekerFactory(for_snapshot=True)
         user = user_factory()
         prescriber_organization = user.prescriberorganization_set.first()
@@ -1146,8 +1119,8 @@ class TestDiagnosisTab(BaseTestDetails):
         )
 
         client.force_login(user)
-        response = client.get(self.get_orientations_url(job_seeker))
-        assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot
+        response = client.get(self.get_details_url(job_seeker, tab="diagnosis"))
+        assert pretty_indented(parse_response_to_soup(response, "#diagnosis-tab")) == snapshot
 
     @freeze_time("2026-11-30")
     def test_tab(self, client, snapshot):
@@ -1204,7 +1177,7 @@ class TestDiagnosisTab(BaseTestDetails):
 
         client.force_login(user)
         with assertSnapshotQueries(snapshot(name="SQL queries")):
-            response = client.get(self.get_new_details_url(job_seeker, tab="diagnosis"))
+            response = client.get(self.get_details_url(job_seeker, tab="diagnosis"))
         assert pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab")) == snapshot
 
     @pytest.mark.parametrize("user_kind", ["authorized prescriber", "prescriber", "employer"])
@@ -1217,7 +1190,7 @@ class TestDiagnosisTab(BaseTestDetails):
                 user = PrescriberFactory()
             case _:
                 user = EmployerFactory()
-        url = self.get_new_details_url(job_seeker, tab="diagnosis")
+        url = self.get_details_url(job_seeker, tab="diagnosis")
         update_eligibility_url = reverse(
             "eligibility_views:update_iae", kwargs={"job_seeker_public_id": job_seeker.public_id}
         )
@@ -1305,7 +1278,7 @@ class TestDiagnosisTab(BaseTestDetails):
             prescriber_organization=user.prescriberorganization_set.first(),
             company=user.company_set.first(),
         )
-        url = self.get_new_details_url(job_seeker, tab="diagnosis")
+        url = self.get_details_url(job_seeker, tab="diagnosis")
 
         client.force_login(user)
         response = client.get(url)
@@ -1359,7 +1332,7 @@ class TestDiagnosisTab(BaseTestDetails):
                 user = iae_diag.author
             case _:  # employer
                 user = EmployerFactory(membership__company=contract.company)
-        url = self.get_new_details_url(job_seeker, tab="diagnosis")
+        url = self.get_details_url(job_seeker, tab="diagnosis")
 
         client.force_login(user)
 
@@ -1372,17 +1345,9 @@ class TestDiagnosisTab(BaseTestDetails):
 
 
 class TestAssignmentsTab(BaseTestDetails):
-    @staticmethod
-    def get_advisors_url(job_seeker):
-        return reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id})
-
-    @staticmethod
-    def get_appointments_url(job_seeker):
-        return reverse("job_seekers_views:appointments", kwargs={"public_id": job_seeker.public_id})
-
-    def test_advisors_tab(self, client, snapshot):
+    def test_advisors_list(self, client, snapshot):
         job_seeker = JobSeekerFactory(for_snapshot=True)
-        url = self.get_advisors_url(job_seeker)
+        url = self.get_details_url(job_seeker, tab="assignments")
         user = PrescriberFactory(
             membership__organization__for_snapshot=True,
             for_snapshot=True,
@@ -1401,7 +1366,7 @@ class TestAssignmentsTab(BaseTestDetails):
         assert pretty_indented(
             parse_response_to_soup(
                 response,
-                "#main",
+                "#assignments-tab",
                 replace_in_attr=[
                     (
                         "href",
@@ -1459,7 +1424,7 @@ class TestAssignmentsTab(BaseTestDetails):
         assert pretty_indented(
             parse_response_to_soup(
                 response,
-                "#main",
+                "#assignments-tab",
                 replace_in_attr=[
                     (
                         "href",
@@ -1564,7 +1529,7 @@ class TestAssignmentsTab(BaseTestDetails):
             display_mode=JobSeekerAssignmentDisplayMode.ACTIVE_WITH_ORG_AND_MEMBERSHIP,
         )
         badge = '<span class="badge badge-xs rounded-pill bg-info-lighter text-info">C’est vous</span>'
-        url = self.get_advisors_url(assignment.job_seeker)
+        url = self.get_details_url(assignment.job_seeker, tab="assignments")
 
         client.force_login(assignment.professional)
         response = client.get(url)
@@ -1595,11 +1560,11 @@ class TestAssignmentsTab(BaseTestDetails):
         assert ongoing_str not in rendered
         assert ended_str in rendered
 
-    def test_advisors_tab_buttons_displayed(self, client):
+    def test_advisors_list_buttons_displayed(self, client):
         assignment = JobSeekerAssignmentFactory()
         user = PrescriberFactory()
         organization = user.prescriberorganization_set.get()
-        url = self.get_advisors_url(assignment.job_seeker)
+        url = self.get_details_url(assignment.job_seeker, tab="assignments")
         archive_assignment_btn = f"""
             <button type="button" class="btn btn-ico btn-outline-primary w-100 w-md-auto"
                   data-bs-toggle="modal" data-bs-target="#archive-assignment-{assignment.pk}-modal">
@@ -1612,7 +1577,7 @@ class TestAssignmentsTab(BaseTestDetails):
                 "job_seekers_views:edit_assignment",
                 kwargs={"public_id": assignment.job_seeker.public_id, "assignment_pk": assignment.pk},
             )
-            + f"?back_url={url}"
+            + f"?back_url={self.get_details_url(assignment.job_seeker)}%3Ftab%3Dassignments"
         )
         edit_assignment_btn = f"""
             <a class="btn btn-ico btn-outline-primary w-100 w-md-auto" href={edit_assignment_url}
@@ -1738,8 +1703,8 @@ class TestAssignmentsTab(BaseTestDetails):
         ParticipationFactory(for_snapshot=True, job_seeker=job_seeker)
         client.force_login(prescriber)
 
-        response = client.get(self.get_appointments_url(job_seeker))
-        assert pretty_indented(parse_response_to_soup(response, selector="#main")) == snapshot
+        response = client.get(self.get_details_url(job_seeker, tab="assignments"))
+        assert pretty_indented(parse_response_to_soup(response, selector="#appointments-content")) == snapshot
 
     def test_appointment_without_lieu(self, client, respx_mock, job_seeker, prescriber):
         body = copy.deepcopy(RDV_INSERTION_USER_SEARCH_BODY)
@@ -1764,7 +1729,7 @@ class TestAssignmentsTab(BaseTestDetails):
         respx_mock.post(self.RDVI_SEARCH_URL).respond(200, json=body)
         client.force_login(prescriber)
 
-        response = client.get(self.get_appointments_url(job_seeker))
+        response = client.get(self.get_details_url(job_seeker, tab="assignments"))
         assertContains(response, "C’est vous")
 
     @freeze_time("2026-10-01")
@@ -1836,7 +1801,7 @@ class TestAssignmentsTab(BaseTestDetails):
         respx_mock.post(self.RDVI_SEARCH_URL).respond(200, json=body)
         client.force_login(prescriber)
 
-        response = client.get(self.get_appointments_url(job_seeker))
+        response = client.get(self.get_details_url(job_seeker, tab="assignments"))
         assertContains(response, "Aucun rendez-vous à afficher.")
 
     def test_unexpected_appointment_data(self, client, respx_mock, job_seeker, prescriber, caplog):
@@ -1845,7 +1810,7 @@ class TestAssignmentsTab(BaseTestDetails):
         respx_mock.post(self.RDVI_SEARCH_URL).respond(200, json=body)
         client.force_login(prescriber)
 
-        response = client.get(self.get_details_url(job_seeker))
+        response = client.get(self.get_details_url(job_seeker, tab="assignments"))
         assert response.status_code == 200
         assert "Unexpected rdv-insertion data" in caplog.messages
 
@@ -1858,7 +1823,7 @@ class TestAssignmentsTab(BaseTestDetails):
         ParticipationFactory(job_seeker=job_seeker, appointment__reason="Entretien ailleurs")
         client.force_login(membership.user)
 
-        response = client.get(self.get_appointments_url(job_seeker))
+        response = client.get(self.get_details_url(job_seeker, tab="assignments"))
         assertContains(response, "Entretien chez nous")
         assertNotContains(response, "Entretien ailleurs")
 
@@ -1868,7 +1833,7 @@ class TestAssignmentsTab(BaseTestDetails):
         ParticipationFactory(job_seeker=job_seeker)
         client.force_login(PrescriberFactory(membership__organization__authorized=authorized))
         details_url = self.get_details_url(job_seeker)
-        appointments_url = self.get_appointments_url(job_seeker)
+        appointments_url = self.get_details_url(job_seeker, tab="assignments")
 
         assertNotContains(client.get(details_url), appointments_url)
         assertContains(client.get(appointments_url), "Aucun rendez-vous à afficher.")
@@ -1911,7 +1876,7 @@ class TestAssignmentsTab(BaseTestDetails):
 
         client.force_login(user)
         with assertSnapshotQueries(snapshot(name="SQL queries")):
-            response = client.get(self.get_new_details_url(job_seeker, tab="assignments"))
+            response = client.get(self.get_details_url(job_seeker, tab="assignments"))
         assert (
             pretty_indented(
                 parse_response_to_soup(
@@ -1988,7 +1953,7 @@ class TestInformationsTab(BaseTestDetails):
             coords=coords_to_geometry("48.85592", "2.41299") if is_in_qpv else Point(0, 0),
         )
         qpv_markup = '<span class="badge badge-sm rounded-pill bg-success text-white">QPV</span>'
-        url = self.get_details_url(job_seeker)
+        url = self.get_details_url(job_seeker, tab="informations")
 
         authorized_prescriber = PrescriberMembershipFactory(organization__authorized=True).user
         client.force_login(authorized_prescriber)
@@ -2002,17 +1967,14 @@ class TestInformationsTab(BaseTestDetails):
         )
 
         client.force_login(user)
-        response = client.get(self.get_new_details_url(job_seeker, tab="informations"))
+        response = client.get(self.get_details_url(job_seeker, tab="informations"))
         assert pretty_indented(parse_response_to_soup(response, selector="#informations-tab")) == snapshot
 
 
-class TestNavBar:
+class TestNavBar(BaseTestDetails):
     @pytest.fixture
     def job_seeker(self):
         return JobSeekerFactory(for_snapshot=True)
-
-    def get_details_url(self, job_seeker):
-        return reverse("job_seekers_views:new_details", kwargs={"public_id": job_seeker.public_id})
 
     @freeze_time("2026-11-30")
     def test_job_tab_title_contract(self, client, snapshot, job_seeker, subtests):
