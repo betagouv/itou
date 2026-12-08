@@ -102,8 +102,7 @@ def _propose_appointment(request, job_application, access_token):
             return _redirect_with_error(
                 request,
                 job_application,
-                "RDV Service Public n’accepte pas le numéro de téléphone du candidat. "
-                "Corrigez-le, puis recommencez.",
+                "RDV Service Public n’accepte pas le numéro de téléphone du candidat. Corrigez-le, puis recommencez.",
             )
         logger.exception("Error creating a rdv_plan in RDV Service Public")
         return _redirect_with_error(request, job_application, _get_error_message(exc))
