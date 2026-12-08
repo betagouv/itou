@@ -106,7 +106,6 @@ def _propose_appointment(request, job_application, access_token):
         return _redirect_with_error(request, job_application, _get_error_message(exc))
 
     AppointmentProposal.objects.create(
-        job_application=job_application,
         company=company,
         job_seeker=job_seeker,
         created_by=request.user,

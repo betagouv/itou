@@ -84,7 +84,6 @@ def mock_create_rdv_plan(respx_mock, job_application, access_token):
 
 def assert_proposal_recorded(job_application, employer):
     proposal = AppointmentProposal.objects.get()
-    assert proposal.job_application == job_application
     assert proposal.company == job_application.to_company
     assert proposal.job_seeker == job_application.job_seeker
     assert proposal.created_by == employer
