@@ -371,9 +371,15 @@ class TestMixedSearchAndOrder:
         ]
 
     def test_keyword_search_also_ranks_by_quality(self):
-        slightly_more_relevant = ServiceFactory(name="Garage solidaire", description="Garage", score_qualite=0.2)
-        better_quality = ServiceFactory(name="Garage solidaire", score_qualite=0.9)
-        far_less_relevant = ServiceFactory(publics_details="Garage solidaire", score_qualite=1)
+        slightly_more_relevant = ServiceFactory(
+            name="Garage solidaire", description="Garage", structure__name="Nom", score_qualite=0.2
+        )
+        better_quality = ServiceFactory(
+            name="Garage solidaire", description="", structure__name="Nom", score_qualite=0.9
+        )
+        far_less_relevant = ServiceFactory(
+            publics_details="Garage solidaire", description="", structure__name="Nom", score_qualite=1
+        )
         Service.include_inactive.update_search_index()
 
         assert list(self._search(keyword="garage solidaire")) == [
