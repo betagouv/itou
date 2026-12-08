@@ -382,3 +382,41 @@ table.table td > .modal .modal-content {
     background-color: var(--bs-primary, #000638);
     color: #fff;
 }
+
+/* For the phone number with prefix field (FrenchSplitPhoneNumberField), we keep the prefix select and the number on
+   the same line, despite `.form-group-input-w-*` setting the width of every nested `.form-select` and `.form-control`. */
+.input-group.input-group-phone > .form-select {
+    flex: 0 1 auto;
+    width: auto !important;
+    max-width: 50%;
+}
+
+.input-group.input-group-phone > .form-control {
+    flex: 1 1 auto;
+    width: 1% !important;
+    margin-left: 0 !important; /* Otherwise the theme removes the left border of the number input. */
+    height: auto; /* Stretch to the select height. */
+}
+
+@media (width < 560px) {
+    .input-group.input-group-phone {
+        gap: .5rem;
+    }
+
+    .input-group.input-group-phone > .form-select,
+    .input-group.input-group-phone > .form-control {
+        flex: 1 1 100%;
+        max-width: none;
+        width: 100% !important;
+        border-radius: var(--bs-border-radius);
+    }
+
+    /* Restore the left border removed by the theme, now that the number input is on its own line. */
+    .input-group.input-group-phone > .form-control {
+        border-left: var(--bs-border-width) solid var(--bs-secondary) !important;
+    }
+
+    .input-group.input-group-phone > .form-control.is-invalid {
+        border-left-color: var(--bs-form-invalid-border-color) !important;
+    }
+}
