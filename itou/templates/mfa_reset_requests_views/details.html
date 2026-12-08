@@ -1,6 +1,6 @@
 {% extends "layout/base.html" %}
-{% load django_bootstrap5 %}
 {% load components %}
+{% load django_bootstrap5 %}
 
 {% block title %}Demande de réinitialisation de double authentification - {{ reset_request.user.get_full_name }} {{ block.super }}{% endblock %}
 
