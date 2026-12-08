@@ -5,7 +5,7 @@ from django.utils import timezone
 from freezegun import freeze_time
 
 from itou.rdv_service_public.models import OAuthToken
-from itou.utils.apis.rdv_service_public import RdvServicePublicApiError
+from itou.utils.apis.rdv_service_public import RdvServicePublicApiError, TokenData
 from itou.utils.mocks.rdv_service_public import RDV_SERVICE_PUBLIC_TOKEN_BODY
 from tests.rdv_service_public.factories import OAuthTokenFactory
 from tests.users.factories import EmployerFactory
@@ -73,3 +73,15 @@ class TestGetFresh:
         # The token is kept, to be refreshed once RDV Service Public is back
         token.refresh_from_db()
         assert token.refresh_token == "refresh-token"
+
+
+class TestSaveForUser:
+    def test_existing_token_keeps_its_agent_id(self):
+        token = OAuthTokenFactory(rdv_service_public_agent_id=42)
+
+        token_data = TokenData(access_token="new-access-token", refresh_token="new-refresh-token", expires_in=7200)
+        OAuthToken.save_for_user(token.user, token_data, agent_id=43)
+        token.refresh_from_db()
+        assert token.access_token == "new-access-token"
+        assert token.refresh_token == "new-refresh-token"
+        assert token.rdv_service_public_agent_id == 42

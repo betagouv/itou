@@ -37,14 +37,15 @@ class OAuthToken(models.Model):
 
     @classmethod
     def save_for_user(cls, user, token_data, *, agent_id):
+        token_fields = {
+            "access_token": token_data.access_token,
+            "refresh_token": token_data.refresh_token,
+            "expires_at": timezone.now() + datetime.timedelta(seconds=token_data.expires_in),
+        }
         cls.objects.update_or_create(
             user=user,
-            defaults={
-                "access_token": token_data.access_token,
-                "refresh_token": token_data.refresh_token,
-                "expires_at": timezone.now() + datetime.timedelta(seconds=token_data.expires_in),
-                "rdv_service_public_agent_id": agent_id,
-            },
+            defaults=token_fields,
+            create_defaults=token_fields | {"rdv_service_public_agent_id": agent_id},
         )
 
     @classmethod
