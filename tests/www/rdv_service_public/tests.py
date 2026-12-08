@@ -69,7 +69,7 @@ def mock_create_rdv_plan(respx_mock, job_application, access_token):
         headers={"Authorization": f"Bearer {access_token}"},
         json={
             "user": {
-                "external_id": f"{job_seeker.public_id}-{job_application.to_company.pk}",
+                "external_id": f"{job_seeker.public_id}-{job_application.to_company.uid}",
                 "first_name": job_seeker.first_name,
                 "last_name": job_seeker.last_name,
                 "email": "jacques.henry@example.com",

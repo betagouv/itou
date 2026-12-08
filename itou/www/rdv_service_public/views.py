@@ -78,7 +78,7 @@ def _propose_appointment(request, job_application, access_token):
         rdv_plan = RdvServicePublicApiClient(access_token).create_rdv_plan(
             user={
                 # A single RDV Service Public user per job seeker and company
-                "external_id": f"{job_seeker.public_id}-{company.pk}",
+                "external_id": f"{job_seeker.public_id}-{company.uid}",
                 "first_name": job_seeker.first_name,
                 "last_name": job_seeker.last_name,
                 "email": job_seeker.email,
