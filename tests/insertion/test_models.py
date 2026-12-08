@@ -19,6 +19,7 @@ from tests.insertion.factories import (
     MobilizationEventFactory,
     ServiceFactory,
     StructureFactory,
+    internal_mobilization_link,
 )
 from tests.prescribers.factories import PrescriberOrganizationFactory
 from tests.users.factories import ItouStaffFactory, JobSeekerFactory, ProfessionalFactory
@@ -110,6 +111,38 @@ def test_is_orientable_via_internal_form(contact_email, lien_mobilisation, non_o
         contact_email=contact_email, lien_mobilisation=lien_mobilisation, source__value="blacklisted-source"
     )
 
+    assert service.is_orientable_via_internal_form is expected
+
+
+@pytest.mark.parametrize(
+    "lien_mobilisation,expected",
+    [
+        pytest.param("", False, id="no_link"),
+        pytest.param("https://ext.link", False, id="external_link"),
+        pytest.param(internal_mobilization_link(), True, id="internal_link"),
+        pytest.param(internal_mobilization_link("another-service-uid"), True, id="internal_link_other_service"),
+    ],
+)
+def test_has_internal_mobilization_link(lien_mobilisation, expected):
+    service = ServiceFactory(lien_mobilisation=lien_mobilisation)
+
+    assert service.has_internal_mobilization_link is expected
+    assert service.should_mobilize_via_external_link is (bool(lien_mobilisation) and not expected)
+
+
+@pytest.mark.parametrize(
+    "lien_mobilisation,contact_email,expected",
+    [
+        pytest.param("", "contact@example.com", False, id="no_link_is_not_orientable"),
+        pytest.param("https://ext.link", "contact@example.com", False, id="external_link_is_not_orientable"),
+        pytest.param(internal_mobilization_link(), "", True, id="internal_link_without_contact_email"),
+        pytest.param(internal_mobilization_link(), "contact@example.com", True, id="internal_link_with_email"),
+    ],
+)
+def test_dora_service_is_orientable_only_through_its_internal_link(lien_mobilisation, contact_email, expected):
+    service = ServiceFactory(source__value="dora", lien_mobilisation=lien_mobilisation, contact_email=contact_email)
+
+    assert service.is_dora
     assert service.is_orientable_via_internal_form is expected
 
 
