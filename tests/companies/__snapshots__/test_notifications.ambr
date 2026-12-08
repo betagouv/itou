@@ -1,0 +1,76 @@
+# serializer version: 1
+# name: TestEndOfContractMonthlyRecapForEmployerNotification.test_html_body[links]
+  list([
+    tuple(
+      'Jeanne MARTIN',
+      'http://localhost:8000/job-seekers/details/1b4e28ba-2fa1-41d2-883f-0016d3cca427',
+    ),
+    tuple(
+      'Remplir le bilan',
+      'http://localhost:8000/job-seekers/1b4e28ba-2fa1-41d2-883f-0016d3cca427/pro-support-report/create',
+    ),
+    tuple(
+      'Paul DURAND',
+      'http://localhost:8000/job-seekers/details/9c7f2a3e-5b1d-4e8f-a2c6-7d4b3e1f0a9c',
+    ),
+    tuple(
+      'Remplir le bilan',
+      'http://localhost:8000/job-seekers/9c7f2a3e-5b1d-4e8f-a2c6-7d4b3e1f0a9c/pro-support-report/create',
+    ),
+    tuple(
+      'Lina MOREL',
+      'http://localhost:8000/job-seekers/details/4f0d6c2a-8e3b-4b7a-9d15-2c6e8a1f3b07',
+    ),
+    tuple(
+      'Remplir le bilan',
+      'http://localhost:8000/job-seekers/4f0d6c2a-8e3b-4b7a-9d15-2c6e8a1f3b07/pro-support-report/create',
+    ),
+    tuple(
+      'Voir toute la liste',
+      'http://localhost:8000/job-seekers/list-organization?end_of_journey=on',
+    ),
+    tuple(
+      'Donnez-nous votre avis',
+      'https://tally.so/r/kdDjod?mail=1&role=siae',
+    ),
+    tuple(
+      'Gérer vos notifications',
+      'http://localhost:8000/dashboard/edit_user_notifications',
+    ),
+  ])
+# ---
+# name: TestEndOfContractMonthlyRecapForEmployerNotification.test_html_body[text]
+  list([
+    'La plateforme de l’inclusion',
+    'Vous avez 3 salariés en fin de contrat chez Les Jardins',
+    '[TEST] Cet email est envoyé depuis un environnement de démonstration, merci de ne pas en tenir compte [TEST]',
+    'Bonjour Camille DUPONT,',
+    'Voici les salariés que vous accompagnez chez Les Jardins dont le contrat se termine ce mois-ci ou s’est terminé le mois dernier sans suite connue.',
+    'Remplir leur bilan d’accompagnement permet à leur prescripteur de préparer la suite avec eux.',
+    'Pensez aussi à déclarer à l’ASP les sorties et les renouvellements de contrat dès que possible. Si vous avez prévu de renouveler un salarié, vous pouvez l’ignorer dans cette liste.',
+    'Contrat terminé le mois dernier',
+    '1 salarié',
+    'Jeanne MARTIN',
+    'PASS\xa0IAE valide jusqu’au 28/02/2027',
+    'Fin le',
+    '20/10/2026',
+    'Remplir le bilan',
+    'Contrats qui se terminent ce mois-ci',
+    '2 salariés',
+    'Paul DURAND',
+    'PASS\xa0IAE expiré le 31/10/2026',
+    'Fin prévue le',
+    '25/11/2026',
+    'Remplir le bilan',
+    'Lina MOREL',
+    'Fin prévue le',
+    '30/11/2026',
+    'Remplir le bilan',
+    'Voir toute la liste',
+    'Ce mail récapitulatif vous est-il utile\u202f?',
+    'Donnez-nous votre avis',
+    'Ce mail récapitulatif vous est envoyé une fois par mois en tant que membre de la structure Les Jardins.',
+    'Gérer vos notifications',
+    'La plateforme de l’inclusion',
+  ])
+# ---

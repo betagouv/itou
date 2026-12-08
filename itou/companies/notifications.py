@@ -46,6 +46,7 @@ class EndOfContractMonthlyRecapForEmployerNotification(
     name = "Récapitulatif mensuel des fins de contrat"
     subject_template = "companies/email/end_of_contract_monthly_recap_subject.txt"
     body_template = "companies/email/end_of_contract_monthly_recap_body.md"
+    html_body_template = "companies/email/end_of_contract_monthly_recap_body.html"
     feedback_mail = 1
 
     @staticmethod
@@ -53,6 +54,8 @@ class EndOfContractMonthlyRecapForEmployerNotification(
         job_seeker_kwargs = {"public_id": contract.job_seeker.public_id}
         return {
             "contract": contract,
+            # Read before get_email_message deep copies the context, which drops the prefetched approvals.
+            "approval": contract.job_seeker.latest_approval,
             "job_seeker_url": get_absolute_url(reverse("job_seekers_views:details", kwargs=job_seeker_kwargs)),
             "pro_support_report_url": get_absolute_url(
                 reverse("job_seekers_views:create_pro_support_report", kwargs=job_seeker_kwargs)

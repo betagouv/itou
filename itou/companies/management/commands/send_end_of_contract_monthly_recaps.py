@@ -24,6 +24,7 @@ class Command(BaseCommand):
                 ~Exists(ProSupportReport.objects.filter(contract=OuterRef("pk")).covering_contract_end_date()),
             )
             .select_related("company", "job_seeker")
+            .prefetch_related("job_seeker__approvals")
             .order_by("end_date", "pk")
         )
         contacts = Contract.objects.filter(pk__in=[contract.pk for contract in contracts]).get_company_contacts()

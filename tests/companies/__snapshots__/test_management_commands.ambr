@@ -1199,7 +1199,7 @@
 # ---
 # name: test_send_end_of_contract_monthly_recaps[SQL queries]
   dict({
-    'num_queries': 30,
+    'num_queries': 31,
     'queries': list([
       dict({
         'origin': list([
@@ -1397,6 +1397,45 @@
                     LIMIT 1))
           ORDER BY "companies_contract"."end_date" ASC,
                    "companies_contract"."id" ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'Command.handle[companies/management/commands/send_end_of_contract_monthly_recaps.py]',
+          'wrapper[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+        ]),
+        'sql': '''
+          SELECT "approvals_approval"."id",
+                 "approvals_approval"."start_at",
+                 "approvals_approval"."end_at",
+                 "approvals_approval"."created_at",
+                 "approvals_approval"."number",
+                 "approvals_approval"."pe_notification_status",
+                 "approvals_approval"."pe_notification_time",
+                 "approvals_approval"."pe_notification_endpoint",
+                 "approvals_approval"."pe_notification_exit_code",
+                 "approvals_approval"."user_id",
+                 "approvals_approval"."created_by_id",
+                 "approvals_approval"."origin",
+                 "approvals_approval"."eligibility_diagnosis_id",
+                 "approvals_approval"."updated_at",
+                 "approvals_approval"."origin_siae_siret",
+                 "approvals_approval"."origin_siae_kind",
+                 "approvals_approval"."origin_sender_kind",
+                 "approvals_approval"."origin_prescriber_organization_kind",
+                 "approvals_approval"."public_id"
+          FROM "approvals_approval"
+          WHERE "approvals_approval"."user_id" IN (%s,
+                                                   %s,
+                                                   %s,
+                                                   %s,
+                                                   %s,
+                                                   %s)
+          ORDER BY "approvals_approval"."id" DESC
         ''',
       }),
       dict({

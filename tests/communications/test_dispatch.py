@@ -3,6 +3,8 @@ import re
 from pathlib import Path
 
 import pytest
+from django.templatetags.static import static
+from django.utils.html import escape
 
 from itou.communications import registry as notifications_registry
 from itou.communications.apps import sync_notifications
@@ -14,6 +16,7 @@ from itou.communications.dispatch.utils import (
     WithStructureMixin,
 )
 from itou.communications.models import NotificationRecord, NotificationSettings
+from itou.utils.urls import get_absolute_url
 from tests.companies.factories import CompanyMembershipFactory
 from tests.prescribers.factories import PrescriberMembershipFactory
 from tests.users.factories import (
@@ -242,6 +245,29 @@ class TestEmailNotification:
         email = email_notification(self.user, self.organization).build()
         assert email.to == [self.user.email]
         assert "Cet email est envoyé depuis un environnement de démonstration" in email.body
+
+    def test_method_build_with_html_body(self, email_notification):
+        email_notification.html_body_template = "body.html"
+        email = email_notification(self.user, self.organization).build()
+        [html_attachment] = email.alternatives
+        assert html_attachment.content == f"<p>Bonjour {self.user.get_full_name()}</p> "
+
+    def test_method_build_with_html_layout(self, email_notification):
+        email_notification.html_body_template = "email_html_body.html"
+        self.user.last_name = "<b>Martin</b>"
+        email = email_notification(self.user, self.organization).build()
+        [html_attachment] = email.alternatives
+        assert "&lt;B&gt;MARTIN&lt;/B&gt;" in html_attachment.content
+        assert "Cet email est envoyé depuis un environnement de démonstration" in html_attachment.content
+        assert f'src="{get_absolute_url(static("img/email/marianne-light.png"))}"' in html_attachment.content
+        assert "ne fait plus partie de votre organisation" not in html_attachment.content
+
+        email = email_notification(ProfessionalFactory(), self.organization, self.user).build()
+        [html_attachment] = email.alternatives
+        assert (
+            f"Vous recevez cet e-mail parce que l’utilisateur {escape(self.user.get_full_name())} ({self.user.email})"
+            " ne fait plus partie de votre organisation." in html_attachment.content
+        )
 
     def test_method_send(self, email_notification, django_capture_on_commit_callbacks, mailoutbox):
         with django_capture_on_commit_callbacks(execute=True):

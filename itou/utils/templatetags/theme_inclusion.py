@@ -7,6 +7,8 @@ from django.utils.html import format_html
 from django.utils.safestring import SafeString, mark_safe
 from django_bootstrap5.templatetags.django_bootstrap5 import bootstrap_field
 
+from itou.utils.urls import get_absolute_url
+
 
 register = template.Library()
 
@@ -31,6 +33,12 @@ def static_theme_images(url_path):
         {% static_theme_images url_path %}
     """
     return static(f"{URL_THEME}images/{url_path}")
+
+
+@register.simple_tag
+def absolute_static(url_path):
+    # Images of emails are loaded outside of the website.
+    return get_absolute_url(static(url_path))
 
 
 TOAST_LEVEL_CLASSES = {
