@@ -5,6 +5,7 @@ from django.urls import reverse_lazy
 from django.utils.datastructures import MultiValueDict
 from django.utils.text import format_lazy
 from django_select2.forms import Select2Widget
+from unidecode import unidecode
 
 from itou.cities.models import City
 from itou.common_apps.address.departments import (
@@ -14,10 +15,11 @@ from itou.common_apps.address.departments import (
     format_district,
 )
 from itou.companies.enums import CompanyKind, ContractType, JobSourceTag
+from itou.insertion.search import THEMATIC_ALIASES
 from itou.jobs.models import ROME_DOMAINS
 from itou.prescribers.enums import PrescriberOrganizationCategory
 from itou.search.models import MAX_SAVED_SEARCHES_COUNT, SavedSearch
-from itou.utils.widgets import RemoteAutocompleteSelect2Widget
+from itou.utils.widgets import CheckboxNestedSelectMultiple, RemoteAutocompleteSelect2Widget
 
 
 class CompanySearchForm(forms.Form):
@@ -217,6 +219,17 @@ class ResultsDependentMultipleChoiceField(forms.MultipleChoiceField):
 class ServiceSearchForm(forms.Form):
     RECEPTION_ALL_VALUE = "tous"
     MAX_KEYWORD_LENGTH = 100
+    THEMATICS_BY_CATEGORY = [
+        (
+            category.label,
+            [
+                (thematic.value, thematic.label)
+                for thematic in data_inclusion_v1.Thematique
+                if thematic.value.startswith(category.value)
+            ],
+        )
+        for category in data_inclusion_v1.Categorie
+    ]
 
     city = forms.ModelChoiceField(
         queryset=City.objects,
@@ -250,6 +263,12 @@ class ServiceSearchForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
         required=False,
     )
+    thematics = forms.MultipleChoiceField(
+        choices=THEMATICS_BY_CATEGORY,
+        label="Besoins",
+        widget=CheckboxNestedSelectMultiple,
+        required=False,
+    )
     reception = forms.ChoiceField(
         choices=[(t.value, t.label) for t in data_inclusion_v1.ModeAccueil] + [(RECEPTION_ALL_VALUE, "Tous")],
         initial=data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value,
@@ -269,6 +288,10 @@ class ServiceSearchForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
     )
 
+    def _thematic_matches_keyword(self, thematic_value, keyword):
+        synonyms = [unidecode(synonym).casefold() for synonym in THEMATIC_ALIASES.get(thematic_value, [])]
+        return any(synonym == keyword or (len(keyword) >= 4 and keyword in synonym) for synonym in synonyms)
+
     def __init__(self, data=None, *args, **kwargs):
         if data is not None:
             data = data.copy()
@@ -280,6 +303,27 @@ class ServiceSearchForm(forms.Form):
             keyword = data.get("keyword")
             keyword = keyword.strip()[: self.MAX_KEYWORD_LENGTH]
             self.fields["use_keyword"].label = f"Services qui contiennent « {keyword} »"
+
+            normalized_keyword = unidecode(keyword).casefold()
+
+            filtered_choices = [
+                (category[0], thematics)
+                for category in self.fields["thematics"]._choices
+                if (
+                    thematics := [
+                        thematic
+                        for thematic in category[1]
+                        if self._thematic_matches_keyword(thematic[0], normalized_keyword)
+                    ]
+                )
+            ]
+            self.fields["thematics"].choices = filtered_choices
+
+        else:
+            self.fields["thematics"].choices = []
+
+        if not self.data.get("thematics"):
+            self.data["use_keyword"] = True
 
     def clean(self):
         cleaned_data = super().clean()

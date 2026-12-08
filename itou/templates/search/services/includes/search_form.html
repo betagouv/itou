@@ -51,6 +51,13 @@
                                     </li>
                                 </ul>
                             </fieldset>
+                            {% if form.thematics.field.choices %}
+                                <hr class="dropdown-divider">
+                                <fieldset>
+                                    <legend class="dropdown-header">Recherche par thématiques et besoins suggérés</legend>
+                                    {{ form.thematics }}
+                                </fieldset>
+                            {% endif %}
                         </div>
                     {% endif %}
                 </div>

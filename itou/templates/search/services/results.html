@@ -96,4 +96,6 @@
     {{ block.super }}
     <script src='{% static "js/htmx_compat.js" %}'></script>
     <script src='{% static "js/services_search_select2.js" %}'></script>
+    <!-- Needed to use CheckboxNestedSelectMultiple. -->
+    {{ form.media.js }}
 {% endblock %}
