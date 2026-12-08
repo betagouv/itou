@@ -430,3 +430,50 @@ def test_edit_user_sso_alert(client):
     # djlint wraps long tags over several lines
     normalized_content = " ".join(response.content.decode().split())
     assert ALERT_COMPONENT in normalized_content
+
+
+@pytest.mark.parametrize(
+    "prefix,number,expected",
+    [
+        ("FR", "+33 (0)6 10 20 30 50", "0610203050"),
+        ("RE", "0692 12 34 56", "0692123456"),
+        ("NC", "75 12 34", "+687751234"),
+        ("FR", "3949", "3949"),
+        ("FR", "", ""),
+    ],
+)
+def test_edit_phone(client, prefix, number, expected):
+    user = PrescriberFactory(phone="0601020304")
+    client.force_login(user)
+    _post_user_info(client, user, phone_0=prefix, phone_1=number)
+    assert user.phone == expected
+
+
+def test_edit_phone_invalid(client):
+    user = PrescriberFactory(phone="0601020304")
+    client.force_login(user)
+    url = reverse("dashboard:edit_user_info")
+    post_data = {
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "phone_0": "FR",
+        "phone_1": "06 01 02 03",
+        **membership_formsets_management_data(),
+    }
+    response = client.post(url, data=post_data)
+    assert response.status_code == 200
+    assert response.context["form"].errors == {
+        "phone": ["Saisissez un numéro de téléphone valide (par exemple 01 23 45 67 89)."]
+    }
+    user.refresh_from_db()
+    assert user.phone == "0601020304"
+
+
+def test_edit_phone_legacy_value(client):
+    # Legacy values are displayed as is so the user can fix them.
+    user = PrescriberFactory(phone="06 01 02 03 (bureau)")
+    client.force_login(user)
+    response = client.get(reverse("dashboard:edit_user_info"))
+    soup = parse_response_to_soup(response)
+    assert soup.select_one("select[name=phone_0] option[selected]")["value"] == "FR"
+    assert soup.select_one("input[name=phone_1]")["value"] == "06 01 02 03 (bureau)"
