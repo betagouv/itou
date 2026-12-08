@@ -55,6 +55,8 @@ DEBUG_TOOLBAR_CONFIG = {
         "debug_toolbar.panels.redirects.RedirectsPanel",
         # ProfilingPanel makes the django admin extremely slow...
         "debug_toolbar.panels.profiling.ProfilingPanel",
+        # StaticFilesPanel re-extracts the vendored frontend archives on every request (~1s).
+        "debug_toolbar.panels.staticfiles.StaticFilesPanel",
     ],
     "SHOW_TEMPLATE_CONTEXT": True,
 }
