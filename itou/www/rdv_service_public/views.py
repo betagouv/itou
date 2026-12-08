@@ -45,7 +45,6 @@ def _get_job_application_path(job_application):
 
 
 def _get_redirect_uri(request):
-    # On the host of the request, where the session holding the OAuth state lives
     return get_absolute_url(reverse("rdv_service_public:oauth_callback"), host=request.get_host())
 
 
@@ -55,7 +54,6 @@ def _redirect_with_error(request, job_application, message):
 
 
 def _get_error_message(exc):
-    # Sending a refused request again would not help, unlike a request to an unavailable server
     if isinstance(exc, RdvServicePublicRequestRefusedError):
         return REQUEST_FAILED_MESSAGE
     return UNAVAILABLE_MESSAGE
@@ -165,7 +163,6 @@ def refresh_token_and_propose_appointment(request):
 @check_request(lambda request: request.from_employer)
 @require_GET
 def oauth_callback(request):
-    # The OAuth state can only be used once
     oauth_session = request.session.pop(OAUTH_SESSION_KEY, None)
     if not oauth_session or not constant_time_compare(request.GET.get("state", ""), oauth_session["state"]):
         messages.error(request, TECHNICAL_ERROR_MESSAGE)
@@ -195,7 +192,7 @@ def oauth_callback(request):
         logger.exception("Error linking a RDV Service Public account")
         return _redirect_with_error(request, job_application, _get_error_message(exc))
 
-    # RDV Service Public authorizes the agent already logged in the browser, who may be a colleague
+    # The token is for the account logged in to RDV Service Public in this browser, which may not be the user's
     if agent.email.lower() != request.user.email.lower():
         return _redirect_with_error(
             request,
