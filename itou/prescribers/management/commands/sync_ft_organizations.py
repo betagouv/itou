@@ -5,7 +5,12 @@ from itoutils.django.commands import dry_runnable
 
 from itou.cities.models import City
 from itou.common_apps.address.models import BAN_API_RELIANCE_SCORE, lat_lon_to_coords
-from itou.prescribers.enums import PrescriberAuthorizationStatus, PrescriberOrganizationKind
+from itou.prescribers.enums import (
+    PrescriberAuthorizationLogSource,
+    PrescriberAuthorizationLogStatus,
+    PrescriberAuthorizationStatus,
+    PrescriberOrganizationKind,
+)
 from itou.prescribers.models import PrescriberOrganization
 from itou.utils.apis.pole_emploi import pole_emploi_partenaire_api_client
 from itou.utils.command import BaseCommand
@@ -116,6 +121,11 @@ class Command(BaseCommand):
                 apply_diff(diff_item, on=obj)
                 self.set_extra_informations(obj, diff_item.data)
                 obj.save()
+                obj.authorization_logs.create(
+                    source=PrescriberAuthorizationLogSource.FT_SYNC,
+                    authorization_kind=PrescriberOrganizationKind.FT,
+                    new_status=PrescriberAuthorizationLogStatus.VALIDATED,
+                )
             elif diff_item.kind is DiffItemKind.UPDATED:
                 apply_diff(diff_item)
                 updated_fields = self.set_extra_informations(diff_item.current_item, diff_item.data)

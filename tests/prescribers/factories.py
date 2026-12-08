@@ -4,11 +4,17 @@ import string
 import factory
 import factory.fuzzy
 from django.conf import settings
+from django.utils import timezone
 
 from itou.common_apps.address.departments import department_from_postcode
-from itou.prescribers.enums import PrescriberAuthorizationStatus, PrescriberOrganizationKind
-from itou.prescribers.models import PrescriberMembership, PrescriberOrganization
-from tests.users.factories import PrescriberFactory
+from itou.prescribers.enums import (
+    PrescriberAuthorizationLogSource,
+    PrescriberAuthorizationStatus,
+    PrescriberOrganizationKind,
+)
+from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberMembership, PrescriberOrganization
+from tests.users.factories import ItouStaffFactory, PrescriberFactory
+from tests.utils.factory_boy import AutoNowOverrideMixin
 from tests.utils.testing import create_fake_postcode
 
 
@@ -81,6 +87,42 @@ class PrescriberOrganizationFactory(factory.django.DjangoModelFactory):
             else PrescriberAuthorizationStatus.NOT_SET
         )
     )
+    is_brsa = factory.LazyAttribute(
+        lambda o: (
+            o.kind == PrescriberOrganizationKind.ODC
+            and o.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+        )
+    )
+
+    @factory.post_generation
+    def with_authorization_log(self, create, extracted, **kwargs):
+        if not create:
+            return
+        if extracted:
+            if self.kind == PrescriberOrganizationKind.OTHER:
+                log_kind = PrescriberOrganizationKind.PLIE
+            else:
+                log_kind = self.kind
+            PrescriberAuthorizationLogFactory(
+                organization=self,
+                user=self.authorization_updated_by or ItouStaffFactory(),
+                new_status=self.authorization_status,
+                timestamp=self.authorization_updated_at or timezone.now(),
+                authorization_kind=log_kind,
+                **kwargs,
+            )
+
+
+class PrescriberAuthorizationLogFactory(AutoNowOverrideMixin, factory.django.DjangoModelFactory):
+    class Meta:
+        model = PrescriberAuthorizationLog
+        skip_postgeneration_save = True
+
+    organization = factory.SubFactory(PrescriberOrganizationFactory, authorized=True)
+    user = factory.SubFactory(ItouStaffFactory)
+    source = PrescriberAuthorizationLogSource.ADMIN
+    authorization_kind = factory.SelfAttribute("organization.kind")
+    new_status = PrescriberAuthorizationStatus.VALIDATED
 
 
 class PrescriberMembershipFactory(factory.django.DjangoModelFactory):

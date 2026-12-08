@@ -151,6 +151,8 @@ class TestOrganizationTransfer:
                 (users_models.User, "prescriberorganization"),  # handled through `PrescriberMembership`
                 (City, "prescriberorganization"),
                 (NotificationSettings, "prescriber_organization"),
+                (prescribers_models.PrescriberAuthorizationLog, "organization"),
+                (prescribers_models.PrescriberAuthorizationLog, "user_prescriber_organization"),
             },
         }
 

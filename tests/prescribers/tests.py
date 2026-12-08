@@ -22,19 +22,22 @@ from pytest_django.asserts import (
 
 from itou.invitations.models import PrescriberWithOrgInvitation
 from itou.prescribers.enums import (
+    PrescriberAuthorizationLogSource,
     PrescriberAuthorizationStatus,
     PrescriberOrganizationCategory,
     PrescriberOrganizationKind,
     categories_for_kind,
     kinds_for_category,
 )
-from itou.prescribers.models import PrescriberMembership, PrescriberOrganization
+from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberMembership, PrescriberOrganization
 from itou.users.models import User
 from itou.utils.models import PkSupportRemark
 from tests.common_apps.organizations.tests import assert_set_admin_role_creation, assert_set_admin_role_removal
+from tests.institutions.factories import InstitutionFactory
 from tests.invitations.factories import PrescriberWithOrgInvitationFactory
 from tests.job_applications.factories import JobApplicationFactory
 from tests.prescribers.factories import (
+    PrescriberAuthorizationLogFactory,
     PrescriberMembershipFactory,
     PrescriberOrganizationFactory,
     PrescriberOrganizationWith2MembershipFactory,
@@ -136,6 +139,8 @@ class TestPrescriberOrganizationManager:
                 "memberships-INITIAL_FORMS": "0",
                 "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
                 "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
+                "authorization_logs-TOTAL_FORMS": "0",
+                "authorization_logs-INITIAL_FORMS": "0",
                 "_continue": "Enregistrer+et+continuer+les+modifications",
             },
         )
@@ -184,6 +189,8 @@ class TestPrescriberOrganizationManager:
                 "memberships-INITIAL_FORMS": "0",
                 "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
                 "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
+                "authorization_logs-TOTAL_FORMS": "0",
+                "authorization_logs-INITIAL_FORMS": "0",
                 "_continue": "Enregistrer+et+continuer+les+modifications",
             },
         )
@@ -396,6 +403,8 @@ class TestPrescriberOrganizationAdmin:
         "memberships-INITIAL_FORMS": 0,
         "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": 1,
         "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": 0,
+        "authorization_logs-TOTAL_FORMS": 0,
+        "authorization_logs-INITIAL_FORMS": 0,
     }
 
     def _get_post_data(self, prescriber_organization):
@@ -406,6 +415,7 @@ class TestPrescriberOrganizationAdmin:
             "kind": prescriber_organization.kind,
             "name": prescriber_organization.name,
             "siret": prescriber_organization.siret,
+            "is_brsa": prescriber_organization.is_brsa,
             **self.FORMSETS_PAYLOAD,
         }
 
@@ -446,6 +456,13 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.kind == PrescriberOrganizationKind.OTHER
         assert updated_prescriber_organization.authorization_updated_by == self.superuser
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.REFUSED
+        log = PrescriberAuthorizationLog.objects.get()
+        assert log.user == self.superuser
+        assert log.organization == prescriber_organization
+        assert log.user_prescriber_organization is None
+        assert log.user_institution is None
+        assert log.authorization_kind == prescriber_organization.kind
+        assert log.new_status == PrescriberAuthorizationStatus.REFUSED
 
     def test_refuse_prescriber_habilitation_error(self, client):
         client.force_login(self.superuser)
@@ -487,6 +504,7 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.kind == prescriber_organization.kind
         assert updated_prescriber_organization.authorization_updated_by is None
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+        assert not PrescriberAuthorizationLog.objects.exists()
 
     def test_refuse_prescriber_habilitation_pending_status(self, client):
         client.force_login(self.user)
@@ -514,6 +532,13 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.kind == PrescriberOrganizationKind.OTHER
         assert updated_prescriber_organization.authorization_updated_by == self.user
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.REFUSED
+        log = PrescriberAuthorizationLog.objects.get()
+        assert log.user == self.user
+        assert log.organization == prescriber_organization
+        assert log.user_prescriber_organization is None
+        assert log.user_institution is None
+        assert log.authorization_kind == prescriber_organization.kind
+        assert log.new_status == PrescriberAuthorizationStatus.REFUSED
 
     def test_refuse_prescriber_habilitation_not_pending_status(self, client):
         client.force_login(self.user)
@@ -541,6 +566,7 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.kind == prescriber_organization.kind
         assert updated_prescriber_organization.authorization_updated_by is None
         assert updated_prescriber_organization.authorization_status == prescriber_organization.authorization_status
+        assert not PrescriberAuthorizationLog.objects.exists()
 
     def test_accept_prescriber_habilitation_by_superuser(self, client):
         client.force_login(self.superuser)
@@ -568,6 +594,13 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.kind == prescriber_organization.kind
         assert updated_prescriber_organization.authorization_updated_by == self.superuser
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+        log = PrescriberAuthorizationLog.objects.get()
+        assert log.user == self.superuser
+        assert log.organization == prescriber_organization
+        assert log.user_prescriber_organization is None
+        assert log.user_institution is None
+        assert log.authorization_kind == prescriber_organization.kind
+        assert log.new_status == PrescriberAuthorizationStatus.VALIDATED
 
     def test_accept_prescriber_habilitation_pending_status(self, client):
         client.force_login(self.user)
@@ -596,6 +629,13 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.kind == prescriber_organization.kind
         assert updated_prescriber_organization.authorization_updated_by == self.user
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+        log = PrescriberAuthorizationLog.objects.get()
+        assert log.user == self.user
+        assert log.organization == prescriber_organization
+        assert log.user_prescriber_organization is None
+        assert log.user_institution is None
+        assert log.authorization_kind == prescriber_organization.kind
+        assert log.new_status == PrescriberAuthorizationStatus.VALIDATED
 
     def test_accept_prescriber_habilitation_refused_status(self, client):
         client.force_login(self.user)
@@ -624,6 +664,13 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.kind == prescriber_organization.kind
         assert updated_prescriber_organization.authorization_updated_by == self.user
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+        log = PrescriberAuthorizationLog.objects.get()
+        assert log.user == self.user
+        assert log.organization == prescriber_organization
+        assert log.user_prescriber_organization is None
+        assert log.user_institution is None
+        assert log.authorization_kind == prescriber_organization.kind
+        assert log.new_status == PrescriberAuthorizationStatus.VALIDATED
 
     def test_accept_prescriber_habilitation_other_status(self, client):
         client.force_login(self.user)
@@ -651,6 +698,7 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.kind == prescriber_organization.kind
         assert updated_prescriber_organization.authorization_updated_by is None
         assert updated_prescriber_organization.authorization_status == prescriber_organization.authorization_status
+        assert not PrescriberAuthorizationLog.objects.exists()
 
     def test_prescriber_habilitation_readonly_user(self, client):
         ro_user = ItouStaffFactory()
@@ -711,6 +759,13 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.kind == prescriber_organization.kind
         assert updated_prescriber_organization.authorization_updated_by == self.user
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+        log = PrescriberAuthorizationLog.objects.get()
+        assert log.user == self.user
+        assert log.organization == prescriber_organization
+        assert log.user_prescriber_organization is None
+        assert log.user_institution is None
+        assert log.authorization_kind == prescriber_organization.kind
+        assert log.new_status == PrescriberAuthorizationStatus.VALIDATED
         assert updated_prescriber_organization.is_brsa
 
     def test_prevent_prescriber_habilitation_organization_type_other(self, client):
@@ -747,6 +802,7 @@ class TestPrescriberOrganizationAdmin:
 
         updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.NOT_SET
+        assert not PrescriberAuthorizationLog.objects.exists()
 
         # can validate it with changed type
         post_data["kind"] = PrescriberOrganizationKind.FT
@@ -758,6 +814,13 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.kind == PrescriberOrganizationKind.FT
         assert updated_prescriber_organization.authorization_updated_by == self.user
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+        log = PrescriberAuthorizationLog.objects.get()
+        assert log.user == self.user
+        assert log.organization == prescriber_organization
+        assert log.user_prescriber_organization is None
+        assert log.user_institution is None
+        assert log.authorization_kind == PrescriberOrganizationKind.FT
+        assert log.new_status == PrescriberAuthorizationStatus.VALIDATED
 
     def test_prevent_setting_prescriber_organization_to_other_once_accepted(self, client):
         client.force_login(self.user)
@@ -1185,6 +1248,8 @@ def test_remove_last_admin_status(admin_client, mailoutbox):
             # memberships-0-is_admin is absent
             "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": 1,
             "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": 0,
+            "authorization_logs-TOTAL_FORMS": 0,
+            "authorization_logs-INITIAL_FORMS": 0,
             "_continue": "Enregistrer+et+continuer+les+modifications",
         },
     )
@@ -1238,6 +1303,8 @@ def test_deactivate_admin(admin_client, caplog, mailoutbox):
             # memberships-0-is_active is absent
             "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": 1,
             "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": 0,
+            "authorization_logs-TOTAL_FORMS": 0,
+            "authorization_logs-INITIAL_FORMS": 0,
             "_continue": "Enregistrer+et+continuer+les+modifications",
         },
     )
@@ -1297,6 +1364,8 @@ def test_add_admin(admin_client, caplog, mailoutbox):
             "memberships-1-is_active": "on",
             "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": 1,
             "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": 0,
+            "authorization_logs-TOTAL_FORMS": 0,
+            "authorization_logs-INITIAL_FORMS": 0,
             "_continue": "Enregistrer+et+continuer+les+modifications",
         },
     )
@@ -1360,6 +1429,8 @@ def test_reactivate_member(admin_client, caplog):
             "memberships-0-is_active": "on",
             "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": 1,
             "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": 0,
+            "authorization_logs-TOTAL_FORMS": 0,
+            "authorization_logs-INITIAL_FORMS": 0,
             "_continue": "Enregistrer+et+continuer+les+modifications",
         },
     )
@@ -1432,3 +1503,126 @@ def test_kind_can_belong_to_several_categories():
     }
     assert categories_for_kind(PrescriberOrganizationKind.AFPA) == []
     assert categories_for_kind(PrescriberOrganizationKind.OTHER) == []
+
+
+class TestPrescriberAuthorizationLogModel:
+    def test_constraint_user_prescriber_organization_and_user_institution_not_both_set(self):
+        PrescriberAuthorizationLogFactory(
+            source=PrescriberAuthorizationLogSource.PROFESSIONAL,
+            user=ProfessionalFactory(),
+            authorization_kind=PrescriberOrganizationKind.PLIE,
+            user_institution=InstitutionFactory(),
+        )
+        PrescriberAuthorizationLogFactory(
+            source=PrescriberAuthorizationLogSource.PROFESSIONAL,
+            user=ProfessionalFactory(),
+            authorization_kind=PrescriberOrganizationKind.PLIE,
+            user_prescriber_organization=PrescriberOrganizationFactory(),
+        )
+        with pytest.raises(IntegrityError, match="user_prescriber_organization_and_user_institution_not_both_set"):
+            PrescriberAuthorizationLogFactory(
+                source=PrescriberAuthorizationLogSource.PROFESSIONAL,
+                user=ProfessionalFactory(),
+                authorization_kind=PrescriberOrganizationKind.PLIE,
+                user_prescriber_organization=PrescriberOrganizationFactory(),
+                user_institution=InstitutionFactory(),
+            )
+
+    @pytest.mark.parametrize(
+        "status", [PrescriberAuthorizationStatus.NOT_REQUIRED, PrescriberAuthorizationStatus.NOT_SET, ""]
+    )
+    def test_constraint_prescriber_authorization_log_new_status_invalid(self, status):
+        with pytest.raises(IntegrityError, match="prescriber_authorization_log_new_status_invalid"):
+            PrescriberAuthorizationLogFactory(new_status=status)
+
+    @pytest.mark.parametrize("kind", [PrescriberOrganizationKind.OTHER, ""])
+    def test_constraint_prescriber_authorization_log_authorization_kind_invalid(self, kind):
+        with pytest.raises(IntegrityError, match="prescriber_authorization_log_authorization_kind_invalid"):
+            PrescriberAuthorizationLogFactory(authorization_kind=kind)
+
+    def test_constraint_prescriber_authorization_log_authorization_kind_invalid_legacy_source(self):
+        PrescriberAuthorizationLogFactory(
+            authorization_kind="",
+            source=PrescriberAuthorizationLogSource.LEGACY,
+            user=None,
+        )
+        with pytest.raises(IntegrityError, match="prescriber_authorization_log_authorization_kind_invalid"):
+            PrescriberAuthorizationLogFactory(
+                authorization_kind=PrescriberOrganizationKind.OTHER,
+                source=PrescriberAuthorizationLogSource.LEGACY,
+                user=None,
+            )
+
+    @pytest.mark.parametrize(
+        "source",
+        [
+            PrescriberAuthorizationLogSource.ADMIN,
+            PrescriberAuthorizationLogSource.PROFESSIONAL,
+            PrescriberAuthorizationLogSource.FT_SYNC,
+        ],
+    )
+    def test_constraint_prescriber_authorization_log_source_user_consistency(self, source):
+        if source == PrescriberAuthorizationLogSource.FT_SYNC:
+            correct_user_value, bad_user_value = None, ProfessionalFactory()
+        else:
+            correct_user_value, bad_user_value = ProfessionalFactory(), None
+        PrescriberAuthorizationLogFactory(
+            source=source,
+            user=correct_user_value,
+            user_institution=InstitutionFactory() if source == PrescriberAuthorizationLogSource.PROFESSIONAL else None,
+        )
+        with pytest.raises(IntegrityError, match="prescriber_authorization_log_source_user_consistency"):
+            PrescriberAuthorizationLogFactory(
+                source=source,
+                user=bad_user_value,
+            )
+
+    def test_constraint_prescriber_authorization_log_source_legacy(self):
+        PrescriberAuthorizationLogFactory(
+            source=PrescriberAuthorizationLogSource.LEGACY,
+            user=None,
+        )
+        PrescriberAuthorizationLogFactory(
+            source=PrescriberAuthorizationLogSource.LEGACY,
+            user=ItouStaffFactory(),
+        )
+
+    def test_constraint_prescriber_authorization_log_user_org_consistency_professional(self):
+        PrescriberAuthorizationLogFactory(
+            source=PrescriberAuthorizationLogSource.PROFESSIONAL,
+            user=ProfessionalFactory(),
+            user_prescriber_organization=PrescriberOrganizationFactory(),
+        )
+        PrescriberAuthorizationLogFactory(
+            source=PrescriberAuthorizationLogSource.PROFESSIONAL,
+            user=ProfessionalFactory(),
+            user_institution=InstitutionFactory(),
+        )
+        with pytest.raises(IntegrityError, match="prescriber_authorization_log_user_org_consistency"):
+            PrescriberAuthorizationLogFactory(
+                source=PrescriberAuthorizationLogSource.PROFESSIONAL,
+                user=ProfessionalFactory(),
+            )
+
+    @pytest.mark.parametrize(
+        "source", [PrescriberAuthorizationLogSource.ADMIN, PrescriberAuthorizationLogSource.FT_SYNC]
+    )
+    def test_constraint_prescriber_authorization_log_user_org_consistency(self, source):
+        PrescriberAuthorizationLogFactory(
+            source=source,
+            user=ItouStaffFactory() if source == PrescriberAuthorizationLogSource.ADMIN else None,
+        )
+        with pytest.raises(IntegrityError, match="prescriber_authorization_log_user_org_consistency"):
+            PrescriberAuthorizationLogFactory(
+                source=source,
+                user=ItouStaffFactory() if source == PrescriberAuthorizationLogSource.ADMIN else None,
+                user_institution=InstitutionFactory(),
+            )
+
+    def test_constraint_prescriber_authorization_log_has_source(self):
+        with pytest.raises(IntegrityError, match="prescriber_authorization_log_has_source"):
+            PrescriberAuthorizationLogFactory(
+                source="",
+                authorization_kind=PrescriberOrganizationKind.PLIE,
+                user_prescriber_organization=PrescriberOrganizationFactory(),
+            )
