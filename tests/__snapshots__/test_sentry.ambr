@@ -539,6 +539,8 @@
     'rdv_insertion_id': False,
     'rdv_insertion_user_id': False,
     'rdv_service_public_agent_id': False,
+    'rdv_service_public_plan_id': False,
+    'rdv_service_public_user_id': False,
     'rdv_solidarites_id': False,
     'reactivated_at': False,
     'reactivated_by': False,
