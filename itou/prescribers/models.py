@@ -16,6 +16,7 @@ from itou.common_apps.organizations.models import (
     OrganizationQuerySet,
 )
 from itou.emails.utils import get_email_message
+from itou.institutions.models import Institution
 from itou.prescribers.enums import (
     DGFT_SAFIR_CODE,
     DRFT_SAFIR_CODES,
@@ -371,9 +372,20 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
     def get_documentation_link(self):
         return "https://aide.emplois.inclusion.beta.gouv.fr/hc/fr/articles/14737265161617"
 
-    def accept_authorization(self, user, source):
+    @staticmethod
+    def _authorization_log_user_org_kwargs(user_organization):
+        if user_organization is None:
+            return {}
+        if isinstance(user_organization, PrescriberOrganization):
+            return {"user_prescriber_organization": user_organization}
+        if isinstance(user_organization, Institution):
+            return {"user_institution": user_organization}
+        raise ValueError("Bad user_organization value")
+
+    def accept_authorization(self, user, source, user_organization=None):
         self.authorization_logs.create(
             user=user,
+            **self._authorization_log_user_org_kwargs(user_organization),
             source=source,
             authorization_kind=self.kind,
             new_status=PrescriberAuthorizationStatus.VALIDATED,
@@ -387,9 +399,10 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
             self.save(update_fields=["authorization_status", "updated_at"])
         self.validated_prescriber_organization_email().send()
 
-    def refuse_authorization(self, user, source):
+    def refuse_authorization(self, user, source, user_organization=None):
         self.authorization_logs.create(
             user=user,
+            **self._authorization_log_user_org_kwargs(user_organization),
             source=source,
             authorization_kind=self.kind,
             new_status=PrescriberAuthorizationStatus.REFUSED,

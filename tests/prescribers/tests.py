@@ -34,6 +34,7 @@ from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberMember
 from itou.users.models import User
 from itou.utils.models import PkSupportRemark
 from tests.common_apps.organizations.tests import assert_set_admin_role_creation, assert_set_admin_role_removal
+from tests.companies.factories import CompanyFactory
 from tests.institutions.factories import InstitutionFactory
 from tests.invitations.factories import PrescriberWithOrgInvitationFactory
 from tests.job_applications.factories import JobApplicationFactory
@@ -43,7 +44,13 @@ from tests.prescribers.factories import (
     PrescriberOrganizationFactory,
     PrescriberOrganizationWith2MembershipFactory,
 )
-from tests.users.factories import ItouStaffFactory, JobSeekerFactory, PrescriberFactory, ProfessionalFactory
+from tests.users.factories import (
+    ItouStaffFactory,
+    JobSeekerFactory,
+    LaborInspectorFactory,
+    PrescriberFactory,
+    ProfessionalFactory,
+)
 
 
 class TestPrescriberOrganizationQuerySet:
@@ -366,6 +373,142 @@ class TestPrescriberOrganizationModel:
         # Same SIRET and same kind (other than `OTHER`)
         with pytest.raises(IntegrityError, match="unique_siret_per_kind"):
             PrescriberOrganizationFactory(siret=org.siret, kind=org.kind)
+
+
+class TestPrescriberOrganizationAuthorization:
+    VALIDATED_SUBJECT = "L'habilitation de votre organisation est vérifiée !"
+    REFUSED_SUBJECT = "L'habilitation de votre organisation n'a pas pu être validée."
+
+    @pytest.mark.parametrize(
+        "source,user_factory,log_org_field",
+        [
+            (PrescriberAuthorizationLogSource.ADMIN, ItouStaffFactory, None),
+            (
+                PrescriberAuthorizationLogSource.PROFESSIONAL,
+                PrescriberFactory,
+                "user_prescriber_organization",
+            ),
+            (
+                PrescriberAuthorizationLogSource.PROFESSIONAL,
+                LaborInspectorFactory,
+                "user_institution",
+            ),
+        ],
+        ids=["itou_staff", "prescriber", "institutional"],
+    )
+    @pytest.mark.parametrize("method", ["accept_authorization", "refuse_authorization"])
+    def test_log(self, method, source, user_factory, log_org_field):
+        org = PrescriberOrganizationFactory(
+            kind=PrescriberOrganizationKind.PLIE,
+            authorization_status=PrescriberAuthorizationStatus.NOT_SET,
+        )
+        user = user_factory()
+        user_org = None
+        if user_factory == PrescriberFactory:
+            user_org = user.prescriberorganization_set.last()
+        elif user_factory == LaborInspectorFactory:
+            user_org = user.institution_set.last()
+
+        getattr(org, method)(user, source=source, user_organization=user_org)
+
+        log = PrescriberAuthorizationLog.objects.get()
+        assert log.organization == org
+        assert log.user == user
+        assert log.source == source
+        # The log keeps the kind the authorization was asked for, even if a refusal changes the org kind
+        assert log.authorization_kind == PrescriberOrganizationKind.PLIE
+        assert log.new_status == (
+            PrescriberAuthorizationStatus.VALIDATED
+            if method == "accept_authorization"
+            else PrescriberAuthorizationStatus.REFUSED
+        )
+        log.user_prescriber_organization = user_org if log_org_field == "user_prescriber_organization" else None
+        log.user_institution = user_org if log_org_field == "user_institution" else None
+
+    @pytest.mark.parametrize("method", ["accept_authorization", "refuse_authorization"])
+    def test_bad_user_organization(self, method, django_capture_on_commit_callbacks, mailoutbox):
+        org = PrescriberOrganizationFactory(
+            kind=PrescriberOrganizationKind.PLIE,
+            authorization_status=PrescriberAuthorizationStatus.NOT_SET,
+        )
+        with (
+            django_capture_on_commit_callbacks(execute=True),
+            pytest.raises(ValueError, match="Bad user_organization value"),
+        ):
+            getattr(org, method)(
+                PrescriberFactory(),
+                source=PrescriberAuthorizationLogSource.PROFESSIONAL,
+                user_organization=CompanyFactory(),
+            )
+        org.refresh_from_db()
+        assert org.authorization_status == PrescriberAuthorizationStatus.NOT_SET
+        assert org.kind == PrescriberOrganizationKind.PLIE
+        assert not PrescriberAuthorizationLog.objects.exists()
+        assert mailoutbox == []
+
+    def test_accept_authorization(self, django_capture_on_commit_callbacks, mailoutbox):
+        org = PrescriberOrganizationFactory(with_pending_authorization=True, with_membership=True)
+        with django_capture_on_commit_callbacks(execute=True):
+            org.accept_authorization(ItouStaffFactory(), source=PrescriberAuthorizationLogSource.ADMIN)
+
+        org.refresh_from_db()
+        assert org.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+        assert org.is_authorized
+        [email] = mailoutbox
+        assert email.subject == f"[TEST] {self.VALIDATED_SUBJECT}"
+        assert email.to == [org.active_members.get().email]
+
+    @pytest.mark.parametrize(
+        "kind,expected_is_brsa",
+        [(PrescriberOrganizationKind.ODC, True), (PrescriberOrganizationKind.PLIE, False)],
+    )
+    def test_accept_authorization_is_brsa(self, kind, expected_is_brsa):
+        org = PrescriberOrganizationFactory(kind=kind)
+        assert org.is_brsa is False
+
+        org.accept_authorization(ItouStaffFactory(), source=PrescriberAuthorizationLogSource.ADMIN)
+
+        org.refresh_from_db()
+        assert org.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+        assert org.is_authorized
+        assert org.is_brsa is expected_is_brsa
+
+    @pytest.mark.parametrize(
+        "status", [PrescriberAuthorizationStatus.NOT_SET, PrescriberAuthorizationStatus.VALIDATED]
+    )
+    def test_refuse_authorization(self, status, django_capture_on_commit_callbacks, mailoutbox):
+        org = PrescriberOrganizationFactory(authorized=True, authorization_status=status, with_membership=True)
+        with django_capture_on_commit_callbacks(execute=True):
+            org.refuse_authorization(ItouStaffFactory(), source=PrescriberAuthorizationLogSource.ADMIN)
+
+        org.refresh_from_db()
+        assert org.authorization_status == PrescriberAuthorizationStatus.REFUSED
+        assert not org.is_authorized
+        assert org.kind == PrescriberOrganizationKind.OTHER
+        [email] = mailoutbox
+        assert email.subject == f"[TEST] {self.REFUSED_SUBJECT}"
+        assert email.to == [org.active_members.get().email]
+
+    @pytest.mark.parametrize(
+        "kind,status",
+        [
+            (PrescriberOrganizationKind.PLIE, PrescriberAuthorizationStatus.NOT_SET),
+            (PrescriberOrganizationKind.ODC, PrescriberAuthorizationStatus.NOT_SET),
+            # A validated ODC has is_brsa=True, which must be reset
+            (PrescriberOrganizationKind.ODC, PrescriberAuthorizationStatus.VALIDATED),
+        ],
+        ids=["PLIE_pending", "ODC_pending", "ODC_validated"],
+    )
+    def test_refuse_authorization_is_brsa(self, kind, status):
+        org = PrescriberOrganizationFactory(kind=kind, authorization_status=status)
+
+        org.refuse_authorization(ItouStaffFactory(), source=PrescriberAuthorizationLogSource.ADMIN)
+
+        org.refresh_from_db()
+        assert org.authorization_status == PrescriberAuthorizationStatus.REFUSED
+        assert not org.is_authorized
+        assert org.kind == PrescriberOrganizationKind.OTHER
+        assert org.is_brsa is False
 
 
 class TestPrescriberOrganizationAdmin:
