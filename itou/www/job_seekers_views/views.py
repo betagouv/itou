@@ -546,6 +546,16 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             reverse("apply:list_prescriptions") if self.request.from_employer else reverse("job_seekers_views:list")
         )
 
+        # Build subtitle with the job seeker's personal info
+        personal_informations = []
+        if self.object.jobseeker_profile.birthdate:
+            personal_informations.append(f"{self.object.jobseeker_profile.age} ans")
+        if self.object.city:
+            personal_informations.append(f"{self.object.city}{' (QPV)' if self.object.address_in_qpv else ''}")
+        if self.object.jobseeker_profile.pole_emploi_id:
+            personal_informations.append("Identifiant France Travail " + self.object.jobseeker_profile.pole_emploi_id)
+        personal_info_subtitle = " · ".join(personal_informations)
+
         context |= {
             "active_tab": self.active_tab,
             "approval": self.approval,
@@ -565,6 +575,7 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             "user_should_suspend_approval": user_should_suspend_approval,
             "user_should_prolong_approval": user_should_prolong_approval,
             "approval_contract_gap_display": approval_contract_gap_display,
+            "personal_info_subtitle": personal_info_subtitle,
             "matomo_custom_title": "Détail candidat",
             "back_url": get_safe_url(self.request, "back_url", fallback_back_url),
             "can_view_personal_information": can_view_personal_information(self.request, self.object),

@@ -156,6 +156,29 @@ def test_apply_for_button_as_unauthorized_prescriber(client):
     )
 
 
+@pytest.mark.parametrize(
+    "user_factory",
+    [PrescriberFactory, partial(PrescriberFactory, membership__organization__authorized=True), EmployerFactory],
+    ids=["prescriber", "authorized prescriber", "employer"],
+)
+@pytest.mark.parametrize("without_birthdate", [True, False])
+@pytest.mark.parametrize("without_city", [True, False])
+@pytest.mark.parametrize("without_pole_emploi_id", [True, False])
+def test_displayed_subtitle(client, snapshot, user_factory, without_birthdate, without_city, without_pole_emploi_id):
+    user = user_factory()
+    job_seeker = JobSeekerFactory(for_snapshot=True)
+    if without_birthdate:
+        job_seeker.jobseeker_profile.birthdate = None
+    if without_city:
+        job_seeker.city = None
+    if without_pole_emploi_id:
+        job_seeker.jobseeker_profile.pole_emploi_id = None
+
+    client.force_login(user)
+    response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}))
+    assert pretty_indented(parse_response_to_soup(response, selector=".c-title__main")) == snapshot
+
+
 ACTION_EXPECTED_BADGE = (
     '<span class="badge badge-sm rounded-pill bg-warning-lighter text-warning">Action attendue</span>'
 )

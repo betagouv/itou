@@ -14,7 +14,7 @@
 {% endblock %}
 
 {% block title_content %}
-    {% include "job_seekers_views/includes/detail_title_content.html" with request=request job_seeker=job_seeker can_view_personal_information=can_view_personal_information services_search_url=services_search_url service_search_event_option="services-search-from-details-general" only %}
+    {% include "job_seekers_views/includes/detail_title_content.html" with request=request job_seeker=job_seeker can_view_personal_information=can_view_personal_information personal_info_subtitle=personal_info_subtitle services_search_url=services_search_url service_search_event_option="services-search-from-details-general" only %}
 {% endblock %}
 
 {% block content %}

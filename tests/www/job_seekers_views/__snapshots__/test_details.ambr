@@ -13342,3 +13342,531 @@
   
   '''
 # ---
+# name: test_displayed_subtitle[False-False-False-authorized prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[False-False-False-employer]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[False-False-False-prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          D… J…
+      </h1>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[False-False-True-authorized prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[False-False-True-employer]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[False-False-True-prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          D… J…
+      </h1>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[False-True-False-authorized prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[False-True-False-employer]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[False-True-False-prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          D… J…
+      </h1>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[False-True-True-authorized prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[False-True-True-employer]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[False-True-True-prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          D… J…
+      </h1>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-False-False-authorized prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-False-False-employer]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-False-False-prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          D… J…
+      </h1>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-False-True-authorized prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-False-True-employer]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-False-True-prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          D… J…
+      </h1>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-True-False-authorized prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-True-False-employer]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-True-False-prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          D… J…
+      </h1>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-True-True-authorized prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-True-True-employer]
+  '''
+  <div class="c-title__main">
+      <h1>
+          DOE Jane
+      </h1>
+      <p>
+          36 ans · Rennes
+      </p>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
+# name: test_displayed_subtitle[True-True-True-prescriber]
+  '''
+  <div class="c-title__main">
+      <h1>
+          D… J…
+      </h1>
+      <p id="copy_public_id">
+          Copier l'ID de l'usager
+          <button class="btn-link" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="7614fc4b-aef9-4694-ab17-12324300180a" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="copied_jobseeker_public_id" type="button">
+              <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+              </i>
+              <span class="visually-hidden">
+                  Copier l'ID de l'usager
+              </span>
+          </button>
+      </p>
+  </div>
+  
+  '''
+# ---
