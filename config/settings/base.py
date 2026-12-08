@@ -76,6 +76,7 @@ INSTALLED_APPS = [
     "pgtrigger",
     "django_otp",
     "django_otp.plugins.otp_totp",
+    "phonenumber_field",
     "slippers",
     # Register adapters before to load allauth apps.
     "itou.allauth_adapters",
@@ -271,6 +272,9 @@ LANGUAGE_CODE = "fr-FR"
 TIME_ZONE = "Europe/Paris"
 
 USE_I18N = True
+
+# Used by django-phonenumber-field
+PHONENUMBER_DEFAULT_REGION = "FR"
 
 USE_TZ = True
 

@@ -62,6 +62,9 @@ django-fernet-encrypted-fields  # https://github.com/jazzband/django-fernet-encr
 # Our utils library for Django
 itoutils[django]
 
+# Parse, validate and format phone numbers
+django-phonenumber-field[phonenumberslite]  # https://github.com/stefanfoulis/django-phonenumber-field
+
 # Pillow (image manipulation)
 pillow  # https://python-pillow.org/
 
