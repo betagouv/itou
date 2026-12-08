@@ -217,6 +217,11 @@
       'model': 'prescribers.PrescriberOrganization',
     }),
     dict({
+      'field': 'author',
+      'hidden': True,
+      'model': 'users.BarriersStatement',
+    }),
+    dict({
       'field': 'professional',
       'hidden': False,
       'model': 'users.JobSeekerAssignment',
@@ -349,6 +354,11 @@
       'field': 'user',
       'hidden': False,
       'model': 'search.SavedSearch',
+    }),
+    dict({
+      'field': 'job_seeker',
+      'hidden': False,
+      'model': 'users.BarriersStatement',
     }),
     dict({
       'field': 'job_seeker',

@@ -11,12 +11,14 @@ from itoutils.urls import add_url_params
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
 from itou.asp.models import Commune, Country, RSAAllocation
-from itou.users.enums import ActionKind, LackOfPoleEmploiId, Nationality, Title
-from itou.users.models import JobSeekerAssignment, JobSeekerProfile, User
+from itou.companies.enums import ProSupportReportBarrier
+from itou.users.enums import ActionKind, BarriersStatementSource, LackOfPoleEmploiId, Nationality, Title
+from itou.users.models import BarriersStatement, JobSeekerAssignment, JobSeekerProfile, User
 from itou.utils.session import SessionNamespace
 from itou.utils.templatetags.str_filters import mask_unless
 from itou.www.apply.views.submit_views import APPLY_SESSION_KIND
 from itou.www.job_seekers_views.enums import JobSeekerSessionKinds
+from itou.www.job_seekers_views.forms import suggest_barriers
 from tests.cities.factories import create_city_geispolsheim, create_test_cities
 from tests.companies.factories import CompanyFactory
 from tests.eligibility.factories import IAESelectedAdministrativeCriteriaFactory
@@ -963,6 +965,30 @@ class TestStandaloneCreateAsPrescriber:
         assert client.session[job_seeker_session_name] == expected_job_seeker_session
 
         next_url = reverse(
+            "job_seekers_views:create_job_seeker_step_4_for_sender",
+            kwargs={"session_uuid": job_seeker_session_name},
+        )
+        assertRedirects(response, next_url)
+
+        # Step peripheral barriers.
+        # ----------------------------------------------------------------------
+
+        response = client.get(next_url)
+        assertContains(response, "L’usager a-t-il des freins périphériques identifiés ?")
+        assertNotContains(response, "champs obligatoires")  # Every answer is optional
+        assertContains(response, CONFIRM_RESET_MARKUP % from_url)
+
+        response = client.post(
+            next_url, data={"barriers": [ProSupportReportBarrier.HEALTH, ProSupportReportBarrier.MOBILITY]}
+        )
+        expected_job_seeker_session["barriers"] = ["HEALTH", "MOBILITY"]
+        # The situation is random: every suggestion is remembered, ticked or not.
+        expected_job_seeker_session["suggested_barriers"] = sorted(
+            suggest_barriers(expected_job_seeker_session["profile"])
+        )
+        assert client.session[job_seeker_session_name] == expected_job_seeker_session
+
+        next_url = reverse(
             "job_seekers_views:create_job_seeker_step_end_for_sender",
             kwargs={"session_uuid": job_seeker_session_name},
         )
@@ -970,6 +996,7 @@ class TestStandaloneCreateAsPrescriber:
 
         response = client.get(next_url)
         assertContains(response, "Créer le compte usager")
+        assertContains(response, "<ul><li>Santé</li><li>Mobilité</li></ul>", html=True)
 
         response = client.post(next_url)
         assert job_seeker_session_name not in client.session
@@ -982,6 +1009,13 @@ class TestStandaloneCreateAsPrescriber:
         )
         assertRedirects(response, next_url)
 
+        statement = BarriersStatement.objects.get(job_seeker=new_job_seeker)
+        assert statement.barriers == ["HEALTH", "MOBILITY"]
+        assert statement.source == BarriersStatementSource.JOB_SEEKER_CREATION
+        assert statement.author == user
+        assert statement.author_prescriber_organization == prescriber_organization
+        assert statement.author_company is None
+
         assert JobSeekerAssignment.objects.filter(
             job_seeker=new_job_seeker,
             professional=user,
@@ -991,6 +1025,191 @@ class TestStandaloneCreateAsPrescriber:
         for field in boolean_fields:
             assert getattr(new_job_seeker.jobseeker_profile, field) == (field in true_fields)
         assert new_job_seeker.jobseeker_profile.creation_source == "standalone"
+
+
+class TestBarriersStep:
+    EMAIL = "jeandujardin@inclusion.gouv.fr"
+
+    def _init_session(self, client, from_url):
+        """A standalone creation session, filled up to the barriers step."""
+        session = client.session
+        session_name = str(uuid.uuid4())
+        session[session_name] = {
+            "config": {"tunnel": "standalone", "from_url": from_url},
+            "user": {
+                "email": self.EMAIL,
+                "title": "M",
+                "first_name": "Jean",
+                "last_name": "Dujardin",
+                "lack_of_nir": True,
+                "address_line_1": "Moullé",
+                "address_line_2": "",
+                "post_code": "32150",
+                "city": "Cazaubon",
+                "ban_api_resolved_address": "Moullé 32150 Cazaubon",
+                "phone": "",
+                "insee_code": "32096",
+                "fill_mode": "ban_api",
+                "address_for_autocomplete": "32096_quuf69",
+            },
+            "profile": {
+                "nir": "",
+                "birth_country": Country.FRANCE_ID,
+                "birth_place": Commune.objects.by_insee_code_and_period("64483", datetime.date(2000, 1, 1)).pk,
+                "birthdate": datetime.date(2000, 1, 1),
+                "lack_of_nir_reason": "NO_NIR",
+                "education_level": "00",
+                "resourceless": True,
+                "pole_emploi_id": "",
+                "pole_emploi_since": "",
+                "unemployed_since": "",
+                "rqth_employee": False,
+                "oeth_employee": False,
+                "has_rsa_allocation": "NON",
+                "rsa_allocation_since": "",
+                "ass_allocation_since": "",
+                "aah_allocation_since": "",
+                "pole_emploi": False,
+                "unemployed": False,
+                "rsa_allocation": False,
+                "ass_allocation": False,
+                "aah_allocation": False,
+                "pole_emploi_id_forgotten": "",
+                "lack_of_pole_emploi_id_reason": "NOT_REGISTERED",
+            },
+        }
+        session[f"{session_name}_session_kind"] = JobSeekerSessionKinds.GET_OR_CREATE
+        session.save()
+        return session_name
+
+    def _urls(self, session_name):
+        return (
+            reverse("job_seekers_views:create_job_seeker_step_4_for_sender", kwargs={"session_uuid": session_name}),
+            reverse("job_seekers_views:create_job_seeker_step_end_for_sender", kwargs={"session_uuid": session_name}),
+        )
+
+    @staticmethod
+    def _displayed_barriers(response):
+        label = parse_response_to_soup(response).find("small", string="Freins identifiés")
+        return label.find_next_sibling().get_text(strip=True)
+
+    def test_no_barrier_identified(self, client):
+        prescriber = PrescriberOrganizationFactory(with_membership=True).members.first()
+        client.force_login(prescriber)
+        session_name = self._init_session(client, reverse("job_seekers_views:list"))
+        step_url, end_url = self._urls(session_name)
+
+        response = client.post(step_url, data={})
+        assertRedirects(response, end_url)
+        assert client.session[session_name]["barriers"] == []
+
+        response = client.get(end_url)
+        assert self._displayed_barriers(response) == "Aucun frein identifié"
+
+        client.post(end_url)
+        statement = BarriersStatement.objects.get(job_seeker__email=self.EMAIL)
+        assert statement.barriers == []
+
+    def test_answer_is_kept_when_coming_back(self, client):
+        prescriber = PrescriberOrganizationFactory(with_membership=True).members.first()
+        client.force_login(prescriber)
+        session_name = self._init_session(client, reverse("job_seekers_views:list"))
+        step_url, end_url = self._urls(session_name)
+
+        client.post(step_url, data={"barriers": [ProSupportReportBarrier.DIGITAL]})
+        response = client.get(end_url)
+        assert self._displayed_barriers(response) == "Situation numérique"
+        assertContains(response, step_url)  # The back button
+
+        response = client.get(step_url)
+        checkbox = parse_response_to_soup(response, selector="input[value=DIGITAL]")
+        assert checkbox.has_attr("checked")
+
+    def test_suggested_barriers(self, client):
+        prescriber = PrescriberOrganizationFactory(with_membership=True).members.first()
+        client.force_login(prescriber)
+        session_name = self._init_session(client, reverse("job_seekers_views:list"))
+        session = client.session
+        session[session_name]["profile"] |= {"resourceless": True, "rsa_allocation": True, "mobility_issue": True}
+        session.save()
+        step_url, end_url = self._urls(session_name)
+
+        response = client.get(step_url)
+        soup = parse_response_to_soup(response, selector="fieldset")
+        checked = {checkbox["value"] for checkbox in soup.select("input[checked]")}
+        assert checked == {"FINANCIAL", "MOBILITY"}
+        assert soup.select_one("#id_barriers_3-helptext").get_text(strip=True) == (
+            "Présélectionné d’après la situation de l’usager : Sans ressources, Bénéficiaire du RSA."
+        )
+        assert soup.select_one("#id_barriers_1-helptext").get_text(strip=True) == (
+            "Présélectionné d’après la situation de l’usager : Problème de mobilité."
+        )
+        assert soup.select_one("#id_barriers_0-helptext") is None
+        assertNotContains(response, "Ne cochez rien")
+
+        # Unticking a suggestion is kept: it is not suggested again.
+        client.post(step_url, data={"barriers": ["MOBILITY"]})
+        assert client.session[session_name]["suggested_barriers"] == ["FINANCIAL", "MOBILITY"]
+        response = client.get(step_url)
+        soup = parse_response_to_soup(response, selector="fieldset")
+        assert {checkbox["value"] for checkbox in soup.select("input[checked]")} == {"MOBILITY"}
+        assert soup.select_one("#id_barriers_3-helptext") is None
+
+        # Back to the situation step: only a new suggestion is ticked on top of the answer.
+        session = client.session
+        session[session_name]["profile"]["rqth_employee"] = True
+        session.save()
+        response = client.get(step_url)
+        soup = parse_response_to_soup(response, selector="fieldset")
+        assert {checkbox["value"] for checkbox in soup.select("input[checked]")} == {"HEALTH", "MOBILITY"}
+        assert soup.select_one("#id_barriers_0-helptext").get_text(strip=True) == (
+            "Présélectionné d’après la situation de l’usager : Titulaire de la RQTH."
+        )
+
+        client.post(step_url, data={"barriers": ["HEALTH", "MOBILITY"]})
+        client.post(end_url)
+        statement = BarriersStatement.objects.get(job_seeker__email=self.EMAIL)
+        assert statement.barriers == ["HEALTH", "MOBILITY"]
+        assert statement.suggested_barriers == ["FINANCIAL", "HEALTH", "MOBILITY"]
+
+    def test_no_suggestion(self, client):
+        prescriber = PrescriberOrganizationFactory(with_membership=True).members.first()
+        client.force_login(prescriber)
+        session_name = self._init_session(client, reverse("job_seekers_views:list"))
+        session = client.session
+        session[session_name]["profile"]["resourceless"] = False
+        session.save()
+        step_url, _end_url = self._urls(session_name)
+
+        response = client.get(step_url)
+        soup = parse_response_to_soup(response, selector="fieldset")
+        assert soup.select("input[checked]") == []
+        assertNotContains(response, "Présélectionné")
+
+    def test_invalid_barrier(self, client):
+        prescriber = PrescriberOrganizationFactory(with_membership=True).members.first()
+        client.force_login(prescriber)
+        session_name = self._init_session(client, reverse("job_seekers_views:list"))
+        step_url, _end_url = self._urls(session_name)
+
+        response = client.post(step_url, data={"barriers": ["UNKNOWN"]})
+        assert response.status_code == 200
+        assert "barriers" not in client.session[session_name]
+
+    def test_employer_is_the_author(self, client):
+        company = CompanyFactory(with_membership=True)
+        employer = company.members.first()
+        client.force_login(employer)
+        session_name = self._init_session(client, reverse("dashboard:index"))
+        step_url, end_url = self._urls(session_name)
+
+        client.post(step_url, data={"barriers": [ProSupportReportBarrier.FINANCIAL]})
+        client.post(end_url)
+        statement = BarriersStatement.objects.get(job_seeker__email=self.EMAIL)
+        assert statement.barriers == ["FINANCIAL"]
+        assert statement.author == employer
+        assert statement.author_company == company
+        assert statement.author_prescriber_organization is None
 
 
 class TestCreateForOrientation:

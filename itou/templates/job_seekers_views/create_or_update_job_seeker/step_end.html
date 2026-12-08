@@ -59,6 +59,26 @@
                             {% csrf_token %}
 
                             {% include "apply/includes/profile_infos.html" %}
+                            {% if not update_job_seeker %}
+                                <hr class="my-4">
+                                <h3>Freins périphériques</h3>
+                                <ul class="list-data mb-4">
+                                    <li>
+                                        <small>Freins identifiés</small>
+                                        {% if barriers is None %}
+                                            <i class="text-disabled">Non renseigné</i>
+                                        {% elif barriers|length > 1 %}
+                                            <ul>
+                                                {% for barrier in barriers %}<li>{{ barrier }}</li>{% endfor %}
+                                            </ul>
+                                        {% elif barriers %}
+                                            <strong>{{ barriers.0 }}</strong>
+                                        {% else %}
+                                            <strong>Aucun frein identifié</strong>
+                                        {% endif %}
+                                    </li>
+                                </ul>
+                            {% endif %}
 
                             {% if update_job_seeker %}
                                 {% itou_buttons_form primary_label="Valider les informations" secondary_url=back_url reset_url=reset_url show_mandatory_fields_mention=False %}

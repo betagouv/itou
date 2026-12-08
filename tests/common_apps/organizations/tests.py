@@ -138,6 +138,7 @@ class TestOrganizationTransfer:
                 (job_applications_models.JobApplicationTransitionLog, "target_company"),
                 (rdv_insertion_models.Appointment, "company"),
                 (rdv_insertion_models.InvitationRequest, "company"),
+                (users_models.BarriersStatement, "author_company"),  # authorship history
                 (users_models.User, "created_company_set"),
                 (users_models.User, "company"),  # handled through `CompanyMembership`
                 (City, "company"),
@@ -146,6 +147,7 @@ class TestOrganizationTransfer:
             prescribers_models.PrescriberOrganization: {
                 (insertion_models.MobilizationEmail, "sender_prescriber_organization"),
                 (insertion_models.MobilizationEvent, "prescriber_organization"),
+                (users_models.BarriersStatement, "author_prescriber_organization"),  # authorship history
                 (users_models.User, "authorization_status_set"),
                 (users_models.User, "created_prescriber_organization_set"),
                 (users_models.User, "prescriberorganization"),  # handled through `PrescriberMembership`

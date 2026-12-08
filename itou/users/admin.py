@@ -328,6 +328,7 @@ JOB_SEEKER_FIELDS_TO_TRANSFER = {
     "job_seeker_assignments",  # JobSeekerAssignment.job_seeker
     "orientations",  # Orientation.beneficiary
     "pro_support_reports",  # ProSupportReport.job_seeker
+    "barriers_statements",  # BarriersStatement.job_seeker
     "contracts",  # Contract.job_seeker
 }
 
@@ -1409,6 +1410,24 @@ class JobSeekerAssignmentAdmin(ItouModelAdmin):
         if obj.company:
             return f"{Truncator(obj.company.name).chars(30)} (entr.)"
         return "-"
+
+
+@admin.register(models.BarriersStatement)
+class BarriersStatementAdmin(ReadonlyMixin, ItouModelAdmin):
+    list_display = ["job_seeker_display", "created_at", "source", "author"]
+    list_display_links = ("job_seeker_display",)
+    list_filter = ("source",)
+    list_select_related = ("job_seeker", "author")
+    search_fields = ("job_seeker__first_name", "job_seeker__last_name", "job_seeker__email")
+    raw_id_fields = ("job_seeker", "author", "author_prescriber_organization", "author_company")
+    ordering = ("-pk",)
+
+    show_full_result_count = False
+    paginator = FuzzyCountPaginator
+
+    @admin.display(description="usager")
+    def job_seeker_display(self, obj):
+        return obj.job_seeker.get_inverted_full_name()
 
 
 admin.site.unregister(EmailAddress)

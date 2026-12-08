@@ -219,6 +219,10 @@ Credits go to https://stackoverflow.com/a/19229738
 
 
 /* Wizard progress bar widths are completion percentages. */
+.progress-bar-17 {
+    width: 17%;
+}
+
 .progress-bar-20 {
     width: 20%;
 }
@@ -253,6 +257,10 @@ Credits go to https://stackoverflow.com/a/19229738
 
 .progress-bar-80 {
     width: 80%;
+}
+
+.progress-bar-83 {
+    width: 83%;
 }
 
 .progress-bar-100 {

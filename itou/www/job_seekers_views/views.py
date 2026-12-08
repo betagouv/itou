@@ -29,6 +29,7 @@ from itou.approvals.models import ProlongationRequest
 from itou.approvals.utils import get_contracts
 from itou.asp.models import Country
 from itou.asp.utils import guess_birth_place_from_nir
+from itou.companies.enums import ProSupportReportBarrier
 from itou.companies.models import Company, CompanyMembership, Contract, ProSupportReport
 from itou.eligibility.models.geiq import GEIQEligibilityDiagnosis
 from itou.eligibility.models.iae import EligibilityDiagnosis
@@ -40,8 +41,14 @@ from itou.job_applications.models import JobApplication
 from itou.job_applications.utils import xp_ref_iae_job_applications
 from itou.prescribers.models import PrescriberMembership
 from itou.rdv_insertion.models import JobSeekerAppointmentData
-from itou.users.enums import ActionKind, AssignmentEndReason, JobSeekerCreationSource, UserKind
-from itou.users.models import JobSeekerAssignment, JobSeekerProfile, User
+from itou.users.enums import (
+    ActionKind,
+    AssignmentEndReason,
+    BarriersStatementSource,
+    JobSeekerCreationSource,
+    UserKind,
+)
+from itou.users.models import BarriersStatement, JobSeekerAssignment, JobSeekerProfile, User
 from itou.users.perms import (
     can_fill_pro_support_report,
     can_orient_towards_insertion_service,
@@ -70,10 +77,12 @@ from itou.www.job_seekers_views.forms import (
     CreateOrUpdateJobSeekerStep3Form,
     FilterForm,
     JobSeekerAssignmentForm,
+    JobSeekerBarriersForm,
     JobSeekerExistsForm,
     NirModificationRequestForm,
     ProSupportReportForm,
     SwitchStalledStatusForm,
+    suggest_barriers,
 )
 
 
@@ -1555,7 +1564,7 @@ class CreateJobSeekerStep1ForSenderView(CreateJobSeekerForSenderBaseView):
             "job_seeker_already_exists": False,
             "form": self.form,
             "matomo_form_name": "apply-create-job-seeker-identity",
-            "progress": "20",
+            "progress": "17",
         }
 
 
@@ -1587,7 +1596,7 @@ class CreateJobSeekerStep2ForSenderView(CreateJobSeekerForSenderBaseView):
     def get_context_data(self, **kwargs):
         return super().get_context_data(**kwargs) | {
             "form": self.form,
-            "progress": "40",
+            "progress": "33",
         }
 
 
@@ -1596,8 +1605,8 @@ class CreateJobSeekerStep3ForSenderView(CreateJobSeekerForSenderBaseView):
 
     previous_apply_url = "job_seekers_views:create_job_seeker_step_2_for_sender"
     previous_hire_url = "job_seekers_views:create_job_seeker_step_2_for_hire"
-    next_apply_url = "job_seekers_views:create_job_seeker_step_end_for_sender"
-    next_hire_url = "job_seekers_views:create_job_seeker_step_end_for_hire"
+    next_apply_url = "job_seekers_views:create_job_seeker_step_4_for_sender"
+    next_hire_url = "job_seekers_views:create_job_seeker_step_4_for_hire"
 
     def __init__(self):
         super().__init__()
@@ -1621,7 +1630,54 @@ class CreateJobSeekerStep3ForSenderView(CreateJobSeekerForSenderBaseView):
     def get_context_data(self, **kwargs):
         return super().get_context_data(**kwargs) | {
             "form": self.form,
-            "progress": "60",
+            "progress": "50",
+        }
+
+
+class CreateJobSeekerStep4ForSenderView(CreateJobSeekerForSenderBaseView):
+    """Peripheral barriers: ticking none means that no barrier was identified."""
+
+    template_name = "job_seekers_views/create_or_update_job_seeker/step_4.html"
+
+    previous_apply_url = "job_seekers_views:create_job_seeker_step_3_for_sender"
+    previous_hire_url = "job_seekers_views:create_job_seeker_step_3_for_hire"
+    next_apply_url = "job_seekers_views:create_job_seeker_step_end_for_sender"
+    next_hire_url = "job_seekers_views:create_job_seeker_step_end_for_hire"
+
+    def __init__(self):
+        super().__init__()
+        self.form = None
+
+    def setup(self, request, *args, **kwargs):
+        super().setup(request, *args, **kwargs)
+        self.suggestions = suggest_barriers(self.job_seeker_session.get("profile", {}))
+        # The answer prevails over the suggestions already made: only a new suggestion (the situation changed
+        # since the answer) is ticked on top of it.
+        answered_barriers = self.job_seeker_session.get("barriers", None) or []
+        self.already_suggested = set(self.job_seeker_session.get("suggested_barriers", []))
+        new_suggestions = [barrier for barrier in self.suggestions if barrier not in self.already_suggested]
+        initial_barriers = list(dict.fromkeys([*answered_barriers, *new_suggestions]))
+        self.form = JobSeekerBarriersForm(
+            # Not `request.POST or None`: ticking no barrier is a valid answer.
+            data=request.POST if request.method == "POST" else None,
+            initial={"barriers": initial_barriers},
+            suggestions={
+                barrier: reasons for barrier, reasons in self.suggestions.items() if barrier in initial_barriers
+            },
+        )
+
+    def post(self, request, *args, **kwargs):
+        if self.form.is_valid():
+            self.job_seeker_session.set("barriers", self.form.cleaned_data["barriers"])
+            self.job_seeker_session.set("suggested_barriers", sorted(self.already_suggested | set(self.suggestions)))
+            return HttpResponseRedirect(self.get_next_url())
+
+        return self.render_to_response(self.get_context_data(**kwargs))
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(**kwargs) | {
+            "form": self.form,
+            "progress": "66",
         }
 
 
@@ -1629,8 +1685,8 @@ class CreateJobSeekerStep3ForSenderView(CreateJobSeekerForSenderBaseView):
 class CreateJobSeekerStepEndForSenderView(CreateJobSeekerForSenderBaseView):
     template_name = "job_seekers_views/create_or_update_job_seeker/step_end.html"
 
-    previous_apply_url = "job_seekers_views:create_job_seeker_step_3_for_sender"
-    previous_hire_url = "job_seekers_views:create_job_seeker_step_3_for_hire"
+    previous_apply_url = "job_seekers_views:create_job_seeker_step_4_for_sender"
+    previous_hire_url = "job_seekers_views:create_job_seeker_step_4_for_hire"
     next_apply_url = "apply:application_jobs"
     next_hire_url = None  # Depends on GEIQ/non-GEIQ
 
@@ -1672,6 +1728,12 @@ class CreateJobSeekerStepEndForSenderView(CreateJobSeekerForSenderBaseView):
             "birth_country_id": self.job_seeker_session.get("profile", {}).get("birth_country"),
         } | {k: v for k, v in self.job_seeker_session.get("profile").items() if k not in fields_to_exclude}
 
+    def _get_barriers_display(self):
+        barriers = self.job_seeker_session.get("barriers", None)
+        if barriers is None:
+            return None
+        return [ProSupportReportBarrier(barrier).label for barrier in barriers]
+
     def setup(self, request, *args, **kwargs):
         super().setup(request, *args, **kwargs)
 
@@ -1701,6 +1763,21 @@ class CreateJobSeekerStepEndForSenderView(CreateJobSeekerForSenderBaseView):
                     messages.success(request, message, extra_tags="toast")
                 self.profile.validate_constraints()  # Detect inconsistencies (like duplicate NIR)
                 self.profile.save()
+                # None when the question was not asked (orientation tunnel), an empty list when no barrier was
+                # identified.
+                barriers = self.job_seeker_session.get("barriers", None)
+                if barriers is not None:
+                    BarriersStatement.objects.create(
+                        job_seeker=user,
+                        barriers=barriers,
+                        suggested_barriers=self.job_seeker_session.get("suggested_barriers", []),
+                        source=BarriersStatementSource.JOB_SEEKER_CREATION,
+                        author=request.user,
+                        author_prescriber_organization=(
+                            request.current_organization if request.from_prescriber else None
+                        ),
+                        author_company=request.current_organization if request.from_employer else None,
+                    )
                 logger.info(
                     "user=%s created job_seeker=%s source=%s", self.sender.pk, user.pk, self.profile.creation_source
                 )
@@ -1729,7 +1806,8 @@ class CreateJobSeekerStepEndForSenderView(CreateJobSeekerForSenderBaseView):
     def get_context_data(self, **kwargs):
         return super().get_context_data(**kwargs) | {
             "profile": self.profile,
-            "progress": "80",
+            "progress": "83",
+            "barriers": self._get_barriers_display(),
             **jobseeker_personal_infos_display_kwargs(self.profile),
         }
 

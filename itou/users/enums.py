@@ -66,6 +66,10 @@ class JobSeekerCreationSource(models.TextChoices):
     STANDALONE = "standalone", "ajout d'un usager"
 
 
+class BarriersStatementSource(models.TextChoices):
+    JOB_SEEKER_CREATION = "JOB_SEEKER_CREATION", "création du compte usager"
+
+
 class ActionKind(models.TextChoices):
     CREATE = "CREATE", "création du compte usager"
     APPLY = "APPLY", "envoi de candidature"

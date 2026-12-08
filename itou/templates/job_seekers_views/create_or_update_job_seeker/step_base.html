@@ -70,11 +70,13 @@
                             {% csrf_token %}
 
                             {% block form_content %}{% endblock %}
-                            {% if back_url == reset_url %}
-                                {% itou_buttons_form primary_label="Suivant" reset_url=reset_url %}
-                            {% else %}
-                                {% itou_buttons_form primary_label="Suivant" secondary_url=back_url reset_url=reset_url %}
-                            {% endif %}
+                            {% block form_buttons %}
+                                {% if back_url == reset_url %}
+                                    {% itou_buttons_form primary_label="Suivant" reset_url=reset_url %}
+                                {% else %}
+                                    {% itou_buttons_form primary_label="Suivant" secondary_url=back_url reset_url=reset_url %}
+                                {% endif %}
+                            {% endblock %}
                         </form>
                     </div>
                 </div>

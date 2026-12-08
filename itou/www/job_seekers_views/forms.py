@@ -40,7 +40,7 @@ from itou.utils.brand import product_name
 from itou.utils.perms.utils import can_view_personal_information
 from itou.utils.templatetags.str_filters import mask_unless
 from itou.utils.validators import validate_nir
-from itou.utils.widgets import DuetDatePickerWidget, RadioSelectWithHelpTexts
+from itou.utils.widgets import CheckboxSelectMultipleWithHelpTexts, DuetDatePickerWidget, RadioSelectWithHelpTexts
 
 
 class AssignmentsChoices(TextChoices):
@@ -510,6 +510,47 @@ class CreateOrUpdateJobSeekerStep3Form(forms.ModelForm):
                 )
         else:
             self.cleaned_data["has_rsa_allocation"] = asp_models.RSAAllocation.NO
+
+
+# The situation answers (CreateOrUpdateJobSeekerStep3Form) that hint at a peripheral barrier: the barrier is ticked
+# beforehand, with the answers as the reason, and the professional can untick it.
+SITUATION_BARRIER_HINTS = {
+    ProSupportReportBarrier.HEALTH: ["rqth_employee", "oeth_employee"],
+    ProSupportReportBarrier.MOBILITY: ["mobility_issue"],
+    ProSupportReportBarrier.FAMILY: ["isolated_parent", "ase_exit"],
+    ProSupportReportBarrier.FINANCIAL: ["resourceless", "rsa_allocation", "ass_allocation", "aah_allocation"],
+    ProSupportReportBarrier.LEGAL: ["refugee", "detention_exit_or_ppsmj"],
+    ProSupportReportBarrier.LITERACY: ["low_level_in_french"],
+}
+
+
+def suggest_barriers(situation):
+    """The barriers the situation hints at, each with the labels of the answers that hint at it."""
+    fields = CreateOrUpdateJobSeekerStep3Form.base_fields
+    suggestions = {}
+    for barrier, field_names in SITUATION_BARRIER_HINTS.items():
+        if reasons := [fields[name].label for name in field_names if situation.get(name)]:
+            suggestions[barrier] = reasons
+    return suggestions
+
+
+class JobSeekerBarriersForm(forms.Form):
+    barriers = forms.MultipleChoiceField(
+        label="Freins périphériques identifiés",
+        choices=ProSupportReportBarrier.choices,
+        required=False,
+    )
+
+    def __init__(self, *args, suggestions=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        suggestions = suggestions or {}
+        self.fields["barriers"].widget = CheckboxSelectMultipleWithHelpTexts(
+            choices=self.fields["barriers"].choices,
+            help_texts={
+                barrier: f"Présélectionné d’après la situation de l’usager : {', '.join(reasons)}."
+                for barrier, reasons in suggestions.items()
+            },
+        )
 
 
 class CheckJobSeekerInfoForm(JobSeekerProfileFieldsMixin, forms.ModelForm):

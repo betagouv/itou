@@ -1,0 +1,18 @@
+{% extends "job_seekers_views/create_or_update_job_seeker/step_base.html" %}
+{% load buttons_form %}
+
+{% block progress_title %}
+    Freins périphériques de l’usager
+{% endblock %}
+{% block step_title %}
+    L’usager a-t-il des freins périphériques identifiés ?
+{% endblock %}
+
+{% block form_content %}
+    {% include "job_seekers_views/includes/barriers_fieldset.html" with barriers_form=form %}
+{% endblock %}
+
+{% block form_buttons %}
+    {# No field is required: no « champs obligatoires » mention. #}
+    {% itou_buttons_form primary_label="Suivant" secondary_url=back_url reset_url=reset_url show_mandatory_fields_mention=False %}
+{% endblock %}

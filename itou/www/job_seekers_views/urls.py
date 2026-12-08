@@ -113,6 +113,11 @@ urlpatterns = [
         name="create_job_seeker_step_3_for_sender",
     ),
     path(
+        "<uuid:session_uuid>/sender/create/4",
+        views.CreateJobSeekerStep4ForSenderView.as_view(),
+        name="create_job_seeker_step_4_for_sender",
+    ),
+    path(
         "<uuid:session_uuid>/sender/create/end",
         views.CreateJobSeekerStepEndForSenderView.as_view(),
         name="create_job_seeker_step_end_for_sender",
@@ -156,6 +161,12 @@ urlpatterns = [
         "<uuid:session_uuid>/hire/create/3",
         views.CreateJobSeekerStep3ForSenderView.as_view(),
         name="create_job_seeker_step_3_for_hire",
+        kwargs={"hire_process": True},
+    ),
+    path(
+        "<uuid:session_uuid>/hire/create/4",
+        views.CreateJobSeekerStep4ForSenderView.as_view(),
+        name="create_job_seeker_step_4_for_hire",
         kwargs={"hire_process": True},
     ),
     path(

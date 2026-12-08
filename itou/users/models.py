@@ -11,6 +11,7 @@ from citext import CIEmailField
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, UserManager
+from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.contrib.postgres.search import (
     Lexeme,
@@ -46,6 +47,7 @@ from itou.common_apps.address.departments import department_from_postcode
 from itou.common_apps.address.format import compute_hexa_address
 from itou.common_apps.address.models import AddressMixin
 from itou.companies.constants import IAE_CONTRACT_ENDING_SOON_DAYS
+from itou.companies.enums import ProSupportReportBarrier
 from itou.companies.models import Company, CompanyMembership, Contract, ProSupportReport
 from itou.emails.utils import get_email_message
 from itou.otp.models import ItouTOTPDevice
@@ -54,6 +56,7 @@ from itou.prescribers.models import PrescriberMembership, PrescriberOrganization
 from itou.users.enums import (
     ActionKind,
     AssignmentEndReason,
+    BarriersStatementSource,
     IdentityCertificationAuthorities,
     IdentityProvider,
     JobSeekerAssignmentDisplayMode,
@@ -2045,3 +2048,78 @@ class JobSeekerAssignment(models.Model):
     @property
     def is_active(self):
         return self.ended_at is None
+
+
+class BarriersStatement(models.Model):
+    """
+    The peripheral barriers a professional identified for a job seeker, at a given moment of their journey.
+
+    A history: each statement adds a row and the latest one prevails. An empty `barriers` means that the
+    professional identified none; a skipped question leaves no row at all.
+    """
+
+    created_at = models.DateTimeField(verbose_name="date de création", default=timezone.now)
+    job_seeker = models.ForeignKey(
+        User,
+        verbose_name="usager",
+        on_delete=models.CASCADE,
+        related_name="barriers_statements",
+        limit_choices_to={"kind": UserKind.JOB_SEEKER},
+    )
+    barriers = ArrayField(
+        verbose_name="freins périphériques",
+        base_field=models.CharField(choices=ProSupportReportBarrier.choices),
+        blank=True,
+    )
+    # Cumulative: a barrier suggested once (then kept or unticked by the professional) is not pre-checked again.
+    suggested_barriers = ArrayField(
+        verbose_name="freins déjà proposés",
+        base_field=models.CharField(choices=ProSupportReportBarrier.choices),
+        blank=True,
+        default=list,
+        help_text="Freins déjà présélectionnés d’après la situation ou les critères d’éligibilité de l’usager.",
+    )
+    source = models.CharField(verbose_name="origine", choices=BarriersStatementSource.choices)
+    author = models.ForeignKey(
+        User,
+        verbose_name="auteur",
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    author_prescriber_organization = models.ForeignKey(
+        PrescriberOrganization,
+        verbose_name="organisation prescriptrice de l’auteur",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    author_company = models.ForeignKey(
+        Company,
+        verbose_name="entreprise de l’auteur",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
+    class Meta:
+        verbose_name = "déclaration de freins périphériques"
+        verbose_name_plural = "déclarations de freins périphériques"
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.CheckConstraint(
+                name="barriers_statement_prescriber_organization_or_company",
+                condition=~models.Q(author_company__isnull=False, author_prescriber_organization__isnull=False),
+                violation_error_message=(
+                    "Une déclaration de freins ne peut pas comporter une organisation prescriptrice et une entreprise."
+                ),
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.job_seeker} – {self.created_at:%d/%m/%Y}"
+
+    def get_barriers_display(self):
+        return [ProSupportReportBarrier(barrier).label for barrier in self.barriers]
