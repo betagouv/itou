@@ -4,6 +4,7 @@ import logging
 import re
 import textwrap
 
+import dns.exception
 import dns.resolver
 from django.conf import settings
 from django.core import mail
@@ -121,7 +122,7 @@ def _accept_domain_based_on_mx(domain):
     except (dns.resolver.LifetimeTimeout, dns.resolver.NoResolverConfiguration) as err:
         cache.set(cache_key, str(err), 3600)
         return True  # Maybe a temporary failure, in doubt: accept the address.
-    except dns.resolver.DNSException:
+    except dns.exception.DNSException:
         logger.exception("Unexpected error resolving MX domain")
         return True
     cache.set(cache_key, mail_exchange_servers, datetime.timedelta(days=7).total_seconds())
