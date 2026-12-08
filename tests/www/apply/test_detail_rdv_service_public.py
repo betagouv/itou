@@ -10,7 +10,7 @@ APPOINTMENTS_TAB_ID = ' id="appointments-tab"'
 RDV_SERVICE_PUBLIC_TAB_MATOMO_OPTION = ' data-matomo-option="appointments-rdv-service-public"'
 RDV_INSERTION_TAB_MATOMO_OPTION = ' data-matomo-option="appointments"'
 RDV_INSERTION_INVITATIONS_ID = ' id="rdvi-invitation-requests"'
-NO_EMAIL_WARNING = "Aucun moyen de contacter ce candidat. Complétez ses informations via Modifier."
+NO_EMAIL_WARNING = "Vous ne pouvez pas proposer de rendez-vous : le candidat n’a pas d’adresse e-mail."
 
 
 class TestProposeAppointmentButton:
