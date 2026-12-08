@@ -606,11 +606,22 @@ class Service(GeolocatedAddressMixin, models.Model):
         return self.source.value in settings.NON_ORIENTABLE_DI_SOURCES
 
     @property
+    def has_internal_mobilization_link(self) -> bool:
+        """A DORA service may point its mobilization link back at our own orientation form."""
+        if not self.lien_mobilisation:
+            return False
+        prefix = get_absolute_url(reverse("insertion_views:orientations_list"))
+        return self.lien_mobilisation.startswith(prefix)
+
+    @property
     def should_mobilize_via_external_link(self) -> bool:
-        return bool(self.lien_mobilisation)
+        return bool(self.lien_mobilisation) and not self.has_internal_mobilization_link
 
     @property
     def is_orientable_via_internal_form(self) -> bool:
+        if self.is_dora:
+            # DORA services are only orientable through the internal link they provide.
+            return self.has_internal_mobilization_link
         return (
             bool(self.contact_email)
             and not self.should_mobilize_via_external_link

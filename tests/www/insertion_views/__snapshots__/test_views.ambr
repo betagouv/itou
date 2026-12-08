@@ -3444,13 +3444,6 @@
                           </h2>
                           <div class="form-row align-items-center gx-3">
                               <div class="form-group col-12 col-lg-auto">
-                                  <a class="btn btn-lg btn-white btn-block btn-ico justify-content-center" data-emplois-mobilization-kind="service_orientation" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="orienter-un-bénéficiaire" href="/insertion/orientations/test-service-uid/start/">
-                                      <span>
-                                          Orienter votre usager en ligne
-                                      </span>
-                                  </a>
-                              </div>
-                              <div class="form-group col-12 col-lg-auto">
                                   <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-contact-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="voir-coordonnees-contact" type="button">
                                       Contacter le service par email
                                   </button>
@@ -3841,13 +3834,6 @@
                               Actions rapides
                           </h2>
                           <div class="form-row align-items-center gx-3">
-                              <div class="form-group col-12 col-lg-auto">
-                                  <a class="btn btn-lg btn-white btn-block btn-ico justify-content-center" data-emplois-mobilization-kind="service_orientation" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="orienter-un-bénéficiaire" href="/insertion/orientations/test-service-full-uid/start/">
-                                      <span>
-                                          Orienter votre usager en ligne
-                                      </span>
-                                  </a>
-                              </div>
                               <div class="form-group col-12 col-lg-auto">
                                   <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-contact-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="voir-coordonnees-contact" type="button">
                                       Contacter le service par téléphone ou email
