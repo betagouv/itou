@@ -1157,7 +1157,7 @@
       "insee_city": 21449,
       "is_active": true,
       "kind": 135,
-      "lien_mobilisation": "",
+      "lien_mobilisation": "https://google.com",
       "mobilization_publics": [
         7,
         8
