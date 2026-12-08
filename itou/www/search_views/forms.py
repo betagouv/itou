@@ -216,6 +216,7 @@ class ResultsDependentMultipleChoiceField(forms.MultipleChoiceField):
 
 class ServiceSearchForm(forms.Form):
     RECEPTION_ALL_VALUE = "tous"
+    MAX_KEYWORD_LENGTH = 100
 
     city = forms.ModelChoiceField(
         queryset=City.objects,
@@ -236,6 +237,12 @@ class ServiceSearchForm(forms.Form):
         label="Entrez un mot-clé",
         widget=forms.TextInput(attrs={"placeholder": "Mot-clé, nom de structure, thématique"}),
         required=False,
+    )
+    use_keyword = forms.BooleanField(
+        label="Services qui contiennent le mot-clé",
+        initial=True,
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "d-none"}),
     )
     categories = forms.MultipleChoiceField(
         choices=[(c.value, c.label) for c in data_inclusion_v1.Categorie],
@@ -269,9 +276,14 @@ class ServiceSearchForm(forms.Form):
 
         super().__init__(data, *args, **kwargs)
 
+        if data is not None and data.get("keyword"):
+            keyword = data.get("keyword")
+            keyword = keyword.strip()[: self.MAX_KEYWORD_LENGTH]
+            self.fields["use_keyword"].label = f"Services qui contiennent « {keyword} »"
+
     def clean(self):
         cleaned_data = super().clean()
-        if not cleaned_data.get("city") and not cleaned_data.get("keyword"):
+        if not cleaned_data.get("city") and (not cleaned_data.get("keyword") or not cleaned_data.get("use_keyword")):
             raise forms.ValidationError("Veuillez renseigner une ville et/ou un mot-clé.")
 
 

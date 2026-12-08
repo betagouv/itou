@@ -17,15 +17,44 @@
             <i class="ri-compass-3-line fw-medium ri-xl {% if is_home %}text-tertiary{% else %}text-disabled{% endif %}"
                aria-hidden="true"></i>
         </label>
-        <div class="w-100">
-            <label class="visually-hidden" for="{{ form.keyword.id_for_label }}">{{ form.keyword.label }}</label>
-            <input type="text"
-                   name="keyword"
-                   value="{{ form.keyword.value }}"
-                   placeholder="{{ form.keyword.field.widget.attrs.placeholder }}"
+        <div class="dropdown w-100">
+            <input id="{{ form.keyword.id_for_label }}"
                    class="form-control"
-                   id="{{ form.keyword.id_for_label }}"
-                   autocomplete="off">
+                   type="text"
+                   name="keyword"
+                   autocomplete="off"
+                   value="{% if form.keyword.value %}{{ form.keyword.value }}{% endif %}"
+                   placeholder="{{ form.keyword.field.widget.attrs.placeholder }}"
+                   hx-get="{% url "search:services_dropdown" %}"
+                   hx-trigger="input changed delay:.2s"
+                   hx-target="#keyword-dropdown"
+                   hx-indicator="#keyword-dropdown .dropdown-indicator"
+                   hx-swap="outerHTML">
+            {% partialdef keyword-dropdown inline %}
+                <div class="dropdown-menu{% if request.htmx|default:False %} show{% endif %}" id="keyword-dropdown">
+                    {% if display_dropdown %}
+                        <div class="dropdown-indicator">
+                            <fieldset>
+                                <legend class="dropdown-header">Recherche par mot-clé</legend>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="dropdown-item">
+                                        <div class="form-check">
+                                            <input id="{{ form.use_keyword.id_for_label }}"
+                                                   class="form-check-input"
+                                                   type="checkbox"
+                                                   name="{{ form.use_keyword.name }}"
+                                                   {% if form.use_keyword.value %}checked{% endif %}
+                                                   data-emplois-sync-with="{{ form.use_keyword.id_for_label }}">
+                                            <label class="form-check-label"
+                                                   for="{{ form.use_keyword.id_for_label }}">{{ form.use_keyword.label }}</label>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </fieldset>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endpartialdef %}
         </div>
     </div>
     <div class="input-group {% if is_home %}input-group-lg{% else %}input-group-xl{% endif %}">

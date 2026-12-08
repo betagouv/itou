@@ -436,11 +436,10 @@
          <i aria-hidden="true" class="ri-compass-3-line fw-medium ri-xl text-tertiary">
          </i>
         </label>
-        <div class="w-100">
-         <label class="visually-hidden" for="id_services_keyword">
-          Entrez un mot-clé
-         </label>
-         <input autocomplete="off" class="form-control" id="id_services_keyword" name="keyword" placeholder="Mot-clé, nom de structure, thématique" type="text" value="None"/>
+        <div class="dropdown w-100">
+         <input autocomplete="off" class="form-control" hx-get="/search/services/dropdown" hx-indicator="#keyword-dropdown .dropdown-indicator" hx-swap="outerHTML" hx-target="#keyword-dropdown" hx-trigger="input changed delay:.2s" id="id_services_keyword" name="keyword" placeholder="Mot-clé, nom de structure, thématique" type="text" value=""/>
+         <div class="dropdown-menu" id="keyword-dropdown">
+         </div>
         </div>
        </div>
        <div class="input-group input-group-lg">
@@ -502,7 +501,7 @@
                       </li>
                   </ul>
                   <div class="mt-md-1">
-                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/dora-presentiel/?back_url=%2Fsearch%2Fservices%2Fresults%3Fcity%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26reception%3Dtous">
+                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/dora-presentiel/?back_url=%2Fsearch%2Fservices%2Fresults%3Fcity%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26use_keyword%3Don%26reception%3Dtous">
                           <span>
                               Voir la fiche détaillée
                           </span>
@@ -543,7 +542,7 @@
                       </li>
                   </ul>
                   <div class="mt-md-1">
-                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/autre-distanciel/?back_url=%2Fsearch%2Fservices%2Fresults%3Fcity%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26reception%3Dtous">
+                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/autre-distanciel/?back_url=%2Fsearch%2Fservices%2Fresults%3Fcity%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26use_keyword%3Don%26reception%3Dtous">
                           <span>
                               Voir la fiche détaillée
                           </span>
