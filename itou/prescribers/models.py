@@ -3,8 +3,9 @@ from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.search import TrigramSimilarity
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import urlencode
 
 from itou.common_apps.address.models import AddressMixin, AddressQuerySet
@@ -20,6 +21,8 @@ from itou.prescribers.enums import (
     DGFT_SAFIR_CODE,
     DRFT_SAFIR_CODES,
     DTFT_SAFIR_CODE_TO_DEPARTMENTS,
+    PrescriberAuthorizationLogSource,
+    PrescriberAuthorizationLogStatus,
     PrescriberAuthorizationStatus,
     PrescriberOrganizationKind,
     categories_for_kind,
@@ -389,6 +392,114 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
 
     def get_documentation_link(self):
         return "https://aide.emplois.inclusion.beta.gouv.fr/hc/fr/articles/14737265161617"
+
+
+class PrescriberAuthorizationLog(models.Model):
+    organization = models.ForeignKey(
+        PrescriberOrganization, on_delete=models.CASCADE, related_name="authorization_logs"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="authored_authorization_logs",
+        null=True,
+        on_delete=models.RESTRICT,  # For traceability and accountability
+    )
+    user_prescriber_organization = models.ForeignKey(
+        "PrescriberOrganization",
+        verbose_name="organisation prescriptrice à l'origine de la MAJ de l'habilitation",
+        related_name="authored_authorization_logs",
+        null=True,
+        blank=True,
+        on_delete=models.RESTRICT,  # For traceability and accountability
+    )
+    user_institution = models.ForeignKey(
+        "institutions.Institution",
+        verbose_name="institution à l'origine de la MAJ de l'habilitation",
+        related_name="authored_authorization_logs",
+        null=True,
+        blank=True,
+        on_delete=models.RESTRICT,  # For traceability and accountability
+    )
+    timestamp = models.DateTimeField(
+        verbose_name="date de MAJ du statut de l'habilitation",
+        # FIXME(alaurent) switch to auto_now_add=True
+        default=timezone.now,
+    )
+    authorization_kind = models.CharField(
+        verbose_name="type d'habilitation",
+        choices=PrescriberOrganizationKind.choices,
+    )
+    new_status = models.CharField(
+        verbose_name="nouveau statut de l'habilitation",
+        choices=PrescriberAuthorizationLogStatus.choices,
+    )
+    source = models.CharField(
+        verbose_name="source de l'action",
+        choices=PrescriberAuthorizationLogSource.choices,
+    )
+
+    @property
+    def user_org(self):
+        return self.user_prescriber_organization or self.user_institution
+
+    class Meta:
+        verbose_name = "log de modification d'habilitations"
+        verbose_name_plural = "logs de modification d'habilitations"
+        constraints = [
+            models.CheckConstraint(
+                name="user_prescriber_organization_and_user_institution_not_both_set",
+                condition=models.Q(user_prescriber_organization__isnull=True)
+                | models.Q(user_institution__isnull=True),
+                violation_error_message=(
+                    "Les champs user_prescriber_organization et user_institution ne peuvent pas "
+                    "être tous deux renseignés."
+                ),
+            ),
+            models.CheckConstraint(
+                name="prescriber_authorization_log_new_status_invalid",
+                condition=Q(new_status__in=PrescriberAuthorizationLogStatus.values),
+                violation_error_message="Le nouveau statut est nécessairement un de ceux logués.",
+            ),
+            models.CheckConstraint(
+                name="prescriber_authorization_log_authorization_kind_invalid",
+                condition=Q(
+                    ~Q(authorization_kind__in=[PrescriberOrganizationKind.OTHER, ""])
+                    # We didn"t save the refused kind before this model was added
+                    | Q(source=PrescriberAuthorizationLogSource.LEGACY, authorization_kind="")
+                ),
+                violation_error_message='Le type ne peut pas être "Autre" ou "".',
+            ),
+            models.CheckConstraint(
+                name="prescriber_authorization_log_source_user_consistency",
+                condition=Q(
+                    source__in=[PrescriberAuthorizationLogSource.ADMIN, PrescriberAuthorizationLogSource.PROFESSIONAL],
+                    user__isnull=False,
+                )
+                | Q(source=PrescriberAuthorizationLogSource.FT_SYNC, user__isnull=True)
+                | Q(source=PrescriberAuthorizationLogSource.LEGACY),
+                violation_error_message="La source et le champ user ne sont pas cohérents.",
+            ),
+            models.CheckConstraint(
+                name="prescriber_authorization_log_user_org_consistency",
+                condition=Q(
+                    Q(user_prescriber_organization__isnull=True, user_institution__isnull=True)
+                    & ~Q(source=PrescriberAuthorizationLogSource.PROFESSIONAL)
+                )
+                | Q(
+                    ~Q(user_prescriber_organization__isnull=True, user_institution__isnull=True)
+                    & Q(source=PrescriberAuthorizationLogSource.PROFESSIONAL),
+                ),
+                violation_error_message=(
+                    "Un des champs user_prescriber_organization ou user_institution doit être renseigné "
+                    'quand la source est "PROFESSIONAL".'
+                ),
+            ),
+            models.CheckConstraint(
+                name="prescriber_authorization_log_has_source",
+                violation_error_message="La source est incorrecte.",
+                condition=models.Q(source__in=PrescriberAuthorizationLogSource.values),
+            ),
+        ]
 
 
 class PrescriberMembership(MembershipAbstract):

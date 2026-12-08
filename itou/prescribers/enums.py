@@ -145,6 +145,18 @@ class PrescriberAuthorizationStatus(models.TextChoices):
     NOT_REQUIRED = "NOT_REQUIRED", "Pas d'habilitation nécessaire"
 
 
+class PrescriberAuthorizationLogStatus(models.TextChoices):
+    VALIDATED = "VALIDATED", "Habilitation validée"
+    REFUSED = "REFUSED", "Validation de l'habilitation refusée"
+
+
+class PrescriberAuthorizationLogSource(models.TextChoices):
+    ADMIN = "ADMIN", "Admin"
+    PROFESSIONAL = "PROFESSIONAL", "Professionnel"
+    FT_SYNC = "FT_SYNC", "Import France Travail"
+    LEGACY = "LEGACY", "Historique"
+
+
 # DGFT, as in "Direction Générale France Travail" is a special FT agency which oversees the whole country.
 DGFT_SAFIR_CODE = "00162"
 

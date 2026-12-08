@@ -948,7 +948,7 @@
 # ---
 # name: TestAnonymizeProfessionalManagementCommand.test_num_queries[anonymize_professionals_queries]
   dict({
-    'num_queries': 95,
+    'num_queries': 96,
     'queries': list([
       dict({
         'origin': list([
@@ -1185,6 +1185,11 @@
                              (SELECT %s AS "a"
                               FROM "prescribers_prescriberorganization" "U0"
                               WHERE "U0"."authorization_updated_by_id" = ("users_user"."id")
+                              LIMIT 1)
+                           OR EXISTS
+                             (SELECT %s AS "a"
+                              FROM "prescribers_prescriberauthorizationlog" "U0"
+                              WHERE "U0"."user_id" = ("users_user"."id")
                               LIMIT 1)
                            OR EXISTS
                              (SELECT %s AS "a"
@@ -2132,6 +2137,40 @@
                                                                                        %s,
                                                                                        %s,
                                                                                        %s)
+          ORDER BY RANDOM() ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'anonymize_and_delete_professionals[archive/anonymize.py]',
+          'Command.anonymize_professionals_after_grace_period[archive/management/commands/anonymize_professionals.py]',
+          'Command.handle[archive/management/commands/anonymize_professionals.py]',
+          'wrapper[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+        ]),
+        'sql': '''
+          SELECT "prescribers_prescriberauthorizationlog"."id",
+                 "prescribers_prescriberauthorizationlog"."organization_id",
+                 "prescribers_prescriberauthorizationlog"."user_id",
+                 "prescribers_prescriberauthorizationlog"."user_prescriber_organization_id",
+                 "prescribers_prescriberauthorizationlog"."user_institution_id",
+                 "prescribers_prescriberauthorizationlog"."timestamp",
+                 "prescribers_prescriberauthorizationlog"."authorization_kind",
+                 "prescribers_prescriberauthorizationlog"."new_status",
+                 "prescribers_prescriberauthorizationlog"."source"
+          FROM "prescribers_prescriberauthorizationlog"
+          WHERE "prescribers_prescriberauthorizationlog"."user_id" IN (%s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s)
           ORDER BY RANDOM() ASC
         ''',
       }),

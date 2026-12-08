@@ -3,14 +3,24 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Count
 from django.http import HttpResponseRedirect
 from django.urls import path, reverse
-from django.utils.timezone import now
 
 from itou.common_apps.organizations.admin import HasMembersFilter, MembersInline, OrganizationAdmin
 from itou.common_apps.organizations.views import BaseTransferView
 from itou.prescribers.admin_forms import PrescriberOrganizationAdminForm
-from itou.prescribers.enums import PrescriberAuthorizationStatus, PrescriberOrganizationKind
-from itou.prescribers.models import PrescriberMembership, PrescriberOrganization
-from itou.utils.admin import CreatedOrUpdatedByMixin, ItouGISMixin, PkSupportRemarkInline
+from itou.prescribers.enums import (
+    PrescriberAuthorizationLogSource,
+    PrescriberAuthorizationLogStatus,
+    PrescriberAuthorizationStatus,
+    PrescriberOrganizationKind,
+)
+from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberMembership, PrescriberOrganization
+from itou.utils.admin import (
+    CreatedOrUpdatedByMixin,
+    ItouGISMixin,
+    ItouTabularInline,
+    PkSupportRemarkInline,
+    ReadonlyMixin,
+)
 from itou.utils.apis.exceptions import GeocodingDataError
 
 
@@ -115,6 +125,21 @@ class PrescriberOrganizationMembersInline(MembersInline):
         )
 
 
+class PrescriberAuthorizationLogInline(ReadonlyMixin, ItouTabularInline):
+    model = PrescriberAuthorizationLog
+    extra = 0
+    fields = (
+        "timestamp",
+        "user",
+        "user_prescriber_organization",
+        "user_institution",
+        "new_status",
+        "authorization_kind",
+    )
+    readonly_fields = fields
+    fk_name = "organization"
+
+
 @admin.register(PrescriberOrganization)
 class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, OrganizationAdmin):
     class Media:
@@ -164,8 +189,6 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
                     "created_at",
                     "updated_at",
                     "authorization_status",
-                    "authorization_updated_at",
-                    "authorization_updated_by",
                     "is_searchable",
                 )
             },
@@ -174,6 +197,7 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
     inlines = (
         PrescriberOrganizationMembersInline,
         PkSupportRemarkInline,
+        PrescriberAuthorizationLogInline,
     )
     list_display = ("pk", "siret", "name", "kind", "post_code", "city", "department", "is_authorized", "member_count")
     list_display_links = ("pk", "name")
@@ -196,8 +220,6 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
         "updated_at",
         "is_authorized",
         "authorization_status",
-        "authorization_updated_at",
-        "authorization_updated_by",
         "geocoding_score",
     )
     search_fields = (
@@ -271,8 +293,15 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
                     )
                     self.message_user(request, msg, messages.ERROR)
                     return HttpResponseRedirect(request.get_full_path())
+                log = PrescriberAuthorizationLog.objects.create(
+                    organization=obj,
+                    user=request.user,
+                    source=PrescriberAuthorizationLogSource.ADMIN,
+                    authorization_kind=obj.kind,
+                    new_status=PrescriberAuthorizationLogStatus.REFUSED,
+                )
                 obj.authorization_status = PrescriberAuthorizationStatus.REFUSED
-                obj.authorization_updated_at = now()
+                obj.authorization_updated_at = log.timestamp
                 obj.authorization_updated_by = request.user
                 obj.kind = PrescriberOrganizationKind.OTHER
                 obj.save()
@@ -290,8 +319,15 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
                     )
                     self.message_user(request, msg, messages.ERROR)
                     return HttpResponseRedirect(request.get_full_path())
+                log = PrescriberAuthorizationLog.objects.create(
+                    organization=obj,
+                    user=request.user,
+                    source=PrescriberAuthorizationLogSource.ADMIN,
+                    authorization_kind=obj.kind,
+                    new_status=PrescriberAuthorizationLogStatus.VALIDATED,
+                )
                 obj.authorization_status = PrescriberAuthorizationStatus.VALIDATED
-                obj.authorization_updated_at = now()
+                obj.authorization_updated_at = log.timestamp
                 obj.authorization_updated_by = request.user
                 obj.save()
                 obj.validated_prescriber_organization_email().send()
