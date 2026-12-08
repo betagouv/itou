@@ -1,0 +1,74 @@
+[
+  {
+    "fields": {
+      "name": "annuaire-pro",
+      "permissions": []
+    },
+    "model": "auth.group",
+    "pk": 1
+  },
+  {
+    "fields": {
+      "name": "disable-user-password-auth",
+      "permissions": []
+    },
+    "model": "auth.group",
+    "pk": 2
+  },
+  {
+    "fields": {
+      "name": "geiq-assessments",
+      "permissions": []
+    },
+    "model": "auth.group",
+    "pk": 3
+  },
+  {
+    "fields": {
+      "name": "itou-admin",
+      "permissions": []
+    },
+    "model": "auth.group",
+    "pk": 4
+  },
+  {
+    "fields": {
+      "name": "itou-admin-readonly",
+      "permissions": []
+    },
+    "model": "auth.group",
+    "pk": 5
+  },
+  {
+    "fields": {
+      "name": "itou-siae-evaluations",
+      "permissions": []
+    },
+    "model": "auth.group",
+    "pk": 6
+  },
+  {
+    "fields": {
+      "name": "pilotage-admin",
+      "permissions": []
+    },
+    "model": "auth.group",
+    "pk": 7
+  },
+  {
+    "fields": {
+      "name": "pilotage-admin-readonly",
+      "permissions": []
+    },
+    "model": "auth.group",
+    "pk": 8
+  },
+  {
+    "fields": {
+      "name": "rdvi",
+      "permissions": []
+    },
+    "model": "auth.group",
+    "pk": 9
+  }
+]
