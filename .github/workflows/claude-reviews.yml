@@ -84,6 +84,7 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_bots: "github-actions[bot]"
           prompt: |
             DÉPÔT : ${{ github.repository }}
             NUMÉRO DE LA PR : ${{ github.event.pull_request.number }}
