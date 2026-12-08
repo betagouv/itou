@@ -2,7 +2,7 @@ import logging
 
 from django.contrib import messages
 from django.db import transaction
-from django.http import Http404, HttpResponseRedirect
+from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils.crypto import constant_time_compare, get_random_string
@@ -32,13 +32,12 @@ REQUEST_FAILED_MESSAGE = "Votre demande n’a pas pu aboutir."
 
 
 def _get_job_application(request, job_application_id):
-    job_application = get_object_or_404(
-        JobApplication.objects.is_active_company_member(request.user).select_related("job_seeker", "to_company"),
+    return get_object_or_404(
+        JobApplication.objects.is_active_company_member(request.user)
+        .filter(to_company__allow_rdv_service_public=True)
+        .select_related("job_seeker", "to_company"),
         pk=job_application_id,
     )
-    if not job_application.to_company.allow_rdv_service_public:
-        raise Http404
-    return job_application
 
 
 def _get_job_application_path(job_application):
