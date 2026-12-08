@@ -819,8 +819,46 @@
     'Setting transaction to be rollback as wet_run=False',
   ])
 # ---
-# name: test_pe_certify_users_with_swap
+# name: test_pe_certify_users_with_swap_with_different_last_name
   list([
+    'about to resolve first_name and last_name for count=1 users',
+    'only count=1 users have the necessary data to be resolved',
+    'HTTP Request: POST https://auth.fr/connexion/oauth2/access_token?realm=%2Fpartenaire "HTTP/1.1 200 OK"',
+    'HTTP Request: POST https://pe.fake/rechercheindividucertifie/v1/rechercheIndividuCertifie "HTTP/1.1 200 OK"',
+    'could not find a match for pk=424243 error=PoleEmploiAPIBadResponse(code=R010)',
+    'HTTP Request: POST https://pe.fake/rechercheindividucertifie/v1/rechercheIndividuCertifie "HTTP/1.1 200 OK"',
+    'SWAP DETECTED: user pk=424243',
+    'certified user pk=424243',
+    'count=1 users have been examined.',
+    'count=1 users have been certified',
+    'count=1 identity certifications recorded.',
+    'count=0 users could not be certified.',
+    'count=1 users have been swapped',
+  ])
+# ---
+# name: test_pe_certify_users_with_swap_with_same_last_name
+  list([
+    'Trying to acquire advisory lock for command:itou.users.management.commands.pe_certify_users:bba6260cc7bbba58a3e0371fe2ac482a (lock id 3190040593).',
+    'Acquired advisory lock for command:itou.users.management.commands.pe_certify_users:bba6260cc7bbba58a3e0371fe2ac482a (lock id 3190040593).',
+    'about to resolve first_name and last_name for count=1 users',
+    'only count=1 users have the necessary data to be resolved',
+    'HTTP Request: POST https://auth.fr/connexion/oauth2/access_token?realm=%2Fpartenaire "HTTP/1.1 200 OK"',
+    'HTTP Request: POST https://pe.fake/rechercheindividucertifie/v1/rechercheIndividuCertifie "HTTP/1.1 200 OK"',
+    'could not find a match for pk=424243 error=PoleEmploiAPIBadResponse(code=R010)',
+    'HTTP Request: POST https://pe.fake/rechercheindividucertifie/v1/rechercheIndividuCertifie "HTTP/1.1 200 OK"',
+    'SWAP DETECTED: user pk=424243',
+    'certified user pk=424243',
+    'count=1 users have been examined.',
+    'count=1 users have been certified',
+    'count=1 identity certifications recorded.',
+    'count=0 users could not be certified.',
+    'count=1 users have been swapped',
+  ])
+# ---
+# name: test_pe_certify_users_with_swap_without_initial_birth_name
+  list([
+    'Trying to acquire advisory lock for command:itou.users.management.commands.pe_certify_users:bba6260cc7bbba58a3e0371fe2ac482a (lock id 3190040593).',
+    'Acquired advisory lock for command:itou.users.management.commands.pe_certify_users:bba6260cc7bbba58a3e0371fe2ac482a (lock id 3190040593).',
     'about to resolve first_name and last_name for count=1 users',
     'only count=1 users have the necessary data to be resolved',
     'HTTP Request: POST https://auth.fr/connexion/oauth2/access_token?realm=%2Fpartenaire "HTTP/1.1 200 OK"',

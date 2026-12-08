@@ -380,6 +380,7 @@ class TestDirectHireFullProcess:
             jobseeker_profile__with_hexa_address=True,
             jobseeker_profile__with_education_level=True,
             with_ban_geoloc_address=True,
+            jobseeker_profile__birth_name="Schumann",
             jobseeker_profile__nir="178122978200508",
             jobseeker_profile__birthdate=datetime.date(1978, 12, 20),
             jobseeker_profile__education_level=EducationLevel.BAC_LEVEL,
@@ -489,6 +490,7 @@ class TestDirectHireFullProcess:
             "title": "MME",  # inconsistent title
             "first_name": dummy_job_seeker.first_name,
             "last_name": dummy_job_seeker.last_name,
+            "birth_name": dummy_job_seeker.jobseeker_profile.birth_name,
             "birthdate": birthdate,
             "birth_place": Commune.objects.by_insee_code_and_period("64483", birthdate).pk,
             "birth_country": Country.FRANCE_ID,
@@ -502,6 +504,7 @@ class TestDirectHireFullProcess:
             "title": "M",
             "first_name": dummy_job_seeker.first_name,
             "last_name": dummy_job_seeker.last_name,
+            "birth_name": dummy_job_seeker.jobseeker_profile.birth_name,
             "birthdate": datetime.date(1978, 11, 20),  # inconsistent birthdate
             "lack_of_nir": False,
             "lack_of_nir_reason": "",
@@ -518,6 +521,7 @@ class TestDirectHireFullProcess:
             "title": dummy_job_seeker.title,
             "first_name": dummy_job_seeker.first_name,
             "last_name": dummy_job_seeker.last_name,
+            "birth_name": dummy_job_seeker.jobseeker_profile.birth_name,
             "birthdate": birthdate,
             "lack_of_nir": False,
             "lack_of_nir_reason": "",
@@ -526,6 +530,7 @@ class TestDirectHireFullProcess:
             "nationality": Nationality.FR.value,
         }
         response = client.post(next_url, data=post_data)
+        expected_job_seeker_session["profile"]["birth_name"] = post_data.pop("birth_name")
         expected_job_seeker_session["profile"]["birthdate"] = post_data.pop("birthdate")
         expected_job_seeker_session["profile"]["lack_of_nir_reason"] = post_data.pop("lack_of_nir_reason")
         expected_job_seeker_session["profile"]["birth_place"] = post_data.pop("birth_place")
@@ -1032,6 +1037,43 @@ class TestUpdateJobSeekerForHire(UpdateJobSeekerTestMixin):
             },
         )
 
+    @pytest.mark.parametrize(
+        "birth_name,last_name,expected_last_name",
+        (
+            ("Durand", "DURAND", "Durand"),
+            ("Durand", "", "Durand"),
+            ("Durand", "Martin", "Martin"),
+        ),
+    )
+    def test_auto_populate_last_name_from_birth_name(self, client, birth_name, last_name, expected_last_name):
+        # Make sure the job seeker does not manage its own account
+        self.job_seeker.created_by = ProfessionalFactory()
+        self.job_seeker.last_login = None
+        self.job_seeker.save(update_fields=["created_by", "last_login"])
+
+        user = self.company.members.first()
+        client.force_login(user)
+
+        client.get(self.start_url)  # init session
+        geispolsheim = create_city_geispolsheim()
+        birthdate = self.job_seeker.jobseeker_profile.birthdate
+        post_data = {
+            "title": "M",
+            "first_name": self.job_seeker.first_name,
+            "last_name": last_name,
+            "birth_name": birth_name,
+            "birthdate": self.job_seeker.jobseeker_profile.birthdate,
+            "birth_place": Commune.objects.by_insee_code_and_period(geispolsheim.code_insee, birthdate).id,
+            "birth_country": Country.FRANCE_ID,
+            "lack_of_nir": False,
+            "lack_of_nir_reason": "",
+        }
+        client.post(self.get_step_url("1", client), data=post_data)
+        session = client.session[self.get_job_seeker_session_key(client)]
+
+        assert session["profile"]["birth_name"] == post_data["birth_name"]
+        assert session["user"]["last_name"] == expected_last_name
+
     def test_with_invalid_job_seeker_session(self, client):
         client.force_login(self.company.members.first())
         invalid_session_name = uuid.uuid4()
@@ -1240,6 +1282,7 @@ class TestCheckJobSeekerInformationsForHire:
                     "last_name": "",
                     "email": None,
                     "phone": "",
+                    "jobseeker_profile__birth_name": "",
                     "jobseeker_profile__birthdate": None,
                     "jobseeker_profile__nir": "",
                     "jobseeker_profile__lack_of_nir_reason": LackOfNIRReason.NO_NIR,
