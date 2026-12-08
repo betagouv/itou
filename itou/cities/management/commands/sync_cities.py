@@ -94,10 +94,13 @@ class Command(BaseCommand):
         parser.add_argument("--wet-run", dest="wet_run", action="store_true")
 
     def handle_deletions(self, cities_removed_by_api):
-        relations_to_fix = [
-            (JobDescription, "location"),
-            *((model, "insee_city") for model in AddressMixin.__subclasses__()),
-        ]
+        relations_to_fix = sorted(
+            [
+                (JobDescription, "location"),
+                *((model, "insee_city") for model in AddressMixin.__subclasses__()),
+            ],
+            key=lambda tuple: (tuple[0]._meta.model_name, tuple[1]),
+        )
         model_to_refill_infos = {}
         for model, field_name in relations_to_fix:
             refill_infos = {
