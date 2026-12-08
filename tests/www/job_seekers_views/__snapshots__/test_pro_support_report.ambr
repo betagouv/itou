@@ -1,4 +1,208 @@
 # serializer version: 1
+# name: TestXpRefIae.test_banner_on_job_seeker_card[not part of xp]
+  '''
+  <div aria-labelledby="diagnosis-tab-title" class="tab-pane fade show active" id="diagnosis-tab" role="tabpanel">
+      <div class="c-box mb-3 mb-md-4">
+          <h3>
+              Bilan d’accompagnement
+          </h3>
+          <ul class="list-data">
+              <li>
+                  <small>
+                      Dernier bilan
+                  </small>
+                  <strong>
+                      Aucun
+                  </strong>
+              </li>
+          </ul>
+          <hr class="my-4"/>
+          <div class="row mb-3">
+              <div class="col-12 col-sm">
+                  <h3 class="mb-0">
+                      Diagnostic d’éligibilité IAE
+                  </h3>
+              </div>
+          </div>
+          <ul class="list-data">
+              <li>
+                  <small>
+                      Diagnostic
+                  </small>
+                  <strong>
+                      Aucun diagnostic d’éligibilité IAE
+                  </strong>
+              </li>
+          </ul>
+          <div class="alert alert-warning my-4">
+              <div class="row">
+                  <div class="col-auto pe-0">
+                      <i aria-hidden="true" class="ri-error-warning-line ri-xl text-warning">
+                      </i>
+                  </div>
+                  <div class="col">
+                      <p class="mb-2">
+                          <strong>
+                              Éligibilité IAE à valider
+                          </strong>
+                      </p>
+                      <p class="mb-0">
+                          Pour postuler en structure d’insertion, DOE Jane a besoin d’un diagnostic d’éligibilité IAE valide. En tant que prescripteur habilité, vous pouvez le réaliser.
+                      </p>
+                  </div>
+                  <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
+                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                          Valider l’éligibilité
+                      </a>
+                  </div>
+              </div>
+          </div>
+          <hr class="my-4"/>
+          <h3>
+              Freins
+          </h3>
+          <i>
+              Prochainement, vous retrouverez ici tous les freins identifiés et levés pour cet usager.
+          </i>
+          <hr class="my-4"/>
+          <h3>
+              Orientations
+          </h3>
+          <i>
+              Aucune orientation
+          </i>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: TestXpRefIae.test_banner_on_job_seeker_card[part of xp]
+  '''
+  <div aria-labelledby="diagnosis-tab-title" class="tab-pane fade show active" id="diagnosis-tab" role="tabpanel">
+      <div class="c-box mb-3 mb-md-4">
+          <h3>
+              Bilan d’accompagnement
+          </h3>
+          <ul class="list-data">
+              <li>
+                  <small>
+                      Rempli par
+                  </small>
+                  <div>
+                      <strong>
+                          MICHEL Jean (ACME Inc.)
+                      </strong>
+                      <span class="d-block text-muted fs-sm">
+                          Le 10/12/2026 · contrat terminé le 09/12/2026
+                      </span>
+                  </div>
+              </li>
+              <li>
+                  <small>
+                      Freins périphériques
+                  </small>
+                  <strong>
+                      Mobilité
+                  </strong>
+              </li>
+              <li>
+                  <small>
+                      Autres freins identifiés
+                  </small>
+                  <i class="disabled">
+                      Aucun autre frein renseigné
+                  </i>
+              </li>
+              <li>
+                  <small>
+                      Autonomie dans la recherche d’emploi
+                  </small>
+                  <div>
+                      <strong>
+                          3 sur 5
+                      </strong>
+                      <span class="d-block text-muted fs-sm">
+                          Il mène la plupart des démarches seul, mais sollicite un accompagnement ponctuel.
+                      </span>
+                  </div>
+              </li>
+              <li>
+                  <small>
+                      Solution après le contrat
+                  </small>
+                  <strong>
+                      Aucune solution prévue à ce jour
+                  </strong>
+              </li>
+              <li>
+                  <small>
+                      Orientation la plus adaptée
+                  </small>
+                  <strong>
+                      Socio-professionnelle
+                  </strong>
+              </li>
+          </ul>
+          <hr class="my-4"/>
+          <div class="row mb-3">
+              <div class="col-12 col-sm">
+                  <h3 class="mb-0">
+                      Diagnostic d’éligibilité IAE
+                  </h3>
+              </div>
+          </div>
+          <ul class="list-data">
+              <li>
+                  <small>
+                      Diagnostic
+                  </small>
+                  <strong>
+                      Aucun diagnostic d’éligibilité IAE
+                  </strong>
+              </li>
+          </ul>
+          <div class="alert alert-warning my-4">
+              <div class="row">
+                  <div class="col-auto pe-0">
+                      <i aria-hidden="true" class="ri-error-warning-line ri-xl text-warning">
+                      </i>
+                  </div>
+                  <div class="col">
+                      <p class="mb-2">
+                          <strong>
+                              Éligibilité IAE à valider
+                          </strong>
+                      </p>
+                      <p class="mb-0">
+                          Pour postuler en structure d’insertion, DOE Jane a besoin d’un diagnostic d’éligibilité IAE valide. En tant que prescripteur habilité, vous pouvez le réaliser.
+                      </p>
+                  </div>
+                  <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
+                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                          Valider l’éligibilité
+                      </a>
+                  </div>
+              </div>
+          </div>
+          <hr class="my-4"/>
+          <h3>
+              Freins
+          </h3>
+          <i>
+              Prochainement, vous retrouverez ici tous les freins identifiés et levés pour cet usager.
+          </i>
+          <hr class="my-4"/>
+          <h3>
+              Orientations
+          </h3>
+          <i>
+              Aucune orientation
+          </i>
+      </div>
+  </div>
+  
+  '''
+# ---
 # name: test_create_pro_support_report_recipient_block[with_suggestion]
   '''
   <div id="pro-support-report-recipient">
@@ -117,6 +321,260 @@
                   </div>
               </div>
           </div>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: test_pro_support_report_banner_shows_the_report_on_the_last_contract_for_advisor
+  '''
+  <div aria-labelledby="diagnosis-tab-title" class="tab-pane fade show active" id="diagnosis-tab" role="tabpanel">
+      <div class="c-box mb-3 mb-md-4">
+          <h3>
+              Bilan d’accompagnement
+          </h3>
+          <ul class="list-data">
+              <li>
+                  <small>
+                      Rempli par
+                  </small>
+                  <div>
+                      <strong>
+                          MICHEL Jean (ACME Inc.)
+                      </strong>
+                      <span class="d-block text-muted fs-sm">
+                          Le 15/01/2026 · contrat se termine le 10/02/2026
+                      </span>
+                  </div>
+              </li>
+              <li>
+                  <small>
+                      Freins périphériques
+                  </small>
+                  <strong>
+                      Mobilité
+                  </strong>
+              </li>
+              <li>
+                  <small>
+                      Autres freins identifiés
+                  </small>
+                  <i class="disabled">
+                      Aucun autre frein renseigné
+                  </i>
+              </li>
+              <li>
+                  <small>
+                      Autonomie dans la recherche d’emploi
+                  </small>
+                  <div>
+                      <strong>
+                          3 sur 5
+                      </strong>
+                      <span class="d-block text-muted fs-sm">
+                          Il mène la plupart des démarches seul, mais sollicite un accompagnement ponctuel.
+                      </span>
+                  </div>
+              </li>
+              <li>
+                  <small>
+                      Solution après le contrat
+                  </small>
+                  <strong>
+                      Aucune solution prévue à ce jour
+                  </strong>
+              </li>
+              <li>
+                  <small>
+                      Orientation la plus adaptée
+                  </small>
+                  <strong>
+                      Socio-professionnelle
+                  </strong>
+              </li>
+          </ul>
+          <hr class="my-4"/>
+          <div class="row mb-3">
+              <div class="col-12 col-sm">
+                  <h3 class="mb-0">
+                      Diagnostic d’éligibilité IAE
+                  </h3>
+              </div>
+          </div>
+          <ul class="list-data">
+              <li>
+                  <small>
+                      Diagnostic
+                  </small>
+                  <strong>
+                      Aucun diagnostic d’éligibilité IAE
+                  </strong>
+              </li>
+          </ul>
+          <div class="alert alert-warning my-4">
+              <div class="row">
+                  <div class="col-auto pe-0">
+                      <i aria-hidden="true" class="ri-error-warning-line ri-xl text-warning">
+                      </i>
+                  </div>
+                  <div class="col">
+                      <p class="mb-2">
+                          <strong>
+                              Éligibilité IAE à valider
+                          </strong>
+                      </p>
+                      <p class="mb-0">
+                          Pour postuler en structure d’insertion, DOE Jane a besoin d’un diagnostic d’éligibilité IAE valide. En tant que prescripteur habilité, vous pouvez le réaliser.
+                      </p>
+                  </div>
+                  <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
+                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                          Valider l’éligibilité
+                      </a>
+                  </div>
+              </div>
+          </div>
+          <hr class="my-4"/>
+          <h3>
+              Freins
+          </h3>
+          <i>
+              Prochainement, vous retrouverez ici tous les freins identifiés et levés pour cet usager.
+          </i>
+          <hr class="my-4"/>
+          <h3>
+              Orientations
+          </h3>
+          <i>
+              Aucune orientation
+          </i>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: test_pro_support_report_banner_with_a_newer_contract_without_end_date_for_advisor
+  '''
+  <div aria-labelledby="diagnosis-tab-title" class="tab-pane fade show active" id="diagnosis-tab" role="tabpanel">
+      <div class="c-box mb-3 mb-md-4">
+          <h3>
+              Bilan d’accompagnement
+          </h3>
+          <ul class="list-data">
+              <li>
+                  <small>
+                      Rempli par
+                  </small>
+                  <div>
+                      <strong>
+                          MICHEL Jean (ACME Inc.)
+                      </strong>
+                      <span class="d-block text-muted fs-sm">
+                          Le 15/01/2026 · contrat se termine le 25/01/2026
+                      </span>
+                  </div>
+              </li>
+              <li>
+                  <small>
+                      Freins périphériques
+                  </small>
+                  <strong>
+                      Mobilité
+                  </strong>
+              </li>
+              <li>
+                  <small>
+                      Autres freins identifiés
+                  </small>
+                  <i class="disabled">
+                      Aucun autre frein renseigné
+                  </i>
+              </li>
+              <li>
+                  <small>
+                      Autonomie dans la recherche d’emploi
+                  </small>
+                  <div>
+                      <strong>
+                          3 sur 5
+                      </strong>
+                      <span class="d-block text-muted fs-sm">
+                          Il mène la plupart des démarches seul, mais sollicite un accompagnement ponctuel.
+                      </span>
+                  </div>
+              </li>
+              <li>
+                  <small>
+                      Solution après le contrat
+                  </small>
+                  <strong>
+                      Aucune solution prévue à ce jour
+                  </strong>
+              </li>
+              <li>
+                  <small>
+                      Orientation la plus adaptée
+                  </small>
+                  <strong>
+                      Socio-professionnelle
+                  </strong>
+              </li>
+          </ul>
+          <hr class="my-4"/>
+          <div class="row mb-3">
+              <div class="col-12 col-sm">
+                  <h3 class="mb-0">
+                      Diagnostic d’éligibilité IAE
+                  </h3>
+              </div>
+          </div>
+          <ul class="list-data">
+              <li>
+                  <small>
+                      Diagnostic
+                  </small>
+                  <strong>
+                      Aucun diagnostic d’éligibilité IAE
+                  </strong>
+              </li>
+          </ul>
+          <div class="alert alert-warning my-4">
+              <div class="row">
+                  <div class="col-auto pe-0">
+                      <i aria-hidden="true" class="ri-error-warning-line ri-xl text-warning">
+                      </i>
+                  </div>
+                  <div class="col">
+                      <p class="mb-2">
+                          <strong>
+                              Éligibilité IAE à valider
+                          </strong>
+                      </p>
+                      <p class="mb-0">
+                          Pour postuler en structure d’insertion, DOE Jane a besoin d’un diagnostic d’éligibilité IAE valide. En tant que prescripteur habilité, vous pouvez le réaliser.
+                      </p>
+                  </div>
+                  <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
+                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                          Valider l’éligibilité
+                      </a>
+                  </div>
+              </div>
+          </div>
+          <hr class="my-4"/>
+          <h3>
+              Freins
+          </h3>
+          <i>
+              Prochainement, vous retrouverez ici tous les freins identifiés et levés pour cet usager.
+          </i>
+          <hr class="my-4"/>
+          <h3>
+              Orientations
+          </h3>
+          <i>
+              Aucune orientation
+          </i>
       </div>
   </div>
   

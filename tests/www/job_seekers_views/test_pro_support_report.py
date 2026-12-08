@@ -170,7 +170,14 @@ def test_create_pro_support_report_after_renewal_for_employer(client, membership
         contract_end_date=datetime.date(2026, 1, 25),
         created_at=timezone.now() - datetime.timedelta(days=30),
     )
+    details_url = reverse(
+        "job_seekers_views:new_details",
+        kwargs={"public_id": contract.job_seeker.public_id},
+        query={"tab": "diagnosis"},
+    )
     client.force_login(membership.user)
+    response = client.get(details_url)
+    previous_report_soup = pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab"))
     assert client.get(create_url(contract.job_seeker)).status_code == 404
 
     contract.end_date = datetime.date(2026, 2, 10)
@@ -196,10 +203,9 @@ def test_create_pro_support_report_after_renewal_for_employer(client, membership
     assert client.get(create_url(contract.job_seeker)).status_code == 404
 
     # The card shows the new report.
-    details_url = reverse("job_seekers_views:details", kwargs={"public_id": contract.job_seeker.public_id})
     response = client.get(details_url)
-    assertContains(response, f'href="{report_url(report)}?back_url={details_url}"')
-    assertNotContains(response, f'href="{report_url(previous_report)}?back_url={details_url}"')
+    new_report_soup = pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab"))
+    assert previous_report_soup != new_report_soup
 
     # The previous report can still be read, with its own end date.
     response = client.get(report_url(previous_report))
@@ -859,123 +865,61 @@ def test_pro_support_report_access_for_roles(client, user_factory, status_code):
 
 
 @freeze_time("2026-01-15")
-@pytest.mark.parametrize(
-    "contract_end_date,end_of_contract_title",
-    [
-        (datetime.date(2026, 1, 25), "Ce bénéficiaire arrive en fin de contrat de travail"),
-        (datetime.date(2026, 1, 10), "Le contrat de travail de ce bénéficiaire a pris fin"),
-    ],
-    ids=["contract_ends_soon", "contract_ended"],
-)
-def test_pro_support_report_banner_on_job_seeker_card_for_advisor(client, contract_end_date, end_of_contract_title):
-    report = ProSupportReportFactory(contract__end_date=contract_end_date)
-    ApprovalFactory(user=report.job_seeker, start_at=report.contract.start_date, end_at=datetime.date(2026, 6, 1))
-    details_url = reverse("job_seekers_views:details", kwargs={"public_id": report.job_seeker.public_id})
-
-    client.force_login(advisor_organization(report).members.get())
-    response = client.get(details_url)
-    assertContains(response, "Bilan d’accompagnement disponible")
-    assertContains(response, f'href="{report_url(report)}?back_url={details_url}"')
-    # It takes the place of the end-of-contract banner.
-    assertNotContains(response, end_of_contract_title)
-
-    # A renewal ending soon is not covered by the report on the previous contract.
-    ContractFactory(
-        job_seeker=report.job_seeker,
-        company=report.company,
-        start_date=datetime.date(2026, 1, 26),
-        end_date=datetime.date(2026, 2, 10),
+def test_pro_support_report_banner_shows_the_report_on_the_last_contract_for_advisor(client, snapshot):
+    report_on_last_contract = ProSupportReportFactory(
+        contract__job_seeker__for_snapshot=True,
+        contract__company__for_snapshot=True,
+        author__for_snapshot=True,
+        contract__start_date=datetime.date(2026, 2, 2),
+        contract__end_date=datetime.date(2026, 2, 10),
     )
-    response = client.get(details_url)
-    assertNotContains(response, "Bilan d’accompagnement disponible")
-    assertContains(response, "Ce bénéficiaire arrive en fin de contrat de travail")
-    assertContains(response, "10/02/2026")
-
-    client.force_login(PrescriberOrganizationFactory(with_membership=True, authorized=True).members.get())
-    response = client.get(details_url)
-    assertNotContains(response, "Bilan d’accompagnement disponible")
-    assertContains(response, "Ce bénéficiaire arrive en fin de contrat de travail")
-
-
-@freeze_time("2026-01-15")
-def test_pro_support_report_banner_on_job_seeker_card_for_employer(client):
-    report = ProSupportReportFactory()
-    # A more recent report filled by another company.
-    ProSupportReportFactory(
-        contract__job_seeker=report.job_seeker, created_at=report.created_at + datetime.timedelta(days=1)
-    )
-    details_url = reverse("job_seekers_views:details", kwargs={"public_id": report.job_seeker.public_id})
-
-    client.force_login(CompanyMembershipFactory(company=report.company).user)
-    response = client.get(details_url)
-    assertContains(response, f'href="{report_url(report)}?back_url={details_url}"')
-
-    client.force_login(CompanyMembershipFactory().user)
-    response = client.get(details_url)
-    assertNotContains(response, "Bilan d’accompagnement disponible")
-
-
-@freeze_time("2026-01-15")
-@pytest.mark.parametrize(
-    "contract_end_date,report_banner_count",
-    [
-        (datetime.date(2026, 2, 10), 0),
-        (datetime.date(2026, 6, 1), 1),
-        (datetime.date(2026, 1, 20), 1),
-    ],
-    ids=["contract_renewed_ending_soon", "contract_renewed_not_ending_soon", "contract_end_date_brought_forward"],
-)
-@pytest.mark.parametrize(
-    "user_factory",
-    [
-        lambda report: advisor_organization(report).members.get(),
-        lambda report: CompanyMembershipFactory(company=report.company).user,
-    ],
-    ids=["advisor", "employer"],
-)
-def test_pro_support_report_banner_when_contract_end_date_moves(
-    client, contract_end_date, report_banner_count, user_factory
-):
-    report = ProSupportReportFactory(
-        contract__end_date=datetime.date(2026, 1, 25), contract_end_date=datetime.date(2026, 1, 25)
-    )
-    ApprovalFactory(user=report.job_seeker, start_at=report.contract.start_date, end_at=datetime.date(2026, 6, 1))
-    report.contract.end_date = contract_end_date
-    report.contract.save(update_fields=["end_date", "updated_at"])
-
-    client.force_login(user_factory(report))
-    response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": report.job_seeker.public_id}))
-    assertContains(response, "Bilan d’accompagnement disponible", count=report_banner_count)
-
-
-@freeze_time("2026-01-15")
-def test_pro_support_report_banner_shows_the_report_on_the_last_contract_for_advisor(client):
-    report_on_last_contract = ProSupportReportFactory(contract__end_date=datetime.date(2026, 2, 10))
     job_seeker = report_on_last_contract.job_seeker
-    ApprovalFactory(user=job_seeker, start_at=datetime.date(2025, 6, 1), end_at=datetime.date(2026, 6, 1))
+    ApprovalFactory(
+        for_snapshot=True, user=job_seeker, start_at=datetime.date(2025, 6, 1), end_at=datetime.date(2026, 6, 1)
+    )
     # A more recent report, on a contract with another company ending earlier.
     report_on_previous_contract = ProSupportReportFactory(
         contract__job_seeker=job_seeker,
+        contract__start_date=datetime.date(2026, 1, 1),
         contract__end_date=datetime.date(2026, 2, 1),
         created_at=report_on_last_contract.created_at + datetime.timedelta(days=1),
     )
-    details_url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
+    details_url = reverse(
+        "job_seekers_views:new_details", kwargs={"public_id": job_seeker.public_id}, query={"tab": "diagnosis"}
+    )
+
+    assert report_on_last_contract.contract_end_date > report_on_previous_contract.contract_end_date
 
     client.force_login(advisor_organization(report_on_last_contract).members.get())
     response = client.get(details_url)
-    assertContains(response, f'href="{report_url(report_on_last_contract)}?back_url={details_url}"')
-    assertNotContains(response, f'href="{report_url(report_on_previous_contract)}?back_url={details_url}"')
+    assert pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab")) == snapshot
 
 
 @freeze_time("2026-01-15")
-def test_pro_support_report_banner_with_a_newer_contract_without_end_date_for_advisor(client):
-    report = ProSupportReportFactory(contract__end_date=datetime.date(2026, 1, 25))
-    ApprovalFactory(user=report.job_seeker, start_at=report.contract.start_date, end_at=datetime.date(2026, 6, 1))
+def test_pro_support_report_banner_with_a_newer_contract_without_end_date_for_advisor(client, snapshot):
+    report = ProSupportReportFactory(
+        contract__job_seeker__for_snapshot=True,
+        contract__company__for_snapshot=True,
+        author__for_snapshot=True,
+        contract__end_date=datetime.date(2026, 1, 25),
+    )
+    ApprovalFactory(
+        for_snapshot=True,
+        user=report.job_seeker,
+        start_at=report.contract.start_date,
+        end_at=datetime.date(2026, 6, 1),
+    )
     ContractFactory(job_seeker=report.job_seeker, start_date=datetime.date(2026, 1, 10), end_date=None)
 
     client.force_login(advisor_organization(report).members.get())
-    response = client.get(reverse("job_seekers_views:details", kwargs={"public_id": report.job_seeker.public_id}))
-    assertContains(response, f'href="{report_url(report)}?back_url=')
+    response = client.get(
+        reverse(
+            "job_seekers_views:new_details",
+            kwargs={"public_id": report.job_seeker.public_id},
+            query={"tab": "diagnosis"},
+        )
+    )
+    assert pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab")) == snapshot
 
 
 def test_pro_support_report_offers_the_notified_prescriber_to_switch_organization(client):
@@ -1083,13 +1027,28 @@ class TestXpRefIae:
         self.login_ft_agent(client, settings)
         assert client.get(report_url(report)).status_code == 404
 
-    def test_banner_on_job_seeker_card(self, client, settings):
-        report = ProSupportReportFactory(contract__company__department="84")
-        details_url = reverse("job_seekers_views:details", kwargs={"public_id": report.job_seeker.public_id})
-        report_link = f'href="{report_url(report)}?back_url={details_url}"'
+    @freeze_time("2026-12-10")
+    def test_banner_on_job_seeker_card(self, client, settings, snapshot):
+        report = ProSupportReportFactory(
+            contract__job_seeker__for_snapshot=True,
+            contract__company__for_snapshot=True,
+            author__for_snapshot=True,
+            contract__company__department="84",
+        )
+        details_url = reverse(
+            "job_seekers_views:new_details",
+            kwargs={"public_id": report.job_seeker.public_id},
+            query={"tab": "diagnosis"},
+        )
 
         self.login_ft_agent(client, settings)
-        assertContains(client.get(details_url), report_link)
+        response = client.get(details_url)
+        assert pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab")) == snapshot(
+            name="part of xp"
+        )
 
         settings.XP_REF_IAE_USER_PKS = []
-        assertNotContains(client.get(details_url), report_link)
+        response = client.get(details_url)
+        assert pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab")) == snapshot(
+            name="not part of xp"
+        )

@@ -52,7 +52,10 @@ from tests.eligibility.factories import GEIQEligibilityDiagnosisFactory, IAEElig
 from tests.geo.factories import create_qpv
 from tests.insertion.factories import OrientationFactory
 from tests.job_applications.factories import JobApplicationFactory
-from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
+from tests.prescribers.factories import (
+    PrescriberMembershipFactory,
+    PrescriberOrganizationFactory,
+)
 from tests.rdv_insertion.factories import ParticipationFactory
 from tests.users.factories import (
     EmployerFactory,
