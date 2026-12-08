@@ -23,6 +23,7 @@
     'advance_amount': False,
     'adversarial_stage_start': False,
     'allow_next_sso_sub_update': False,
+    'allow_rdv_service_public': False,
     'allowance_amount': False,
     'allowance_granted': False,
     'allowance_granted_previous_year': False,
