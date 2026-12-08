@@ -876,6 +876,9 @@ class TestUtilsTemplateFilters:
         assert format_filters.format_phone("0102030405") == "01 02 03 04 05"
         assert format_filters.format_phone("+33612345678") == "06 12 34 56 78"
         assert format_filters.format_phone("+33 6 12 34 56 78") == "06 12 34 56 78"
+        assert format_filters.format_phone("+687751234") == "+687 75.12.34"
+        assert format_filters.format_phone("+68987123456") == "+689 87 12 34 56"
+        assert format_filters.format_phone("3949") == "39 49"
 
     def test_get_dict_item(self):
         """Test `get_dict_item` template filter."""
