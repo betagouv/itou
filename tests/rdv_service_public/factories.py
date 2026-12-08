@@ -4,8 +4,8 @@ import factory
 from django.utils import timezone
 
 from itou.rdv_service_public.models import AppointmentProposal, OAuthToken
-from tests.job_applications.factories import JobApplicationFactory
-from tests.users.factories import EmployerFactory
+from tests.companies.factories import CompanyFactory
+from tests.users.factories import EmployerFactory, JobSeekerFactory
 
 
 class OAuthTokenFactory(factory.django.DjangoModelFactory):
@@ -23,9 +23,8 @@ class AppointmentProposalFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = AppointmentProposal
 
-    job_application = factory.SubFactory(JobApplicationFactory, sent_by_authorized_prescriber=True)
-    company = factory.LazyAttribute(lambda proposal: proposal.job_application.to_company)
-    job_seeker = factory.LazyAttribute(lambda proposal: proposal.job_application.job_seeker)
+    company = factory.SubFactory(CompanyFactory, with_membership=True)
+    job_seeker = factory.SubFactory(JobSeekerFactory)
     created_by = factory.SubFactory(EmployerFactory)
     rdv_service_public_plan_id = factory.Sequence(int)
     rdv_service_public_user_id = factory.Sequence(int)

@@ -14,7 +14,6 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("companies", "0020_company_allow_rdv_service_public"),
-        ("job_applications", "0012_remove_jobapplication_one_job_seeker_per_approval_and_more"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
@@ -48,15 +47,6 @@ class Migration(migrations.Migration):
                         related_name="+",
                         to=settings.AUTH_USER_MODEL,
                         verbose_name="créée par",
-                    ),
-                ),
-                (
-                    "job_application",
-                    models.ForeignKey(
-                        on_delete=django.db.models.deletion.CASCADE,
-                        related_name="rdv_service_public_proposals",
-                        to="job_applications.jobapplication",
-                        verbose_name="candidature",
                     ),
                 ),
                 (

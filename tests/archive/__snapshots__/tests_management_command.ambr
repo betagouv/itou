@@ -3330,7 +3330,6 @@
         ]),
         'sql': '''
           SELECT "rdv_service_public_appointmentproposal"."id",
-                 "rdv_service_public_appointmentproposal"."job_application_id",
                  "rdv_service_public_appointmentproposal"."company_id",
                  "rdv_service_public_appointmentproposal"."job_seeker_id",
                  "rdv_service_public_appointmentproposal"."created_by_id",

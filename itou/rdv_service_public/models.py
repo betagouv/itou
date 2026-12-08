@@ -85,13 +85,6 @@ class AppointmentProposal(models.Model):
     """A click on "Proposer un RDV": the rdv_plan created in RDV Service Public for the job seeker."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    job_application = models.ForeignKey(
-        "job_applications.JobApplication",
-        verbose_name="candidature",
-        on_delete=models.CASCADE,
-        related_name="rdv_service_public_proposals",
-    )
-    # Company and job seeker at the time of the click: the job application can be transferred afterwards
     company = models.ForeignKey(
         "companies.Company",
         verbose_name="entreprise",
