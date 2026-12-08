@@ -121,7 +121,9 @@ class _AddressSerializer(serializers.Serializer):
     adrLibelleVoie = serializers.SerializerMethodField()  # Required
     adrCpltDistribution = serializers.SerializerMethodField()  # Optional
 
-    codeinseecom = serializers.CharField(source="jobseeker_profile.hexa_commune.code")  # Required
+    # codeinseecom is required by the ASP, but we'd rather receive an error from the ASP than crash the
+    # serialization of the whole batch
+    codeinseecom = serializers.CharField(source="jobseeker_profile.hexa_commune.code", allow_null=True)
     codepostalcedex = serializers.CharField(source="jobseeker_profile.hexa_post_code")  # Required
 
     def get_adrLibelleVoie(self, obj: User) -> str | None:

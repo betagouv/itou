@@ -181,8 +181,9 @@ class TestEmployeeRecordAddressSerializer:
         assert data is not None
         assert good_lane_name == data["adrLibelleVoie"]
 
-    def test_with_empty_fields(self):
-        commune = Commune.objects.order_by("?").first()
+    @pytest.mark.parametrize("with_commune", [True, False])
+    def test_with_empty_fields(self, with_commune):
+        commune = Commune.objects.order_by("?").first() if with_commune else None
         serializer = _AddressSerializer(JobSeekerFactory(jobseeker_profile__hexa_commune=commune))
 
         assert serializer.data == {
@@ -193,7 +194,7 @@ class TestEmployeeRecordAddressSerializer:
             "codetypevoie": "",
             "adrLibelleVoie": "",
             "adrCpltDistribution": None,
-            "codeinseecom": commune.code,
+            "codeinseecom": commune.code if with_commune else None,
             "codepostalcedex": "",
         }
 
