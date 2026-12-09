@@ -39,6 +39,7 @@ class ObtainAuthToken(LoginNotRequiredMixin, drf_authtoken_views.ObtainAuthToken
 
     def post(self, request, *args, **kwargs):
         if request.data.get("username") != TOKEN_ID_STR:
+            self.log_deprecated_use(request)
             raise serializers.ValidationError(
                 "La création de jetons par login/mot de passe n’est plus autorisée. Consultez "
                 + get_absolute_url(reverse("v1:documentation", args=("employeurs",), fragment="tag/token-auth"))
@@ -56,6 +57,15 @@ class ObtainAuthToken(LoginNotRequiredMixin, drf_authtoken_views.ObtainAuthToken
                 len(password) if password is not None else None,
             )
             raise serializers.ValidationError("Impossible de se connecter avec le token fourni.", code="authorization")
+
+    def log_deprecated_use(self, request):
+        """Log if a user tries to use this API with a valid login/password pair."""
+        serializer = self.get_serializer(data=request.data)
+        if serializer.is_valid():
+            logger.info(
+                "User %s still uses /api/v1/token-auth/ with a login/password pair!",
+                serializer.validated_data["user"].pk,
+            )
 
 
 tag_description = f"""\
