@@ -2,15 +2,17 @@
 
 Ceci est une documentation publique à destination des logiciels SSII pour la récupération de fiches salarié depuis La plateforme de l’inclusion via une API dédiée.
 
+
 ## Principe
 
-- Le logiciel commence par appeler l'endpoint API `api/v1/token-auth` de La plateforme de l’inclusion en fournissant le login/mdp de l'utilisateur employeur de La plateforme de l’inclusion et obtient ainsi un token qu'il pourra utiliser pour les autres endpoints.
+- Le logiciel authentifie ses requêtes HTTP via un jeton, obtenu sur https://plateforme.inclusion.gouv.fr/dashboard/token_api, à fournir sous forme d’un entête HTTP : `Authorization: Token <votre_token>`.
 
-- Le logiciel appelle ensuite l'endpoint `api/v1/employee-records` avec ce token et récupère ainsi la totalité des FS de toutes les structures de cet utilisateur et les dédoublonne si besoin en se basant sur l'unicité du couple (SIRET, PASS IAE).
+- Le logiciel appelle l'endpoint `api/v1/employee-records` et récupère ainsi la totalité des FS de toutes les structures de cet utilisateur et les dédoublonne si besoin en se basant sur l'unicité du couple (SIRET, PASS IAE).
 
 - L'endpoint `api/v1/employee-records` n'est pas encore disponible mais en attendant vous pouvez déjà utiliser l'endpoint similaire `api/v1/dummy-employee-records` pour faire vos premiers tests.
 
 - L'endpoint `api/v1/dummy-employee-records` renvoit systématiquement 25 fiches salarié sur 2 pages avec des données factices mais réalistes, peu importe le compte employeur utilisé. Si vous ne disposez pas d'un compte employeur en production, nous vous invitons à utiliser le compte employeur `demo.emplois+etti@inclusion.gouv.fr` (mot de passe `password`) pour faire vos tests sur la démo (https://demo.emplois.inclusion.beta.gouv.fr/) au lieu de la production (https://emplois.inclusion.beta.gouv.fr/). Merci de ne pas créer de compte factice en production.
+
 
 ## Points importants
 
@@ -18,35 +20,8 @@ Ceci est une documentation publique à destination des logiciels SSII pour la r�
 
 - Les seules mesures concernées ici sont ACI, AI, EI, EITI, ETTI. Donc pas les EA, EATT, GEIQ.
 
+
 ## Exemples techniques complets avec curl
-
-### Obtention d'un token
-
-Exemple en production avec un compte employeur réel :
-
-```
-curl -H 'Accept: application/json; indent=4' -d "username=john.doe@mail.com&password=abcdef" https://emplois.inclusion.beta.gouv.fr/api/v1/token-auth/
-```
-
-Exemple en démo avec le compte de test :
-
-```
-curl -H 'Accept: application/json; indent=4' -d "username=test%2Betti@inclusion.gouv.fr&password=password" https://demo.emplois.inclusion.beta.gouv.fr/api/v1/token-auth/
-```
-
-Réponse :
-
-```
-{
-    "token": "123abc123abc123abc123abc123abc123abc123abc"
-}
-```
-
-Notes :
-
-- [Vous devez encoder tout caractère spécial](https://fr.wikipedia.org/wiki/Encodage-pourcent) dans l'email et le mot de passe. Par exemple `+` devient `%2B`.
-- Pour les développeurs itou qui souhaitent utiliser l'API en local dev, remplacer `https://emplois.inclusion.beta.gouv.fr` par `http://localhost:8000`.
-
 
 ### Obtention des FS
 
@@ -96,6 +71,7 @@ curl -H 'Accept: application/json; indent=4' -H 'Authorization: Token 123abc123a
 ## Référentiels utiles
 
 Tous les référentiels utiles mentionnés dans le JSON ci-dessous sont [disponibles en CSV](https://github.com/betagouv/itou/tree/vgrange/fiche_salarie/itou/fiche_salarie/management/commands/data).
+
 
 ## Documentation du détail d'une FS sur un exemple
 
