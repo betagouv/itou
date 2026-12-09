@@ -101,7 +101,7 @@
                           <p class="mb-0">
                               Structure orientation wizard
                           </p>
-                          <a class="btn btn-secondary btn-block mt-4" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/test-structure-orientation-incomplete-uid/?back_url=/insertion/orientations/[UUID of session]/create/confirm/" rel="noopener noreferrer" target="_blank">
+                          <a class="btn btn-secondary btn-block mt-3" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/test-structure-orientation-incomplete-uid/?back_url=/insertion/orientations/[UUID of session]/create/confirm/" rel="noopener noreferrer" target="_blank">
                               Voir la fiche structure
                           </a>
                       </div>
@@ -439,7 +439,7 @@
                           <p class="mb-0">
                               Structure orientation wizard
                           </p>
-                          <a class="btn btn-secondary btn-block mt-4" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/test-structure-orientation-wizard-uid/?back_url=/insertion/orientations/[UUID of session]/create/confirm/" rel="noopener noreferrer" target="_blank">
+                          <a class="btn btn-secondary btn-block mt-3" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/test-structure-orientation-wizard-uid/?back_url=/insertion/orientations/[UUID of session]/create/confirm/" rel="noopener noreferrer" target="_blank">
                               Voir la fiche structure
                           </a>
                       </div>
@@ -583,7 +583,7 @@
                           <p class="mb-0">
                               Structure orientation wizard
                           </p>
-                          <a class="btn btn-secondary btn-block mt-4" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/test-structure-orientation-wizard-uid/?back_url=/insertion/orientations/[UUID of session]/create/submit/" rel="noopener noreferrer" target="_blank">
+                          <a class="btn btn-secondary btn-block mt-3" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/test-structure-orientation-wizard-uid/?back_url=/insertion/orientations/[UUID of session]/create/submit/" rel="noopener noreferrer" target="_blank">
                               Voir la fiche structure
                           </a>
                       </div>
@@ -728,7 +728,7 @@
                           <p class="mb-0">
                               Structure orientation wizard
                           </p>
-                          <a class="btn btn-secondary btn-block mt-4" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/test-structure-orientation-wizard-uid/?back_url=/insertion/orientations/[UUID of session]/create/fill/" rel="noopener noreferrer" target="_blank">
+                          <a class="btn btn-secondary btn-block mt-3" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/test-structure-orientation-wizard-uid/?back_url=/insertion/orientations/[UUID of session]/create/fill/" rel="noopener noreferrer" target="_blank">
                               Voir la fiche structure
                           </a>
                       </div>
@@ -820,7 +820,7 @@
                           <p class="mb-0">
                               Structure orientation wizard
                           </p>
-                          <a class="btn btn-secondary btn-block mt-4" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/test-structure-orientation-wizard-uid/?back_url=/insertion/orientations/test-orientation-wizard-uid/job-seeker/" rel="noopener noreferrer" target="_blank">
+                          <a class="btn btn-secondary btn-block mt-3" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/test-structure-orientation-wizard-uid/?back_url=/insertion/orientations/test-orientation-wizard-uid/job-seeker/" rel="noopener noreferrer" target="_blank">
                               Voir la fiche structure
                           </a>
                       </div>

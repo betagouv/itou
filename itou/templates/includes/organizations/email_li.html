@@ -1,5 +1,5 @@
 <li>
     <i class="ri-mail-line fw-normal me-2" aria-hidden="true"></i>
-    <a href="mailto:{{ email }}" aria-label="Contact par mail" class="text-break">{{ email }}</a>
-    {% include "includes/copy_to_clipboard.html" with content=email css_classes="btn-link fw-medium ms-1" only_icon=True %}
+    <a href="mailto:{{ email }}" aria-label="Contact par mail {{ email }}" class="text-truncate">{{ email }}</a>
+    {% include "includes/copy_to_clipboard.html" with content=email css_classes="btn-link fw-medium ms-1" only_icon=True text="Copier l'adresse e-mail" %}
 </li>
