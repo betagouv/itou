@@ -5,7 +5,6 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Exists, OuterRef, Q
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.http import urlencode
 
 from itou.common_apps.address.models import AddressMixin, AddressQuerySet
@@ -436,11 +435,7 @@ class PrescriberAuthorizationLog(models.Model):
         blank=True,
         on_delete=models.RESTRICT,  # For traceability and accountability
     )
-    timestamp = models.DateTimeField(
-        verbose_name="date de MAJ du statut de l'habilitation",
-        # FIXME(alaurent) switch to auto_now_add=True
-        default=timezone.now,
-    )
+    timestamp = models.DateTimeField(verbose_name="date de MAJ du statut de l'habilitation", auto_now_add=True)
     authorization_kind = models.CharField(
         verbose_name="type d'habilitation",
         choices=PrescriberOrganizationKind.choices,
