@@ -29,7 +29,14 @@ jobs:
     steps:
       - name: 👀 React to the pull request description
         # Informative only: a failure does not stop the review.
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions" --field content=eyes --silent || echo "::warning::Could not add the 👀 reaction"
+        continue-on-error: true
+        run: |
+          reactions="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions"
+          # A 👍 left by a previous review no longer holds
+          for id in $(gh api --paginate "$reactions" --jq '.[] | select(.content == "+1" and .user.login == "github-actions[bot]") | .id'); do
+            gh api --method DELETE "$reactions/$id" --silent
+          done
+          gh api --method POST "$reactions" --field content=eyes --silent
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -88,7 +95,14 @@ jobs:
     steps:
       - name: 👀 React to the pull request description
         # Informative only: a failure does not stop the review.
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions" --field content=eyes --silent || echo "::warning::Could not add the 👀 reaction"
+        continue-on-error: true
+        run: |
+          reactions="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions"
+          # A 👍 left by a previous review no longer holds
+          for id in $(gh api --paginate "$reactions" --jq '.[] | select(.content == "+1" and .user.login == "github-actions[bot]") | .id'); do
+            gh api --method DELETE "$reactions/$id" --silent
+          done
+          gh api --method POST "$reactions" --field content=eyes --silent
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -135,11 +149,15 @@ jobs:
         # Only those posted by this run attempt and without a footer yet (a concurrent run may post too)
         run: |
           since=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
-          ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?since=$since" \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | test("^## .*Revue de (code|sécurité) automatique") and (test("<sub>(<i>)?Claude ") | not))) | .id' \
-            | paste -sd ' ' -)
-          [[ -n $ids ]] || echo "::warning::No summary comment found"
-          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          summaries=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?since=$since" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | test("^## .*Revue de (code|sécurité) automatique") and (test("<sub>(<i>)?Claude ") | not))) | {id, clear: (.body | test("^## [^\n]*\n+✅"))}')
+          [[ -n $summaries ]] || echo "::warning::No summary comment found"
+          {
+            echo "ids=$(jq -r .id <<<"$summaries" | paste -sd ' ' -)"
+            echo "count=$(jq -s length <<<"$summaries")"
+            # Whether every summary comment opens with the ✅ sentence of a review without finding
+            echo "all_clear=$(jq -s 'length > 0 and all(.clear)' <<<"$summaries")"
+          } >> "$GITHUB_OUTPUT"
       - name: 📊 Append the model, the effort and the Claude quota used to the summary comments
         if: steps.summaries.outputs.ids != ''
         # Informative only: the quota is left out when the usage endpoint fails.
@@ -169,3 +187,28 @@ jobs:
 
           <sub><i>$footer</i></sub>"
           done
+      - name: 👍 Replace 👀 with 👍 when no review found a defect
+        # Informative only
+        continue-on-error: true
+        env:
+          COUNT: ${{ steps.summaries.outputs.count }}
+          ALL_CLEAR: ${{ steps.summaries.outputs.all_clear }}
+          RESULTS: ${{ needs.review.result }} ${{ needs.security-review.result }}
+        run: |
+          # Every review that ran must have succeeded and posted a summary comment without finding
+          expected=0
+          for result in $RESULTS; do
+            case $result in
+              success) expected=$((expected + 1)) ;;
+              skipped) ;;
+              *) exit 0 ;;
+            esac
+          done
+          if [[ $ALL_CLEAR != true ]] || (( COUNT < expected )); then
+            exit 0
+          fi
+          reactions="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions"
+          for id in $(gh api --paginate "$reactions" --jq '.[] | select(.content == "eyes" and .user.login == "github-actions[bot]") | .id'); do
+            gh api --method DELETE "$reactions/$id" --silent
+          done
+          gh api --method POST "$reactions" --field content=+1 --silent
