@@ -143,15 +143,19 @@
                             <p class="mb-0">Cet employeur n'est pas inscrit, vous ne pouvez pas déposer de candidatures en ligne.</p>
                         </div>
                     {% endif %}
-                    <div class="c-box">
+                    <div class="c-box c-box--coordinates mb-3 mb-md-4">
                         <h3>Coordonnées</h3>
                         <div class="d-flex text-secondary fs-sm">
                             <i class="ri-map-pin-2-line me-2" aria-hidden="true"></i>
-                            <address class="m-0">{{ siae.address_on_one_line }}</address>
+                            {% if siae.address_on_one_line %}
+                                <address class="m-0">{{ siae.address_on_one_line }}</address>
+                            {% else %}
+                                <i class="text-disabled">Adresse non renseignée</i>
+                            {% endif %}
                         </div>
                         {% if siae.email or siae.phone or siae.website %}
                             <hr class="my-3">
-                            <ul class="fs-sm list-unstyled mb-0">
+                            <ul class="c-box--coordinates__list-contact">
                                 {% if siae.email %}
                                     {% include "includes/organizations/email_li.html" with email=siae.email only %}
                                 {% endif %}

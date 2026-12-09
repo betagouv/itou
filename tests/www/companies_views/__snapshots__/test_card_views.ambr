@@ -328,7 +328,7 @@
                               Cet employeur n'est pas inscrit, vous ne pouvez pas déposer de candidatures en ligne.
                           </p>
                       </div>
-                      <div class="c-box">
+                      <div class="c-box c-box--coordinates mb-3 mb-md-4">
                           <h3>
                               Coordonnées
                           </h3>
@@ -340,7 +340,7 @@
                               </address>
                           </div>
                           <hr class="my-3"/>
-                          <ul class="fs-sm list-unstyled mb-0">
+                          <ul class="c-box--coordinates__list-contact">
                               <li>
                                   <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
                                   </i>

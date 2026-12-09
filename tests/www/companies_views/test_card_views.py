@@ -47,6 +47,21 @@ class TestCardView:
         soup = parse_response_to_soup(response, selector="#main")
         assert pretty_indented(soup) == snapshot()
 
+    def test_card_address(self, client):
+        company = CompanyFactory(with_membership=True)
+        url = reverse("companies_views:card", kwargs={"company_pk": company.pk})
+        response = client.get(url)
+        assertContains(
+            response, f'<address class="m-0">{escape(company.address_on_one_line)}</address>', html=True, count=1
+        )
+        assertNotContains(response, "Adresse non renseignée")
+
+    def test_card_without_address(self, client):
+        company = CompanyFactory(with_membership=True, address_line_1="")
+        url = reverse("companies_views:card", kwargs={"company_pk": company.pk})
+        response = client.get(url)
+        assertContains(response, '<i class="text-disabled">Adresse non renseignée</i>', html=True, count=1)
+
     def test_card_is_searchable_false(self, client):
         company = CompanyFactory(with_membership=True, is_searchable=False)
         url = reverse("companies_views:card", kwargs={"company_pk": company.pk})

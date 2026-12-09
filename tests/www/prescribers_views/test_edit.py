@@ -45,6 +45,21 @@ class TestCardView:
         response = client.get(url)
         assert response.status_code == 404
 
+    def test_card_address(self, client):
+        prescriber_org = PrescriberOrganizationFactory(
+            authorized=True, address_line_1="12 rue de la Paix", post_code="75002", city="Paris"
+        )
+        url = reverse("prescribers_views:card", kwargs={"org_id": prescriber_org.pk})
+        response = client.get(url)
+        assertContains(response, '<address class="m-0">12 rue de la Paix, 75002 Paris</address>', html=True, count=1)
+        assertNotContains(response, "Adresse non renseignée")
+
+    def test_card_without_address(self, client):
+        prescriber_org = PrescriberOrganizationFactory(authorized=True, address_line_1="")
+        url = reverse("prescribers_views:card", kwargs={"org_id": prescriber_org.pk})
+        response = client.get(url)
+        assertContains(response, '<i class="text-disabled">Adresse non renseignée</i>', html=True, count=1)
+
     def test_card_subtitle_ft(self, client):
         prescriber_org = PrescriberOrganizationFactory(authorized=True, kind=PrescriberOrganizationKind.FT)
         url = reverse("prescribers_views:card", kwargs={"org_id": prescriber_org.pk})
