@@ -150,11 +150,12 @@ jobs:
         run: |
           since=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
           summaries=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?since=$since" \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | test("^## .*Revue de (code|sécurité) automatique") and (test("<sub>(<i>)?Claude ") | not))) | {id, clear: (.body | test("^## [^\n]*\n+✅"))}')
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | test("^## .*Revue de (code|sécurité) automatique") and (test("<sub>(<i>)?Claude ") | not))) | {id, kind: (.body | capture("Revue de (?<k>code|sécurité)").k), clear: (.body | test("^## [^\n]*\n+✅"))}')
           [[ -n $summaries ]] || echo "::warning::No summary comment found"
           {
             echo "ids=$(jq -r .id <<<"$summaries" | paste -sd ' ' -)"
             echo "count=$(jq -s length <<<"$summaries")"
+            echo "kinds=$(jq -r .kind <<<"$summaries" | sort -u | paste -sd ' ' -)"
             # Whether every summary comment opens with the ✅ sentence of a review without finding
             echo "all_clear=$(jq -s 'length > 0 and all(.clear)' <<<"$summaries")"
           } >> "$GITHUB_OUTPUT"
@@ -187,6 +188,20 @@ jobs:
 
           <sub><i>$footer</i></sub>"
           done
+      - name: ❌ Fail when a review ended without posting its summary comment
+        # A review that ends silently must not look green (the summary comment is always required)
+        env:
+          KINDS: ${{ steps.summaries.outputs.kinds }}
+          REVIEW_RESULT: ${{ needs.review.result }}
+          SECURITY_REVIEW_RESULT: ${{ needs.security-review.result }}
+        run: |
+          missing=()
+          [[ $REVIEW_RESULT == success && " $KINDS " != *" code "* ]] && missing+=(review)
+          [[ $SECURITY_REVIEW_RESULT == success && " $KINDS " != *" sécurité "* ]] && missing+=(security-review)
+          if (( ${#missing[@]} )); then
+            echo "::error::No summary comment posted by: ${missing[*]}"
+            exit 1
+          fi
       - name: 👍 Replace 👀 with 👍 when no review found a defect
         # Informative only
         continue-on-error: true
