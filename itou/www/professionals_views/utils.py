@@ -1,3 +1,6 @@
+from django.core.exceptions import PermissionDenied
+from django.db.models import Q
+
 from itou.institutions.enums import InstitutionKind
 from itou.prescribers.enums import PrescriberOrganizationKind
 
@@ -21,3 +24,11 @@ def get_authorization_kind(request):
 
 def can_access_authorizations_view(request):
     return get_authorization_kind(request) is not None
+
+
+def get_authorization_filters(request):
+    kind = get_authorization_kind(request)
+    if kind is None:
+        # Fail loudly instead of silently filtering on kind=None
+        raise PermissionDenied
+    return Q(department=request.current_organization.department, kind=kind)

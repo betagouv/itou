@@ -13,6 +13,10 @@
                         <i class="ri-shield-check-line ri-lg fw-normal" aria-hidden="true"></i>
                         <span>Gestion des habilitations</span>
                     </a>
+                    {% pending_authorizations_count request as pending_count %}
+                    {% if pending_count %}
+                        <span class="badge rounded-pill badge-xs bg-info-lighter text-info">{{ pending_count }}</span>
+                    {% endif %}
                 </li>
             {% endif %}
             <li class="d-flex justify-content-between align-items-center mb-3">

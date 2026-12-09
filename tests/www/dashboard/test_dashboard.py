@@ -22,6 +22,7 @@ from itou.employee_record.enums import Status
 from itou.institutions.enums import InstitutionKind
 from itou.job_applications.enums import JobApplicationState
 from itou.prescribers.enums import PrescriberAuthorizationStatus, PrescriberOrganizationKind
+from itou.prescribers.models import PrescriberOrganization
 from itou.siae_evaluations import enums as evaluation_enums
 from itou.siae_evaluations.constants import CAMPAIGN_VIEWABLE_DURATION
 from itou.siae_evaluations.models import Sanctions
@@ -57,6 +58,12 @@ from tests.users.factories import (
     ProfessionalFactory,
 )
 from tests.utils.testing import parse_response_to_soup, pretty_indented
+from tests.www.professionals_views.test_authorizations import (
+    ddets_iae_user,
+    dept_user,
+    get_ddets_iae_fixtures,
+    get_dept_fixtures,
+)
 
 
 DISABLED_NIR = 'disabled aria-describedby="id_nir_helptext" id="id_nir"'
@@ -1211,6 +1218,38 @@ class TestDashboardView:
         staff_user.groups.clear()
         response = client.get(reverse("dashboard:index"))
         assert pretty_indented(parse_response_to_soup(response, ".s-section")) == snapshot(name="full")
+
+    def test_prescriber_pending_authorizations_count(self, client):
+        user = dept_user()
+        client.force_login(user)
+        badge = '<span class="badge rounded-pill badge-xs bg-info-lighter text-info">{}</span>'
+
+        get_dept_fixtures()  # 1 pending ODC in the department
+        response = client.get(reverse("dashboard:index"))
+        assertContains(response, badge.format(1), html=True)
+
+        PrescriberOrganization.objects.filter(
+            authorization_status=PrescriberAuthorizationStatus.NOT_SET, kind=PrescriberOrganizationKind.ODC
+        ).update(authorization_status=PrescriberAuthorizationStatus.VALIDATED, is_brsa=True)
+        response = client.get(reverse("dashboard:index"))
+        assertContains(response, reverse("professionals_views:authorizations_list"))
+        assertNotContains(response, "bg-info-lighter text-info")
+
+    def test_institutional_pending_authorizations_count(self, client):
+        user = ddets_iae_user()
+        client.force_login(user)
+        badge = '<span class="badge rounded-pill badge-xs bg-info-lighter text-info">{}</span>'
+
+        get_ddets_iae_fixtures()  # 1 pending OHPD in the department
+        response = client.get(reverse("dashboard:index"))
+        assertContains(response, badge.format(1), html=True)
+
+        PrescriberOrganization.objects.filter(
+            authorization_status=PrescriberAuthorizationStatus.NOT_SET, kind=PrescriberOrganizationKind.OHPD
+        ).update(authorization_status=PrescriberAuthorizationStatus.VALIDATED)
+        response = client.get(reverse("dashboard:index"))
+        assertContains(response, reverse("professionals_views:authorizations_list"))
+        assertNotContains(response, "bg-info-lighter text-info")
 
 
 @pytest.mark.parametrize(

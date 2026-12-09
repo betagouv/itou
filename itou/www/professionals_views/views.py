@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
-from django.db.models import OuterRef, Q, Subquery
+from django.db.models import OuterRef, Subquery
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.views.generic import DetailView, ListView
@@ -11,15 +11,12 @@ from django.views.generic.detail import SingleObjectMixin
 from itou.prescribers.enums import PrescriberAuthorizationLogSource
 from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberOrganization
 from itou.utils.pagination import ItouPaginator
-from itou.www.professionals_views.utils import can_access_authorizations_view, get_authorization_kind
+from itou.www.professionals_views.utils import can_access_authorizations_view, get_authorization_filters
 
 
 class BaseAuthorizationMixin(UserPassesTestMixin):
     def get_filters(self):
-        return Q(
-            department=self.request.current_organization.department,
-            kind=get_authorization_kind(self.request),
-        )
+        return get_authorization_filters(self.request)
 
     def test_func(self):
         return can_access_authorizations_view(self.request)

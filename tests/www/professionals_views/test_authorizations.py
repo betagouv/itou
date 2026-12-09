@@ -1,12 +1,14 @@
 import datetime
 import random
 from functools import partial
+from types import SimpleNamespace
 
 import pytest
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 from freezegun import freeze_time
-from pytest_django.asserts import assertMessages, assertNotContains, assertRedirects
+from pytest_django.asserts import assertContains, assertMessages, assertNotContains, assertRedirects
 
 from itou.institutions.enums import InstitutionKind
 from itou.institutions.models import Institution
@@ -16,6 +18,8 @@ from itou.prescribers.enums import (
     PrescriberOrganizationKind,
 )
 from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberOrganization
+from itou.utils.templatetags.professionals_views import pending_authorizations_count
+from itou.www.professionals_views.utils import get_authorization_filters
 from tests.prescribers.factories import PrescriberOrganizationFactory
 from tests.users.factories import (
     EmployerFactory,
@@ -237,6 +241,52 @@ class TestAuthorizationListView:
             )
             == snapshot
         )
+
+    def test_no_access(self):
+        request = SimpleNamespace(
+            from_authorized_prescriber=False,
+            from_institution=False,
+            current_organization=PrescriberOrganizationFactory(department=""),
+            is_current_organization_admin=False,
+        )
+        # Organizations without department or kind must not be counted
+        PrescriberOrganizationFactory(department="", authorization_status=PrescriberAuthorizationStatus.NOT_SET)
+        assert pending_authorizations_count(request) == 0
+        with pytest.raises(PermissionDenied):
+            get_authorization_filters(request)
+
+    def test_dashboard_pending_count(self, client):
+        user = dept_user()
+        client.force_login(user)
+        badge = '<span class="badge rounded-pill badge-xs bg-info-lighter text-info">{}</span>'
+
+        get_dept_fixtures()  # 1 pending ODC in the department
+        PrescriberOrganizationFactory(
+            kind=PrescriberOrganizationKind.ODC,
+            department="01",
+            authorization_status=PrescriberAuthorizationStatus.NOT_SET,
+        )
+        # Out of scope pending organizations
+        PrescriberOrganizationFactory(
+            kind=PrescriberOrganizationKind.ODC,
+            department="02",
+            authorization_status=PrescriberAuthorizationStatus.NOT_SET,
+        )
+        PrescriberOrganizationFactory(
+            kind=PrescriberOrganizationKind.OHPD,
+            department="01",
+            authorization_status=PrescriberAuthorizationStatus.NOT_SET,
+        )
+
+        response = client.get(reverse("dashboard:index"))
+        assertContains(response, badge.format(2), html=True)
+
+        PrescriberOrganization.objects.filter(authorization_status=PrescriberAuthorizationStatus.NOT_SET).update(
+            authorization_status=PrescriberAuthorizationStatus.VALIDATED, is_brsa=True
+        )
+        response = client.get(reverse("dashboard:index"))
+        assertContains(response, reverse("professionals_views:authorizations_list"))
+        assertNotContains(response, "bg-info-lighter text-info")
 
 
 @freeze_time("2026-11-29 11:33")
