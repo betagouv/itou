@@ -3,9 +3,10 @@ import random
 from functools import partial
 
 import pytest
+from django.contrib import messages
 from django.urls import reverse
 from freezegun import freeze_time
-from pytest_django.asserts import assertNotContains
+from pytest_django.asserts import assertMessages, assertNotContains, assertRedirects
 
 from itou.institutions.enums import InstitutionKind
 from itou.institutions.models import Institution
@@ -14,7 +15,7 @@ from itou.prescribers.enums import (
     PrescriberAuthorizationStatus,
     PrescriberOrganizationKind,
 )
-from itou.prescribers.models import PrescriberOrganization
+from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberOrganization
 from tests.prescribers.factories import PrescriberOrganizationFactory
 from tests.users.factories import (
     EmployerFactory,
@@ -144,7 +145,7 @@ def get_ddets_iae_fixtures():
     return displayed, not_displayed
 
 
-def get_organization(kind, status):
+def get_organization(kind, status, **kwargs):
     if status == PrescriberAuthorizationStatus.NOT_SET:
         extra_kwargs = {
             "authorization_status": PrescriberAuthorizationStatus.NOT_SET,
@@ -161,6 +162,7 @@ def get_organization(kind, status):
         created_by=PrescriberFactory(for_snapshot=True),
         for_snapshot=True,
         **extra_kwargs,
+        **kwargs,
     )
 
 
@@ -277,7 +279,13 @@ class TestAuthorizationDetailsView:
 
         client.force_login(user)
         response = client.get(reverse("professionals_views:authorizations_details", kwargs={"uid": org.uid}))
-        assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot
+        assert (
+            pretty_indented(
+                parse_response_to_soup(response, "#main", replace_in_attr=[("formaction", str(org.uid), "[Org UID]")])
+            )
+            == snapshot
+        )
+        assertNotContains(response, "cancel_authorization_modal")
 
     def test_accepted_authorization(self, client, snapshot):
         user = dept_user()
@@ -285,7 +293,12 @@ class TestAuthorizationDetailsView:
 
         client.force_login(user)
         response = client.get(reverse("professionals_views:authorizations_details", kwargs={"uid": org.uid}))
-        assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot
+        assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot(name="main")
+        assert pretty_indented(
+            parse_response_to_soup(
+                response, "#cancel_authorization_modal", replace_in_attr=[("action", str(org.uid), "[Org UID]")]
+            )
+        ) == snapshot(name="modal")
 
     @pytest.mark.parametrize("user_factory", [ItouStaffFactory, ProfessionalFactory, None])
     def test_created_by(self, client, snapshot, user_factory):
@@ -348,3 +361,172 @@ class TestAuthorizationDetailsView:
         assert pretty_indented(parse_response_to_soup(response, "#authorization-box")) == snapshot
 
     # FIXME(alaurent) test members pagination on 21+
+
+
+class AuthorizationActionMixin:
+    @forbidden_users
+    def test_permissions(self, client, mailoutbox, factory):
+        org = get_organization(PrescriberOrganizationKind.ODC, PrescriberAuthorizationStatus.NOT_SET)
+        client.force_login(factory())
+        response = client.post(self.get_url(org))
+        assert response.status_code == 403
+        org.refresh_from_db()
+        assert org.authorization_status == PrescriberAuthorizationStatus.NOT_SET
+        assert not PrescriberAuthorizationLog.objects.exists()
+        assert mailoutbox == []
+
+    def test_get_not_allowed(self, client):
+        org = get_organization(PrescriberOrganizationKind.ODC, PrescriberAuthorizationStatus.NOT_SET)
+        client.force_login(dept_user())
+        response = client.get(self.get_url(org))
+        assert response.status_code == 405
+
+    @pytest.mark.parametrize(
+        "user_factory,org_fixtures,kind",
+        [
+            (dept_user, get_dept_fixtures, PrescriberOrganizationKind.ODC),
+            (ddets_iae_user, get_ddets_iae_fixtures, PrescriberOrganizationKind.OHPD),
+        ],
+        ids=["DEPT", "DDETS_IAE"],
+    )
+    def test_out_of_scope(self, client, mailoutbox, subtests, user_factory, org_fixtures, kind):
+        _displayed, out_of_scope_orgs = org_fixtures()
+        log_count = PrescriberAuthorizationLog.objects.count()
+        client.force_login(user_factory())
+
+        for org in out_of_scope_orgs:
+            with subtests.test(odc=org.kind == kind, same_dept=org.department == "01"):
+                initial_status = org.authorization_status
+                response = client.post(self.get_url(org))
+                assert response.status_code == 404
+                org.refresh_from_db()
+                assert org.authorization_status == initial_status
+                assert PrescriberAuthorizationLog.objects.count() == log_count
+                assert mailoutbox == []
+
+
+class TestAuthorizationAcceptView(AuthorizationActionMixin):
+    def get_url(self, org):
+        return reverse("professionals_views:authorizations_accept", kwargs={"uid": org.uid})
+
+    def test_accept_already_validated(self, client, mailoutbox):
+        org = get_organization(PrescriberOrganizationKind.ODC, PrescriberAuthorizationStatus.VALIDATED)
+        log_count = PrescriberAuthorizationLog.objects.count()
+        client.force_login(dept_user())
+        response = client.post(self.get_url(org), follow=True)
+        assertRedirects(response, reverse("professionals_views:authorizations_details", kwargs={"uid": org.uid}))
+        assertMessages(
+            response,
+            [
+                messages.Message(
+                    messages.INFO, f"L’habilitation de « {org.name} » a déjà été traitée.", extra_tags="toast"
+                )
+            ],
+        )
+        org.refresh_from_db()
+        assert org.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+        assert org.kind == PrescriberOrganizationKind.ODC
+        assert PrescriberAuthorizationLog.objects.count() == log_count
+        assert mailoutbox == []
+
+    @pytest.mark.parametrize(
+        "user_factory,org_kind,user_org_model,log_org_field",
+        [
+            (dept_user, PrescriberOrganizationKind.ODC, PrescriberOrganization, "user_prescriber_organization"),
+            (ddets_iae_user, PrescriberOrganizationKind.OHPD, Institution, "user_institution"),
+        ],
+        ids=["DEPT", "DDETS_IAE"],
+    )
+    def test_accept(self, client, mailoutbox, user_factory, org_kind, user_org_model, log_org_field):
+        user = user_factory()
+        user_org = user_org_model.objects.get()
+        org = get_organization(org_kind, PrescriberAuthorizationStatus.NOT_SET, with_membership=True)
+        client.force_login(user)
+
+        response = client.post(self.get_url(org), follow=True)
+        assertRedirects(response, reverse("professionals_views:authorizations_details", kwargs={"uid": org.uid}))
+        assertMessages(
+            response,
+            [
+                messages.Message(
+                    messages.SUCCESS, f"L’habilitation de « {org.name} » a bien été validée.", extra_tags="toast"
+                )
+            ],
+        )
+
+        org.refresh_from_db()
+        assert org.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+        assert org.kind == org_kind
+        log = PrescriberAuthorizationLog.objects.get()
+        assert log.organization == org
+        assert log.user == user
+        assert log.source == PrescriberAuthorizationLogSource.PROFESSIONAL
+        assert log.new_status == PrescriberAuthorizationStatus.VALIDATED
+        assert log.authorization_kind == org_kind
+        assert log.user_prescriber_organization == (
+            user_org if log_org_field == "user_prescriber_organization" else None
+        )
+        assert log.user_institution == (user_org if log_org_field == "user_institution" else None)
+        assert len(mailoutbox) == 1
+        assert mailoutbox[0].to == [org.active_members.get().email]
+
+
+class TestAuthorizationRefuseView(AuthorizationActionMixin):
+    def get_url(self, org):
+        return reverse("professionals_views:authorizations_refuse", kwargs={"uid": org.uid})
+
+    @pytest.mark.parametrize(
+        "user_factory,org_kind,user_org_model,log_org_field",
+        [
+            (dept_user, PrescriberOrganizationKind.ODC, PrescriberOrganization, "user_prescriber_organization"),
+            (ddets_iae_user, PrescriberOrganizationKind.OHPD, Institution, "user_institution"),
+        ],
+        ids=["DEPT", "DDETS_IAE"],
+    )
+    @pytest.mark.parametrize(
+        "initial_status",
+        [
+            PrescriberAuthorizationStatus.NOT_SET,
+            # Cancel an already validated authorization
+            PrescriberAuthorizationStatus.VALIDATED,
+        ],
+    )
+    def test_refuse(self, client, mailoutbox, user_factory, org_kind, user_org_model, log_org_field, initial_status):
+        user = user_factory()
+        user_org = user_org_model.objects.get()
+        org = get_organization(org_kind, initial_status, with_membership=True)
+        client.force_login(user)
+
+        response = client.post(self.get_url(org), follow=True)
+        assertRedirects(response, reverse("professionals_views:authorizations_list"))
+        assertMessages(
+            response,
+            [
+                messages.Message(
+                    messages.SUCCESS, f"L’habilitation de « {org.name} » a bien été refusée.", extra_tags="toast"
+                )
+            ],
+        )
+
+        org.refresh_from_db()
+        assert org.authorization_status == PrescriberAuthorizationStatus.REFUSED
+        assert org.kind == PrescriberOrganizationKind.OTHER
+        if initial_status == PrescriberAuthorizationStatus.NOT_SET:
+            log = PrescriberAuthorizationLog.objects.get()
+        else:
+            _initial_log, log = PrescriberAuthorizationLog.objects.all().order_by("timestamp")
+        assert log.organization == org
+        assert log.user == user
+        assert log.source == PrescriberAuthorizationLogSource.PROFESSIONAL
+        assert log.new_status == PrescriberAuthorizationStatus.REFUSED
+        assert log.authorization_kind == org_kind
+        assert log.user_prescriber_organization == (
+            user_org if log_org_field == "user_prescriber_organization" else None
+        )
+        assert log.user_institution == (user_org if log_org_field == "user_institution" else None)
+        assert len(mailoutbox) == 1
+        assert mailoutbox[0].to == [org.active_members.get().email]
+
+        # A second attempt fails: the organization is out of scope now
+        response = client.post(self.get_url(org))
+        assert response.status_code == 404

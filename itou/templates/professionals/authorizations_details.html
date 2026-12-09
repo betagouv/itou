@@ -27,8 +27,10 @@
                 <i class="ri-printer-line fw-normal" aria-hidden="true"></i>
             </button>
             {% if organization.is_authorized %}
-                {# FIXME: Add action #}
-                <button type="button" class="btn btn-danger btn-lg btn-ico" data-bs-toggle="modal" data-bs-target="">
+                <button type="button"
+                        class="btn btn-danger btn-lg btn-ico"
+                        data-bs-toggle="modal"
+                        data-bs-target="#cancel_authorization_modal">
                     <i class="ri-arrow-go-back-line fw-medium" aria-hidden="true"></i>
                     <span>Annuler l’habilitation</span>
                 </button>
@@ -39,27 +41,29 @@
     {% if not organization.is_authorized %}
         <div class="c-box c-box--action">
             <h2 class="visually-hidden">Actions rapides</h2>
-            <div class="form-row align-items-center gx-3">
-                <div class="form-group col-12 col-lg-auto">
-                    {# FIXME: Add action #}
-                    <button class="btn btn-lg btn-white btn-block btn-ico justify-content-center"
-                            action=""
-                            type="button"
-                            {% matomo_event "habilitation" "clic" "valider" %}>
-                        <i class="ri-check-line fw-medium" aria-hidden="true"></i>
-                        <span>Valider</span>
-                    </button>
+            <form method="post" class="js-prevent-multiple-submit">
+                {% csrf_token %}
+                <div class="form-row align-items-center gx-3">
+                    <div class="form-group col-12 col-lg-auto">
+                        <button class="btn btn-lg btn-white btn-block btn-ico justify-content-center"
+                                formaction="{% url "professionals_views:authorizations_accept" uid=organization.uid %}"
+                                type="submit"
+                                {% matomo_event "habilitation" "clic" "valider" %}>
+                            <i class="ri-check-line fw-medium" aria-hidden="true"></i>
+                            <span>Valider</span>
+                        </button>
+                    </div>
+                    <div class="form-group col-12 col-lg-auto">
+                        <button class="btn btn-lg btn-outline-white btn-block btn-ico"
+                                formaction="{% url "professionals_views:authorizations_refuse" uid=organization.uid %}"
+                                type="submit"
+                                {% matomo_event "habilitation" "clic" "décliner" %}>
+                            <i class="ri-close-line fw-medium" aria-hidden="true"></i>
+                            <span>Refuser</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="form-group col-12 col-lg-auto">
-                    {# FIXME: Add action #}
-                    <button class="btn btn-lg btn-outline-white btn-block btn-ico"
-                            type="button"
-                            {% matomo_event "habilitation" "clic" "décliner" %}>
-                        <i class="ri-close-line fw-medium" aria-hidden="true"></i>
-                        <span>Refuser</span>
-                    </button>
-                </div>
-            </div>
+            </form>
         </div>
     {% endif %}
 {% endblock %}
@@ -225,6 +229,49 @@
             </div>
         </div>
     </section>
+{% endblock %}
+
+
+{% block modals %}
+    {{ block.super }}
+    {% if organization.is_authorized %}
+        <div id="cancel_authorization_modal"
+             class="modal"
+             tabindex="-1"
+             aria-labelledby="cancel_authorization_modal_title"
+             aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title" id="cancel_authorization_modal_title">
+                            Annuler l’habilitation de {{ organization.name }}
+                        </h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>
+                            En validant, <strong>{{ organization.name }} perdra son statut de prescripteur habilité</strong>.
+                            La structure pourra toujours orienter des usagers, mais ne pourra plus faire de diagnostics.
+                        </p>
+                        <p class="mb-0">Les membres de la structure seront prévenus par e-mail.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <form method="post"
+                              action="{% url "professionals_views:authorizations_refuse" uid=organization.uid %}"
+                              class="js-prevent-multiple-submit">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-danger"
+                                    {% matomo_event "habilitation" "clic" "annuler" %}>
+                                Confirmer l’annulation de l’habilitation
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
 {% endblock %}
 
 

@@ -1,9 +1,14 @@
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.db.models import OuterRef, Q, Subquery
+from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.views.generic import DetailView, ListView
+from django.views.generic.base import View
+from django.views.generic.detail import SingleObjectMixin
 
+from itou.prescribers.enums import PrescriberAuthorizationLogSource
 from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberOrganization
 from itou.utils.pagination import ItouPaginator
 from itou.www.professionals_views.utils import can_access_authorizations_view, get_authorization_kind
@@ -60,3 +65,61 @@ class AuthorizationDetailsView(BaseAuthorizationMixin, DetailView):
         context["members"] = self.object.memberships.all()
         context["authorization_log"] = self.object.authorization_logs.order_by("timestamp").last()
         return context
+
+
+class BaseAuthorizationActionView(BaseAuthorizationMixin, SingleObjectMixin, View):
+    http_method_names = ["post"]
+    model = PrescriberOrganization
+    slug_field = "uid"
+    slug_url_kwarg = "uid"
+    queryset = PrescriberOrganization.objects
+
+    def get_queryset(self):
+        # Lock the organization to prevent concurrent actions on the same authorization
+        return super().get_queryset().select_for_update(of=("self",), no_key=True)
+
+    def already_processed_response(self, organization):
+        # Stale page or double submit: the authorization was already processed
+        messages.info(
+            self.request, f"L’habilitation de « {organization.name} » a déjà été traitée.", extra_tags="toast"
+        )
+        return HttpResponseRedirect(
+            reverse("professionals_views:authorizations_details", kwargs={"uid": organization.uid})
+        )
+
+
+class AuthorizationAcceptView(BaseAuthorizationActionView):
+    """Accept a pending authorization"""
+
+    def post(self, request, *args, **kwargs):
+        organization = self.get_object()
+        if not organization.has_pending_authorization():
+            return self.already_processed_response(organization)
+
+        organization.accept_authorization(
+            user=request.user,
+            source=PrescriberAuthorizationLogSource.PROFESSIONAL,
+            user_organization=request.current_organization,
+        )
+        messages.success(request, f"L’habilitation de « {organization.name} » a bien été validée.", extra_tags="toast")
+        return HttpResponseRedirect(
+            reverse("professionals_views:authorizations_details", kwargs={"uid": organization.uid})
+        )
+
+
+class AuthorizationRefuseView(BaseAuthorizationActionView):
+    """Refuse a pending or validated authorization"""
+
+    def post(self, request, *args, **kwargs):
+        organization = self.get_object()
+        if not (organization.is_authorized or organization.has_pending_authorization()):
+            return self.already_processed_response(organization)
+
+        organization.refuse_authorization(
+            user=request.user,
+            source=PrescriberAuthorizationLogSource.PROFESSIONAL,
+            user_organization=request.current_organization,
+        )
+        messages.success(request, f"L’habilitation de « {organization.name} » a bien été refusée.", extra_tags="toast")
+        # The organization is now of kind OTHER and no longer visible in the details view
+        return HttpResponseRedirect(reverse("professionals_views:authorizations_list"))

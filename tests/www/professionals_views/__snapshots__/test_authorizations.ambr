@@ -1,5 +1,5 @@
 # serializer version: 1
-# name: TestAuthorizationDetailsView.test_accepted_authorization
+# name: TestAuthorizationDetailsView.test_accepted_authorization[main]
   '''
   <main class="s-main" id="main" role="main">
       <div aria-atomic="true" aria-live="polite" class="toast-container">
@@ -32,7 +32,7 @@
                                   <i aria-hidden="true" class="ri-printer-line fw-normal">
                                   </i>
                               </button>
-                              <button class="btn btn-danger btn-lg btn-ico" data-bs-target="" data-bs-toggle="modal" type="button">
+                              <button class="btn btn-danger btn-lg btn-ico" data-bs-target="#cancel_authorization_modal" data-bs-toggle="modal" type="button">
                                   <i aria-hidden="true" class="ri-arrow-go-back-line fw-medium">
                                   </i>
                                   <span>
@@ -219,6 +219,48 @@
           </div>
       </section>
   </main>
+  
+  '''
+# ---
+# name: TestAuthorizationDetailsView.test_accepted_authorization[modal]
+  '''
+  <div aria-hidden="true" aria-labelledby="cancel_authorization_modal_title" class="modal" id="cancel_authorization_modal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+              <div class="modal-header">
+                  <h3 class="modal-title" id="cancel_authorization_modal_title">
+                      Annuler l’habilitation de Pres. Org.
+                  </h3>
+                  <button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button">
+                  </button>
+              </div>
+              <div class="modal-body">
+                  <p>
+                      En validant,
+                      <strong>
+                          Pres. Org. perdra son statut de prescripteur habilité
+                      </strong>
+                      .
+                              La structure pourra toujours orienter des usagers, mais ne pourra plus faire de diagnostics.
+                  </p>
+                  <p class="mb-0">
+                      Les membres de la structure seront prévenus par e-mail.
+                  </p>
+              </div>
+              <div class="modal-footer">
+                  <button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">
+                      Annuler
+                  </button>
+                  <form action="/professionals/authorizations/details/[Org UID]/refuse" class="js-prevent-multiple-submit" method="post">
+                      <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
+                      <button class="btn btn-danger" data-matomo-action="clic" data-matomo-category="habilitation" data-matomo-event="true" data-matomo-option="annuler" type="submit">
+                          Confirmer l’annulation de l’habilitation
+                      </button>
+                  </form>
+              </div>
+          </div>
+      </div>
+  </div>
   
   '''
 # ---
@@ -559,26 +601,29 @@
                           <h2 class="visually-hidden">
                               Actions rapides
                           </h2>
-                          <div class="form-row align-items-center gx-3">
-                              <div class="form-group col-12 col-lg-auto">
-                                  <button action="" class="btn btn-lg btn-white btn-block btn-ico justify-content-center" data-matomo-action="clic" data-matomo-category="habilitation" data-matomo-event="true" data-matomo-option="valider" type="button">
-                                      <i aria-hidden="true" class="ri-check-line fw-medium">
-                                      </i>
-                                      <span>
-                                          Valider
-                                      </span>
-                                  </button>
+                          <form class="js-prevent-multiple-submit" method="post">
+                              <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
+                              <div class="form-row align-items-center gx-3">
+                                  <div class="form-group col-12 col-lg-auto">
+                                      <button class="btn btn-lg btn-white btn-block btn-ico justify-content-center" data-matomo-action="clic" data-matomo-category="habilitation" data-matomo-event="true" data-matomo-option="valider" formaction="/professionals/authorizations/details/[Org UID]/accept" type="submit">
+                                          <i aria-hidden="true" class="ri-check-line fw-medium">
+                                          </i>
+                                          <span>
+                                              Valider
+                                          </span>
+                                      </button>
+                                  </div>
+                                  <div class="form-group col-12 col-lg-auto">
+                                      <button class="btn btn-lg btn-outline-white btn-block btn-ico" data-matomo-action="clic" data-matomo-category="habilitation" data-matomo-event="true" data-matomo-option="décliner" formaction="/professionals/authorizations/details/[Org UID]/refuse" type="submit">
+                                          <i aria-hidden="true" class="ri-close-line fw-medium">
+                                          </i>
+                                          <span>
+                                              Refuser
+                                          </span>
+                                      </button>
+                                  </div>
                               </div>
-                              <div class="form-group col-12 col-lg-auto">
-                                  <button class="btn btn-lg btn-outline-white btn-block btn-ico" data-matomo-action="clic" data-matomo-category="habilitation" data-matomo-event="true" data-matomo-option="décliner" type="button">
-                                      <i aria-hidden="true" class="ri-close-line fw-medium">
-                                      </i>
-                                      <span>
-                                          Refuser
-                                      </span>
-                                  </button>
-                              </div>
-                          </div>
+                          </form>
                       </div>
                   </div>
               </div>
