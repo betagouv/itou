@@ -82,8 +82,7 @@
       "details": "[]",
       "end_date": null,
       "job_seeker": 2,
-      "start_date": "2025-08-01",
-      "updated_at": "2025-08-01T09:00:00Z"
+      "start_date": "2025-08-01"
     },
     "model": "companies.contract",
     "pk": 10
@@ -94,8 +93,7 @@
       "details": "[]",
       "end_date": "1200-01-01",
       "job_seeker": 98,
-      "start_date": "2024-08-15",
-      "updated_at": "2026-08-15T09:00:00Z"
+      "start_date": "2024-08-15"
     },
     "model": "companies.contract",
     "pk": 11

@@ -16,7 +16,8 @@
       "processed_as_duplicate": false,
       "processed_at": null,
       "siret": "99999999999991",
-      "status": "SENT"
+      "status": "SENT",
+      "watched_data_updated_at": null
     },
     "model": "employee_record.employeerecord",
     "pk": 1
@@ -93,7 +94,8 @@
       "processed_as_duplicate": false,
       "processed_at": null,
       "siret": "99999999999992",
-      "status": "PROCESSED"
+      "status": "PROCESSED",
+      "watched_data_updated_at": null
     },
     "model": "employee_record.employeerecord",
     "pk": 2
@@ -115,7 +117,8 @@
       "processed_as_duplicate": false,
       "processed_at": null,
       "siret": "99999999999993",
-      "status": "SENT"
+      "status": "SENT",
+      "watched_data_updated_at": null
     },
     "model": "employee_record.employeerecord",
     "pk": 3
@@ -137,7 +140,8 @@
       "processed_as_duplicate": false,
       "processed_at": null,
       "siret": "99999999999994",
-      "status": "DISABLED"
+      "status": "DISABLED",
+      "watched_data_updated_at": null
     },
     "model": "employee_record.employeerecord",
     "pk": 4
