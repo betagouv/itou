@@ -388,31 +388,35 @@ table.table td > .modal .modal-content {
 .input-group.input-group-phone > .form-select {
     flex: 0 1 auto;
     width: auto !important;
+    height: 40px;
     max-width: 50%;
 }
-
-.input-group.input-group-phone > .form-control {
-    flex: 1 1 auto;
-    width: 1% !important;
-    margin-left: 0 !important; /* Otherwise the theme removes the left border of the number input. */
-    height: auto; /* Stretch to the select height. */
-}
-
+/* Under 560px, the prefix select and the number input are stacked as a single block: the select keeps its top corners
+   rounded without bottom border, the number input keeps its bottom corners rounded without top border.
+   `!important` is needed to override the (highly specific) Bootstrap `.input-group` radius and margin rules. */
 @media (width < 560px) {
-    .input-group.input-group-phone {
-        gap: .5rem;
-    }
-
     .input-group.input-group-phone > .form-select,
     .input-group.input-group-phone > .form-control {
         flex: 1 1 100%;
         max-width: none;
         width: 100% !important;
-        border-radius: var(--bs-border-radius);
+        margin-left: 0 !important; /* Bootstrap overlaps non-first children by one border width on the left. */
     }
 
-    /* Restore the left border removed by the theme, now that the number input is on its own line. */
+    .input-group.input-group-phone > .form-select {
+        border-bottom: 0;
+        border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0 !important;
+        /* Restore the right border removed by the theme, now that the select is on its own line. */
+        border-right: var(--bs-border-width) solid var(--bs-secondary) !important;
+    }
+
+    .input-group.input-group-phone > .form-select.is-invalid {
+        border-right-color: var(--bs-form-invalid-border-color) !important;
+    }
+
     .input-group.input-group-phone > .form-control {
+        border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius) !important;
+        /* Restore the left border removed by the theme, now that the number input is on its own line. */
         border-left: var(--bs-border-width) solid var(--bs-secondary) !important;
     }
 
