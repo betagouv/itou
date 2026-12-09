@@ -3,6 +3,7 @@ from functools import partial
 import pytest
 from django.urls import reverse
 
+from itou.prescribers.enums import PrescriberOrganizationKind
 from tests.companies.factories import CompanyMembershipFactory
 from tests.institutions.factories import InstitutionMembershipFactory
 from tests.prescribers.factories import PrescriberMembershipFactory
@@ -62,6 +63,15 @@ def test_navigation_not_authenticated(snapshot, client):
                 membership__organization__not_in_territorial_experimentation=True,
             ),
             id="PrescriberWithAuthorizedOrganization",
+        ),
+        pytest.param(
+            partial(
+                PrescriberFactory,
+                membership__organization__authorized=True,
+                membership__organization__for_snapshot=True,
+                membership__organization__kind=PrescriberOrganizationKind.DEPT,
+            ),
+            id="PrescriberDEPTWithAuthorizationViewAccess",
         ),
         pytest.param(
             ProfessionalFactory,
