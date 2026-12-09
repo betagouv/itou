@@ -1,4 +1,3 @@
-import pytest
 from django.urls import reverse
 from rest_framework.authtoken.models import Token
 
@@ -6,7 +5,6 @@ from itou.users.enums import IdentityProvider
 from tests.users.factories import DEFAULT_PASSWORD, ProfessionalFactory
 
 
-@pytest.mark.xfail(strict=True)
 def test_token_auth_with_login_password(client):
     """Getting a token via login/password is deprecated since 2026-12-09."""
     user = ProfessionalFactory(with_password=True, identity_provider=IdentityProvider.DJANGO)

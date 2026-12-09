@@ -46,6 +46,34 @@
                       Changelog
                   </h2>
                   <h3>
+                      2026-12-09
+                  </h3>
+                  <ul>
+                      <li>
+                          <p>
+                              endpoint
+                              <code>
+                                  token-auth
+                              </code>
+                              :
+                          </p>
+                          <p>
+                              La création de jetons d’API par email/mot de passe n’est plus autorisée.
+                          </p>
+                          <p>
+                              Le fonctionnement du couple "__token__"/jeton est temporairement
+  conservé pour les applications qui en sont dépendantes.
+                          </p>
+                          <p>
+                              Consultez
+                              <a href="https://plateforme.inclusion.gouv.fr/api/v1/documentation/employeurs/#tag/token-auth">
+                                  la documentation de l’endpoint token-auth
+                              </a>
+                              pour plus d’informations.
+                          </p>
+                      </li>
+                  </ul>
+                  <h3>
                       2026-11-25
                   </h3>
                   <ul>
