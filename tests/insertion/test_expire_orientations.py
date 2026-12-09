@@ -29,6 +29,7 @@ def test_expire_orientations(caplog, snapshot):
         accepted_orientation.accept()
         refused_orientation = OrientationFactory(status=OrientationStatus.REFUSED)
         expired_orientation = OrientationFactory(status=OrientationStatus.EXPIRED)
+        direct_contact_orientation = OrientationFactory(status=OrientationStatus.DIRECT_CONTACT)
 
     with freeze_time(now):
         with assertSnapshotQueries(snapshot(name="sql")):
@@ -40,6 +41,7 @@ def test_expire_orientations(caplog, snapshot):
     accepted_orientation.refresh_from_db()
     refused_orientation.refresh_from_db()
     expired_orientation.refresh_from_db()
+    direct_contact_orientation.refresh_from_db()
 
     assert "Found 2 orientations to expire." in caplog.messages
 
@@ -60,6 +62,8 @@ def test_expire_orientations(caplog, snapshot):
     assert accepted_orientation.status == OrientationStatus.ACCEPTED
     assert refused_orientation.status == OrientationStatus.REFUSED
     assert expired_orientation.status == OrientationStatus.EXPIRED
+    assert direct_contact_orientation.status == OrientationStatus.DIRECT_CONTACT
+
     for orientation in [accepted_orientation, refused_orientation, expired_orientation]:
         assert orientation.updated_at != now
 
