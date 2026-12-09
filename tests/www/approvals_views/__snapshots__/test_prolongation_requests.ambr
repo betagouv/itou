@@ -1472,6 +1472,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  "T6"."id",
                  "T6"."password",
                  "T6"."last_login",

@@ -5,15 +5,24 @@ from django.urls import reverse
 from django.utils import timezone
 from pytest_django.asserts import assertMessages, assertRedirects
 
+from itou.common_apps.address.models import lat_lon_to_coords
 from itou.rdv_service_public.models import AppointmentProposal, OAuthToken
 from itou.utils.apis import rdv_service_public
-from itou.utils.mocks.rdv_service_public import RDV_SERVICE_PUBLIC_RDV_PLAN_BODY, RDV_SERVICE_PUBLIC_TOKEN_BODY
+from itou.utils.mocks.rdv_service_public import (
+    RDV_SERVICE_PUBLIC_AGENT_BODY,
+    RDV_SERVICE_PUBLIC_LIEU_BODY,
+    RDV_SERVICE_PUBLIC_MOTIF_BODY,
+    RDV_SERVICE_PUBLIC_ORGANISATION_BODY,
+    RDV_SERVICE_PUBLIC_RDV_PLAN_BODY,
+    RDV_SERVICE_PUBLIC_TOKEN_BODY,
+)
 from itou.www.rdv_service_public.views import (
     OAUTH_SESSION_KEY,
     PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY,
     REQUEST_FAILED_MESSAGE,
     UNAVAILABLE_MESSAGE,
 )
+from tests.companies.factories import CompanyMembershipFactory
 from tests.job_applications.factories import JobApplicationFactory
 from tests.rdv_service_public.factories import OAuthTokenFactory
 from tests.users.factories import EmployerFactory
@@ -22,9 +31,14 @@ from tests.users.factories import EmployerFactory
 BASE_URL = "https://rdv-service-public.fake"
 TOKEN_URL = f"{BASE_URL}/oauth/token"
 ME_URL = f"{BASE_URL}/api/v1/agents/me"
+ORGANISATIONS_URL = f"{BASE_URL}/api/v1/organisations"
+MOTIFS_URL = f"{BASE_URL}/api/v1/motifs"
+LIEUX_URL = f"{BASE_URL}/api/v1/lieux"
+AGENTS_URL = f"{BASE_URL}/api/v1/agents"
 RDV_PLANS_URL = f"{BASE_URL}/api/v1/rdv_plans"
 RDV_PLAN_URL = RDV_SERVICE_PUBLIC_RDV_PLAN_BODY["rdv_plan"]["url"]
 CALLBACK_URL = "http://testserver/rdv-service-public/oauth/callback"
+PREPARE_URL = reverse("rdv_service_public:prepare_and_propose_appointment")
 
 
 @pytest.fixture(autouse=True)
@@ -39,6 +53,7 @@ def rdvsp_settings(settings):
 def job_application():
     return JobApplicationFactory(
         to_company__allow_rdv_service_public=True,
+        to_company__rdv_service_public_organisation_id=812,
         sent_by_authorized_prescriber=True,
         job_seeker__email="jacques.henry@example.com",
         job_seeker__phone="0601020304",
@@ -52,6 +67,12 @@ def employer(job_application):
 
 def propose_url(job_application):
     return reverse("rdv_service_public:propose_appointment", kwargs={"job_application_id": job_application.pk})
+
+
+def propose_and_follow_redirect_to_preparation(client, job_application):
+    response = client.post(propose_url(job_application))
+    assertRedirects(response, PREPARE_URL, fetch_redirect_response=False)
+    return client.get(PREPARE_URL)
 
 
 def job_application_path(job_application):
@@ -82,6 +103,114 @@ def mock_create_rdv_plan(respx_mock, job_application, access_token):
     ).respond(201, json=RDV_SERVICE_PUBLIC_RDV_PLAN_BODY)
 
 
+def organisations_body(organisation_ids):
+    organisation = RDV_SERVICE_PUBLIC_ORGANISATION_BODY["organisation"]
+    return {
+        "organisations": [{**organisation, "id": organisation_id} for organisation_id in organisation_ids],
+        "meta": {
+            "current_page": 1,
+            "next_page": None,
+            "prev_page": None,
+            "total_pages": 1,
+            "total_count": len(organisation_ids),
+        },
+    }
+
+
+def mock_get_organisation_ids(respx_mock, organisation_ids):
+    return respx_mock.get(ORGANISATIONS_URL).respond(200, json=organisations_body(organisation_ids))
+
+
+def create_organisation_json(company, phone_number):
+    return {
+        "name": company.display_name,
+        "phone_number": phone_number,
+        "email": company.email,
+        "verticale": "rdv_mairie",
+        "external_reference": {"external_id": str(company.uid)},
+    }
+
+
+def mock_create_organisation(respx_mock, company, phone_number):
+    return respx_mock.post(ORGANISATIONS_URL, json=create_organisation_json(company, phone_number)).respond(
+        200, json=RDV_SERVICE_PUBLIC_ORGANISATION_BODY
+    )
+
+
+def mock_create_default_motifs(respx_mock, company):
+    routes = []
+    for external_id_prefix, motif in [
+        (
+            "entretien-embauche",
+            {
+                "name": "Entretien d'embauche",
+                "location_type": "public_office",
+                "default_duration_in_min": 45,
+                "color": "#99CC99",
+                "bookable_by": "agents_and_prescripteurs_and_invited_users",
+            },
+        ),
+        (
+            "information-collective",
+            {
+                "name": "Information collective",
+                "location_type": "public_office",
+                "collectif": True,
+                "default_duration_in_min": 45,
+                "color": "#6A6AF4",
+                "bookable_by": "agents_and_prescripteurs_and_invited_users",
+            },
+        ),
+        (
+            "entretien-accompagnement",
+            {
+                "name": "Entretien d'accompagnement",
+                "location_type": "public_office",
+                "default_duration_in_min": 45,
+                "color": "#E4794A",
+                "bookable_by": "agents_and_prescripteurs_and_invited_users",
+            },
+        ),
+    ]:
+        route = respx_mock.post(
+            MOTIFS_URL,
+            json={
+                **motif,
+                "organisation_id": 812,
+                "external_reference": {"external_id": f"{external_id_prefix}-{company.uid}"},
+            },
+        ).respond(200, json={**RDV_SERVICE_PUBLIC_MOTIF_BODY, **motif})
+        routes.append(route)
+    return routes
+
+
+def mock_create_lieu(respx_mock, company):
+    return respx_mock.post(
+        LIEUX_URL,
+        json={
+            "name": company.display_name,
+            "address": "1 rue de la Paix, 75002 Paris",
+            "latitude": 48.8686,
+            "longitude": 2.3314,
+            "organisation_id": 812,
+            "external_reference": {"external_id": str(company.uid)},
+        },
+    ).respond(200, json=RDV_SERVICE_PUBLIC_LIEU_BODY)
+
+
+def mock_add_agent(respx_mock, access_token, email):
+    return respx_mock.post(
+        AGENTS_URL,
+        headers={"Authorization": f"Bearer {access_token}"},
+        json={"email": email, "organisation_ids": [812], "access_level": "admin"},
+    )
+
+
+def colleague_token(company, *, is_active=True, **kwargs):
+    membership = CompanyMembershipFactory(company=company, is_active=is_active)
+    return OAuthTokenFactory(user=membership.user, **kwargs)
+
+
 def assert_proposal_recorded(job_application, employer):
     proposal = AppointmentProposal.objects.get()
     assert proposal.company == job_application.to_company
@@ -94,6 +223,7 @@ def assert_proposal_recorded(job_application, employer):
 class TestProposeAppointment:
     def test_propose(self, client, respx_mock, job_application, employer):
         OAuthTokenFactory(user=employer, access_token="access-token")
+        mock_get_organisation_ids(respx_mock, [812])
         mock_create_rdv_plan(respx_mock, job_application, "access-token")
         client.force_login(employer)
 
@@ -115,7 +245,7 @@ class TestProposeAppointment:
 
     def test_revoked_token(self, client, respx_mock, job_application, employer):
         OAuthTokenFactory(user=employer)
-        respx_mock.post(RDV_PLANS_URL).respond(401)
+        respx_mock.get(ORGANISATIONS_URL).respond(401)
         client.force_login(employer)
 
         response = client.post(propose_url(job_application))
@@ -146,6 +276,7 @@ class TestProposeAppointment:
     )
     def test_rdv_service_public_error(self, client, respx_mock, job_application, employer, api_response, message):
         OAuthTokenFactory(user=employer)
+        mock_get_organisation_ids(respx_mock, [812])
         respx_mock.post(RDV_PLANS_URL).mock(return_value=api_response)
         client.force_login(employer)
 
@@ -156,6 +287,7 @@ class TestProposeAppointment:
 
     def test_invalid_phone_number(self, client, respx_mock, job_application, employer):
         OAuthTokenFactory(user=employer)
+        mock_get_organisation_ids(respx_mock, [812])
         respx_mock.post(RDV_PLANS_URL).respond(422, json={"errors": {"phone_number": [{"error": "invalid"}]}})
         client.force_login(employer)
 
@@ -178,11 +310,7 @@ class TestProposeAppointment:
         client.force_login(employer)
 
         response = client.post(propose_url(job_application))
-        assertRedirects(
-            response,
-            reverse("rdv_service_public:refresh_token_and_propose_appointment"),
-            fetch_redirect_response=False,
-        )
+        assertRedirects(response, PREPARE_URL, fetch_redirect_response=False)
         assert client.session[PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY] == str(job_application.pk)
         assert not AppointmentProposal.objects.exists()
 
@@ -223,8 +351,8 @@ class TestProposeAppointment:
         assert client.post(propose_url(job_application)).status_code == 403
 
 
-class TestRefreshTokenAndProposeAppointment:
-    url = reverse("rdv_service_public:refresh_token_and_propose_appointment")
+class TestPrepareAndProposeAppointment:
+    url = PREPARE_URL
 
     def start_proposal(self, client, job_application):
         session = client.session
@@ -236,6 +364,7 @@ class TestRefreshTokenAndProposeAppointment:
         client.force_login(employer)
         self.start_proposal(client, job_application)
         respx_mock.post(TOKEN_URL).respond(200, json=RDV_SERVICE_PUBLIC_TOKEN_BODY)
+        mock_get_organisation_ids(respx_mock, [812])
         mock_create_rdv_plan(respx_mock, job_application, "access-token")
 
         response = client.get(self.url)
@@ -295,6 +424,220 @@ class TestRefreshTokenAndProposeAppointment:
         assert client.get(self.url).status_code == 403
 
 
+class TestOpenOrganisation:
+    @pytest.fixture
+    def job_application(self):
+        # Replaces the fixture of the module, also for the employer fixture: the company has no organisation yet
+        return JobApplicationFactory(
+            to_company__allow_rdv_service_public=True,
+            to_company__phone="0102030405",
+            to_company__address_line_1="1 rue de la Paix",
+            to_company__post_code="75002",
+            to_company__city="Paris",
+            to_company__coords=lat_lon_to_coords(48.8686, 2.3314),
+            sent_by_authorized_prescriber=True,
+            job_seeker__email="jacques.henry@example.com",
+            job_seeker__phone="0601020304",
+        )
+
+    def test_open_organisation(self, client, respx_mock, job_application, employer):
+        company = job_application.to_company
+        OAuthTokenFactory(user=employer, access_token="access-token")
+        mock_get_organisation_ids(respx_mock, [])
+        mock_create_organisation(respx_mock, company, phone_number="0102030405")
+        motif_routes = mock_create_default_motifs(respx_mock, company)
+        lieu_route = mock_create_lieu(respx_mock, company)
+        mock_create_rdv_plan(respx_mock, job_application, "access-token")
+        client.force_login(employer)
+
+        response = propose_and_follow_redirect_to_preparation(client, job_application)
+        assertRedirects(response, RDV_PLAN_URL, fetch_redirect_response=False)
+        company.refresh_from_db()
+        assert company.rdv_service_public_organisation_id == 812
+        assert all(route.called for route in motif_routes)
+        assert lieu_route.called
+        assert_proposal_recorded(job_application, employer)
+
+    def test_phone_number_refused(self, client, respx_mock, job_application, employer):
+        company = job_application.to_company
+        company.phone = "12"
+        company.save()
+        OAuthTokenFactory(user=employer, access_token="access-token")
+        mock_get_organisation_ids(respx_mock, [])
+        respx_mock.post(ORGANISATIONS_URL, json=create_organisation_json(company, phone_number="12")).respond(
+            422, json={"errors": {"phone_number": [{"error": "invalid"}]}}
+        )
+        mock_create_organisation(respx_mock, company, phone_number="")
+        mock_create_default_motifs(respx_mock, company)
+        mock_create_lieu(respx_mock, company)
+        mock_create_rdv_plan(respx_mock, job_application, "access-token")
+        client.force_login(employer)
+
+        response = propose_and_follow_redirect_to_preparation(client, job_application)
+        assertRedirects(response, RDV_PLAN_URL, fetch_redirect_response=False)
+        company.refresh_from_db()
+        assert company.rdv_service_public_organisation_id == 812
+
+    def test_without_coordinates(self, client, respx_mock, job_application, employer):
+        company = job_application.to_company
+        company.coords = None
+        company.save()
+        OAuthTokenFactory(user=employer, access_token="access-token")
+        mock_get_organisation_ids(respx_mock, [])
+        mock_create_organisation(respx_mock, company, phone_number="0102030405")
+        mock_create_default_motifs(respx_mock, company)
+        mock_create_rdv_plan(respx_mock, job_application, "access-token")
+        client.force_login(employer)
+
+        response = propose_and_follow_redirect_to_preparation(client, job_application)
+        assertRedirects(response, RDV_PLAN_URL, fetch_redirect_response=False)
+        company.refresh_from_db()
+        assert company.rdv_service_public_organisation_id == 812
+
+    def test_default_motifs_error(self, client, respx_mock, caplog, job_application, employer):
+        company = job_application.to_company
+        OAuthTokenFactory(user=employer, access_token="access-token")
+        mock_get_organisation_ids(respx_mock, [])
+        mock_create_organisation(respx_mock, company, phone_number="0102030405")
+        respx_mock.post(MOTIFS_URL).respond(500)
+        mock_create_rdv_plan(respx_mock, job_application, "access-token")
+        client.force_login(employer)
+
+        response = propose_and_follow_redirect_to_preparation(client, job_application)
+        assertRedirects(response, RDV_PLAN_URL, fetch_redirect_response=False)
+        company.refresh_from_db()
+        assert company.rdv_service_public_organisation_id == 812
+        assert "Error creating the default motifs and lieu in RDV Service Public" in caplog.text
+
+    def test_employer_already_has_a_space(self, client, respx_mock, job_application, employer):
+        company = job_application.to_company
+        OAuthTokenFactory(user=employer)
+        mock_get_organisation_ids(respx_mock, [700])
+        client.force_login(employer)
+
+        response = propose_and_follow_redirect_to_preparation(client, job_application)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
+        assertMessages(
+            response,
+            [
+                messages.Message(
+                    messages.ERROR,
+                    "Vous utilisez déjà RDV Service Public pour une autre structure. "
+                    f"Pour ouvrir l’espace de {company.display_name}, un collègue qui n’a pas encore de compte "
+                    "RDV Service Public doit proposer le premier rendez-vous.",
+                )
+            ],
+        )
+        company.refresh_from_db()
+        assert company.rdv_service_public_organisation_id is None
+        assert not AppointmentProposal.objects.exists()
+
+    def test_rdv_service_public_error(self, client, respx_mock, job_application, employer):
+        company = job_application.to_company
+        OAuthTokenFactory(user=employer)
+        mock_get_organisation_ids(respx_mock, [])
+        respx_mock.post(ORGANISATIONS_URL).respond(500)
+        client.force_login(employer)
+
+        response = propose_and_follow_redirect_to_preparation(client, job_application)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
+        assertMessages(response, [messages.Message(messages.ERROR, UNAVAILABLE_MESSAGE)])
+        company.refresh_from_db()
+        assert company.rdv_service_public_organisation_id is None
+        assert not AppointmentProposal.objects.exists()
+
+
+class TestJoinOrganisation:
+    def test_add_employer(self, client, respx_mock, job_application, employer):
+        OAuthTokenFactory(user=employer, access_token="access-token")
+        colleague_token(job_application.to_company, access_token="colleague-token")
+        mock_get_organisation_ids(respx_mock, [])
+        add_agent_route = mock_add_agent(respx_mock, "colleague-token", employer.email).respond(
+            200, json=RDV_SERVICE_PUBLIC_AGENT_BODY
+        )
+        mock_create_rdv_plan(respx_mock, job_application, "access-token")
+        client.force_login(employer)
+
+        response = propose_and_follow_redirect_to_preparation(client, job_application)
+        assertRedirects(response, RDV_PLAN_URL, fetch_redirect_response=False)
+        assert add_agent_route.called
+        assert_proposal_recorded(job_application, employer)
+
+    def test_colleague_not_admin(self, client, respx_mock, job_application, employer):
+        OAuthTokenFactory(user=employer, access_token="access-token")
+        colleague_token(job_application.to_company, access_token="older-token")
+        colleague_token(job_application.to_company, access_token="recent-token")
+        mock_get_organisation_ids(respx_mock, [])
+        mock_add_agent(respx_mock, "recent-token", employer.email).respond(
+            403, json={"errors": [{"base": "forbidden"}]}
+        )
+        mock_add_agent(respx_mock, "older-token", employer.email).respond(200, json=RDV_SERVICE_PUBLIC_AGENT_BODY)
+        mock_create_rdv_plan(respx_mock, job_application, "access-token")
+        client.force_login(employer)
+
+        response = propose_and_follow_redirect_to_preparation(client, job_application)
+        assertRedirects(response, RDV_PLAN_URL, fetch_redirect_response=False)
+
+    def test_already_added_meanwhile(self, client, respx_mock, job_application, employer):
+        OAuthTokenFactory(user=employer, access_token="access-token")
+        colleague_token(job_application.to_company, access_token="older-token")
+        colleague_token(job_application.to_company, access_token="recent-token")
+        mock_get_organisation_ids(respx_mock, [])
+        mock_add_agent(respx_mock, "recent-token", employer.email).respond(
+            422, json={"error_messages": [f"L’agent {employer.email} fait déjà partie de votre organisation."]}
+        )
+        older_colleague_route = mock_add_agent(respx_mock, "older-token", employer.email)
+        client.force_login(employer)
+
+        response = propose_and_follow_redirect_to_preparation(client, job_application)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
+        assertMessages(response, [messages.Message(messages.ERROR, REQUEST_FAILED_MESSAGE)])
+        assert not older_colleague_route.called
+        assert not AppointmentProposal.objects.exists()
+
+    def test_refresh_colleague_token(self, client, respx_mock, job_application, employer):
+        OAuthTokenFactory(user=employer, access_token="employer-token")
+        token = colleague_token(job_application.to_company, expires_at=timezone.now())
+        respx_mock.post(TOKEN_URL).respond(200, json=RDV_SERVICE_PUBLIC_TOKEN_BODY)
+        mock_get_organisation_ids(respx_mock, [])
+        # With the new access token of the colleague
+        mock_add_agent(respx_mock, "access-token", employer.email).respond(200, json=RDV_SERVICE_PUBLIC_AGENT_BODY)
+        mock_create_rdv_plan(respx_mock, job_application, "employer-token")
+        client.force_login(employer)
+
+        response = propose_and_follow_redirect_to_preparation(client, job_application)
+        assertRedirects(response, RDV_PLAN_URL, fetch_redirect_response=False)
+        token.refresh_from_db()
+        assert token.access_token == "access-token"
+
+    def test_no_usable_token(self, client, respx_mock, caplog, job_application, employer):
+        company = job_application.to_company
+        OAuthTokenFactory(user=employer)
+        revoked_token = colleague_token(company, access_token="revoked-token")
+        # Never used: this colleague left the company
+        colleague_token(company, is_active=False)
+        mock_get_organisation_ids(respx_mock, [])
+        mock_add_agent(respx_mock, "revoked-token", employer.email).respond(401)
+        client.force_login(employer)
+
+        response = propose_and_follow_redirect_to_preparation(client, job_application)
+        assertRedirects(response, job_application_path(job_application), fetch_redirect_response=False)
+        assertMessages(
+            response,
+            [
+                messages.Message(
+                    messages.ERROR,
+                    "Nous ne pouvons pas vous ajouter à l’espace RDV Service Public de votre structure. "
+                    "Demandez à un collègue qui l’utilise de vous y ajouter depuis RDV Service Public, "
+                    "ou contactez le support.",
+                )
+            ],
+        )
+        assert not OAuthToken.objects.filter(pk=revoked_token.pk).exists()
+        assert f"No member of the company {company.pk} can add an employer to its organisation" in caplog.text
+        assert not AppointmentProposal.objects.exists()
+
+
 class TestOAuthCallback:
     url = reverse("rdv_service_public:oauth_callback")
 
@@ -326,6 +669,7 @@ class TestOAuthCallback:
         self.mock_get_token(respx_mock)
         # The case of the email doesn't matter
         self.mock_get_me(respx_mock, email=employer.email.upper())
+        mock_get_organisation_ids(respx_mock, [812])
         mock_create_rdv_plan(respx_mock, job_application, "access-token")
 
         response = client.get(self.url, {"code": "the-code", "state": "the-state"})

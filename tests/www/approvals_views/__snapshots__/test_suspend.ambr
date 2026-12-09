@@ -131,6 +131,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"
@@ -681,6 +682,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"
@@ -1332,6 +1334,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"
@@ -1889,6 +1892,7 @@
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
                  "companies_company"."allow_rdv_service_public",
+                 "companies_company"."rdv_service_public_organisation_id",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"

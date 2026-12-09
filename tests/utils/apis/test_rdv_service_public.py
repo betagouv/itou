@@ -5,6 +5,7 @@ from django.core.exceptions import ImproperlyConfigured
 from itou.utils.apis import rdv_service_public
 from itou.utils.mocks.rdv_service_public import (
     RDV_SERVICE_PUBLIC_AGENT_BODY,
+    RDV_SERVICE_PUBLIC_ORGANISATIONS_BODY,
     RDV_SERVICE_PUBLIC_RDV_PLAN_BODY,
     RDV_SERVICE_PUBLIC_TOKEN_BODY,
 )
@@ -13,6 +14,7 @@ from itou.utils.mocks.rdv_service_public import (
 BASE_URL = "https://rdv-service-public.fake"
 TOKEN_URL = f"{BASE_URL}/oauth/token"
 ME_URL = f"{BASE_URL}/api/v1/agents/me"
+ORGANISATIONS_URL = f"{BASE_URL}/api/v1/organisations"
 RDV_PLANS_URL = f"{BASE_URL}/api/v1/rdv_plans"
 REDIRECT_URI = "http://localhost:8000/rdv-service-public/oauth/callback"
 TOKEN_DATA = rdv_service_public.TokenData(access_token="access-token", refresh_token="refresh-token", expires_in=7200)
@@ -107,6 +109,13 @@ def test_get_me(respx_mock):
     assert rdv_service_public.RdvServicePublicApiClient("access-token").get_me() == rdv_service_public.Agent(
         id=42, email="alice.martin@example.com"
     )
+
+
+def test_get_organisation_ids(respx_mock):
+    respx_mock.get(ORGANISATIONS_URL, headers={"Authorization": "Bearer access-token"}).respond(
+        200, json=RDV_SERVICE_PUBLIC_ORGANISATIONS_BODY
+    )
+    assert rdv_service_public.RdvServicePublicApiClient("access-token").get_organisation_ids() == {812}
 
 
 def test_create_rdv_plan(respx_mock):

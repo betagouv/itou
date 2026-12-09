@@ -10,6 +10,12 @@ from django.views.decorators.http import require_GET, require_POST
 
 from itou.job_applications.models import JobApplication
 from itou.rdv_service_public.models import AppointmentProposal, OAuthToken
+from itou.rdv_service_public.utils import (
+    CannotCreateOrganisationError,
+    CannotJoinOrganisationError,
+    ensure_organisation_is_set_up,
+    is_organisation_set_up,
+)
 from itou.utils.apis.rdv_service_public import (
     RdvServicePublicApiClient,
     RdvServicePublicApiError,
@@ -59,6 +65,19 @@ def _get_error_message(exc):
     return UNAVAILABLE_MESSAGE
 
 
+def _redirect_after_api_error(request, job_application, exc):
+    if isinstance(exc, RdvServicePublicInvalidTokenError):
+        # The user revoked the access in RDV Service Public: the next attempt links the account again
+        OAuthToken.objects.filter(user=request.user).delete()
+        return _redirect_with_error(
+            request,
+            job_application,
+            "Votre connexion à RDV Service Public n’est plus valide. Merci de recommencer.",
+        )
+    logger.exception("Error proposing an appointment in RDV Service Public")
+    return _redirect_with_error(request, job_application, _get_error_message(exc))
+
+
 def _redirect_to_rdv_service_public_login(request, job_application):
     state = get_random_string(32)
     request.session[OAUTH_SESSION_KEY] = {"state": state, "job_application_id": str(job_application.pk)}
@@ -68,12 +87,18 @@ def _redirect_to_rdv_service_public_login(request, job_application):
     return HttpResponseRedirect(authorize_url)
 
 
-def _propose_appointment(request, job_application, access_token):
+def _redirect_to_preparation(request, job_application):
+    # In the session rather than in the URL: otherwise, a malicious link could create an appointment proposal
+    request.session[PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY] = str(job_application.pk)
+    return HttpResponseRedirect(reverse("rdv_service_public:prepare_and_propose_appointment"))
+
+
+def _propose_appointment(request, job_application, api_client):
     job_seeker = job_application.job_seeker
     company = job_application.to_company
     job_application_url = get_absolute_url(_get_job_application_path(job_application))
     try:
-        rdv_plan = RdvServicePublicApiClient(access_token).create_rdv_plan(
+        rdv_plan = api_client.create_rdv_plan(
             user={
                 # A single RDV Service Public user per job seeker and company
                 "external_id": f"{job_seeker.public_id}-{company.uid}",
@@ -87,14 +112,6 @@ def _propose_appointment(request, job_application, access_token):
             dossier_url=job_application_url,
         )
     except RdvServicePublicApiError as exc:
-        if isinstance(exc, RdvServicePublicInvalidTokenError):
-            # The user revoked the access in RDV Service Public: the next attempt links the account again
-            OAuthToken.objects.filter(user=request.user).delete()
-            return _redirect_with_error(
-                request,
-                job_application,
-                "Votre connexion à RDV Service Public n’est plus valide. Merci de recommencer.",
-            )
         if isinstance(exc, RdvServicePublicRequestRefusedError) and "phone_number" in exc.invalid_fields:
             # The phone number is free text in Les Emplois, RDV Service Public checks it
             return _redirect_with_error(
@@ -102,8 +119,7 @@ def _propose_appointment(request, job_application, access_token):
                 job_application,
                 "RDV Service Public n’accepte pas le numéro de téléphone du candidat. Corrigez-le, puis recommencez.",
             )
-        logger.exception("Error creating a rdv_plan in RDV Service Public")
-        return _redirect_with_error(request, job_application, _get_error_message(exc))
+        return _redirect_after_api_error(request, job_application, exc)
 
     AppointmentProposal.objects.create(
         company=company,
@@ -113,6 +129,34 @@ def _propose_appointment(request, job_application, access_token):
         rdv_service_public_user_id=rdv_plan.user_id,
     )
     return HttpResponseRedirect(rdv_plan.url)
+
+
+def _set_up_organisation_and_propose_appointment(request, job_application, api_client):
+    """Outside of any transaction, so that the organisation and the refreshed tokens of colleagues are recorded
+    even if the proposal fails."""
+    company = job_application.to_company
+    try:
+        ensure_organisation_is_set_up(company, request.user, api_client)
+    except CannotCreateOrganisationError:
+        return _redirect_with_error(
+            request,
+            job_application,
+            "Vous utilisez déjà RDV Service Public pour une autre structure. "
+            f"Pour ouvrir l’espace de {company.display_name}, un collègue qui n’a pas encore de compte "
+            "RDV Service Public doit proposer le premier rendez-vous.",
+        )
+    except CannotJoinOrganisationError:
+        return _redirect_with_error(
+            request,
+            job_application,
+            "Nous ne pouvons pas vous ajouter à l’espace RDV Service Public de votre structure. "
+            "Demandez à un collègue qui l’utilise de vous y ajouter depuis RDV Service Public, "
+            "ou contactez le support.",
+        )
+    except RdvServicePublicApiError as exc:
+        return _redirect_after_api_error(request, job_application, exc)
+    with transaction.atomic():
+        return _propose_appointment(request, job_application, api_client)
 
 
 @check_request(lambda request: request.from_employer)
@@ -131,16 +175,22 @@ def propose_appointment(request, job_application_id):
     if token is None:
         return _redirect_to_rdv_service_public_login(request, job_application)
     if token.needs_refresh:
-        # In the session rather than in the URL: otherwise, a malicious link could create an appointment proposal
-        request.session[PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY] = str(job_application.pk)
-        return HttpResponseRedirect(reverse("rdv_service_public:refresh_token_and_propose_appointment"))
-    return _propose_appointment(request, job_application, token.access_token)
+        return _redirect_to_preparation(request, job_application)
+
+    api_client = RdvServicePublicApiClient(token.access_token)
+    try:
+        organisation_is_set_up = is_organisation_set_up(job_application.to_company, api_client)
+    except RdvServicePublicApiError as exc:
+        return _redirect_after_api_error(request, job_application, exc)
+    if not organisation_is_set_up:
+        return _redirect_to_preparation(request, job_application)
+    return _propose_appointment(request, job_application, api_client)
 
 
-@transaction.non_atomic_requests  # The new token must be committed even if the proposal fails
+@transaction.non_atomic_requests  # The token and the organisation must be committed even if the proposal fails
 @check_request(lambda request: request.from_employer)
 @require_GET
-def refresh_token_and_propose_appointment(request):
+def prepare_and_propose_appointment(request):
     job_application_id = request.session.pop(PENDING_APPOINTMENT_PROPOSAL_SESSION_KEY, None)
     if job_application_id is None:
         messages.error(request, TECHNICAL_ERROR_MESSAGE)
@@ -154,11 +204,12 @@ def refresh_token_and_propose_appointment(request):
         return _redirect_with_error(request, job_application, _get_error_message(exc))
     if token is None:
         return _redirect_to_rdv_service_public_login(request, job_application)
-    with transaction.atomic():
-        return _propose_appointment(request, job_application, token.access_token)
+    return _set_up_organisation_and_propose_appointment(
+        request, job_application, RdvServicePublicApiClient(token.access_token)
+    )
 
 
-@transaction.non_atomic_requests  # The token must be committed even if the proposal fails
+@transaction.non_atomic_requests  # The token and the organisation must be committed even if the proposal fails
 @check_request(lambda request: request.from_employer)
 @require_GET
 def oauth_callback(request):
@@ -186,7 +237,8 @@ def oauth_callback(request):
 
     try:
         token_data = RdvServicePublicOAuthClient().get_token(code=code, redirect_uri=_get_redirect_uri(request))
-        agent = RdvServicePublicApiClient(token_data.access_token).get_me()
+        api_client = RdvServicePublicApiClient(token_data.access_token)
+        agent = api_client.get_me()
     except RdvServicePublicApiError as exc:
         logger.exception("Error linking a RDV Service Public account")
         return _redirect_with_error(request, job_application, _get_error_message(exc))
@@ -201,5 +253,4 @@ def oauth_callback(request):
         )
 
     OAuthToken.save_for_user(request.user, token_data, agent_id=agent.id)
-    with transaction.atomic():
-        return _propose_appointment(request, job_application, token_data.access_token)
+    return _set_up_organisation_and_propose_appointment(request, job_application, api_client)
