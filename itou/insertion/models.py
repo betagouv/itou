@@ -242,6 +242,11 @@ class ServiceQuerySet(models.QuerySet):
                     models.When(distance__gt=SERVICE_SEARCH_RADIUS_KM, then=REMOTE_SERVICES_SCORE_DISTANCE),
                 )
 
+        is_local = models.Q(is_in_person=True)
+        if isinstance(loc, City):
+            is_local &= models.Q(insee_city=loc) | models.Q(distance__lte=SERVICE_SEARCH_RADIUS_KM)
+        annotations["is_local"] = models.ExpressionWrapper(is_local, output_field=models.BooleanField())
+
         return annotations
 
     def _get_filters(self, loc, reception):
@@ -676,15 +681,6 @@ class Service(GeolocatedAddressMixin, models.Model):
         if self.city:
             return self.city
         return None
-
-    @property
-    def is_local(self):
-        return (
-            hasattr(self, "distance")
-            and self.is_in_person
-            and self.distance is not None
-            and self.distance <= SERVICE_SEARCH_RADIUS_KM
-        )
 
 
 class WordFrequency(models.Model):

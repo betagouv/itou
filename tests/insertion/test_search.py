@@ -43,7 +43,7 @@ class TestServiceFilterSearch:
         ServiceFactory(coordinates=Point(-2.737512, 47.619581), city="Séné")
 
         results = self._search(loc=vannes, reception=reception)
-        assert list(results) == [gare_de_vannes]
+        assert [(service, service.is_local) for service in results] == [(gare_de_vannes, True)]
 
     @pytest.mark.parametrize(
         "area",
@@ -52,7 +52,10 @@ class TestServiceFilterSearch:
     )
     @pytest.mark.parametrize(
         "reception,expected",
-        [(IN_PERSON_RECEPTION_VALUE, {"in_person"}), ("", {"in_person", "remote"})],
+        [
+            (IN_PERSON_RECEPTION_VALUE, {"in_person": True}),
+            ("", {"in_person": True, "remote": False}),
+        ],
     )
     def test_area_returns_services_located_inside_regardless_of_distance(self, area, reception, expected):
         Department.objects.create(code="56", name="Morbihan", region="53")
@@ -66,7 +69,7 @@ class TestServiceFilterSearch:
         ServiceFactory(uid="no_insee_city", coordinates=vannes.coords)
 
         results = self._search(loc=area, reception=reception)
-        assert {service.uid for service in results} == expected
+        assert {service.uid: service.is_local for service in results} == expected
 
     def test_in_person_excludes_neighbour_commune_not_covering_city(self):
         vannes = create_city_vannes()

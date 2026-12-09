@@ -416,7 +416,11 @@ class TestSearchServices:
         Department.objects.create(code="56", name="Morbihan", region="53")
         vannes = create_city_vannes()
         far_in_area = ServiceFactory(
-            coordinates=create_city_geispolsheim().coords, city="Vannes", insee_city=vannes, name=KEYWORD
+            coordinates=create_city_geispolsheim().coords,
+            post_code="56000",
+            city="Vannes",
+            insee_city=vannes,
+            name=KEYWORD,
         )
         ServiceFactory(coordinates=vannes.coords, city="Vannes", name=KEYWORD)
         Service.include_inactive.update_search_index()
@@ -425,6 +429,7 @@ class TestSearchServices:
         assertQuerySetEqual(response.context["results"], [far_in_area])
         assertContains(response, f"«\N{NO-BREAK SPACE}{KEYWORD}\N{NO-BREAK SPACE}» autour de Morbihan (56)")
         assertContains(response, '<option value="department:56" selected>Morbihan (département)</option>', html=True)
+        assertContains(response, '<address class="m-0">56000 Vannes</address>', html=True)
         assertNotContains(response, "de votre lieu de recherche")
 
     def test_search_keyword_only(self, client):
