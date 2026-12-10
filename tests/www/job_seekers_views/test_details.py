@@ -981,7 +981,7 @@ class TestDiagnosisTab(BaseTestDetails):
         client.force_login(prescriber)
 
         response = client.get(self.get_details_url(job_seeker, tab="diagnosis"))
-        assertTemplateUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+        assertTemplateUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
         assert pretty_indented(parse_response_to_soup(response, selector="#diagnosis-tab")) == snapshot
 
         # Banner does not appear if the contract does not end soon
@@ -991,7 +991,7 @@ class TestDiagnosisTab(BaseTestDetails):
             end_date=in_ninety_days,
         ).job_seeker
         response = client.get(self.get_details_url(job_seeker))
-        assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+        assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
 
         # Banner does not appear if the contract has ended without a valid PASS IAE
         job_seeker = ContractFactory(
@@ -1002,7 +1002,7 @@ class TestDiagnosisTab(BaseTestDetails):
             end_date=ten_days_ago,
         ).job_seeker
         response = client.get(self.get_details_url(job_seeker))
-        assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+        assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
 
         # With a valid PASS IAE, a support report can still be requested
         ApprovalFactory(user=job_seeker, start_at=a_year_ago, end_at=in_ninety_days)
@@ -1045,14 +1045,14 @@ class TestDiagnosisTab(BaseTestDetails):
             with subtests.test(test_label):
                 client.force_login(user)
                 response = client.get(url)
-                assert_function(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+                assert_function(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
 
         # An SIAE employer can only see the banner if the ending contract is with their own company
         contract.company = CompanyFactory()
         contract.save()
         client.force_login(siae_employer)
         response = client.get(url)
-        assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+        assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
 
     @pytest.mark.parametrize(
         "user_factory",
@@ -1288,28 +1288,28 @@ class TestDiagnosisTab(BaseTestDetails):
         diagnosis_tab_title_soup = str(parse_response_to_soup(response, selector="#diagnosis-tab-title"))
         match user_kind:
             case "authorized prescriber":
-                assertTemplateUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+                assertTemplateUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
                 if company_email:
                     assertContains(response, "Demander un bilan d’accompagnement")
                 else:
                     assertNotContains(response, "Demander un bilan d’accompagnement")
                 assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
             case "prescriber":
-                assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+                assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
                 assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
             case "iae employer of job seeker":
-                assertTemplateUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+                assertTemplateUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
                 assertContains(response, "Remplir le bilan")
                 assertInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
             case _:  # other employer
-                assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+                assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
                 assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
 
         ProSupportReportFactory(contract=contract)
         response = client.get(url)
         diagnosis_tab_title_soup = str(parse_response_to_soup(response, selector="#diagnosis-tab-title"))
         assertNotInHTML(ACTION_EXPECTED_BADGE, diagnosis_tab_title_soup)
-        assertTemplateNotUsed(response, "job_seekers_views/includes/new_end_of_contract_card_banner.html")
+        assertTemplateNotUsed(response, "job_seekers_views/includes/end_of_contract_card_banner.html")
 
     @freeze_time("2026-12-12")
     @pytest.mark.parametrize(

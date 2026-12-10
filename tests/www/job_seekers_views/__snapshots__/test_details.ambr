@@ -3276,9 +3276,9 @@
           'ForNode[job_seekers_views/includes/assignments_tab.html]',
           'IfNode[job_seekers_views/includes/assignments_tab.html]',
           'IfNode[job_seekers_views/includes/assignments_tab.html]',
-          'IncludeNode[job_seekers_views/new_details.html]',
+          'IncludeNode[job_seekers_views/details.html]',
           'BlockNode[layout/base.html]',
-          'ExtendsNode[job_seekers_views/new_details.html]',
+          'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
           SELECT "users_user"."id",
@@ -5678,14 +5678,14 @@
       dict({
         'origin': list([
           'EligibilityDiagnosis.considered_to_expire_at[eligibility/models/iae.py]',
-          'VariableNode[job_seekers_views/includes/new_eligibility_diagnosis.html]',
-          'IfNode[job_seekers_views/includes/new_eligibility_diagnosis.html]',
+          'VariableNode[job_seekers_views/includes/eligibility_diagnosis.html]',
+          'IfNode[job_seekers_views/includes/eligibility_diagnosis.html]',
           'IncludeNode[job_seekers_views/includes/diagnosis_tab.html]',
           'IfNode[job_seekers_views/includes/diagnosis_tab.html]',
           'IfNode[job_seekers_views/includes/diagnosis_tab.html]',
-          'IncludeNode[job_seekers_views/new_details.html]',
+          'IncludeNode[job_seekers_views/details.html]',
           'BlockNode[layout/base.html]',
-          'ExtendsNode[job_seekers_views/new_details.html]',
+          'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
           SELECT "approvals_approval"."id",
@@ -5715,14 +5715,14 @@
       }),
       dict({
         'origin': list([
-          'IfNode[job_seekers_views/includes/new_eligibility_diagnosis.html]',
-          'WithNode[job_seekers_views/includes/new_eligibility_diagnosis.html]',
+          'IfNode[job_seekers_views/includes/eligibility_diagnosis.html]',
+          'WithNode[job_seekers_views/includes/eligibility_diagnosis.html]',
           'IncludeNode[job_seekers_views/includes/diagnosis_tab.html]',
           'IfNode[job_seekers_views/includes/diagnosis_tab.html]',
           'IfNode[job_seekers_views/includes/diagnosis_tab.html]',
-          'IncludeNode[job_seekers_views/new_details.html]',
+          'IncludeNode[job_seekers_views/details.html]',
           'BlockNode[layout/base.html]',
-          'ExtendsNode[job_seekers_views/new_details.html]',
+          'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
           SELECT "eligibility_administrativecriteria"."id",
@@ -5746,9 +5746,9 @@
         'origin': list([
           'IfNode[job_seekers_views/includes/diagnosis_tab.html]',
           'IfNode[job_seekers_views/includes/diagnosis_tab.html]',
-          'IncludeNode[job_seekers_views/new_details.html]',
+          'IncludeNode[job_seekers_views/details.html]',
           'BlockNode[layout/base.html]',
-          'ExtendsNode[job_seekers_views/new_details.html]',
+          'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
           SELECT "insertion_orientation"."id",
@@ -5934,9 +5934,9 @@
           'ForNode[job_seekers_views/includes/diagnosis_tab.html]',
           'IfNode[job_seekers_views/includes/diagnosis_tab.html]',
           'IfNode[job_seekers_views/includes/diagnosis_tab.html]',
-          'IncludeNode[job_seekers_views/new_details.html]',
+          'IncludeNode[job_seekers_views/details.html]',
           'BlockNode[layout/base.html]',
-          'ExtendsNode[job_seekers_views/new_details.html]',
+          'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
           SELECT "prescribers_prescriberorganization"."id",
@@ -5979,9 +5979,9 @@
           'ForNode[job_seekers_views/includes/diagnosis_tab.html]',
           'IfNode[job_seekers_views/includes/diagnosis_tab.html]',
           'IfNode[job_seekers_views/includes/diagnosis_tab.html]',
-          'IncludeNode[job_seekers_views/new_details.html]',
+          'IncludeNode[job_seekers_views/details.html]',
           'BlockNode[layout/base.html]',
-          'ExtendsNode[job_seekers_views/new_details.html]',
+          'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
           SELECT "prescribers_prescriberorganization"."id",
@@ -9903,7 +9903,7 @@
           'Company.has_job_descriptions_not_updated_recently[companies/models.py]',
           'IfNode[layout/base.html]',
           'BlockNode[layout/base.html]',
-          'ExtendsNode[job_seekers_views/new_details.html]',
+          'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
           SELECT %s AS "a"
@@ -9925,7 +9925,7 @@
           'InclusionNode[layout/_header_authenticated.html]',
           'IncludeNode[layout/base.html]',
           'IfNode[layout/base.html]',
-          'ExtendsNode[job_seekers_views/new_details.html]',
+          'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
           SELECT %s AS "a"
@@ -11319,7 +11319,7 @@
           'Company.has_job_descriptions_not_updated_recently[companies/models.py]',
           'IfNode[layout/base.html]',
           'BlockNode[layout/base.html]',
-          'ExtendsNode[job_seekers_views/new_details.html]',
+          'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
           SELECT %s AS "a"
@@ -11341,7 +11341,7 @@
           'InclusionNode[layout/_header_authenticated.html]',
           'IncludeNode[layout/base.html]',
           'IfNode[layout/base.html]',
-          'ExtendsNode[job_seekers_views/new_details.html]',
+          'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
           SELECT %s AS "a"

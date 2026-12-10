@@ -63,7 +63,7 @@
                     {% endif %}
                 </ul>
                 {% if can_fill_report or can_ask_for_report %}
-                    {% include "job_seekers_views/includes/new_end_of_contract_card_banner.html" with contract=latest_contract pro_support_request_mailto=pro_support_request_mailto job_seeker=job_seeker request=request only %}
+                    {% include "job_seekers_views/includes/end_of_contract_card_banner.html" with contract=latest_contract pro_support_request_mailto=pro_support_request_mailto job_seeker=job_seeker request=request only %}
                 {% endif %}
                 <hr class="my-4">
             {% endif %}
@@ -82,7 +82,7 @@
                 {% endif %}
             </div>
             {% if iae_eligibility_diagnosis %}
-                {% include "job_seekers_views/includes/new_eligibility_diagnosis.html" with eligibility_diagnosis=iae_eligibility_diagnosis kind="IAE" request=request only %}
+                {% include "job_seekers_views/includes/eligibility_diagnosis.html" with eligibility_diagnosis=iae_eligibility_diagnosis kind="IAE" request=request only %}
             {% else %}
                 <ul class="list-data">
                     <li>
@@ -124,7 +124,7 @@
             {% if geiq_eligibility_diagnosis %}
                 <hr class="my-4">
                 <h3>Diagnostic d’éligibilité GEIQ</h3>
-                {% include "job_seekers_views/includes/new_eligibility_diagnosis.html" with eligibility_diagnosis=geiq_eligibility_diagnosis kind="GEIQ" with_allowance=request.from_employer request=request only %}
+                {% include "job_seekers_views/includes/eligibility_diagnosis.html" with eligibility_diagnosis=geiq_eligibility_diagnosis kind="GEIQ" with_allowance=request.from_employer request=request only %}
             {% endif %}
             <hr class="my-4">
             <h3>Freins</h3>

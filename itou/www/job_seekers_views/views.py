@@ -364,7 +364,7 @@ class JobSeekerDetailView(BaseJobSeekerDetailView):
             "assignments": "job_seekers_views/includes/assignments_tab.html",
             "informations": "job_seekers_views/includes/informations_tab.html",
         }
-        return [self.request.htmx and htmx_templates.get(self.active_tab) or "job_seekers_views/new_details.html"]
+        return [self.request.htmx and htmx_templates.get(self.active_tab) or "job_seekers_views/details.html"]
 
     def get_job_tab_context(self, context):
         # Approval-related context
