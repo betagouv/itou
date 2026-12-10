@@ -197,6 +197,7 @@ NON_SENSITIVE_KEYS = {
     "last_reminder_email_sent_at",  # when an orientation was last reminded, see itou.insertion.models
     "pe_obfuscated_nir",  # the France Travail "id national", obfuscated by design
     "pole_emploi_id_forgotten",  # a boolean of the job seeker forms
+    "read_email_sent_at",  # the read email of a pro support report, see itou.companies.models.ProSupportReport
     "require_phone_interview",  # a boolean of the PASS IAE forms
     "sender_prescriber_organization_authorization_status",  # kept on anonymized job applications
     "training_session",  # what a sanctioned company has to attend, see itou.siae_evaluations.models.Sanctions

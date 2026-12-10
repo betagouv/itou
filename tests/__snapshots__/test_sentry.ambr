@@ -544,6 +544,7 @@
     'reactivated_at': False,
     'reactivated_by': False,
     'reactivated_by_id': False,
+    'read_email_sent_at': False,
     'reason': False,
     'reason_category': False,
     'reason_explanation': True,
