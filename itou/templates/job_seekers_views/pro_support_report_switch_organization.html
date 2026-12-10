@@ -27,16 +27,7 @@
                             Ce bilan a été envoyé à la structure {{ organization.display_name }}. Connectez-vous à cette structure pour le consulter.
                         {% endfragment %}
                         {% fragment as c_info__detail %}
-                            <form action="{% url 'dashboard:switch_organization' %}?next_url={{ request.get_full_path|urlencode }}"
-                                  method="post">
-                                {% csrf_token %}
-                                <button type="submit"
-                                        class="btn btn-sm btn-link ps-0"
-                                        name="organization_key"
-                                        value="{{ organization.organization_switch_key }}">
-                                    Me connecter à cette structure
-                                </button>
-                            </form>
+                            {% include "includes/organizations/switch_organization_button.html" with organization=organization next_url=request.get_full_path csrf_token=csrf_token only %}
                         {% endfragment %}
                     {% endcomponent_info %}
                 </div>
