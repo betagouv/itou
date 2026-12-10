@@ -115,14 +115,8 @@ def categories_for_kind(kind):
     return [category for category, kinds in PRESCRIBER_CATEGORY_TO_KINDS.items() if kind in kinds]
 
 
-HIDDEN_PRESCRIBER_KINDS = [
-    PrescriberOrganizationKind.FT,
-    PrescriberOrganizationKind.OHPD,
-    PrescriberOrganizationKind.OCASF,
-]
-
 CHOOSABLE_PRESCRIBER_KINDS = [
-    (k, v) for k, v in PrescriberOrganizationKind.choices if k not in HIDDEN_PRESCRIBER_KINDS
+    (k, v) for k, v in PrescriberOrganizationKind.choices if k != PrescriberOrganizationKind.FT
 ]
 
 # Sensitive prescriber kinds that we do not want to send via PE API

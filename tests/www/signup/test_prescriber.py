@@ -23,7 +23,6 @@ from itou.users.models import User
 from itou.utils import constants as global_constants
 from itou.utils.mocks.api_entreprise import ETABLISSEMENT_API_RESULT_MOCK, INSEE_API_RESULT_MOCK
 from itou.utils.mocks.geocoding import BAN_GEOCODING_API_RESULT_MOCK
-from itou.www.signup.forms import PrescriberChooseKindForm
 from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
 from tests.users.factories import ProfessionalFactory
 from tests.utils.testing import parse_response_to_soup, pretty_indented
@@ -147,138 +146,8 @@ class TestPrescriberSignup:
         assert response.status_code == 200  # We stay on the same page
 
     @respx.mock
-    def test_join_an_authorized_org_of_known_kind(self, client, mocker, mailoutbox):
-        """
-        Test joining an authorized organization of *known* kind.
-        """
-        user = ProfessionalFactory(identity_provider=IdentityProvider.PRO_CONNECT)
-        client.force_login(user)
-
-        mock_call_ban_geocoding_api = mocker.patch(
-            "itou.utils.apis.geocoding.call_ban_geocoding_api", return_value=BAN_GEOCODING_API_RESULT_MOCK
-        )
-        siret = "26570134200148"
-
-        # Step 1: search organizations with SIRET
-        url = reverse("signup:prescriber_check_already_exists")
-        post_data = {
-            "siret": siret,
-            "department": "67",
-        }
-        response = client.post(url, data=post_data)
-
-        # Step 2: ask the user to choose the organization he's working for in a pre-existing list.
-        url = reverse("signup:prescriber_choose_org", kwargs={"siret": siret})
-        assertRedirects(response, url)
-        post_data = {
-            "kind": PrescriberOrganizationKind.CAP_EMPLOI.value,
-        }
-        response = client.post(url, data=post_data)
-        mock_call_ban_geocoding_api.assert_called_once()
-        assertRedirects(response, reverse("signup:prescriber_join_org"), fetch_redirect_response=False)
-
-        # Step 3: Follow the redirections and join the org
-        response = client.get(response.url, follow=True)
-        assertTemplateUsed(response, "welcoming_tour/prescriber.html")
-
-        # Emails are not checked in Django anymore.
-        assert not user.emailaddress_set.exists()
-
-        # Check organization.
-        org = PrescriberOrganization.objects.get(siret=siret)
-        assert not org.is_authorized
-        assert org.authorization_status == PrescriberAuthorizationStatus.NOT_SET
-
-        # Check membership.
-        assert 1 == user.prescriberorganization_set.count()
-        assert user.prescribermembership_set.count() == 1
-        membership = user.prescribermembership_set.get(organization=org)
-        assert membership.is_admin
-
-        # Check email has been sent to support (validation/refusal of authorisation needed).
-        [authorization_email, administrator_email] = mailoutbox
-        assert "Vérification de l'habilitation d'une nouvelle organisation" in authorization_email.subject
-        body_lines = authorization_email.body.splitlines()
-        assert "- Nom : CENTRE COMMUNAL D'ACTION SOCIALE" in body_lines
-        assert f"- ID : {org.pk}" in body_lines
-        assert "- Type sélectionné par l’utilisateur : Cap emploi" in body_lines
-        assert administrator_email.subject == "[TEST] Votre rôle d’administrateur"
-
-    @respx.mock
-    def test_join_an_authorized_org_of_unknown_kind(self, client, mocker, mailoutbox):
-        """
-        Test joining an authorized organization of *unknown* kind.
-        """
-        user = ProfessionalFactory(identity_provider=IdentityProvider.PRO_CONNECT)
-        client.force_login(user)
-
-        mock_call_ban_geocoding_api = mocker.patch(
-            "itou.utils.apis.geocoding.call_ban_geocoding_api", return_value=BAN_GEOCODING_API_RESULT_MOCK
-        )
-        siret = "26570134200148"
-
-        # Step 1: search organizations with SIRET
-        url = reverse("signup:prescriber_check_already_exists")
-        post_data = {
-            "siret": siret,
-            "department": "67",
-        }
-        response = client.post(url, data=post_data)
-
-        # Step 2: set 'other' organization.
-        url = reverse("signup:prescriber_choose_org", kwargs={"siret": siret})
-        assertRedirects(response, url)
-        post_data = {
-            "kind": PrescriberOrganizationKind.OTHER.value,
-        }
-        response = client.post(url, data=post_data)
-        mock_call_ban_geocoding_api.assert_called_once()
-
-        # Step 3: ask the user his kind of prescriber.
-        url = reverse("signup:prescriber_choose_kind")
-        assertRedirects(response, url)
-        post_data = {
-            "kind": PrescriberChooseKindForm.KIND_AUTHORIZED_ORG,
-        }
-        response = client.post(url, data=post_data)
-
-        # Step 4: ask the user to confirm the "authorized" character of his organization.
-        url = reverse("signup:prescriber_confirm_authorization")
-        assertRedirects(response, url)
-        post_data = {
-            "confirm_authorization": 1,
-        }
-        response = client.post(url, data=post_data)
-        assertRedirects(response, reverse("signup:prescriber_join_org"), fetch_redirect_response=False)
-
-        # Step 5: Follow the redirections and join the org
-        response = client.get(response.url, follow=True)
-        assertTemplateUsed(response, "welcoming_tour/prescriber.html")
-
-        # Emails are not checked in Django anymore.
-        assert not user.emailaddress_set.exists()
-
-        # Check organization.
-        org = PrescriberOrganization.objects.get(siret=siret)
-        assert not org.is_authorized
-        assert org.authorization_status == PrescriberAuthorizationStatus.NOT_SET
-
-        # Check membership.
-        assert 1 == user.prescriberorganization_set.count()
-        assert user.prescribermembership_set.count() == 1
-        membership = user.prescribermembership_set.get(organization=org)
-        assert membership.is_admin
-
-        # Check email has been sent to support (validation/refusal of authorisation needed).
-        [authorization_email, administrator_email] = mailoutbox
-        assert "Vérification de l'habilitation d'une nouvelle organisation" in authorization_email.subject
-        assert administrator_email.subject == "[TEST] Votre rôle d’administrateur"
-
-    @respx.mock
-    def test_join_an_unauthorized_org(self, client, mocker, mailoutbox):
-        """
-        Test joining an unauthorized organization.
-        """
+    @pytest.mark.parametrize("authorized", [True, False], ids=["Authorized", "Unauthorized"])
+    def test_join_an_org(self, client, mocker, mailoutbox, authorized):
         user = ProfessionalFactory(identity_provider=IdentityProvider.PRO_CONNECT)
         client.force_login(user)
 
@@ -299,18 +168,12 @@ class TestPrescriberSignup:
         url = reverse("signup:prescriber_choose_org", kwargs={"siret": siret})
         assertRedirects(response, url)
         post_data = {
-            "kind": PrescriberOrganizationKind.OTHER.value,
+            "kind": PrescriberOrganizationKind.CAP_EMPLOI.value
+            if authorized
+            else PrescriberOrganizationKind.OTHER.value,
         }
         response = client.post(url, data=post_data)
         mock_call_ban_geocoding_api.assert_called_once()
-
-        # Step 3: select the kind of prescriber 'UNAUTHORIZED'.
-        url = reverse("signup:prescriber_choose_kind")
-        assertRedirects(response, url)
-        post_data = {
-            "kind": PrescriberChooseKindForm.KIND_UNAUTHORIZED_ORG,
-        }
-        response = client.post(url, data=post_data)
         assertRedirects(response, reverse("signup:prescriber_join_org"), fetch_redirect_response=False)
 
         # Step 4: Follow the redirections and join the org
@@ -323,7 +186,11 @@ class TestPrescriberSignup:
         # Check organization.
         org = PrescriberOrganization.objects.get(siret=siret)
         assert not org.is_authorized
-        assert org.authorization_status == PrescriberAuthorizationStatus.NOT_REQUIRED
+        assert (
+            org.authorization_status == PrescriberAuthorizationStatus.NOT_SET
+            if authorized
+            else PrescriberAuthorizationStatus.NOT_REQUIRED
+        )
 
         # Check membership.
         assert 1 == user.prescriberorganization_set.count()
@@ -331,8 +198,18 @@ class TestPrescriberSignup:
         membership = user.prescribermembership_set.get(organization=org)
         assert membership.is_admin
 
-        [email] = mailoutbox
-        assert email.subject == "[TEST] Votre rôle d’administrateur"
+        if authorized:
+            [authorization_email, administrator_email] = mailoutbox
+            # Check email has been sent to support (validation/refusal of authorisation needed).
+            assert "Vérification de l'habilitation d'une nouvelle organisation" in authorization_email.subject
+            body_lines = authorization_email.body.splitlines()
+            assert "- Nom : CENTRE COMMUNAL D'ACTION SOCIALE" in body_lines
+            assert f"- ID : {org.pk}" in body_lines
+            assert "- Type sélectionné par l’utilisateur : Cap emploi" in body_lines
+        else:
+            [administrator_email] = mailoutbox
+
+        assert administrator_email.subject == "[TEST] Votre rôle d’administrateur"
 
     def test_check_org_with_existing_siren_other_department(self, client):
         """
@@ -553,10 +430,7 @@ class TestPrescriberSignup:
         invitation_url = f"{reverse('invitations_views:invite_prescriber_with_org')}?{urlencode(data)}"
         assert invitation_url in mail_body
 
-    def test_hidden_organization_kinds(self, client, mocker):
-        """
-        HIDDEN_PRESCRIBER_KINDS should not be displayed or chosen in the form
-        """
+    def test_hide_FT_kind(self, client, mocker):
         user = ProfessionalFactory()
         client.force_login(user)
 
@@ -578,12 +452,9 @@ class TestPrescriberSignup:
 
         response = client.get(url)
         assertContains(response, PrescriberOrganizationKind.CAP_EMPLOI.value)
-        assertNotContains(response, PrescriberOrganizationKind.OHPD.value)
-        assertNotContains(response, PrescriberOrganizationKind.OCASF.value)
-        # We cannot check for Orienteur since it's also in the template in other places
-        # but we can check it's refused in the form
+        assertNotContains(response, PrescriberOrganizationKind.FT.value)
         post_data = {
-            "kind": PrescriberOrganizationKind.OHPD.value,
+            "kind": PrescriberOrganizationKind.FT.value,
         }
         response = client.post(url, data=post_data)
         assert "kind" in response.context["form"].errors
@@ -669,8 +540,6 @@ class TestPrescribersViewsExceptions:
         urls = [
             reverse("signup:prescriber_request_invitation", kwargs={"membership_id": 1}),
             reverse("signup:prescriber_choose_org"),
-            reverse("signup:prescriber_choose_kind"),
-            reverse("signup:prescriber_confirm_authorization"),
             reverse("signup:prescriber_search_ft_org"),
             reverse("signup:prescriber_join_ft_org", kwargs={"uuid": uuid.uuid4()}),
             reverse("signup:prescriber_join_org"),
