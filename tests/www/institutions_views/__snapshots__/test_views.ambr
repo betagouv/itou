@@ -138,7 +138,7 @@
                       <div class="c-title">
                           <div class="c-title__main">
                               <h1>
-                                  Listes des organisations inscrites dans mon département
+                                  Territoire
                               </h1>
                           </div>
                       </div>
@@ -150,6 +150,9 @@
           <div class="s-section__container container">
               <div class="row">
                   <div class="col-12">
+                      <h2 class="mb-3 mb-md-4">
+                          Listes des organisations inscrites dans mon département
+                      </h2>
                       <p>
                           <strong>
                               Contribuez à la mise à jour des organisations de votre territoire.
