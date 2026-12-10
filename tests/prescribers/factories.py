@@ -4,7 +4,6 @@ import string
 import factory
 import factory.fuzzy
 from django.conf import settings
-from django.utils import timezone
 
 from itou.common_apps.address.departments import department_from_postcode
 from itou.prescribers.enums import (
@@ -105,9 +104,7 @@ class PrescriberOrganizationFactory(factory.django.DjangoModelFactory):
                 log_kind = self.kind
             PrescriberAuthorizationLogFactory(
                 organization=self,
-                user=self.authorization_updated_by or ItouStaffFactory(),
                 new_status=self.authorization_status,
-                timestamp=self.authorization_updated_at or timezone.now(),
                 authorization_kind=log_kind,
                 **kwargs,
             )

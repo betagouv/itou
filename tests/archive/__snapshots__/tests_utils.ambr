@@ -212,11 +212,6 @@
       'model': 'prescribers.PrescriberMembership',
     }),
     dict({
-      'field': 'authorization_updated_by',
-      'hidden': False,
-      'model': 'prescribers.PrescriberOrganization',
-    }),
-    dict({
       'field': 'created_by',
       'hidden': False,
       'model': 'prescribers.PrescriberOrganization',

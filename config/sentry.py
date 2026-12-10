@@ -177,9 +177,6 @@ NON_SENSITIVE_KEYS = {
     "approval_number_sent_by_email",  # a boolean of itou.job_applications.models.JobApplication
     # The habilitation of a prescriber organization, see itou.prescribers.models.PrescriberOrganization
     "authorization_status",
-    "authorization_updated_at",
-    "authorization_updated_by",
-    "authorization_updated_by_id",
     # The primary key of an allauth `EmailAddress`, whereas the `email_address` it points at is an address
     "email_address_id",
     "email_id",  # the primary key of an itou.emails.models.Email row, logged when sending fails

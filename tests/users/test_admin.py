@@ -181,7 +181,6 @@ def test_get_fields_to_transfer_for_job_seekers():
         "approvals_suspended_set",  # Suspension.created_by
         "assessmenttransitionlog",  # AssessmentTransitionLog.user
         "auth_token",  # rest_framework.authtoken.models.Token.user
-        "authorization_status_set",  # PrescriberOrganization.authorization_updated_by
         "authored_authorization_logs",  # PrescriberAuthorizationLog.user
         "company",  # Company.members
         "created_assessments",  # Assessment.created_by

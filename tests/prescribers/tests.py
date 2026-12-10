@@ -1,5 +1,5 @@
 import random
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from django.conf import settings
@@ -439,7 +439,6 @@ class TestPrescriberOrganizationAdmin:
             siret="83987278500010",
             department="14",
             post_code="14000",
-            authorization_updated_at=datetime.now(tz=timezone.get_current_timezone()),
         )
 
         url = reverse("admin:prescribers_prescriberorganization_change", args=[prescriber_organization.pk])
@@ -455,7 +454,6 @@ class TestPrescriberOrganizationAdmin:
         updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
         assert not updated_prescriber_organization.is_authorized
         assert updated_prescriber_organization.kind == PrescriberOrganizationKind.OTHER
-        assert updated_prescriber_organization.authorization_updated_by == self.superuser
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.REFUSED
         log = PrescriberAuthorizationLog.objects.get()
         assert log.user == self.superuser
@@ -473,7 +471,6 @@ class TestPrescriberOrganizationAdmin:
             siret="83987278500010",
             department="14",
             post_code="14000",
-            authorization_updated_at=datetime.now(tz=timezone.get_current_timezone()),
         )
 
         url = reverse("admin:prescribers_prescriberorganization_change", args=[prescriber_organization.pk])
@@ -489,7 +486,6 @@ class TestPrescriberOrganizationAdmin:
         updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
         assert not updated_prescriber_organization.is_authorized
         assert updated_prescriber_organization.kind == PrescriberOrganizationKind.OTHER
-        assert updated_prescriber_organization.authorization_updated_by == self.user
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.REFUSED
         log = PrescriberAuthorizationLog.objects.get()
         assert log.user == self.user
@@ -507,7 +503,6 @@ class TestPrescriberOrganizationAdmin:
             siret="83987278500010",
             department="14",
             post_code="14000",
-            authorization_updated_at=datetime.now(tz=timezone.get_current_timezone()),
         )
 
         url = reverse("admin:prescribers_prescriberorganization_change", args=[prescriber_organization.pk])
@@ -523,7 +518,6 @@ class TestPrescriberOrganizationAdmin:
         updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
         assert updated_prescriber_organization.is_authorized == prescriber_organization.is_authorized
         assert updated_prescriber_organization.kind == prescriber_organization.kind
-        assert updated_prescriber_organization.authorization_updated_by is None
         assert updated_prescriber_organization.authorization_status == prescriber_organization.authorization_status
         assert not PrescriberAuthorizationLog.objects.exists()
 
@@ -535,7 +529,6 @@ class TestPrescriberOrganizationAdmin:
             siret="83987278500010",
             department="14",
             post_code="14000",
-            authorization_updated_at=datetime.now(tz=timezone.get_current_timezone()),
         )
 
         url = reverse("admin:prescribers_prescriberorganization_change", args=[prescriber_organization.pk])
@@ -551,7 +544,6 @@ class TestPrescriberOrganizationAdmin:
         updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
         assert updated_prescriber_organization.is_authorized
         assert updated_prescriber_organization.kind == prescriber_organization.kind
-        assert updated_prescriber_organization.authorization_updated_by == self.superuser
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
         log = PrescriberAuthorizationLog.objects.get()
         assert log.user == self.superuser
@@ -569,7 +561,6 @@ class TestPrescriberOrganizationAdmin:
             siret="83987278500010",
             department="14",
             post_code="14000",
-            authorization_updated_at=datetime.now(tz=timezone.get_current_timezone()),
             authorization_status=PrescriberAuthorizationStatus.NOT_SET,
         )
 
@@ -586,7 +577,6 @@ class TestPrescriberOrganizationAdmin:
         updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
         assert updated_prescriber_organization.is_authorized
         assert updated_prescriber_organization.kind == prescriber_organization.kind
-        assert updated_prescriber_organization.authorization_updated_by == self.user
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
         log = PrescriberAuthorizationLog.objects.get()
         assert log.user == self.user
@@ -604,7 +594,6 @@ class TestPrescriberOrganizationAdmin:
             siret="83987278500010",
             department="14",
             post_code="14000",
-            authorization_updated_at=datetime.now(tz=timezone.get_current_timezone()),
             authorization_status=PrescriberAuthorizationStatus.REFUSED,
         )
 
@@ -621,7 +610,6 @@ class TestPrescriberOrganizationAdmin:
         updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
         assert updated_prescriber_organization.is_authorized
         assert updated_prescriber_organization.kind == prescriber_organization.kind
-        assert updated_prescriber_organization.authorization_updated_by == self.user
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
         log = PrescriberAuthorizationLog.objects.get()
         assert log.user == self.user
@@ -639,7 +627,6 @@ class TestPrescriberOrganizationAdmin:
             siret="83987278500010",
             department="14",
             post_code="14000",
-            authorization_updated_at=datetime.now(tz=timezone.get_current_timezone()),
         )
 
         url = reverse("admin:prescribers_prescriberorganization_change", args=[prescriber_organization.pk])
@@ -655,7 +642,6 @@ class TestPrescriberOrganizationAdmin:
         updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
         assert updated_prescriber_organization.is_authorized == prescriber_organization.is_authorized
         assert updated_prescriber_organization.kind == prescriber_organization.kind
-        assert updated_prescriber_organization.authorization_updated_by is None
         assert updated_prescriber_organization.authorization_status == prescriber_organization.authorization_status
         assert not PrescriberAuthorizationLog.objects.exists()
 
@@ -695,7 +681,6 @@ class TestPrescriberOrganizationAdmin:
             siret="83987278500010",
             department="14",
             post_code="14000",
-            authorization_updated_at=datetime.now(tz=timezone.get_current_timezone()),
             authorization_status=PrescriberAuthorizationStatus.NOT_SET,
             kind=PrescriberOrganizationKind.ODC,
             is_brsa=False,
@@ -716,7 +701,6 @@ class TestPrescriberOrganizationAdmin:
         updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
         assert updated_prescriber_organization.is_authorized
         assert updated_prescriber_organization.kind == prescriber_organization.kind
-        assert updated_prescriber_organization.authorization_updated_by == self.user
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
         log = PrescriberAuthorizationLog.objects.get()
         assert log.user == self.user
@@ -734,7 +718,6 @@ class TestPrescriberOrganizationAdmin:
             siret="83987278500010",
             department="14",
             post_code="14000",
-            authorization_updated_at=datetime.now(tz=timezone.get_current_timezone()),
             authorization_status=PrescriberAuthorizationStatus.NOT_SET,
             kind=PrescriberOrganizationKind.OTHER,
         )
@@ -771,7 +754,6 @@ class TestPrescriberOrganizationAdmin:
         updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
         assert updated_prescriber_organization.is_authorized
         assert updated_prescriber_organization.kind == PrescriberOrganizationKind.FT
-        assert updated_prescriber_organization.authorization_updated_by == self.user
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
         log = PrescriberAuthorizationLog.objects.get()
         assert log.user == self.user
@@ -789,7 +771,6 @@ class TestPrescriberOrganizationAdmin:
             siret="83987278500010",
             department="14",
             post_code="14000",
-            authorization_updated_at=datetime.now(tz=timezone.get_current_timezone()),
         )
 
         url = reverse("admin:prescribers_prescriberorganization_change", args=[prescriber_organization.pk])

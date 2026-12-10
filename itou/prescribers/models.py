@@ -181,15 +181,6 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
         choices=PrescriberAuthorizationStatus.choices,
         default=PrescriberAuthorizationStatus.NOT_SET,
     )
-    authorization_updated_at = models.DateTimeField(verbose_name="date de MAJ du statut de l'habilitation", null=True)
-    authorization_updated_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        verbose_name="dernière MAJ de l'habilitation par",
-        related_name="authorization_status_set",
-        null=True,
-        blank=True,
-        on_delete=models.RESTRICT,  # Only staff can update it, and we shouldn't delete one of those accounts
-    )
 
     # Use the generic relation to let NotificationSettings being collected on deletion
     notification_settings = GenericRelation(
@@ -386,72 +377,36 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
         return "https://aide.emplois.inclusion.beta.gouv.fr/hc/fr/articles/14737265161617"
 
     def accept_authorization(self, user, source):
-        log = self.authorization_logs.create(
+        self.authorization_logs.create(
             user=user,
             source=source,
             authorization_kind=self.kind,
             new_status=PrescriberAuthorizationStatus.VALIDATED,
         )
         self.authorization_status = PrescriberAuthorizationStatus.VALIDATED
-        self.authorization_updated_at = log.timestamp
-        self.authorization_updated_by = user
         if self.kind == PrescriberOrganizationKind.ODC:
             # This field will be removed soon
             self.is_brsa = True
-            self.save(
-                update_fields=[
-                    "authorization_status",
-                    "updated_at",
-                    "is_brsa",
-                    "authorization_updated_at",
-                    "authorization_updated_by",
-                ]
-            )
+            self.save(update_fields=["authorization_status", "updated_at", "is_brsa"])
         else:
-            self.save(
-                update_fields=[
-                    "authorization_status",
-                    "updated_at",
-                    "authorization_updated_at",
-                    "authorization_updated_by",
-                ]
-            )
+            self.save(update_fields=["authorization_status", "updated_at"])
         self.validated_prescriber_organization_email().send()
 
     def refuse_authorization(self, user, source):
-        log = self.authorization_logs.create(
+        self.authorization_logs.create(
             user=user,
             source=source,
             authorization_kind=self.kind,
             new_status=PrescriberAuthorizationStatus.REFUSED,
         )
         self.authorization_status = PrescriberAuthorizationStatus.REFUSED
-        self.authorization_updated_at = log.timestamp
-        self.authorization_updated_by = user
         self.kind = PrescriberOrganizationKind.OTHER
         if self.is_brsa:
             # This field will be removed soon
             self.is_brsa = False
-            self.save(
-                update_fields=[
-                    "authorization_status",
-                    "kind",
-                    "updated_at",
-                    "is_brsa",
-                    "authorization_updated_at",
-                    "authorization_updated_by",
-                ]
-            )
+            self.save(update_fields=["authorization_status", "kind", "updated_at", "is_brsa"])
         else:
-            self.save(
-                update_fields=[
-                    "authorization_status",
-                    "kind",
-                    "updated_at",
-                    "authorization_updated_at",
-                    "authorization_updated_by",
-                ]
-            )
+            self.save(update_fields=["authorization_status", "kind", "updated_at"])
         self.refused_prescriber_organization_email().send()
 
 
