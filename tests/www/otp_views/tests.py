@@ -359,7 +359,7 @@ class TestEnrollmentSteps3And4ConfirmDevice:
         assertContains(response, "«&nbsp;My Apploogle IPixel 34&nbsp;»", html=False)
         assertContains(response, f'<form method="post" action="{reverse("account_logout")}">', html=False)
         # Dismissal is stored in the browser's localStorage, keyed by the device.
-        assertContains(response, f'id="otp-enrollment-alert-{device.pk}"', html=False)
+        assertContains(response, 'id="otp-enrollment-alert"', html=False)
         assertContains(response, "alert-dismissible-once")
         # Matomo tracking: monitoring of the alert and clicks on the logout button.
         assertContains(response, 'data-content-name="otp-enrollment-logout-alert"', html=False)
@@ -383,7 +383,6 @@ class TestEnrollmentSteps3And4ConfirmDevice:
         assert client.session[JUST_ENROLLED_DEVICE_NAME_SESSION_KEY] == "My device"
         return user
 
-    @pytest.mark.xfail(strict=True)
     def test_enrollment_alert_compatible_with_external_2fa(self, client):
         user = self._enroll_first_device(client)
         attach_external_device_to_user_session(client, user)

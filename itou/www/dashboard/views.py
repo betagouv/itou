@@ -191,7 +191,7 @@ def dashboard(request, template_name="dashboard/dashboard.html"):
     # Displayed until the user logs out (the session is flushed) or dismisses it (a variable stored in the browser).
     if just_enrolled_otp_device_name := request.session.get(JUST_ENROLLED_DEVICE_NAME_SESSION_KEY):
         context["just_enrolled_otp_device_name"] = just_enrolled_otp_device_name
-        context["just_enrolled_otp_alert_id"] = f"otp-enrollment-alert-{request.user.otp_device.pk}"
+        context["just_enrolled_otp_alert_id"] = "otp-enrollment-alert"
 
     if request.from_employer:
         context.update(_employer_dashboard_context(request))
