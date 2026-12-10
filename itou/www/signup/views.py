@@ -13,7 +13,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import PermissionDenied
 from django.db import Error, transaction
 from django.db.models import Exists, OuterRef, Prefetch
-from django.http import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.decorators import method_decorator
@@ -432,7 +432,6 @@ def prescriber_check_already_exists(request, template_name="signup/prescriber_ch
     # Since we can go back-and-forth, or someone always has the option
     # of using a direct link, its state must be kept clean in each step.
     request.session[global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY] = {
-        "authorization_status": None,
         "email": None,
         "kind": None,
         "prescriber_org_data": None,
@@ -509,24 +508,7 @@ def prescriber_choose_org(request, siret, template_name="signup/prescriber_choos
     if request.method == "POST" and form.is_valid():
         session_data = request.session[global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY]
         session_data["prescriber_org_data"] = form.org_data
-        request.session.modified = True
-
-        prescriber_kind = form.cleaned_data["kind"]
-        authorization_status = None
-
-        if prescriber_kind == PrescriberOrganizationKind.OTHER.value:
-            authorization_status = PrescriberAuthorizationStatus.NOT_REQUIRED.value
-
-        else:
-            # A pre-existing kind of authorized organization was chosen.
-            authorization_status = PrescriberAuthorizationStatus.NOT_SET.value
-
-        session_data.update(
-            {
-                "authorization_status": authorization_status,
-                "kind": prescriber_kind,
-            }
-        )
+        session_data["kind"] = form.cleaned_data["kind"]
         request.session.modified = True
         return HttpResponseRedirect(reverse("signup:prescriber_join_org"))
 
@@ -554,21 +536,15 @@ def prescriber_join_org(request):
     # Get useful information from session.
     session_data = request.session[global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY]
 
-    authorization_status = session_data.get("authorization_status")
     kind = session_data.get("kind")
 
-    join_non_authorized_org = (
-        authorization_status == PrescriberAuthorizationStatus.NOT_REQUIRED.value
-        and kind == PrescriberOrganizationKind.OTHER.value
-    )
-
-    join_authorized_org = kind in PrescriberOrganizationKind.FT.value or (
-        authorization_status == PrescriberAuthorizationStatus.NOT_SET.value and kind is not None
-    )
-
-    # Check session data. There can be only one kind.
-    if sum([join_non_authorized_org, join_authorized_org]) != 1:
-        raise PermissionDenied
+    # Kind should not be empty
+    if kind is None:
+        raise Http404
+    if kind == PrescriberOrganizationKind.OTHER:
+        authorization_status = PrescriberAuthorizationStatus.NOT_REQUIRED
+    else:
+        authorization_status = PrescriberAuthorizationStatus.NOT_SET
 
     try:
         with transaction.atomic():
@@ -586,7 +562,7 @@ def prescriber_join_org(request):
                 ),
                 "geocoding_score": session_data["prescriber_org_data"]["geocoding_score"],
                 "kind": session_data["kind"],
-                "authorization_status": session_data["authorization_status"],
+                "authorization_status": authorization_status,
                 "created_by": request.user,
             }
             prescriber_org = PrescriberOrganization.objects.create_organization(attributes=org_attributes)
