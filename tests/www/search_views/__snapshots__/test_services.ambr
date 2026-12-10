@@ -1,8 +1,29 @@
 # serializer version: 1
 # name: TestSearchServices.test_funding_labels_filter[SQL queries]
   dict({
-    'num_queries': 6,
+    'num_queries': 10,
     'queries': list([
+      dict({
+        'origin': list([
+          'SessionStore._get_session_from_db[<site-packages>/django/contrib/sessions/backends/db.py]',
+        ]),
+        'sql': '''
+          SELECT "django_session"."session_key",
+                 "django_session"."session_data",
+                 "django_session"."expire_date"
+          FROM "django_session"
+          WHERE ("django_session"."expire_date" > %s
+                 AND "django_session"."session_key" = %s)
+          LIMIT 21
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'Atomic.__enter__[<site-packages>/django/db/transaction.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': 'SAVEPOINT "<snapshot>"',
+      }),
       dict({
         'origin': list([
           'ServiceSearchLocationField.to_python[www/search_views/forms.py]',
@@ -228,10 +249,6 @@
       }),
       dict({
         'origin': list([
-          'ForNode[search/services/includes/results.html]',
-          'IncludeNode[search/services/results.html]',
-          'BlockNode[layout/base.html]',
-          'ExtendsNode[search/services/results.html]',
           'search_services_results[www/search_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -384,6 +401,39 @@
                    "insertion_service"."id" ASC
           LIMIT 1
         ''',
+      }),
+      dict({
+        'origin': list([
+          'ServiceSearch.save[<site-packages>/django/db/models/base.py]',
+          'search_services_results[www/search_views/views.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          INSERT INTO "insertion_servicesearch" ("visit_id",
+                                                 "user_id",
+                                                 "prescriber_organization_id",
+                                                 "company_id",
+                                                 "job_seeker_id",
+                                                 "loc_kind",
+                                                 "loc_code",
+                                                 "keyword",
+                                                 "categories",
+                                                 "reception",
+                                                 "services",
+                                                 "funding_labels",
+                                                 "page",
+                                                 "num_results",
+                                                 "result_uids",
+                                                 "created_at")
+          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s) RETURNING "insertion_servicesearch"."id"
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'Atomic.__exit__[<site-packages>/django/db/transaction.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': 'RELEASE SAVEPOINT "<snapshot>"',
       }),
     ]),
   })

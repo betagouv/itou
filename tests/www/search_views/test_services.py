@@ -9,7 +9,7 @@ from itoutils.django.testing import assertSnapshotQueries
 from pytest_django.asserts import assertContains, assertNotContains, assertQuerySetEqual
 
 from itou.insertion.enums import GenericReferenceItemKind
-from itou.insertion.models import Service
+from itou.insertion.models import Service, ServiceSearch
 from itou.www.search_views.forms import ServiceSearchForm
 from tests.cities.factories import create_city_geispolsheim, create_city_vannes
 from tests.insertion.factories import (
@@ -455,3 +455,112 @@ class TestSearchServices:
         params = {"keyword": KEYWORD, "reception": "tous"}
         response = client.get(self.URL, params)
         assertQuerySetEqual(response.context["results"], [in_person, remote, no_coords])
+
+
+class TestServiceSearchTracking:
+    URL = reverse_lazy("search:services_results")
+
+    @override_settings(PAGE_SIZE_SMALL=1)
+    @pytest.mark.parametrize(
+        "loc,loc_kind,loc_code",
+        [
+            pytest.param("department:56", "department", "56", id="department"),
+            pytest.param("vannes-56", "city", "56260", id="city"),
+        ],
+    )
+    def test_records_search(self, client, mocker, loc, loc_kind, loc_code):
+        Department.objects.create(code="56", name="Morbihan", region="53")
+        vannes = create_city_vannes()
+        ServiceFactory.create_batch(
+            2,
+            coordinates=vannes.coords,
+            city="Vannes",
+            insee_city=vannes,
+            name=KEYWORD,
+            extra={"funding_labels": [FUNDING_LABEL_SAVOIE]},
+        )
+        Service.include_inactive.update_search_index()
+
+        response = client.get(
+            self.URL,
+            {
+                "loc": loc,
+                "keyword": KEYWORD,
+                "categories": ["mobilite"],
+                "reception": "tous",
+                "funding_labels": [FUNDING_LABEL_SAVOIE, FUNDING_LABEL_VIENNE],
+                "page": 2,
+            },
+        )
+
+        assert ServiceSearch.objects.values().get() == {
+            "id": mocker.ANY,
+            "visit_id": mocker.ANY,
+            "user_id": None,
+            "prescriber_organization_id": None,
+            "company_id": None,
+            "job_seeker_id": None,
+            "loc_kind": loc_kind,
+            "loc_code": loc_code,
+            "keyword": KEYWORD,
+            "categories": ["mobilite"],
+            "reception": "tous",
+            "services": [],
+            "funding_labels": [FUNDING_LABEL_SAVOIE],
+            "page": 2,
+            "num_results": 2,
+            "result_uids": [response.context["results"][0].uid],
+            "created_at": mocker.ANY,
+        }
+
+    @pytest.mark.parametrize(
+        "user_factory",
+        [pytest.param(PrescriberFactory, id="prescriber"), pytest.param(EmployerFactory, id="employer")],
+    )
+    def test_records_user_context(self, client, user_factory):
+        user = user_factory()
+        job_seeker = JobSeekerFactory()
+        client.force_login(user)
+
+        client.get(self.URL, {"keyword": KEYWORD, "job_seeker_public_id": job_seeker.public_id})
+
+        search = ServiceSearch.objects.get()
+        assert search.user == user
+        assert search.prescriber_organization == user.prescriberorganization_set.first()
+        assert search.company == user.company_set.first()
+        assert search.job_seeker == job_seeker
+
+    @pytest.mark.parametrize(
+        "params,loc_kind,loc_code,keyword",
+        [
+            pytest.param({"loc": "vannes-56"}, "city", "56260", "", id="without_keyword"),
+            pytest.param({"keyword": KEYWORD}, "", "", KEYWORD, id="without_loc"),
+        ],
+    )
+    def test_records_search_without_results(self, client, params, loc_kind, loc_code, keyword):
+        create_city_vannes()
+
+        client.get(self.URL, params)
+
+        search = ServiceSearch.objects.get()
+        assert search.loc_kind == loc_kind
+        assert search.loc_code == loc_code
+        assert search.keyword == keyword
+        assert search.num_results == 0
+        assert search.result_uids == []
+
+    def test_visit_id_is_kept_across_searches_and_login(self, client):
+        client.get(self.URL, {"keyword": KEYWORD})
+        client.force_login(PrescriberFactory())
+        client.get(self.URL, {"keyword": "autre"})
+
+        first, second = ServiceSearch.objects.order_by("pk")
+        assert first.visit_id == second.visit_id
+        assert first.user is None
+        assert second.user is not None
+
+    @pytest.mark.parametrize("params", [{}, {"loc": "department:99"}])
+    def test_invalid_search_is_not_recorded(self, client, params):
+        client.get(self.URL, params)
+
+        assert not ServiceSearch.objects.exists()
