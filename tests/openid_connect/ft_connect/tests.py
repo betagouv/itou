@@ -29,6 +29,7 @@ from itou.openid_connect.ft_connect.models import FranceTravailConnectState, Fra
 from itou.openid_connect.models import EmailInUseException, InvalidKindException, MultipleSubSameEmailException
 from itou.users.enums import IdentityProvider, Title, UserKind
 from itou.users.models import User
+from itou.users.utils import deactivate_users
 from itou.utils import constants as global_constants, triggers
 from tests.eligibility.factories import IAESelectedAdministrativeCriteriaFactory
 from tests.users.factories import JobSeekerFactory, UserFactory
@@ -557,6 +558,27 @@ class TestPoleEmploiConnect:
         assert trail.event_type == AuditTrailEventType.LOG_IN
         assert trail.data == {"idp": "FranceTravail"}
         assert trail.browser_id
+
+    @pytest.mark.parametrize("deactivate_other_user", [False, True], ids=["active", "deactivated"])
+    @respx.mock
+    def test_switching_account_keeps_ft_connect_token(self, client, deactivate_other_user):
+        other_user = JobSeekerFactory()
+        client.force_login(other_user)
+        if deactivate_other_user:
+            with triggers.fake_context():
+                deactivate_users([other_user])
+
+        mock_oauth_dance(client, user_info=FT_CONNECT_USERINFO.copy(), expected_url=email_tracking_consent_url())
+
+        user = auth.get_user(client)
+        assert user.email == FT_CONNECT_USERINFO["email"]
+        assert client.session.get(constants.FRANCETRAVAIL_CONNECT_SESSION_TOKEN)
+        trail = AuditTrail.objects.get(user=user)
+        assert trail.event_type == AuditTrailEventType.LOG_IN
+        assert trail.data == {"idp": "FranceTravail"}
+
+        response = client.post(reverse("account_logout"))
+        assert response.url.startswith(reverse("ft_connect:logout"))
 
 
 @pytest.mark.parametrize("identity_provider", [IdentityProvider.DJANGO, IdentityProvider.FRANCE_CONNECT])
