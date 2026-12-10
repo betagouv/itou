@@ -251,6 +251,7 @@
     'evaluation_campaign_id': False,
     'evaluations_asked_at': False,
     'event_type': False,
+    'exit_date': False,
     'expire_date': False,
     'expired_at': False,
     'expires_at': False,
