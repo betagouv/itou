@@ -62,6 +62,16 @@ urlpatterns = [
         name="pro_support_report",
     ),
     path(
+        "pro-support-report/<uuid:public_id>/introduction",
+        views.send_pro_support_report_introduction,
+        name="send_pro_support_report_introduction",
+    ),
+    path(
+        "pro-support-report/<uuid:public_id>/first-read",
+        views.record_pro_support_report_first_read,
+        name="record_pro_support_report_first_read",
+    ),
+    path(
         "<uuid:public_id>/assignments/<int:assignment_pk>/edit",
         views.create_or_edit_assignment,
         name="edit_assignment",
