@@ -1,4 +1,152 @@
 # serializer version: 1
+# name: test_card_display
+  '''
+  <div id="people-search-results">
+   <div class="c-box c-box--results mb-3 mb-md-4">
+    <div class="c-box--results__header">
+     <div class="d-flex flex-column flex-md-row gap-2 gap-md-3">
+      <div class="c-box--results__summary flex-grow-1">
+       <i aria-hidden="true" class="ri-user-line">
+       </i>
+       <div>
+        <h3>
+         DUPONT Pierre
+        </h3>
+        <span>
+         Prescripteur habilité
+        </span>
+       </div>
+      </div>
+     </div>
+    </div>
+    <hr class="m-0"/>
+    <div class="c-box--results__body">
+     <ul class="list-data list-data__two-column-md">
+      <li>
+       <small>
+        Structure
+       </small>
+       <strong>
+        France Travail Vannes
+       </strong>
+      </li>
+      <li>
+       <small>
+        Type
+       </small>
+       <strong>
+        France Travail
+       </strong>
+      </li>
+      <li>
+       <small>
+        Adresse
+       </small>
+       <address class="m-0">
+        24 rue de Lorient, 56000 Vannes
+       </address>
+      </li>
+     </ul>
+    </div>
+   </div>
+   <div class="c-box c-box--results mb-3 mb-md-4">
+    <div class="c-box--results__header">
+     <div class="d-flex flex-column flex-md-row gap-2 gap-md-3">
+      <div class="c-box--results__summary flex-grow-1">
+       <i aria-hidden="true" class="ri-user-line">
+       </i>
+       <div>
+        <h3>
+         MICHEL Jean
+        </h3>
+        <span>
+         Employeur
+        </span>
+       </div>
+      </div>
+     </div>
+    </div>
+    <hr class="m-0"/>
+    <div class="c-box--results__body">
+     <ul class="list-data list-data__two-column-md">
+      <li>
+       <small>
+        Structure
+       </small>
+       <strong>
+        Envie
+       </strong>
+      </li>
+      <li>
+       <small>
+        Type
+       </small>
+       <strong>
+        Entreprise d'insertion
+       </strong>
+      </li>
+      <li>
+       <small>
+        Adresse
+       </small>
+       <address class="m-0">
+        1 avenue Léon Blum, 56056 Vannes
+       </address>
+      </li>
+     </ul>
+    </div>
+   </div>
+   <div class="c-box c-box--results mb-3 mb-md-4">
+    <div class="c-box--results__header">
+     <div class="d-flex flex-column flex-md-row gap-2 gap-md-3">
+      <div class="c-box--results__summary flex-grow-1">
+       <i aria-hidden="true" class="ri-user-line">
+       </i>
+       <div>
+        <h3>
+         RENARD Clément
+        </h3>
+        <span>
+         Orienteur
+        </span>
+       </div>
+      </div>
+     </div>
+    </div>
+    <hr class="m-0"/>
+    <div class="c-box--results__body">
+     <ul class="list-data list-data__two-column-md">
+      <li>
+       <small>
+        Structure
+       </small>
+       <strong>
+        La bande des orienteurs
+       </strong>
+      </li>
+      <li>
+       <small>
+        Type
+       </small>
+       <strong>
+        Cap emploi
+       </strong>
+      </li>
+      <li>
+       <small>
+        Adresse
+       </small>
+       <address class="m-0">
+        12 rue de Rennes, 56000 Vannes
+       </address>
+      </li>
+     </ul>
+    </div>
+   </div>
+  </div>
+  
+  '''
+# ---
 # name: test_list_company_and_prescriber_memberships
   dict({
     'num_queries': 16,
@@ -130,6 +278,7 @@
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
                  "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public",
                  EXISTS
             (SELECT %s AS "a"
              FROM "companies_siaeconvention" "U0"
@@ -500,7 +649,8 @@
                  "companies_company"."convention_id",
                  "companies_company"."job_app_score",
                  "companies_company"."is_searchable",
-                 "companies_company"."rdv_solidarites_id"
+                 "companies_company"."rdv_solidarites_id",
+                 "companies_company"."allow_rdv_service_public"
           FROM "companies_companymembership"
           INNER JOIN "users_user" ON ("companies_companymembership"."user_id" = "users_user"."id")
           INNER JOIN "companies_company" ON ("companies_companymembership"."company_id" = "companies_company"."id")
@@ -689,152 +839,4 @@
       }),
     ]),
   })
-# ---
-# name: test_card_display
-  '''
-  <div id="people-search-results">
-   <div class="c-box c-box--results mb-3 mb-md-4">
-    <div class="c-box--results__header">
-     <div class="d-flex flex-column flex-md-row gap-2 gap-md-3">
-      <div class="c-box--results__summary flex-grow-1">
-       <i aria-hidden="true" class="ri-user-line">
-       </i>
-       <div>
-        <h3>
-         DUPONT Pierre
-        </h3>
-        <span>
-         Prescripteur habilité
-        </span>
-       </div>
-      </div>
-     </div>
-    </div>
-    <hr class="m-0"/>
-    <div class="c-box--results__body">
-     <ul class="list-data list-data__two-column-md">
-      <li>
-       <small>
-        Structure
-       </small>
-       <strong>
-        France Travail Vannes
-       </strong>
-      </li>
-      <li>
-       <small>
-        Type
-       </small>
-       <strong>
-        France Travail
-       </strong>
-      </li>
-      <li>
-       <small>
-        Adresse
-       </small>
-       <address class="m-0">
-        24 rue de Lorient, 56000 Vannes
-       </address>
-      </li>
-     </ul>
-    </div>
-   </div>
-   <div class="c-box c-box--results mb-3 mb-md-4">
-    <div class="c-box--results__header">
-     <div class="d-flex flex-column flex-md-row gap-2 gap-md-3">
-      <div class="c-box--results__summary flex-grow-1">
-       <i aria-hidden="true" class="ri-user-line">
-       </i>
-       <div>
-        <h3>
-         MICHEL Jean
-        </h3>
-        <span>
-         Employeur
-        </span>
-       </div>
-      </div>
-     </div>
-    </div>
-    <hr class="m-0"/>
-    <div class="c-box--results__body">
-     <ul class="list-data list-data__two-column-md">
-      <li>
-       <small>
-        Structure
-       </small>
-       <strong>
-        Envie
-       </strong>
-      </li>
-      <li>
-       <small>
-        Type
-       </small>
-       <strong>
-        Entreprise d'insertion
-       </strong>
-      </li>
-      <li>
-       <small>
-        Adresse
-       </small>
-       <address class="m-0">
-        1 avenue Léon Blum, 56056 Vannes
-       </address>
-      </li>
-     </ul>
-    </div>
-   </div>
-   <div class="c-box c-box--results mb-3 mb-md-4">
-    <div class="c-box--results__header">
-     <div class="d-flex flex-column flex-md-row gap-2 gap-md-3">
-      <div class="c-box--results__summary flex-grow-1">
-       <i aria-hidden="true" class="ri-user-line">
-       </i>
-       <div>
-        <h3>
-         RENARD Clément
-        </h3>
-        <span>
-         Orienteur
-        </span>
-       </div>
-      </div>
-     </div>
-    </div>
-    <hr class="m-0"/>
-    <div class="c-box--results__body">
-     <ul class="list-data list-data__two-column-md">
-      <li>
-       <small>
-        Structure
-       </small>
-       <strong>
-        La bande des orienteurs
-       </strong>
-      </li>
-      <li>
-       <small>
-        Type
-       </small>
-       <strong>
-        Cap emploi
-       </strong>
-      </li>
-      <li>
-       <small>
-        Adresse
-       </small>
-       <address class="m-0">
-        12 rue de Rennes, 56000 Vannes
-       </address>
-      </li>
-     </ul>
-    </div>
-   </div>
-  </div>
-  
-  '''
 # ---

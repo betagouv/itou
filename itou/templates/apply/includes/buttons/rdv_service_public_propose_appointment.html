@@ -1,0 +1,33 @@
+{% load matomo %}
+
+{% comment %}
+Arguments:
+- in_actions_bar: True in the actions bar, False in the appointments tab
+{% endcomment %}
+{% with button_class=in_actions_bar|yesno:"btn-lg btn-link-white btn-block,btn-secondary w-100 w-md-auto" %}
+    {% if job_application.job_seeker.email %}
+        <form method="post"
+              action="{% url "rdv_service_public:propose_appointment" job_application_id=job_application.pk %}"
+              class="js-prevent-multiple-submit">
+            {% csrf_token %}
+            <button type="submit"
+                    class="btn btn-ico {{ button_class }}"
+                    aria-label="Proposer un rendez-vous à {{ job_application.job_seeker.get_inverted_full_name }}"
+                    {% matomo_event "candidature" "clic" "proposer-rdv-service-public" %}>
+                <i class="ri-calendar-line fw-medium" aria-hidden="true"></i>
+                <span>Proposer un RDV</span>
+            </button>
+        </form>
+    {% else %}
+        <button type="button"
+                class="btn btn-ico {{ button_class }}"
+                disabled
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                {% if in_actions_bar %}data-bs-custom-class="c-box--action-tooltip"{% endif %}
+                data-bs-title="Vous ne pouvez pas proposer de rendez-vous : le candidat n’a pas d’adresse e-mail.">
+            <i class="ri-calendar-line fw-medium" aria-hidden="true"></i>
+            <span>Proposer un RDV</span>
+        </button>
+    {% endif %}
+{% endwith %}

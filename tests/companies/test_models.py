@@ -270,6 +270,10 @@ class TestCompanyModel:
         company.kind = CompanyKind.OPCS
         assert company.is_opcs
 
+    def test_allow_rdv_service_public_with_rdv_solidarites_id(self):
+        with pytest.raises(IntegrityError, match=r".*company_rdv_service_public_without_rdv_solidarites.*"):
+            CompanyFactory(allow_rdv_service_public=True, rdv_solidarites_id=1234)
+
     def test_add_or_activate_membership(self, caplog):
         company = CompanyFactory()
         assert 0 == company.members.count()

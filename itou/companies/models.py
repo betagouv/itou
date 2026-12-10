@@ -370,6 +370,12 @@ class Company(AddressMixin, OrganizationAbstract, AbstractFieldsHistoryModel):
         help_text="Permet d'initier la prise de RDV via RDV-Insertion lorsque renseigné.",
         error_messages={"unique": "Une entreprise avec cet ID d'organisation RDV-Solidarités existe déjà."},
     )
+    allow_rdv_service_public = models.BooleanField(
+        verbose_name="prise de RDV via RDV Service Public",
+        default=False,
+        db_default=False,
+        help_text="Autoriser les employeurs à proposer un RDV via RDV Service Public (phase pilote).",
+    )
 
     # Use the generic relation to let NotificationSettings being collected on deletion
     notification_settings = GenericRelation(
@@ -394,6 +400,16 @@ class Company(AddressMixin, OrganizationAbstract, AbstractFieldsHistoryModel):
             models.CheckConstraint(
                 condition=Q(siret__regex=r"\A[0-9]{14}\Z"),
                 name="company_siret_regex",
+            ),
+            # Temporary: the companies of the RDV-Insertion experiment keep proposing appointments through
+            # RDV-Insertion until they switch to RDV Service Public
+            models.CheckConstraint(
+                condition=Q(allow_rdv_service_public=False) | Q(rdv_solidarites_id=None),
+                name="company_rdv_service_public_without_rdv_solidarites",
+                violation_error_message=(
+                    "La prise de RDV via RDV Service Public n’est pas possible pour une entreprise "
+                    "ayant un identifiant d’organisation RDV-Solidarités."
+                ),
             ),
         ]
         permissions = [
