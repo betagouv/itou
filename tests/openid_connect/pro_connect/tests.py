@@ -39,6 +39,7 @@ from itou.prescribers.models import PrescriberOrganization
 from itou.users import enums as users_enums
 from itou.users.enums import IdentityProvider, UserKind
 from itou.users.models import User
+from itou.users.utils import deactivate_users
 from itou.utils import constants as global_constants, triggers
 from itou.utils.urls import get_absolute_url, get_url_param_value
 from tests.job_applications.factories import JobApplicationFactory
@@ -464,6 +465,33 @@ class TestProConnectCallbackView:
             oidc_userinfo=pro_connect.oidc_userinfo_with_safir.copy(),
         )
         assertQuerySetEqual(org.members.all(), [user])
+
+    def test_failed_callback_keeps_the_current_pro_connect_session(self, client, pro_connect):
+        user = ProfessionalFactory(email="aramis@francetravail.fr", identity_provider=IdentityProvider.PRO_CONNECT)
+        PrescriberMembershipFactory(user=user, organization__france_travail=True)
+        client.force_login(user)
+        pro_connect_session = {
+            "token": "id_token",
+            "pro_connect_idp_id": "previous_idp",
+            "amr": ["pwd"],
+            "acr": "previous_acr",
+        }
+        session = client.session
+        session[constants.PRO_CONNECT_SESSION_KEY] = pro_connect_session
+        session.save()
+        organization = PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi="95021")
+
+        # Another ProConnect identity, from another France Travail structure, fails to log in
+        pro_connect.mock_oauth_dance(
+            client,
+            user_email="someone.else@francetravail.fr",
+            oidc_userinfo=pro_connect.oidc_userinfo_with_safir.copy(),
+            expected_failure=True,
+        )
+
+        assert get_user(client) == user
+        assert client.session[constants.PRO_CONNECT_SESSION_KEY] == pro_connect_session
+        assert organization.active_members.count() == 0
 
     def test_callback_ft_users_with_no_org(self, client, pro_connect):
         ProfessionalFactory(**dataclasses.asdict(ProConnectUserData.from_user_info(pro_connect.oidc_userinfo)))
@@ -936,6 +964,49 @@ class TestProConnectMapChannel:
             "pro_connect_idp_id": "3a47433c-9bf2-48ec-9ac5-33d4fe3afdf7",
         }
         assert trail.browser_id
+
+    @pytest.mark.parametrize("deactivate_other_user", [False, True], ids=["active", "deactivated"])
+    def test_switching_account_keeps_pro_connect_session(self, client, pro_connect, deactivate_other_user):
+        other_user = PrescriberFactory(has_completed_welcoming_tour=True)
+        client.force_login(other_user)
+        if deactivate_other_user:
+            with triggers.fake_context():
+                deactivate_users([other_user])
+        PrescriberFactory(email=pro_connect.oidc_userinfo["email"], has_completed_welcoming_tour=True)
+
+        response = pro_connect.mock_oauth_dance(client, expected_redirect_url=reverse("dashboard:index"))
+
+        user = auth.get_user(client)
+        assert user.email == pro_connect.oidc_userinfo["email"]
+        assert (
+            client.session[constants.PRO_CONNECT_SESSION_KEY]["pro_connect_idp_id"]
+            == pro_connect.oidc_userinfo["idp_id"]
+        )
+        trail = AuditTrail.objects.get(user=user)
+        assert trail.event_type == AuditTrailEventType.LOG_IN
+        assert trail.data == {
+            "idp": "ProConnect",
+            "amr": ["pwd"],
+            "acr": "https://proconnect.gouv.fr/assurance/consistency-checked",
+            "pro_connect_idp_id": pro_connect.oidc_userinfo["idp_id"],
+        }
+
+        response = client.post(reverse("account_logout"))
+        pro_connect.assert_and_mock_forced_logout(client, response)
+        assert not auth.get_user(client).is_authenticated
+
+    def test_logging_in_again_keeps_the_session(self, client, pro_connect):
+        user = PrescriberFactory(email=pro_connect.oidc_userinfo["email"], has_completed_welcoming_tour=True)
+        client.force_login(user)
+        session = client.session
+        session["unrelated_key"] = "kept"
+        session.save()
+
+        pro_connect.mock_oauth_dance(client, expected_redirect_url=reverse("dashboard:index"))
+
+        assert auth.get_user(client) == user
+        assert client.session["unrelated_key"] == "kept"
+        assert client.session[constants.PRO_CONNECT_SESSION_KEY]["token"]
 
 
 class TestProConnectNexusChannel:
