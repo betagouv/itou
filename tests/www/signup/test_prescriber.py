@@ -16,6 +16,7 @@ from pytest_django.asserts import (
     assertTemplateUsed,
 )
 
+from itou.invitations.models import PrescriberWithOrgInvitation
 from itou.prescribers.enums import PrescriberAuthorizationStatus, PrescriberOrganizationKind
 from itou.prescribers.models import PrescriberMembership, PrescriberOrganization
 from itou.users.enums import IdentityProvider
@@ -110,7 +111,12 @@ class TestPrescriberSignup:
         )
         [email] = mailoutbox
         assert email.to == [admin_membership.user.email]
-        data = {"first_name": ft_agent.first_name, "last_name": ft_agent.last_name, "email": ft_agent.email}
+        data = {
+            "first_name": ft_agent.first_name,
+            "last_name": ft_agent.last_name,
+            "email": ft_agent.email,
+            "organization": ft_org.uid,
+        }
         invitation_url = f"{reverse('invitations_views:invite_prescriber_with_org')}?{urlencode(data)}"
         assert invitation_url in email.body
         assert not ft_org.has_member(ft_agent)
@@ -123,6 +129,42 @@ class TestPrescriberSignup:
         # An agent without any organization can still search, e.g. for another agency
         response = client.get(safir_step_url)
         assert response.status_code == 200
+
+        # The admin also works in another agency, selected in their session
+        other_agency = PrescriberMembershipFactory(
+            user=admin_membership.user, organization__france_travail=True
+        ).organization
+        client.force_login(admin_membership.user)
+        session = client.session
+        session[global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY] = other_agency.organization_switch_key
+        session.save()
+
+        # The link of the e-mail offers to switch to the requested agency first
+        response = client.get(invitation_url)
+        assertTemplateUsed(response, "invitations_views/switch_organization.html")
+        assert (
+            client.session[global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY]
+            == other_agency.organization_switch_key
+        )
+        response = client.post(
+            reverse("dashboard:switch_organization", query={"next_url": invitation_url}),
+            {"organization_key": ft_org.organization_switch_key},
+        )
+        assertRedirects(response, invitation_url, fetch_redirect_response=False)
+        response = client.get(invitation_url)
+        assertContains(response, ft_agent.email)
+        response = client.post(
+            response.context["form_post_url"],
+            data={
+                "form-TOTAL_FORMS": "1",
+                "form-INITIAL_FORMS": "0",
+                "form-0-first_name": ft_agent.first_name,
+                "form-0-last_name": ft_agent.last_name,
+                "form-0-email": ft_agent.email,
+            },
+        )
+        assertRedirects(response, reverse("prescribers_views:members"), fetch_redirect_response=False)
+        assert PrescriberWithOrgInvitation.objects.get(email=ft_agent.email).organization == ft_org
 
     def test_professional_is_not_member_of_france_travail(self, client):
         user = ProfessionalFactory(identity_provider=IdentityProvider.PRO_CONNECT)
@@ -628,6 +670,7 @@ class TestPrescriberSignup:
             "first_name": user.first_name,
             "last_name": user.last_name,
             "email": user.email,
+            "organization": prescriber_org.uid,
         }
         invitation_url = f"{reverse('invitations_views:invite_prescriber_with_org')}?{urlencode(data)}"
         assert invitation_url in mail_body

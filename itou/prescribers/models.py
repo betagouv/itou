@@ -601,6 +601,8 @@ class PrescriberMembership(MembershipAbstract):
             "first_name": requestor.first_name,
             "last_name": requestor.last_name,
             "email": requestor.email,
+            # The invitation form offers to switch to this organization when another one is active
+            "organization": self.organization.uid,
         }
         invitation_url = "{}?{}".format(reverse("invitations_views:invite_prescriber_with_org"), urlencode(data))
         context = {
