@@ -241,7 +241,7 @@ def test_deactivate_spontaneous_jobapps_batch_size(mocker, caplog, settings):
 
 
 @freeze_time("2026-01-10")
-def test_detect_contract_exits(caplog, snapshot):
+def test_detect_negative_contract_exits(caplog, snapshot):
     today = timezone.localdate()
     yesterday = today - datetime.timedelta(days=1)
     tomorrow = today + datetime.timedelta(days=1)
@@ -270,12 +270,12 @@ def test_detect_contract_exits(caplog, snapshot):
     for _ in range(2):
         companies_factories.ContractFactory(end_date=yesterday, exit_reason="Nouveau motif")
 
-    management.call_command("detect_contract_exits", wet_run=False)
+    management.call_command("detect_negative_contract_exits", wet_run=False)
     assert ContractExit.objects.count() == 2
 
     caplog.clear()
     with assertSnapshotQueries(snapshot(name="SQL")):
-        management.call_command("detect_contract_exits", wet_run=True)
+        management.call_command("detect_negative_contract_exits", wet_run=True)
     assert [record.message for record in caplog.records if record.levelname == "ERROR"] == [
         "Unknown contract exit reason: Nouveau motif"
     ]
@@ -294,12 +294,12 @@ def test_detect_contract_exits(caplog, snapshot):
     # The reason arrives the next night
     contract_without_exit_reason_yet.details[0]["Motif Sortie"] = "Au chômage"
     contract_without_exit_reason_yet.save()
-    management.call_command("detect_contract_exits", wet_run=True)
+    management.call_command("detect_negative_contract_exits", wet_run=True)
     assert ContractExit.objects.filter(contract=contract_without_exit_reason_yet, exit_date=yesterday).exists()
 
 
 @freeze_time("2026-01-10")
-def test_detect_contract_exits_after_contract_recreation():
+def test_detect_negative_contract_exits_after_contract_recreation():
     today = timezone.localdate()
     contract_exit = companies_factories.ContractExitFactory(
         contract__end_date=today, contract__exit_reason="Au chômage"
@@ -308,5 +308,5 @@ def test_detect_contract_exits_after_contract_recreation():
     Contract.objects.filter(pk=contract_exit.contract_id).delete()
     companies_factories.ContractFactory(pk=contract_exit.contract_id, end_date=today, exit_reason="Au chômage")
 
-    management.call_command("detect_contract_exits", wet_run=True)
+    management.call_command("detect_negative_contract_exits", wet_run=True)
     assertQuerySetEqual(ContractExit.objects.all(), [contract_exit])

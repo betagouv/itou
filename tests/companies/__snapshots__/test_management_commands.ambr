@@ -1197,7 +1197,7 @@
 # name: test_deactivate_spontaneous_jobapps[email subject]
   '[TEST] La réception des candidatures spontanées pour votre structure a été suspendue'
 # ---
-# name: test_detect_contract_exits[SQL]
+# name: test_detect_negative_contract_exits[SQL]
   dict({
     'num_queries': 6,
     'queries': list([
@@ -1220,7 +1220,7 @@
       dict({
         'origin': list([
           '_set_context_connection_wrapper[utils/triggers/__init__.py]',
-          'Command.handle[companies/management/commands/detect_contract_exits.py]',
+          'Command.handle[companies/management/commands/detect_negative_contract_exits.py]',
           'wrapper[itoutils/django/commands.py]',
           'Command.execute[utils/command.py]',
           'Command.execute[itoutils/django/commands.py]',
@@ -1231,7 +1231,7 @@
       }),
       dict({
         'origin': list([
-          'Command.handle[companies/management/commands/detect_contract_exits.py]',
+          'Command.handle[companies/management/commands/detect_negative_contract_exits.py]',
           'wrapper[itoutils/django/commands.py]',
           'Command.execute[utils/command.py]',
           'Command.execute[itoutils/django/commands.py]',
@@ -1255,7 +1255,7 @@
       }),
       dict({
         'origin': list([
-          'Command.handle[companies/management/commands/detect_contract_exits.py]',
+          'Command.handle[companies/management/commands/detect_negative_contract_exits.py]',
           'wrapper[itoutils/django/commands.py]',
           'Command.execute[utils/command.py]',
           'Command.execute[itoutils/django/commands.py]',
