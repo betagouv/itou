@@ -1327,9 +1327,6 @@ class ProSupportReport(models.Model):
     The pro support report filled by a SIAE at the end of the journey of an employee, for their advisors.
     """
 
-    # Leaves the prescriber time to get in touch first: no read email then.
-    READ_EMAIL_DELAY = timedelta(hours=1)
-
     public_id = models.UUIDField(verbose_name="identifiant public", default=uuid.uuid4, unique=True)
     created_at = models.DateTimeField(verbose_name="date de création", default=timezone.now)
     job_seeker = models.ForeignKey(

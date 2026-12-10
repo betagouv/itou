@@ -4,13 +4,15 @@ import pytest
 from django.core.management import call_command
 from freezegun import freeze_time
 
+from itou.companies.constants import PRO_SUPPORT_REPORT_READ_EMAIL_DELAY
 from itou.companies.models import ProSupportReport
 from tests.companies.factories import CompanyMembershipFactory, ProSupportReportFactory
-from tests.users.factories import PrescriberFactory
+from tests.prescribers.factories import PrescriberOrganizationFactory
+from tests.users.factories import JobSeekerAssignmentFactory, PrescriberFactory
 
 
 NOW = datetime.datetime(2026, 1, 15, 10, 0, tzinfo=datetime.UTC)
-AN_HOUR_AGO = NOW - ProSupportReport.READ_EMAIL_DELAY
+AN_HOUR_AGO = NOW - PRO_SUPPORT_REPORT_READ_EMAIL_DELAY
 
 
 @freeze_time(NOW)
@@ -21,6 +23,12 @@ class TestSendProSupportReportReadEmails:
             author__membership=False, notified_prescriber=PrescriberFactory(), first_read_at=AN_HOUR_AGO
         )
         admin = CompanyMembershipFactory(company=report_of_an_author_who_left.company).user
+        for sent_report in [report, report_of_an_author_who_left]:
+            JobSeekerAssignmentFactory(
+                job_seeker=sent_report.job_seeker,
+                professional=sent_report.notified_prescriber,
+                prescriber_organization=PrescriberOrganizationFactory(authorized=True),
+            )
 
         with django_capture_on_commit_callbacks(execute=True):
             call_command("send_pro_support_report_read_emails", wet_run=True)
@@ -48,6 +56,11 @@ class TestSendProSupportReportReadEmails:
             author__with_disabled_notifications=True,
             notified_prescriber=PrescriberFactory(),
             first_read_at=AN_HOUR_AGO,
+        )
+        JobSeekerAssignmentFactory(
+            job_seeker=report.job_seeker,
+            professional=report.notified_prescriber,
+            prescriber_organization=PrescriberOrganizationFactory(authorized=True),
         )
 
         with django_capture_on_commit_callbacks(execute=True):
@@ -79,6 +92,11 @@ class TestSendProSupportReportReadEmails:
 
     def test_dry_run(self, django_capture_on_commit_callbacks, mailoutbox):
         report = ProSupportReportFactory(notified_prescriber=PrescriberFactory(), first_read_at=AN_HOUR_AGO)
+        JobSeekerAssignmentFactory(
+            job_seeker=report.job_seeker,
+            professional=report.notified_prescriber,
+            prescriber_organization=PrescriberOrganizationFactory(authorized=True),
+        )
 
         with django_capture_on_commit_callbacks(execute=True):
             call_command("send_pro_support_report_read_emails")

@@ -1,7 +1,7 @@
-from django.template.defaultfilters import pluralize
 from django.utils import timezone
 from itoutils.django.commands import dry_runnable
 
+from itou.companies.constants import PRO_SUPPORT_REPORT_READ_EMAIL_DELAY
 from itou.companies.models import ProSupportReport
 from itou.utils.command import BaseCommand
 
@@ -15,7 +15,7 @@ class Command(BaseCommand):
     @dry_runnable
     def handle(self, *, wet_run, **options):
         reports = ProSupportReport.objects.filter(
-            first_read_at__lte=timezone.now() - ProSupportReport.READ_EMAIL_DELAY,
+            first_read_at__lte=timezone.now() - PRO_SUPPORT_REPORT_READ_EMAIL_DELAY,
             read_email_sent_at=None,
             # The prescriber already got in touch with the company.
             introduction_email_sent_at=None,
@@ -33,5 +33,4 @@ class Command(BaseCommand):
                 sent_reports.append(report)
         ProSupportReport.objects.bulk_update(sent_reports, ["read_email_sent_at"])
 
-        s = pluralize(len(sent_reports))
-        self.logger.info("Sent read email%s for %d pro support report%s.", s, len(sent_reports), s)
+        self.logger.info("Sent read emails for %d pro support reports.", len(sent_reports))
