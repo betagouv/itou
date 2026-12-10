@@ -383,6 +383,13 @@ class TestEnrollmentSteps3And4ConfirmDevice:
         assert client.session[JUST_ENROLLED_DEVICE_NAME_SESSION_KEY] == "My device"
         return user
 
+    @pytest.mark.xfail(strict=True)
+    def test_enrollment_alert_compatible_with_external_2fa(self, client):
+        user = self._enroll_first_device(client)
+        attach_external_device_to_user_session(client, user)
+        response = client.get(reverse("dashboard:index"))
+        assertContains(response, self.ALERT_TITLE)
+
     def test_enrollment_alert_hidden_after_logout(self, client):
         user = self._enroll_first_device(client)
 
