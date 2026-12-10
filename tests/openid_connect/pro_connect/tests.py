@@ -465,6 +465,33 @@ class TestProConnectCallbackView:
         )
         assertQuerySetEqual(org.members.all(), [user])
 
+    def test_failed_callback_keeps_the_current_pro_connect_session(self, client, pro_connect):
+        user = ProfessionalFactory(email="aramis@francetravail.fr", identity_provider=IdentityProvider.PRO_CONNECT)
+        PrescriberMembershipFactory(user=user, organization__france_travail=True)
+        client.force_login(user)
+        pro_connect_session = {
+            "token": "id_token",
+            "pro_connect_idp_id": "previous_idp",
+            "amr": ["pwd"],
+            "acr": "previous_acr",
+        }
+        session = client.session
+        session[constants.PRO_CONNECT_SESSION_KEY] = pro_connect_session
+        session.save()
+        organization = PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi="95021")
+
+        # Another ProConnect identity, from another France Travail structure, fails to log in
+        pro_connect.mock_oauth_dance(
+            client,
+            user_email="someone.else@francetravail.fr",
+            oidc_userinfo=pro_connect.oidc_userinfo_with_safir.copy(),
+            expected_failure=True,
+        )
+
+        assert get_user(client) == user
+        assert client.session[constants.PRO_CONNECT_SESSION_KEY] == pro_connect_session
+        assert organization.active_members.count() == 0
+
     def test_callback_ft_users_with_no_org(self, client, pro_connect):
         ProfessionalFactory(**dataclasses.asdict(ProConnectUserData.from_user_info(pro_connect.oidc_userinfo)))
 
