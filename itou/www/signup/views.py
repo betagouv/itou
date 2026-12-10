@@ -17,6 +17,7 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.decorators import method_decorator
+from django.utils.html import format_html
 from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
@@ -31,6 +32,7 @@ from itou.users.enums import KIND_EMPLOYER, KIND_PRESCRIBER, KIND_PROFESSIONAL, 
 from itou.utils import constants as global_constants
 from itou.utils.auth import LoginNotRequiredMixin, skip_compliance_checks
 from itou.utils.nav_history import get_prev_url_from_history, push_url_in_history
+from itou.utils.readonly import http_methods
 from itou.utils.tokens import company_signup_token_generator
 from itou.utils.urls import get_safe_url, get_zendesk_form_url
 from itou.utils.views import with_triggers_context
@@ -682,53 +684,82 @@ def prescriber_join_org(request):
 # ------------------------------------------------------------------------------------------
 
 
+@http_methods(db_readonly=["GET", "HEAD", "POST"])
 def prescriber_search_ft_org(request, template_name="signup/prescriber_search_ft_org.html"):
-    """
-    Find a pre-existing France Travail organization from a given SAFIR code.
+    """Find a France Travail organization from its SAFIR code, to request an invitation to it.
+
+    Agents never join an organization here: `pro_connect_callback()` adds them to the structure given in the
+    `structureTravail` claim, and joining any other one requires an invitation from one of its members.
     """
 
     if not request.user.email.endswith(global_constants.FRANCE_TRAVAIL_EMAIL_SUFFIX):
         raise PermissionDenied()
 
     form = forms.PrescriberPoleEmploiSafirCodeForm(data=request.POST or None)
+    ft_org = None
+    already_member = False
 
     if request.method == "POST" and form.is_valid():
-        next_url = reverse("signup:prescriber_join_ft_org", kwargs={"uuid": form.pole_emploi_org.uid})
-        return HttpResponseRedirect(next_url)
+        ft_org = PrescriberOrganization.objects.prefetch_active_memberships().get(pk=form.pole_emploi_org.pk)
+        already_member = ft_org.has_member(request.user)
 
     context = {
         "form": form,
+        "ft_org": ft_org,
+        "already_member": already_member,
         "prev_url": reverse("signup:choose_pro_membership_kind"),
         "reset_url": reverse("dashboard:index"),
     }
     return render(request, template_name, context)
 
 
-def prescriber_join_ft_org(request, uuid, template_name="signup/prescriber_join_ft_org.html"):
-    """
-    Join the given organization
+@http_methods(db_write=["POST"])
+def prescriber_request_ft_invitation(request, uuid):
+    """Ask a member of the given France Travail organization to invite the user.
+
+    The member is the first one shown in the search, admins first. The e-mail contains a link to the
+    invitation form, already filled in with the user's details.
     """
     if not request.user.email.endswith(global_constants.FRANCE_TRAVAIL_EMAIL_SUFFIX):
         raise PermissionDenied()
 
-    ft_org = get_object_or_404(PrescriberOrganization, uid=uuid, kind=PrescriberOrganizationKind.FT.value)
-    already_member = ft_org.has_member(request.user)
-
-    if request.method == "POST" and not already_member:
-        ft_org.add_or_activate_membership(user=request.user)
-        next_url = get_pro_post_join_redirect_url(request, ft_org)
-        return HttpResponseRedirect(next_url)
-
-    return render(
-        request,
-        template_name,
-        {
-            "ft_org": ft_org,
-            "already_member": already_member,
-            "prev_url": reverse("signup:prescriber_search_ft_org"),
-            "reset_url": reverse("dashboard:index"),
-        },
+    ft_org = get_object_or_404(
+        PrescriberOrganization.objects.prefetch_active_memberships(), uid=uuid, kind=PrescriberOrganizationKind.FT
     )
+    membership = ft_org.memberships.first()
+
+    if ft_org.has_member(request.user):
+        messages.info(request, f"Vous êtes déjà membre de « {ft_org.display_name} ».")
+    elif membership is None:
+        messages.error(
+            request,
+            format_html(
+                "« {} » n’a pas de membre. Si vous souhaitez la rejoindre, veuillez "
+                '<a href="{}" target="_blank" rel="noopener" class="has-external-link">'
+                "contacter notre support technique</a>.",
+                ft_org.display_name,
+                get_zendesk_form_url(request),
+            ),
+        )
+    else:
+        membership.request_for_invitation(request.user).send()
+        logger.info(
+            "user=%d requested an invitation to prescriber_organization=%d from user=%d",
+            request.user.pk,
+            ft_org.pk,
+            membership.user_id,
+        )
+        messages.success(
+            request,
+            f"Votre demande d’ajout pour rejoindre « {ft_org.display_name} » a bien été envoyée. "
+            f"{membership.user.get_truncated_full_name()} vient de recevoir un e-mail contenant un lien vers "
+            "le formulaire d’invitation, déjà rempli avec vos informations : c’est désormais à cette personne "
+            "de vous inviter. "
+            "En attendant, vous pouvez fermer cet onglet ou saisir le code SAFIR d’une autre agence "
+            "à laquelle vous appartenez.",
+        )
+
+    return redirect("signup:prescriber_search_ft_org")
 
 
 # Facilitator signup.
