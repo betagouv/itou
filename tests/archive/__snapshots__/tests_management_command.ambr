@@ -948,7 +948,7 @@
 # ---
 # name: TestAnonymizeProfessionalManagementCommand.test_num_queries[anonymize_professionals_queries]
   dict({
-    'num_queries': 96,
+    'num_queries': 97,
     'queries': list([
       dict({
         'origin': list([
