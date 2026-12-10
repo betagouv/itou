@@ -29,7 +29,10 @@ class SpontaneousJobApplicationsDeactivationNotification(EmailNotification, Prof
 
 @notifications_registry.register
 class ProSupportReportReadNotification(ProfessionalNotification, EmailNotification):
-    """Notification sent to the author of a pro support report, or to an admin if they left, once it is read"""
+    """
+    Notification sent to the author of a pro support report, or to an admin if they left,
+    once it is read by the assigned prescriber.
+    """
 
     name = "Bilan d’accompagnement consulté par le prescripteur"
     category = NotificationCategory.END_OF_JOURNEY

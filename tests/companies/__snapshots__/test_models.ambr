@@ -31,9 +31,9 @@
 # ---
 # name: TestProSupportReport.test_notify_read[body]
   '''
-  Bonjour Jean,
+  Bonjour Jean MICHEL,
   
-  Pierre DUPONT (Pres. Org.) a consulté le bilan d’accompagnement que vous avez rempli le 15/01/2026.
+  Pierre DUPONT (Pres. Org.) a consulté le bilan d’accompagnement de Jane DOE que vous avez rempli le 15/01/2026.
   
   Si vous souhaitez en parler avec Pierre DUPONT, vous trouverez ses coordonnées dans l’onglet « Accompagnateurs » de la fiche du salarié :
   http://localhost:8000/job-seekers/advisors/7614fc4b-aef9-4694-ab17-12324300180a
@@ -45,5 +45,5 @@
   '''
 # ---
 # name: TestProSupportReport.test_notify_read[subject]
-  '[TEST] Pierre DUPONT a consulté votre bilan d’accompagnement'
+  '[TEST] Pierre DUPONT a consulté votre bilan d’accompagnement de Jane DOE'
 # ---
