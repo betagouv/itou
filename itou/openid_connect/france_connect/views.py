@@ -5,7 +5,6 @@ import httpx
 import jwt
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
 from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
 from django.http import HttpResponseRedirect, JsonResponse
@@ -23,7 +22,7 @@ from itou.openid_connect.models import (
     MultipleSubSameEmailException,
     MultipleUsersFoundException,
 )
-from itou.openid_connect.utils import init_user_nir_from_session
+from itou.openid_connect.utils import init_user_nir_from_session, login_with_session_data
 from itou.users.enums import IdentityProvider
 from itou.utils import constants as global_constants
 from itou.utils.readonly import http_methods
@@ -232,10 +231,7 @@ def france_connect_callback(request):
     init_user_nir_from_session(request, user)
 
     # Keep token_data["id_token"] to logout from FC
-    request.session[constants.FRANCE_CONNECT_SESSION_TOKEN] = token_data["id_token"]
-    request.session.modified = True
-
-    login(request, user)
+    login_with_session_data(request, user, {constants.FRANCE_CONNECT_SESSION_TOKEN: token_data["id_token"]})
 
     next_url = reverse("dashboard:index")
     return HttpResponseRedirect(next_url)
