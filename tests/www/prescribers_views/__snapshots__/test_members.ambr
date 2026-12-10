@@ -28,7 +28,7 @@
                               Collaborateurs
                           </h2>
                           <div aria-label="Actions sur les collaborateurs" class="d-flex flex-column flex-md-row gap-2 justify-content-md-end" role="group">
-                              <a class="btn btn-primary btn-ico" href="/invitations/invite_prescriber_with_org">
+                              <a class="btn btn-primary btn-ico" href="/invitations/invite_prescriber_with_org?organization=[UID of Organization]">
                                   <i aria-hidden="true" class="ri-user-add-line ri-lg">
                                   </i>
                                   <span>

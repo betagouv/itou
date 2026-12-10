@@ -13,6 +13,7 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.generic import DetailView, ListView
+from itoutils.urls import add_url_params
 
 from itou.common_apps.organizations import transfer
 from itou.common_apps.organizations.admin import OrgChooseFieldsToTransfer, SelectTargetOrgForm
@@ -58,7 +59,10 @@ class BaseMemberList(UserPassesTestMixin, ListView):
         context["members_stats"] = members_stats
         context["pending_invitations"] = pending_invitations
         context["invitation_url"] = (
-            self.get_invitation_url() if len(pending_invitations) < MAX_PENDING_INVITATION else None
+            # The invitation form checks that it is still the current organization, e.g. after a switch in another tab
+            add_url_params(self.get_invitation_url(), {"organization": str(self.organization.uid)})
+            if len(pending_invitations) < MAX_PENDING_INVITATION
+            else None
         )
         context["active_admin_members"] = self.organization.active_admin_members
         return context
