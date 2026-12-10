@@ -1,9 +1,9 @@
 # serializer version: 1
 # name: TestProSupportReport.test_introduction_email[body]
   '''
-  Bonjour Jean, bonjour Pierre,
+  Bonjour Jean MICHEL, bonjour Pierre DUPONT,
   
-  Jean, Pierre DUPONT (Pres. Org.), en copie de ce message, a consulté le bilan d’accompagnement que vous avez rempli le 15/01/2026, et souhaite en parler de vive voix avec vous, pour évoquer le bilan et travailler la suite du parcours.
+  Jean MICHEL, Pierre DUPONT (Pres. Org.), en copie de ce message, a consulté le bilan d’accompagnement que vous avez rempli le 15/01/2026, et souhaite en parler de vive voix avec vous, pour évoquer le bilan et travailler la suite du parcours.
   
   Voici vos coordonnées respectives :
   

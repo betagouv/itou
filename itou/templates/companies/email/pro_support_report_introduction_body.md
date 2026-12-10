@@ -1,8 +1,8 @@
 {% extends "layout/base_email_text_body.md" %}
 {% block body %}
-Bonjour {{ contact.first_name|title }}, bonjour {{ prescriber.first_name|title }},
+Bonjour {{ contact.get_full_name }}, bonjour {{ prescriber.get_full_name }},
 
-{% if contact == report.author %}{{ contact.first_name|title }}, {{ prescriber.get_full_name }} ({{ prescriber_organization.display_name }}), en copie de ce message, a consulté le bilan d’accompagnement que vous avez rempli le {{ report.created_at|date:"d/m/Y" }}, et souhaite en parler de vive voix avec vous, pour évoquer le bilan et travailler la suite du parcours.{% else %}{{ contact.first_name|title }}, {{ prescriber.get_full_name }} ({{ prescriber_organization.display_name }}), en copie de ce message, a consulté le bilan d’accompagnement rempli le {{ report.created_at|date:"d/m/Y" }} par {{ report.author.get_full_name }}, qui a quitté votre structure, et souhaite en parler de vive voix avec vous, pour évoquer le bilan et travailler la suite du parcours.
+{% if contact == report.author %}{{ contact.get_full_name }}, {{ prescriber.get_full_name }} ({{ prescriber_organization.display_name }}), en copie de ce message, a consulté le bilan d’accompagnement que vous avez rempli le {{ report.created_at|date:"d/m/Y" }}, et souhaite en parler de vive voix avec vous, pour évoquer le bilan et travailler la suite du parcours.{% else %}{{ contact.get_full_name }}, {{ prescriber.get_full_name }} ({{ prescriber_organization.display_name }}), en copie de ce message, a consulté le bilan d’accompagnement rempli le {{ report.created_at|date:"d/m/Y" }} par {{ report.author.get_full_name }}, qui a quitté votre structure, et souhaite en parler de vive voix avec vous, pour évoquer le bilan et travailler la suite du parcours.
 
 Si une autre personne de votre structure suit désormais ce parcours, vous pouvez lui transférer ce message.{% endif %}
 
