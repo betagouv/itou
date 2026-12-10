@@ -492,6 +492,32 @@ class TestProConnectCallbackView:
         assert client.session[constants.PRO_CONNECT_SESSION_KEY] == pro_connect_session
         assert organization.active_members.count() == 0
 
+    @pytest.mark.parametrize("idp_id", ["france_travail", "another-idp", None])
+    def test_callback_ft_structure_from_another_identity_provider(self, caplog, client, pro_connect, idp_id):
+        organization = PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi="95021")
+        oidc_userinfo = pro_connect.oidc_userinfo_with_safir.copy()
+        if idp_id is None:
+            del oidc_userinfo["idp_id"]
+        elif idp_id != "france_travail":
+            oidc_userinfo["idp_id"] = idp_id
+
+        pro_connect.mock_oauth_dance(client, oidc_userinfo=oidc_userinfo)
+
+        # The agent is still added to the structure, the claim is only logged for now
+        assertQuerySetEqual(organization.members.all(), [User.objects.get(email=oidc_userinfo["email"])])
+        idp_errors = [
+            record
+            for record in caplog.records
+            if record.getMessage()
+            == "ProConnect sent a structureTravail claim from another identity provider than France Travail"
+        ]
+        if idp_id == "france_travail":
+            assert idp_errors == []
+        else:
+            [record] = idp_errors
+            assert record.levelname == "ERROR"
+            assert record.idp_id == (idp_id or "")
+
     def test_callback_ft_users_with_no_org(self, client, pro_connect):
         ProfessionalFactory(**dataclasses.asdict(ProConnectUserData.from_user_info(pro_connect.oidc_userinfo)))
 

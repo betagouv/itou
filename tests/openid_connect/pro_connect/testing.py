@@ -26,6 +26,7 @@ OIDC_USERINFO = {
 
 OIDC_USERINFO_FT_WITH_SAFIR = OIDC_USERINFO | {
     "email": "michel@francetravail.fr",
+    "idp_id": settings.PRO_CONNECT_FT_IDP_HINT,
     "custom": {"structureTravail": "95021"},
 }
 

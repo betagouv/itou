@@ -347,6 +347,15 @@ def pro_connect_callback(request):
     code_safir_pole_emploi = user_data.get("custom", {}).get("structureTravail")
     # Run at every login, but only adds agents who aren't active members of their structure yet
     if user.is_professional and code_safir_pole_emploi:
+        # TODO: Enforce the IdP check, by refusing the claim instead of only logging it.
+        # Until then, a `structureTravail` claim sent by another identity provider is accepted on purpose,
+        # as a temporary weakness: refusing it right away could stop adding France Travail agents to their
+        # structure if ProConnect doesn't send the expected `idp_id` for all of them.
+        if idp_id != constants.PRO_CONNECT_FT_IDP_HINT:
+            logger.error(
+                "ProConnect sent a structureTravail claim from another identity provider than France Travail",
+                extra={"idp_id": idp_id, "user_id": user.pk},
+            )
         try:
             pc_user_data.join_org(user=user, safir=code_safir_pole_emploi)
         except PrescriberOrganization.DoesNotExist:
