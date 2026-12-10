@@ -248,8 +248,6 @@
                  "prescribers_prescriberorganization"."code_safir_pole_emploi",
                  "prescribers_prescriberorganization"."created_by_id",
                  "prescribers_prescriberorganization"."authorization_status",
-                 "prescribers_prescriberorganization"."authorization_updated_at",
-                 "prescribers_prescriberorganization"."authorization_updated_by_id",
                  "prescribers_prescriberorganization"."is_searchable"
           FROM "prescribers_prescribermembership"
           INNER JOIN "users_user" ON ("prescribers_prescribermembership"."user_id" = "users_user"."id")
@@ -846,8 +844,6 @@
                  "prescribers_prescriberorganization"."code_safir_pole_emploi",
                  "prescribers_prescriberorganization"."created_by_id",
                  "prescribers_prescriberorganization"."authorization_status",
-                 "prescribers_prescriberorganization"."authorization_updated_at",
-                 "prescribers_prescriberorganization"."authorization_updated_by_id",
                  "prescribers_prescriberorganization"."is_searchable",
                  "T9"."id",
                  "T9"."fields_history",
@@ -1498,8 +1494,6 @@
                  "prescribers_prescriberorganization"."code_safir_pole_emploi",
                  "prescribers_prescriberorganization"."created_by_id",
                  "prescribers_prescriberorganization"."authorization_status",
-                 "prescribers_prescriberorganization"."authorization_updated_at",
-                 "prescribers_prescriberorganization"."authorization_updated_by_id",
                  "prescribers_prescriberorganization"."is_searchable",
                  "T9"."id",
                  "T9"."fields_history",
@@ -2150,8 +2144,6 @@
                  "prescribers_prescriberorganization"."code_safir_pole_emploi",
                  "prescribers_prescriberorganization"."created_by_id",
                  "prescribers_prescriberorganization"."authorization_status",
-                 "prescribers_prescriberorganization"."authorization_updated_at",
-                 "prescribers_prescriberorganization"."authorization_updated_by_id",
                  "prescribers_prescriberorganization"."is_searchable",
                  "T9"."id",
                  "T9"."fields_history",
@@ -2562,8 +2554,6 @@
                  "prescribers_prescriberorganization"."code_safir_pole_emploi",
                  "prescribers_prescriberorganization"."created_by_id",
                  "prescribers_prescriberorganization"."authorization_status",
-                 "prescribers_prescriberorganization"."authorization_updated_at",
-                 "prescribers_prescriberorganization"."authorization_updated_by_id",
                  "prescribers_prescriberorganization"."is_searchable"
           FROM "prescribers_prescriberorganization"
           WHERE ("prescribers_prescriberorganization"."id") IN ((%s))
