@@ -173,17 +173,17 @@ class TestProConnectModel:
         assert organization.active_members.count() == 0
         pc_user_data = ProConnectUserData.from_user_info(pro_connect.oidc_userinfo)
         user, _ = pc_user_data.create_or_update_user()
-        pc_user_data.join_org(user=user, safir=organization.code_safir_pole_emploi)
+        assert pc_user_data.join_org(user=user, safir=organization.code_safir_pole_emploi) == organization
 
         assert organization.active_members.count() == 1
         assert organization.has_admin(user)
 
         # User is already a member.
-        pc_user_data.join_org(user=user, safir=organization.code_safir_pole_emploi)
+        assert pc_user_data.join_org(user=user, safir=organization.code_safir_pole_emploi) is None
         assert organization.active_members.count() == 1
         assert organization.has_admin(user)
 
-        # Oganization does not exist.
+        # Organization does not exist.
         safir = "12345"
         with pytest.raises(PrescriberOrganization.DoesNotExist):
             pc_user_data.join_org(user=user, safir=safir)
@@ -517,6 +517,35 @@ class TestProConnectCallbackView:
             [record] = idp_errors
             assert record.levelname == "ERROR"
             assert record.idp_id == (idp_id or "")
+
+    def test_callback_ft_users_join_notice(self, client, pro_connect):
+        # Already accepted the legal terms, which would be asked first otherwise
+        ProfessionalFactory(
+            **dataclasses.asdict(ProConnectUserData.from_user_info(pro_connect.oidc_userinfo_with_safir))
+        )
+        organization = PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi="95021")
+        PrescriberMembershipFactory(organization=organization)
+        join_notice = Message(
+            messages.SUCCESS,
+            f"Votre compte a été rattaché à « {organization.display_name} », "
+            "la structure France Travail indiquée par ProConnect.",
+        )
+        signup_url = reverse("signup:choose_pro_membership_kind")
+
+        response = pro_connect.mock_oauth_dance(
+            client, next_url=signup_url, oidc_userinfo=pro_connect.oidc_userinfo_with_safir.copy()
+        )
+        response = client.get(response.url)
+        assert response.status_code == 200
+        assertMessages(response, [join_notice])
+
+        # Already a member: no notice at the next login
+        response = pro_connect.mock_oauth_dance(
+            client, next_url=signup_url, oidc_userinfo=pro_connect.oidc_userinfo_with_safir.copy()
+        )
+        response = client.get(response.url)
+        assert response.status_code == 200
+        assertMessages(response, [])
 
     def test_callback_ft_users_with_no_org(self, client, pro_connect):
         ProfessionalFactory(**dataclasses.asdict(ProConnectUserData.from_user_info(pro_connect.oidc_userinfo)))

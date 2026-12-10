@@ -357,7 +357,7 @@ def pro_connect_callback(request):
                 extra={"idp_id": idp_id, "user_id": user.pk},
             )
         try:
-            pc_user_data.join_org(user=user, safir=code_safir_pole_emploi)
+            organization = pc_user_data.join_org(user=user, safir=code_safir_pole_emploi)
         except PrescriberOrganization.DoesNotExist:
             messages.warning(
                 request,
@@ -371,6 +371,13 @@ def pro_connect_callback(request):
                     global_constants.ITOU_HELP_CENTER_URL,
                 ),
             )
+        else:
+            if organization is not None:
+                messages.success(
+                    request,
+                    f"Votre compte a été rattaché à « {organization.display_name} », "
+                    "la structure France Travail indiquée par ProConnect.",
+                )
 
     ProConnectAuthentication.objects.create(
         user_public_id=user.public_id,
