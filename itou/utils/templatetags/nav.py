@@ -280,7 +280,7 @@ NAV_ENTRIES = {
     ),
     # Institutionals.
     "institutional-organizations-list": NavItem(
-        label="Liste des organisations",
+        label="Listes des organisations",
         target=reverse_lazy("institutions_views:organizations_list"),
         active_view_names=["institutions_views:organizations_list"],
         matomo_event_category="offcanvasNav",
