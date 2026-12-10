@@ -40,10 +40,6 @@ def job_applications_markup(expected_url):
                </a>"""
 
 
-def job_applications_url(job_seeker):
-    return reverse("job_seekers_views:job_applications", kwargs={"public_id": job_seeker.public_id})
-
-
 def list_markup(expected_url):
     return f"""<a href="{expected_url}"
                   class="dropdown-item"
@@ -63,7 +59,6 @@ def list_url(_job_seeker):
     "make_url,expected_markup",
     (
         pytest.param(details_url, details_markup, id="details_view"),
-        pytest.param(job_applications_url, job_applications_markup, id="job_applications_view"),
         pytest.param(list_url, list_markup, id="list_view"),
     ),
 )

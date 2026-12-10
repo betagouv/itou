@@ -63,7 +63,7 @@
                           Un motif clair facilite la coordination entre accompagnateurs et garantit un suivi cohérent du parcours d'insertion de l’usager.
                       </span>
                       <div class="c-info__detail">
-                          <a data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="renseigner-motif-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                          <a data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="renseigner-motif-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                               Préciser le motif de mon accompagnement
                           </a>
                       </div>
@@ -71,7 +71,7 @@
               </div>
               <div class="c-box--results__footer">
                   <div class="d-flex flex-column justify-content-md-end flex-md-row gap-3">
-                      <a class="btn btn-ico btn-outline-primary w-100 w-md-auto" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="modifier-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                      <a class="btn btn-ico btn-outline-primary w-100 w-md-auto" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="modifier-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                           <i aria-hidden="true" class="ri-pencil-line ri-lg">
                           </i>
                           <span>
@@ -87,7 +87,7 @@
                       </button>
                       <div aria-hidden="true" aria-labelledby="archive-assignment-[JobSeekerAssignment PK]-modal-title" class="modal" id="archive-assignment-[JobSeekerAssignment PK]-modal" tabindex="-1">
                           <div class="modal-dialog modal-dialog-centered">
-                              <form action="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/archive?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments" class="js-prevent-multiple-submit" method="post">
+                              <form action="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/archive?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments" class="js-prevent-multiple-submit" method="post">
                                   <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
                                   <div class="modal-content">
                                       <div class="modal-header">
@@ -207,7 +207,7 @@
                           Un motif clair facilite la coordination entre accompagnateurs et garantit un suivi cohérent du parcours d'insertion de l’usager.
                       </span>
                       <div class="c-info__detail">
-                          <a data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="renseigner-motif-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                          <a data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="renseigner-motif-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                               Préciser le motif de mon accompagnement
                           </a>
                       </div>
@@ -215,7 +215,7 @@
               </div>
               <div class="c-box--results__footer">
                   <div class="d-flex flex-column justify-content-md-end flex-md-row gap-3">
-                      <a class="btn btn-ico btn-outline-primary w-100 w-md-auto" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="modifier-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                      <a class="btn btn-ico btn-outline-primary w-100 w-md-auto" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="modifier-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                           <i aria-hidden="true" class="ri-pencil-line ri-lg">
                           </i>
                           <span>
@@ -243,7 +243,7 @@
               <div class="s-title-02__row row">
                   <div class="s-title-02__col col-12">
                       <div class="c-prevstep">
-                          <a aria-label="Retour à la page précédente" class="btn btn-ico btn-link ps-0" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a">
+                          <a aria-label="Retour à la page précédente" class="btn btn-ico btn-link ps-0" href="/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a?tab=assignments">
                               <i aria-hidden="true" class="ri-arrow-drop-left-line ri-xl fw-medium">
                               </i>
                               <span>
@@ -393,7 +393,7 @@
                       </span>
                   </div>
                   <div class="col">
-                      <a class="fw-bold text-decoration-none stretched-link" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                      <a class="fw-bold text-decoration-none stretched-link" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                           Rendez-vous d'orientation
                       </a>
                       <span class="d-block text-muted fs-sm">
@@ -424,7 +424,7 @@
                       </span>
                   </div>
                   <div class="col">
-                      <a class="fw-bold text-decoration-none stretched-link" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                      <a class="fw-bold text-decoration-none stretched-link" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                           Entretien d'embauche
                       </a>
                       <span class="d-block text-muted fs-sm">
@@ -2117,7 +2117,7 @@
                           Un motif clair facilite la coordination entre accompagnateurs et garantit un suivi cohérent du parcours d'insertion de l’usager.
                       </span>
                       <div class="c-info__detail">
-                          <a data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="renseigner-motif-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                          <a data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="renseigner-motif-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                               Préciser le motif de mon accompagnement
                           </a>
                       </div>
@@ -2125,7 +2125,7 @@
               </div>
               <div class="c-box--results__footer">
                   <div class="d-flex flex-column justify-content-md-end flex-md-row gap-3">
-                      <a class="btn btn-ico btn-outline-primary w-100 w-md-auto" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="modifier-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                      <a class="btn btn-ico btn-outline-primary w-100 w-md-auto" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="modifier-accompagnement" href="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/edit?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                           <i aria-hidden="true" class="ri-pencil-line ri-lg">
                           </i>
                           <span>
@@ -2141,7 +2141,7 @@
                       </button>
                       <div aria-hidden="true" aria-labelledby="archive-assignment-[JobSeekerAssignment PK]-modal-title" class="modal" id="archive-assignment-[JobSeekerAssignment PK]-modal" tabindex="-1">
                           <div class="modal-dialog modal-dialog-centered">
-                              <form action="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/archive?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments" class="js-prevent-multiple-submit" method="post">
+                              <form action="/job-seekers/7614fc4b-aef9-4694-ab17-12324300180a/assignments/[JobSeekerAssignment PK]/archive?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments" class="js-prevent-multiple-submit" method="post">
                                   <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
                                   <div class="modal-content">
                                       <div class="modal-header">
@@ -2385,7 +2385,7 @@
                               </span>
                           </div>
                           <div class="col">
-                              <a class="fw-bold text-decoration-none stretched-link" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                              <a class="fw-bold text-decoration-none stretched-link" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                                   Entretien d'embauche
                               </a>
                               <span class="d-block text-muted fs-sm">
@@ -2591,7 +2591,7 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
+          'JobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -2710,9 +2710,9 @@
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -2729,9 +2729,9 @@
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -2749,9 +2749,9 @@
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -2767,9 +2767,9 @@
       dict({
         'origin': list([
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -2848,7 +2848,7 @@
           'User.latest_approval[users/models.py]',
           'User.has_valid_approval[users/models.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -2880,7 +2880,7 @@
         'origin': list([
           'EligibilityDiagnosisQuerySet.first[<site-packages>/django/db/models/query.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -3016,10 +3016,10 @@
       dict({
         'origin': list([
           'ApprovalQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.approval[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -3050,7 +3050,7 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -3108,9 +3108,9 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_assignments_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_assignments_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_assignments_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_assignments_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -3242,9 +3242,9 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_assignments_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_assignments_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_assignments_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_assignments_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -3584,7 +3584,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
@@ -3634,7 +3634,7 @@
                   </h3>
               </div>
               <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
-                  <a class="btn btn-ico btn-secondary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                  <a class="btn btn-ico btn-secondary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                       <i aria-hidden="true" class="ri-checkbox-circle-line fw-normal">
                       </i>
                       <span>
@@ -3807,7 +3807,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
@@ -3884,7 +3884,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
@@ -3909,7 +3909,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 24/09/2026 · par DUPONT Pierre (France Travail - CHATELLERAULT)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 1 · (Structure 1)
                               </a>
                           </div>
@@ -3924,7 +3924,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 23/09/2026 · par MARTIN Coralie (France Travail - CHATELLERAULT)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 2 · (Structure 2)
                               </a>
                           </div>
@@ -4011,7 +4011,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 24/09/2026 · par DUPONT Pierre (Mann Co.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 1 · (Structure 1)
                               </a>
                           </div>
@@ -4026,7 +4026,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 23/09/2026 · par MARTIN Coralie (Mann Co.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 2 · (Structure 2)
                               </a>
                           </div>
@@ -4105,7 +4105,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 24/09/2026 · par DUPONT Pierre (Presc. Org.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 1 · (Structure 1)
                               </a>
                           </div>
@@ -4120,7 +4120,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 23/09/2026 · par MARTIN Coralie (Presc. Org.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 2 · (Structure 2)
                               </a>
                           </div>
@@ -4294,7 +4294,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
@@ -4522,7 +4522,7 @@
                   </h3>
               </div>
               <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
-                  <a class="btn btn-ico btn-secondary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                  <a class="btn btn-ico btn-secondary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                       <i aria-hidden="true" class="ri-checkbox-circle-line fw-normal">
                       </i>
                       <span>
@@ -4653,7 +4653,7 @@
                   </h3>
               </div>
               <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
-                  <a class="btn btn-ico btn-secondary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                  <a class="btn btn-ico btn-secondary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                       <i aria-hidden="true" class="ri-checkbox-circle-line fw-normal">
                       </i>
                       <span>
@@ -4714,7 +4714,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 29/11/2026 · par DUPONT Pierre (Pres. Org.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 1 · (Structure 1)
                               </a>
                           </div>
@@ -4729,7 +4729,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 28/11/2026 · par MARTIN Coralie (Pres. Org.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 2 · (Structure 2)
                               </a>
                           </div>
@@ -4927,7 +4927,7 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
+          'JobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5046,9 +5046,9 @@
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5065,9 +5065,9 @@
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5085,9 +5085,9 @@
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5105,7 +5105,7 @@
           'User.latest_approval[users/models.py]',
           'User.has_valid_approval[users/models.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5137,7 +5137,7 @@
         'origin': list([
           'EligibilityDiagnosisQuerySet.first[<site-packages>/django/db/models/query.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5274,7 +5274,7 @@
         'origin': list([
           'EligibilityDiagnosisQuerySet.first[<site-packages>/django/db/models/query.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5296,9 +5296,9 @@
       dict({
         'origin': list([
           'ApprovalQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.approval[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5329,7 +5329,7 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5388,8 +5388,8 @@
       dict({
         'origin': list([
           'ProSupportReportQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5418,8 +5418,8 @@
       dict({
         'origin': list([
           'can_view_pro_support_report[users/perms.py]',
-          'NewJobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5468,8 +5468,8 @@
       dict({
         'origin': list([
           'can_view_pro_support_report[users/perms.py]',
-          'NewJobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5487,8 +5487,8 @@
       dict({
         'origin': list([
           'GEIQEligibilityDiagnosisQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5620,10 +5620,10 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_orientations[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_orientations[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5639,10 +5639,10 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_orientations[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_orientations[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -5659,10 +5659,10 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_orientations[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_orientations[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_diagnosis_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -6057,7 +6057,7 @@
                   </h3>
               </div>
               <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
-                  <a aria-label="Modifier les informations personnelles de DOE Jane" class="btn btn-ico btn-outline-primary" href="/dashboard/edit_job_seeker_info/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dinformations">
+                  <a aria-label="Modifier les informations personnelles de DOE Jane" class="btn btn-ico btn-outline-primary" href="/dashboard/edit_job_seeker_info/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dinformations">
                       <i aria-hidden="true" class="ri-pencil-line fw-medium">
                       </i>
                       <span>
@@ -7607,7 +7607,7 @@
                   </h3>
               </div>
               <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
-                  <a class="btn btn-ico btn-outline-primary" href="/approvals/details/[Public ID of Approval]?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a">
+                  <a class="btn btn-ico btn-outline-primary" href="/approvals/details/[Public ID of Approval]?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a">
                       <i aria-hidden="true" class="ri-eye-line font-weight-medium">
                       </i>
                       <span>
@@ -7989,7 +7989,7 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
+          'JobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8108,9 +8108,9 @@
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8127,9 +8127,9 @@
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8147,9 +8147,9 @@
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8165,9 +8165,9 @@
       dict({
         'origin': list([
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8246,7 +8246,7 @@
           'User.latest_approval[users/models.py]',
           'User.has_valid_approval[users/models.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8278,7 +8278,7 @@
         'origin': list([
           'EligibilityDiagnosisQuerySet.first[<site-packages>/django/db/models/query.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8413,10 +8413,10 @@
       dict({
         'origin': list([
           'ApprovalQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.approval[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8448,10 +8448,10 @@
       dict({
         'origin': list([
           'ApprovalQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.approval[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8474,7 +8474,7 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8535,7 +8535,7 @@
         'origin': list([
           'QuerySet.first[<site-packages>/django/db/models/query.py]',
           'Approval.pending_prolongation_request[approvals/models.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8571,8 +8571,8 @@
       dict({
         'origin': list([
           'can_view_approval_details[approvals/perms.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8595,8 +8595,8 @@
       dict({
         'origin': list([
           'JobApplicationQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8681,11 +8681,11 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_applications[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8701,11 +8701,11 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_applications[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8722,11 +8722,11 @@
       dict({
         'origin': list([
           'can_view_external_actions[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_applications[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.can_view_external[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8741,9 +8741,9 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -8992,9 +8992,9 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -9405,7 +9405,7 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
+          'JobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -9523,9 +9523,9 @@
       dict({
         'origin': list([
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -9602,9 +9602,9 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -9855,9 +9855,9 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -9986,7 +9986,7 @@
                   </h3>
               </div>
               <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
-                  <a class="btn btn-ico btn-outline-primary" href="/approvals/details/[Public ID of Approval]?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a">
+                  <a class="btn btn-ico btn-outline-primary" href="/approvals/details/[Public ID of Approval]?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a">
                       <i aria-hidden="true" class="ri-eye-line font-weight-medium">
                       </i>
                       <span>
@@ -10413,7 +10413,7 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
+          'JobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -10531,9 +10531,9 @@
       dict({
         'origin': list([
           '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -10613,7 +10613,7 @@
           'User.latest_approval[users/models.py]',
           'User.has_valid_approval[users/models.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -10645,7 +10645,7 @@
         'origin': list([
           'EligibilityDiagnosisQuerySet.first[<site-packages>/django/db/models/query.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -10781,10 +10781,10 @@
       dict({
         'origin': list([
           'ApprovalQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.approval[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -10816,10 +10816,10 @@
       dict({
         'origin': list([
           'ApprovalQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.approval[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -10842,7 +10842,7 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -10902,8 +10902,8 @@
       dict({
         'origin': list([
           'can_view_approval_details[approvals/perms.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -10917,8 +10917,8 @@
       dict({
         'origin': list([
           'can_view_approval_details[approvals/perms.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -10933,8 +10933,8 @@
       dict({
         'origin': list([
           'JobApplicationQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -11018,9 +11018,9 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -11271,9 +11271,9 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -11646,7 +11646,7 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
+          'JobSeekerDetailView.get_object[<site-packages>/django/views/generic/detail.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -11766,7 +11766,7 @@
           'User.latest_approval[users/models.py]',
           'User.has_valid_approval[users/models.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -11798,7 +11798,7 @@
         'origin': list([
           'EligibilityDiagnosisQuerySet.first[<site-packages>/django/db/models/query.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -11933,8 +11933,8 @@
       dict({
         'origin': list([
           'ApprovalQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.approval[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -11966,8 +11966,8 @@
       dict({
         'origin': list([
           'ApprovalQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.approval[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -11991,7 +11991,7 @@
       dict({
         'origin': list([
           'JobApplicationQuerySet.first[<site-packages>/django/db/models/query.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -12085,9 +12085,9 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -12331,9 +12331,9 @@
       }),
       dict({
         'origin': list([
-          'NewJobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
-          'NewJobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_applications_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_job_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
@@ -12410,7 +12410,7 @@
           <h3 class="mb-0">
               Dernier accompagnateur
           </h3>
-          <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/advisors/[JobSeeker PublicID]">
+          <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/details/[JobSeeker PublicID]?back_url=/apply/[JobApplication PK]/prescriber/details&tab=assignments">
               Voir tout
           </a>
       </div>
@@ -12557,7 +12557,7 @@
           <h3 class="mb-0">
               Dernier accompagnateur
           </h3>
-          <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/advisors/[JobSeeker PublicID]">
+          <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/details/[JobSeeker PublicID]?back_url=/apply/[JobApplication PK]/prescriber/details&tab=assignments">
               Voir tout
           </a>
       </div>
@@ -12646,7 +12646,7 @@
                   <h3 class="mb-0">
                       Dernier accompagnateur
                   </h3>
-                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/advisors/7614fc4b-aef9-4694-ab17-12324300180a">
+                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/&tab=assignments">
                       Voir tout
                   </a>
               </div>
@@ -12723,7 +12723,7 @@
                   <h3 class="mb-0">
                       Dernier accompagnateur
                   </h3>
-                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/advisors/7614fc4b-aef9-4694-ab17-12324300180a">
+                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/&tab=assignments">
                       Voir tout
                   </a>
               </div>
@@ -12800,7 +12800,7 @@
                   <h3 class="mb-0">
                       Dernier accompagnateur
                   </h3>
-                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/advisors/7614fc4b-aef9-4694-ab17-12324300180a">
+                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/&tab=assignments">
                       Voir tout
                   </a>
               </div>
@@ -12910,7 +12910,7 @@
                   <h3 class="mb-0">
                       Dernier accompagnateur
                   </h3>
-                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/advisors/7614fc4b-aef9-4694-ab17-12324300180a">
+                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/&tab=assignments">
                       Voir tout
                   </a>
               </div>
@@ -12955,7 +12955,7 @@
                   <h3 class="mb-0">
                       Dernier accompagnateur
                   </h3>
-                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/advisors/7614fc4b-aef9-4694-ab17-12324300180a">
+                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/&tab=assignments">
                       Voir tout
                   </a>
               </div>
@@ -13049,7 +13049,7 @@
                   <h3 class="mb-0">
                       Dernier accompagnateur
                   </h3>
-                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/advisors/7614fc4b-aef9-4694-ab17-12324300180a">
+                  <a aria-label="Voir tout les accompagnateurs" class="btn-link" data-matomo-action="clic" data-matomo-category="accompagnateur" data-matomo-event="true" data-matomo-option="voir_tout" href="/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/&tab=assignments">
                       Voir tout
                   </a>
               </div>

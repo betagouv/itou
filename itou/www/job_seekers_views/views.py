@@ -51,7 +51,6 @@ from itou.utils.apis import rdv_insertion
 from itou.utils.apis.exceptions import AddressLookupError
 from itou.utils.auth import check_request
 from itou.utils.date import get_human_readable_estimate, get_timedelta
-from itou.utils.immersion_facile import immersion_convention_url, immersion_search_url
 from itou.utils.pagination import pager
 from itou.utils.perms.utils import can_edit_personal_information, can_view_personal_information
 from itou.utils.readonly import ReadonlyViewMixin, http_methods, readonly_view
@@ -343,150 +342,7 @@ class BaseJobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView
         }
 
 
-class JobSeekerDetailTabView(BaseJobSeekerDetailView):
-    template_name = "job_seekers_views/details.html"
-
-    def get_queryset(self):
-        queryset = super().get_queryset()
-        if can_fill_pro_support_report(self.request):
-            return (
-                queryset.with_end_of_journey(siae=self.request.current_organization)
-                .with_last_contract_has_pro_support_report(siae=self.request.current_organization)
-                .with_last_contract_end_date(siae=self.request.current_organization)
-            )
-        return queryset.with_end_of_journey()
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        geiq_eligibility_diagnosis = None
-        if self.request.from_prescriber or not self.request.from_iae_actor:
-            geiq_eligibility_diagnosis = (
-                GEIQEligibilityDiagnosis.objects.valid_diagnoses_for(
-                    self.object,
-                    for_geiq=self.request.current_organization if self.request.from_employer else None,
-                )
-                .prefetch_related("selected_administrative_criteria__administrative_criteria")
-                .first()
-            )
-
-        iae_eligibility_diagnosis = None
-        can_edit_iae_eligibility = False
-
-        if self.request.from_iae_actor:
-            iae_eligibility_diagnosis = EligibilityDiagnosis.objects.last_considered_valid(
-                self.object,
-                for_siae=self.request.current_organization if self.request.from_employer else None,
-                prefetch=["selected_administrative_criteria__administrative_criteria"],
-            )
-            if iae_eligibility_diagnosis:
-                # The job_seeker object already contains a lot of information: no need to re-retrieve it
-                iae_eligibility_diagnosis.job_seeker = self.object
-
-        if self.request.from_authorized_prescriber and self.approval_missing_or_expired:
-            can_edit_iae_eligibility = True
-
-        # Job seeker card banner: the pro support report for the SIAE, a support request for the authorized prescriber.
-        contract_end_date = None
-        contract_ended = self.object.last_contract_ended_with_valid_approval
-        at_end_of_journey = self.object.contract_ending_soon or contract_ended
-        create_pro_support_report_url = None
-        pro_support_request_mailto = None
-        if can_fill_pro_support_report(self.request):
-            if at_end_of_journey and not self.object.last_contract_has_pro_support_report:
-                contract_end_date = self.object.last_contract_end_date
-                create_pro_support_report_url = reverse(
-                    "job_seekers_views:create_pro_support_report", kwargs={"public_id": self.object.public_id}
-                )
-        elif self.request.from_authorized_prescriber and at_end_of_journey:
-            if last_contract := self.object.contracts.order_by("-end_date").first():
-                contract_end_date = last_contract.end_date
-                company_email = last_contract.company.email if last_contract.company else None
-                # The job seeker's name is in the mail body: no action when it must stay masked.
-                if company_email and context["can_view_personal_information"]:
-                    pro_support_request_mailto = _build_pro_support_request_mailto(
-                        company_email, self.object.get_full_name(), contract_ended=contract_ended
-                    )
-
-        # Unless a report remains to be filled, the latest report the user can view replaces this banner.
-        pro_support_report = None
-        if not create_pro_support_report_url:
-            pro_support_reports = self.object.pro_support_reports.select_related("company").order_by("-created_at")
-            if self.request.from_employer:
-                pro_support_reports = pro_support_reports.filter(company=self.request.current_organization)
-            elif contract_end_date:
-                # The job seeker is at the end of their last contract: a report on a previous contract,
-                # or on a previous end date of this contract, would hide the request for a new report.
-                pro_support_reports = pro_support_reports.filter(contract=last_contract).covering_contract_end_date()
-            pro_support_report = pro_support_reports.first()
-            if pro_support_report and not can_view_pro_support_report(self.request, pro_support_report):
-                pro_support_report = None
-
-        return context | {
-            "approval": self.approval,
-            "approval_missing_or_expired": self.approval_missing_or_expired,
-            "contract_end_date": contract_end_date,
-            "contract_ended": contract_ended,
-            "create_pro_support_report_url": create_pro_support_report_url,
-            "pro_support_request_mailto": pro_support_request_mailto,
-            "pro_support_report": pro_support_report,
-            "fiche_banner_extra_id": f"fin-de-contrat-fiche-{self.object.public_id}",
-            "geiq_eligibility_diagnosis": geiq_eligibility_diagnosis,
-            "iae_eligibility_diagnosis": iae_eligibility_diagnosis,
-            "can_edit_iae_eligibility": can_edit_iae_eligibility,
-            "immersion_convention_url": immersion_convention_url(),
-            "immersion_search_url": immersion_search_url(self.object),
-            "last_user_assignment": get_last_assignment(self.request, self.object),
-        }
-
-
-class JobApplicationTabView(BaseJobSeekerDetailView):
-    template_name = "job_seekers_views/job_applications.html"
-
-    def get_context_data(self, **kwargs):
-        return super().get_context_data(**kwargs) | self.get_job_applications_context()
-
-
-class ContractsTabView(BaseJobSeekerDetailView):
-    template_name = "job_seekers_views/contracts.html"
-
-    def test_func(self):
-        return self.request.from_authorized_prescriber or (
-            self.request.from_employer and self.request.current_organization.is_subject_to_iae_rules
-        )
-
-    def get_context_data(self, **kwargs):
-        return super().get_context_data(**kwargs) | self.get_contracts_context()
-
-
-class AdvisorsTabView(BaseJobSeekerDetailView):
-    queryset = (
-        User.objects.select_related("jobseeker_profile")
-        .filter(kind=UserKind.JOB_SEEKER)
-        .with_advisors_count(active=True)
-        .with_advisors_count(active=False)
-    )
-    template_name = "job_seekers_views/advisors.html"
-
-    def get_context_data(self, **kwargs):
-        return super().get_context_data(**kwargs) | self.get_assignments_context()
-
-
-class OrientationsTabView(BaseJobSeekerDetailView):
-    template_name = "job_seekers_views/orientations.html"
-
-    def get_context_data(self, **kwargs):
-        return super().get_context_data(**kwargs) | self.get_orientations_context()
-
-
-class AppointmentsTabView(BaseJobSeekerDetailView):
-    template_name = "job_seekers_views/appointments.html"
-
-    def get_context_data(self, **kwargs):
-        return super().get_context_data(**kwargs) | {"appointments": self.appointments}
-
-
-class NewJobSeekerDetailView(BaseJobSeekerDetailView):
+class JobSeekerDetailView(BaseJobSeekerDetailView):
     queryset = (
         User.objects.select_related("jobseeker_profile")
         .filter(kind=UserKind.JOB_SEEKER)
@@ -774,7 +630,9 @@ def appointment_details(
         "job_seeker": job_seeker,
         "appointment": appointment,
         "back_url": get_safe_url(
-            request, "back_url", fallback_url=reverse("job_seekers_views:appointments", args=(public_id,))
+            request,
+            "back_url",
+            fallback_url=reverse("job_seekers_views:details", args=(public_id,), query={"tab": "assignments"}),
         ),
         "matomo_custom_title": "Détail d’un rendez-vous",
     }
@@ -842,7 +700,9 @@ def create_or_edit_assignment(
         )
         if form.is_valid():
             form.save()
-            return HttpResponseRedirect(reverse("job_seekers_views:advisors", args=(public_id,)))
+            return HttpResponseRedirect(
+                reverse("job_seekers_views:details", args=(public_id,), query={"tab": "assignments"})
+            )
     else:
         form = JobSeekerAssignmentForm(instance=assignment, active_assignment_exists=active_assignment_exists)
 
@@ -991,7 +851,11 @@ def pro_support_report(request, public_id, template_name="job_seekers_views/pro_
 @http_methods(db_write=["POST"])
 @check_request(lambda request: request.from_prescriber or request.from_employer)
 def archive_assignment(request, public_id, assignment_pk):
-    next_url = get_safe_url(request, "back_url", fallback_url=reverse("job_seekers_views:advisors", args=(public_id,)))
+    next_url = get_safe_url(
+        request,
+        "back_url",
+        fallback_url=reverse("job_seekers_views:details", args=(public_id,), query={"tab": "assignments"}),
+    )
     job_seeker = get_object_or_404(User.objects.filter(kind=UserKind.JOB_SEEKER), public_id=public_id)
     assignment = get_object_or_404(
         JobSeekerAssignment,

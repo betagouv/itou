@@ -20,6 +20,12 @@ from tests.users.factories import (
 from tests.utils.testing import parse_response_to_soup, pretty_indented
 
 
+def get_assignments_url(job_seeker):
+    return reverse(
+        "job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}, query={"tab": "assignments"}
+    )
+
+
 class TestCreateOrEditAssignment:
     def test_forbidden_access(self, client):
         job_seeker = JobSeekerFactory()
@@ -72,7 +78,7 @@ class TestCreateOrEditAssignment:
             "reason": "iae",
         }
         response = client.post(url, data=post_data)
-        assertRedirects(response, reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id}))
+        assertRedirects(response, get_assignments_url(job_seeker))
 
         assignment = JobSeekerAssignment.objects.get()
         assert assignment.reason == "iae"
@@ -85,7 +91,7 @@ class TestCreateOrEditAssignment:
             "ended_at": timezone.now(),
         }
         response = client.post(url, data=post_data)
-        assertRedirects(response, reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id}))
+        assertRedirects(response, get_assignments_url(job_seeker))
 
         assignment = JobSeekerAssignment.objects.get()
         assert assignment.reason == "iae"
@@ -93,11 +99,10 @@ class TestCreateOrEditAssignment:
 
         # Trying to create an assignment when one already exists redirects the user to the edit view
         response = client.get(url)
-        back_url = reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})
         edit_assignment_url = reverse(
             "job_seekers_views:edit_assignment",
             kwargs={"public_id": job_seeker.public_id, "assignment_pk": assignment.pk},
-            query={"back_url": back_url},
+            query={"back_url": reverse("job_seekers_views:details", kwargs={"public_id": job_seeker.public_id})},
         )
         assertRedirects(response, edit_assignment_url)
 
@@ -150,7 +155,7 @@ class TestCreateOrEditAssignment:
         with mock.patch("django.utils.timezone.now", return_value=now):
             response = client.post(url, data=post_data)
 
-        assertRedirects(response, reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id}))
+        assertRedirects(response, get_assignments_url(job_seeker))
 
         assignment.refresh_from_db()
         assert assignment.ended_at == now
@@ -166,7 +171,7 @@ class TestCreateOrEditAssignment:
         now = timezone.now()
         with mock.patch("django.utils.timezone.now", return_value=now):
             response = client.post(url, data=post_data)
-        assertRedirects(response, reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id}))
+        assertRedirects(response, get_assignments_url(job_seeker))
 
         assignment_updated = JobSeekerAssignment.objects.get(pk=assignment.pk)
         assert assignment.ended_at == assignment_updated.ended_at
@@ -193,7 +198,7 @@ class TestCreateOrEditAssignment:
             "reason": "",
         }
         response = client.post(url, data=post_data)
-        assertRedirects(response, reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id}))
+        assertRedirects(response, get_assignments_url(job_seeker))
 
         assignment.refresh_from_db()
         assert assignment.is_active
@@ -204,7 +209,7 @@ class TestCreateOrEditAssignment:
             "reason": "iae",
         }
         response = client.post(url, data=post_data)
-        assertRedirects(response, reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id}))
+        assertRedirects(response, get_assignments_url(job_seeker))
 
         assignment = JobSeekerAssignment.objects.get()
         assert assignment.reason == "iae"
@@ -218,7 +223,7 @@ class TestCreateOrEditAssignment:
             "reason": "iae",
         }
         response = client.post(url, data=post_data)
-        assertRedirects(response, reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id}))
+        assertRedirects(response, get_assignments_url(job_seeker))
         assignment.refresh_from_db()
         assert assignment.assigned_to_unknown_advisor is False
         assert assignment.is_active
@@ -298,7 +303,7 @@ class TestArchiveAssignment:
         prescriber_organization = user.prescriberorganization_set.first()
         company = user.company_set.first()
         job_seeker = JobSeekerFactory()
-        advisors_tab_url = reverse("job_seekers_views:advisors", kwargs={"public_id": job_seeker.public_id})
+        advisors_tab_url = get_assignments_url(job_seeker)
 
         def archive_assignment_url(assignment_pk):
             return reverse(

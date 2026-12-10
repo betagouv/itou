@@ -18,7 +18,7 @@ class WithJobSeekersApplicationsLink:
         context = super().get_context()
         job_application = context["job_application"]
         path = reverse(
-            "job_seekers_views:job_applications",
+            "job_seekers_views:details",
             kwargs={"public_id": job_application.job_seeker.public_id},
         )
         context["job_seekers_job_applications_link"] = get_absolute_url(path)

@@ -9,7 +9,7 @@
     <div class="d-flex gap-2 justify-content-between mb-3">
         <h3 class="mb-0">Dernier accompagnateur</h3>
         {% if request.from_employer or request.from_prescriber %}
-            <a href="{% url 'job_seekers_views:advisors' job_seeker.public_id %}"
+            <a href="{% url 'job_seekers_views:details' job_seeker.public_id %}?back_url={{ request.get_full_path|urlencode }}&tab=assignments"
                class="btn-link"
                aria-label="Voir tout les accompagnateurs"
                {% matomo_event "accompagnateur" "clic" "voir_tout" %}>Voir tout</a>

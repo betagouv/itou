@@ -117,7 +117,7 @@
                                     <div class="c-box mb-4">
                                         <h3>Suivi de l’usager</h3>
                                         <p>Retrouvez l’ensemble de ses candidatures en un seul endroit.</p>
-                                        <a href="{% url "job_seekers_views:job_applications" public_id=job_application.job_seeker.public_id %}?back_url={{ request.get_full_path|urlencode }}"
+                                        <a href="{% url "job_seekers_views:details" public_id=job_application.job_seeker.public_id %}?back_url={{ request.get_full_path|urlencode }}"
                                            class="btn btn-primary btn-block"
                                            {% matomo_event "candidature" "clic-box-sidebar" "historique" %}>Suivre toutes ses candidatures</a>
                                     </div>

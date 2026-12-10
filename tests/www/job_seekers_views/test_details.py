@@ -165,7 +165,7 @@ class BaseTestDetails:
     @staticmethod
     def get_details_url(job_seeker, *, tab=""):
         return reverse(
-            "job_seekers_views:new_details",
+            "job_seekers_views:details",
             kwargs={"public_id": job_seeker.public_id},
             query={"tab": tab} if tab else {},
         )

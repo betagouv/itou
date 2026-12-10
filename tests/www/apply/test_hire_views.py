@@ -732,7 +732,6 @@ class TestDirectHireFullProcess:
         # Get application detail
         # ----------------------------------------------------------------------
         response = client.get(next_url)
-        assertTemplateUsed(response, "utils/templatetags/approval_box.html")
         assert response.status_code == 200
 
         # Check JobSeekerAssignment

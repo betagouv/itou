@@ -171,7 +171,7 @@ def test_create_pro_support_report_after_renewal_for_employer(client, membership
         created_at=timezone.now() - datetime.timedelta(days=30),
     )
     details_url = reverse(
-        "job_seekers_views:new_details",
+        "job_seekers_views:details",
         kwargs={"public_id": contract.job_seeker.public_id},
         query={"tab": "diagnosis"},
     )
@@ -885,7 +885,7 @@ def test_pro_support_report_banner_shows_the_report_on_the_last_contract_for_adv
         created_at=report_on_last_contract.created_at + datetime.timedelta(days=1),
     )
     details_url = reverse(
-        "job_seekers_views:new_details", kwargs={"public_id": job_seeker.public_id}, query={"tab": "diagnosis"}
+        "job_seekers_views:details", kwargs={"public_id": job_seeker.public_id}, query={"tab": "diagnosis"}
     )
 
     assert report_on_last_contract.contract_end_date > report_on_previous_contract.contract_end_date
@@ -914,7 +914,7 @@ def test_pro_support_report_banner_with_a_newer_contract_without_end_date_for_ad
     client.force_login(advisor_organization(report).members.get())
     response = client.get(
         reverse(
-            "job_seekers_views:new_details",
+            "job_seekers_views:details",
             kwargs={"public_id": report.job_seeker.public_id},
             query={"tab": "diagnosis"},
         )
@@ -1036,7 +1036,7 @@ class TestXpRefIae:
             contract__company__department="84",
         )
         details_url = reverse(
-            "job_seekers_views:new_details",
+            "job_seekers_views:details",
             kwargs={"public_id": report.job_seeker.public_id},
             query={"tab": "diagnosis"},
         )
