@@ -31,6 +31,7 @@
   "30 1 * * * $ROOT/clevercloud/run_management_command.sh send_users_to_brevo --wet-run",
   "0 2 * * * $ROOT/clevercloud/run_management_command.sh cleanup_oidc_states",
   "10 2 * * * $ROOT/clevercloud/run_management_command.sh cleanup_audit_trails",
+  "15 2 * * * $ROOT/clevercloud/run_management_command.sh cleanup_service_searches",
   "20 2 * * * $ROOT/clevercloud/run_management_command.sh close_expired_mfa_reset_requests",
   "50 2 * * * $ROOT/clevercloud/run_management_command.sh import_structures_and_services --wet-run",
   "0 3 * * * CRON_ENABLED=1 $ROOT/clevercloud/run_management_command.sh clearsessions",
