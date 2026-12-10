@@ -31,7 +31,7 @@ class BaseMemberList(UserPassesTestMixin, ListView):
     paginator_class = ItouPaginator
 
     def setup(self, request, *args, **kwargs):
-        # test_func is called in super().dispatch so we can jobseeker here and current_organization won't exist
+        # test_func is called in super().dispatch so we can get a job seeker here, without current_organization
         self.organization = getattr(request, "current_organization", None)
         if self.organization is None:
             raise PermissionDenied

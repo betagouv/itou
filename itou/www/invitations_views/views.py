@@ -153,7 +153,7 @@ class BaseInviteUserView(UserPassesTestMixin, TemplateView):
                 )
 
         if self.invitation_left < 1:
-            messages.error(request, f"Vous ne pouvez avoir plus de {MAX_PENDING_INVITATION} invitations.")
+            messages.error(request, f"Vous ne pouvez pas avoir plus de {MAX_PENDING_INVITATION} invitations.")
             return HttpResponseRedirect(self.back_url)
 
         return super().dispatch(request, *args, **kwargs)

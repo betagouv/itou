@@ -216,7 +216,7 @@ class BaseTestSendInvitation:
         self.invitation_factory(**{self.org_name: self.organization})
         response = client.get(self.invitation_url)
         assertRedirects(response, self.members_url)
-        assertMessages(response, [messages.Message(messages.ERROR, "Vous ne pouvez avoir plus de 1 invitations.")])
+        assertMessages(response, [messages.Message(messages.ERROR, "Vous ne pouvez pas avoir plus de 1 invitations.")])
 
     def test_limit_new_invitations(self, client, monkeypatch):
         monkeypatch.setattr("itou.www.invitations_views.views.MAX_PENDING_INVITATION", 1)
@@ -254,7 +254,7 @@ class BaseTestSendInvitation:
 
         response = client.post(self.invitation_url, data=post_data)
         assert response.status_code == 200
-        self.assert_no_invitation(response, "Cet utilisateur n'est pas un professionel.")
+        self.assert_no_invitation(response, "Cet utilisateur n’est pas un professionnel.")
 
     def test_already_a_member(self, client):
         self.setup_test(client)

@@ -455,7 +455,7 @@ class TestMergeUsers:
         # if the users are not professionals
         url = reverse("itou_staff_views:merge_users_confirm", args=(job_seeker.public_id, itou_staff.public_id))
         response = client.get(url)
-        assertContains(response, "L’utilisateur doit être un professionel", count=2)
+        assertContains(response, "L’utilisateur doit être un professionnel", count=2)
         assertNotContains(response, BUTTON_TXT)
         assertNotContains(response, DATA_TITLE)
         response = client.post(url)
