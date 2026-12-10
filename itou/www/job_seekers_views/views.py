@@ -134,9 +134,14 @@ def get_last_assignment(request, job_seeker, from_all_coworkers=False, archived=
     )
 
 
-class BaseJobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
+class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
     model = User
-    queryset = User.objects.select_related("jobseeker_profile").filter(kind=UserKind.JOB_SEEKER)
+    queryset = (
+        User.objects.select_related("jobseeker_profile")
+        .filter(kind=UserKind.JOB_SEEKER)
+        .with_advisors_count(active=True)
+        .with_advisors_count(active=False)
+    )
     slug_field = "public_id"
     slug_url_kwarg = "public_id"
     context_object_name = "job_seeker"
@@ -158,10 +163,6 @@ class BaseJobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView
     @cached_property
     def can_view_external(self):
         return can_view_external_actions(self.object, self.request)
-
-    @cached_property
-    def appointments(self):
-        return _get_job_seeker_appointments(self.request, self.object)
 
     def get_job_applications(self):
         if self.request.from_employer:
@@ -220,20 +221,6 @@ class BaseJobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView
                 .order_by("-start_date")
             )
         return get_contracts(self.approval)
-
-    def get_contracts_context(self):
-        contracts = list(self.get_contracts())
-        has_ongoing_contract = self.request.from_employer and any(
-            [
-                (not contract.has_ended) and contract.company_id == self.request.current_organization.pk
-                for contract in contracts
-            ]
-        )
-        return {
-            "contracts": contracts,
-            "approval_missing_or_expired": self.approval_missing_or_expired,
-            "has_ongoing_contract": has_ongoing_contract,
-        }
 
     def get_assignments_context(self):
         assignments = list(
@@ -320,35 +307,6 @@ class BaseJobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView
         return orientations.order_by("-updated_at", "-created_at", "-pk").select_related(
             "beneficiary", "sender", "service", "service__structure"
         )
-
-    def get_orientations_context(self):
-        return {
-            "can_view_external_orientations": self.can_view_external,
-            "orientations": self.get_orientations(),
-        }
-
-    def get_context_data(self, **kwargs):
-        fallback_back_url = (
-            reverse("apply:list_prescriptions") if self.request.from_employer else reverse("job_seekers_views:list")
-        )
-
-        return super().get_context_data(**kwargs) | {
-            "matomo_custom_title": "Détail candidat",
-            "back_url": get_safe_url(self.request, "back_url", fallback_back_url),
-            "can_view_personal_information": can_view_personal_information(self.request, self.object),
-            "can_edit_personal_information": can_edit_personal_information(self.request, self.object),
-            "services_search_url": build_services_search_url(self.request, job_seeker=self.object),
-            "show_appointments_tab": bool(self.appointments),
-        }
-
-
-class JobSeekerDetailView(BaseJobSeekerDetailView):
-    queryset = (
-        User.objects.select_related("jobseeker_profile")
-        .filter(kind=UserKind.JOB_SEEKER)
-        .with_advisors_count(active=True)
-        .with_advisors_count(active=False)
-    )
 
     @property
     def active_tab(self):
@@ -453,7 +411,7 @@ class JobSeekerDetailView(BaseJobSeekerDetailView):
 
     def get_assignments_tab_context(self):
         return self.get_assignments_context() | {
-            "appointments": self.appointments,
+            "appointments": _get_job_seeker_appointments(self.request, self.object),
         }
 
     def get_context_data(self, **kwargs):
@@ -584,6 +542,10 @@ class JobSeekerDetailView(BaseJobSeekerDetailView):
                     and self.approval.can_be_suspended
                 )
 
+        fallback_back_url = (
+            reverse("apply:list_prescriptions") if self.request.from_employer else reverse("job_seekers_views:list")
+        )
+
         context |= {
             "active_tab": self.active_tab,
             "approval": self.approval,
@@ -603,6 +565,11 @@ class JobSeekerDetailView(BaseJobSeekerDetailView):
             "user_should_suspend_approval": user_should_suspend_approval,
             "user_should_prolong_approval": user_should_prolong_approval,
             "approval_contract_gap_display": approval_contract_gap_display,
+            "matomo_custom_title": "Détail candidat",
+            "back_url": get_safe_url(self.request, "back_url", fallback_back_url),
+            "can_view_personal_information": can_view_personal_information(self.request, self.object),
+            "can_edit_personal_information": can_edit_personal_information(self.request, self.object),
+            "services_search_url": build_services_search_url(self.request, job_seeker=self.object),
         }
 
         if self.active_tab == "job":

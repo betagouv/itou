@@ -2708,143 +2708,6 @@
       }),
       dict({
         'origin': list([
-          'can_view_external_actions[www/job_seekers_views/views.py]',
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT %s AS "a"
-          FROM "approvals_approval"
-          INNER JOIN "eligibility_eligibilitydiagnosis" ON ("approvals_approval"."eligibility_diagnosis_id" = "eligibility_eligibilitydiagnosis"."id")
-          WHERE ("approvals_approval"."user_id" = %s
-                 AND "approvals_approval"."end_at" >= %s
-                 AND "eligibility_eligibilitydiagnosis"."author_prescriber_organization_id" = %s)
-          LIMIT 1
-        ''',
-      }),
-      dict({
-        'origin': list([
-          'can_view_external_actions[www/job_seekers_views/views.py]',
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT %s AS "a"
-          FROM "approvals_prolongationrequest"
-          INNER JOIN "approvals_approval" ON ("approvals_prolongationrequest"."approval_id" = "approvals_approval"."id")
-          WHERE ("approvals_approval"."user_id" = %s
-                 AND "approvals_prolongationrequest"."created_at" >= %s
-                 AND "approvals_prolongationrequest"."prescriber_organization_id" = %s
-                 AND "approvals_prolongationrequest"."status" = %s)
-          LIMIT 1
-        ''',
-      }),
-      dict({
-        'origin': list([
-          'can_view_external_actions[www/job_seekers_views/views.py]',
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT %s AS "a"
-          FROM "users_jobseekerassignment"
-          WHERE ("users_jobseekerassignment"."job_seeker_id" = %s
-                 AND "users_jobseekerassignment"."last_action_at" >= %s
-                 AND "users_jobseekerassignment"."prescriber_organization_id" = %s
-                 AND NOT ("users_jobseekerassignment"."last_action_kind" = %s))
-          LIMIT 1
-        ''',
-      }),
-      dict({
-        'origin': list([
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT "rdv_insertion_participation"."id",
-                 "rdv_insertion_participation"."job_seeker_id",
-                 "rdv_insertion_participation"."appointment_id",
-                 "rdv_insertion_participation"."status",
-                 "rdv_insertion_participation"."rdv_insertion_user_id",
-                 "rdv_insertion_participation"."rdv_insertion_id",
-                 "rdv_insertion_appointment"."id",
-                 "rdv_insertion_appointment"."company_id",
-                 "rdv_insertion_appointment"."location_id",
-                 "rdv_insertion_appointment"."status",
-                 "rdv_insertion_appointment"."reason_category",
-                 "rdv_insertion_appointment"."reason",
-                 "rdv_insertion_appointment"."is_collective",
-                 "rdv_insertion_appointment"."start_at",
-                 "rdv_insertion_appointment"."duration",
-                 "rdv_insertion_appointment"."canceled_at",
-                 "rdv_insertion_appointment"."address",
-                 "rdv_insertion_appointment"."total_participants",
-                 "rdv_insertion_appointment"."max_participants",
-                 "rdv_insertion_appointment"."rdv_insertion_id",
-                 "companies_company"."id",
-                 "companies_company"."fields_history",
-                 "companies_company"."address_line_1",
-                 "companies_company"."address_line_2",
-                 "companies_company"."post_code",
-                 "companies_company"."city",
-                 "companies_company"."department",
-                 "companies_company"."coords",
-                 "companies_company"."geocoding_score",
-                 "companies_company"."geocoding_updated_at",
-                 "companies_company"."ban_api_resolved_address",
-                 "companies_company"."insee_city_id",
-                 "companies_company"."name",
-                 "companies_company"."created_at",
-                 "companies_company"."updated_at",
-                 "companies_company"."uid",
-                 "companies_company"."active_members_email_reminder_last_sent_at",
-                 "companies_company"."automatic_geocoding_update",
-                 "companies_company"."siret",
-                 "companies_company"."naf",
-                 "companies_company"."kind",
-                 "companies_company"."brand",
-                 "companies_company"."phone",
-                 "companies_company"."email",
-                 "companies_company"."auth_email",
-                 "companies_company"."website",
-                 "companies_company"."description",
-                 "companies_company"."provided_support",
-                 "companies_company"."source",
-                 "companies_company"."created_by_id",
-                 "companies_company"."block_job_applications",
-                 "companies_company"."job_applications_blocked_at",
-                 "companies_company"."spontaneous_applications_open_since",
-                 "companies_company"."convention_id",
-                 "companies_company"."job_app_score",
-                 "companies_company"."is_searchable",
-                 "companies_company"."rdv_solidarites_id",
-                 "rdv_insertion_location"."id",
-                 "rdv_insertion_location"."name",
-                 "rdv_insertion_location"."address",
-                 "rdv_insertion_location"."phone_number",
-                 "rdv_insertion_location"."rdv_solidarites_id"
-          FROM "rdv_insertion_participation"
-          INNER JOIN "rdv_insertion_appointment" ON ("rdv_insertion_participation"."appointment_id" = "rdv_insertion_appointment"."id")
-          INNER JOIN "companies_company" ON ("rdv_insertion_appointment"."company_id" = "companies_company"."id")
-          LEFT OUTER JOIN "rdv_insertion_location" ON ("rdv_insertion_appointment"."location_id" = "rdv_insertion_location"."id")
-          WHERE "rdv_insertion_participation"."job_seeker_id" = %s
-          ORDER BY RANDOM() ASC
-        ''',
-      }),
-      dict({
-        'origin': list([
           'User.latest_approval[users/models.py]',
           'User.has_valid_approval[users/models.py]',
           'EligibilityDiagnosisManagerFromEligibilityDiagnosisQuerySet.last_considered_valid[eligibility/models/iae.py]',
@@ -3264,6 +3127,139 @@
                  AND "prescribers_prescribermembership"."is_active"
                  AND "prescribers_prescribermembership"."organization_id" IN (%s)
                  AND "prescribers_prescribermembership"."user_id" IN (%s))
+          ORDER BY RANDOM() ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'can_view_external_actions[www/job_seekers_views/views.py]',
+          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_assignments_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT %s AS "a"
+          FROM "approvals_approval"
+          INNER JOIN "eligibility_eligibilitydiagnosis" ON ("approvals_approval"."eligibility_diagnosis_id" = "eligibility_eligibilitydiagnosis"."id")
+          WHERE ("approvals_approval"."user_id" = %s
+                 AND "approvals_approval"."end_at" >= %s
+                 AND "eligibility_eligibilitydiagnosis"."author_prescriber_organization_id" = %s)
+          LIMIT 1
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'can_view_external_actions[www/job_seekers_views/views.py]',
+          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_assignments_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT %s AS "a"
+          FROM "approvals_prolongationrequest"
+          INNER JOIN "approvals_approval" ON ("approvals_prolongationrequest"."approval_id" = "approvals_approval"."id")
+          WHERE ("approvals_approval"."user_id" = %s
+                 AND "approvals_prolongationrequest"."created_at" >= %s
+                 AND "approvals_prolongationrequest"."prescriber_organization_id" = %s
+                 AND "approvals_prolongationrequest"."status" = %s)
+          LIMIT 1
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'can_view_external_actions[www/job_seekers_views/views.py]',
+          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_assignments_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT %s AS "a"
+          FROM "users_jobseekerassignment"
+          WHERE ("users_jobseekerassignment"."job_seeker_id" = %s
+                 AND "users_jobseekerassignment"."last_action_at" >= %s
+                 AND "users_jobseekerassignment"."prescriber_organization_id" = %s
+                 AND NOT ("users_jobseekerassignment"."last_action_kind" = %s))
+          LIMIT 1
+        ''',
+      }),
+      dict({
+        'origin': list([
+          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_assignments_tab_context[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "rdv_insertion_participation"."id",
+                 "rdv_insertion_participation"."job_seeker_id",
+                 "rdv_insertion_participation"."appointment_id",
+                 "rdv_insertion_participation"."status",
+                 "rdv_insertion_participation"."rdv_insertion_user_id",
+                 "rdv_insertion_participation"."rdv_insertion_id",
+                 "rdv_insertion_appointment"."id",
+                 "rdv_insertion_appointment"."company_id",
+                 "rdv_insertion_appointment"."location_id",
+                 "rdv_insertion_appointment"."status",
+                 "rdv_insertion_appointment"."reason_category",
+                 "rdv_insertion_appointment"."reason",
+                 "rdv_insertion_appointment"."is_collective",
+                 "rdv_insertion_appointment"."start_at",
+                 "rdv_insertion_appointment"."duration",
+                 "rdv_insertion_appointment"."canceled_at",
+                 "rdv_insertion_appointment"."address",
+                 "rdv_insertion_appointment"."total_participants",
+                 "rdv_insertion_appointment"."max_participants",
+                 "rdv_insertion_appointment"."rdv_insertion_id",
+                 "companies_company"."id",
+                 "companies_company"."fields_history",
+                 "companies_company"."address_line_1",
+                 "companies_company"."address_line_2",
+                 "companies_company"."post_code",
+                 "companies_company"."city",
+                 "companies_company"."department",
+                 "companies_company"."coords",
+                 "companies_company"."geocoding_score",
+                 "companies_company"."geocoding_updated_at",
+                 "companies_company"."ban_api_resolved_address",
+                 "companies_company"."insee_city_id",
+                 "companies_company"."name",
+                 "companies_company"."created_at",
+                 "companies_company"."updated_at",
+                 "companies_company"."uid",
+                 "companies_company"."active_members_email_reminder_last_sent_at",
+                 "companies_company"."automatic_geocoding_update",
+                 "companies_company"."siret",
+                 "companies_company"."naf",
+                 "companies_company"."kind",
+                 "companies_company"."brand",
+                 "companies_company"."phone",
+                 "companies_company"."email",
+                 "companies_company"."auth_email",
+                 "companies_company"."website",
+                 "companies_company"."description",
+                 "companies_company"."provided_support",
+                 "companies_company"."source",
+                 "companies_company"."created_by_id",
+                 "companies_company"."block_job_applications",
+                 "companies_company"."job_applications_blocked_at",
+                 "companies_company"."spontaneous_applications_open_since",
+                 "companies_company"."convention_id",
+                 "companies_company"."job_app_score",
+                 "companies_company"."is_searchable",
+                 "companies_company"."rdv_solidarites_id",
+                 "rdv_insertion_location"."id",
+                 "rdv_insertion_location"."name",
+                 "rdv_insertion_location"."address",
+                 "rdv_insertion_location"."phone_number",
+                 "rdv_insertion_location"."rdv_solidarites_id"
+          FROM "rdv_insertion_participation"
+          INNER JOIN "rdv_insertion_appointment" ON ("rdv_insertion_participation"."appointment_id" = "rdv_insertion_appointment"."id")
+          INNER JOIN "companies_company" ON ("rdv_insertion_appointment"."company_id" = "companies_company"."id")
+          LEFT OUTER JOIN "rdv_insertion_location" ON ("rdv_insertion_appointment"."location_id" = "rdv_insertion_location"."id")
+          WHERE "rdv_insertion_participation"."job_seeker_id" = %s
           ORDER BY RANDOM() ASC
         ''',
       }),
@@ -4747,7 +4743,7 @@
 # ---
 # name: TestDiagnosisTab.test_tab[SQL queries]
   dict({
-    'num_queries': 29,
+    'num_queries': 26,
     'queries': list([
       dict({
         'origin': list([
@@ -5040,64 +5036,6 @@
           GROUP BY "users_user"."id",
                    "users_jobseekerprofile"."user_id"
           LIMIT 21
-        ''',
-      }),
-      dict({
-        'origin': list([
-          'can_view_external_actions[www/job_seekers_views/views.py]',
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT %s AS "a"
-          FROM "approvals_approval"
-          INNER JOIN "eligibility_eligibilitydiagnosis" ON ("approvals_approval"."eligibility_diagnosis_id" = "eligibility_eligibilitydiagnosis"."id")
-          WHERE ("approvals_approval"."user_id" = %s
-                 AND "approvals_approval"."end_at" >= %s
-                 AND "eligibility_eligibilitydiagnosis"."author_prescriber_organization_id" = %s)
-          LIMIT 1
-        ''',
-      }),
-      dict({
-        'origin': list([
-          'can_view_external_actions[www/job_seekers_views/views.py]',
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT %s AS "a"
-          FROM "approvals_prolongationrequest"
-          INNER JOIN "approvals_approval" ON ("approvals_prolongationrequest"."approval_id" = "approvals_approval"."id")
-          WHERE ("approvals_approval"."user_id" = %s
-                 AND "approvals_prolongationrequest"."created_at" >= %s
-                 AND "approvals_prolongationrequest"."prescriber_organization_id" = %s
-                 AND "approvals_prolongationrequest"."status" = %s)
-          LIMIT 1
-        ''',
-      }),
-      dict({
-        'origin': list([
-          'can_view_external_actions[www/job_seekers_views/views.py]',
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT %s AS "a"
-          FROM "users_jobseekerassignment"
-          WHERE ("users_jobseekerassignment"."job_seeker_id" = %s
-                 AND "users_jobseekerassignment"."last_action_at" >= %s
-                 AND "users_jobseekerassignment"."prescriber_organization_id" = %s
-                 AND NOT ("users_jobseekerassignment"."last_action_kind" = %s))
-          LIMIT 1
         ''',
       }),
       dict({
@@ -7809,7 +7747,7 @@
 # ---
 # name: TestJobTab.test_tab[authorized prescriber][SQL queries]
   dict({
-    'num_queries': 26,
+    'num_queries': 22,
     'queries': list([
       dict({
         'origin': list([
@@ -8102,143 +8040,6 @@
           GROUP BY "users_user"."id",
                    "users_jobseekerprofile"."user_id"
           LIMIT 21
-        ''',
-      }),
-      dict({
-        'origin': list([
-          'can_view_external_actions[www/job_seekers_views/views.py]',
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT %s AS "a"
-          FROM "approvals_approval"
-          INNER JOIN "eligibility_eligibilitydiagnosis" ON ("approvals_approval"."eligibility_diagnosis_id" = "eligibility_eligibilitydiagnosis"."id")
-          WHERE ("approvals_approval"."user_id" = %s
-                 AND "approvals_approval"."end_at" >= %s
-                 AND "eligibility_eligibilitydiagnosis"."author_prescriber_organization_id" = %s)
-          LIMIT 1
-        ''',
-      }),
-      dict({
-        'origin': list([
-          'can_view_external_actions[www/job_seekers_views/views.py]',
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT %s AS "a"
-          FROM "approvals_prolongationrequest"
-          INNER JOIN "approvals_approval" ON ("approvals_prolongationrequest"."approval_id" = "approvals_approval"."id")
-          WHERE ("approvals_approval"."user_id" = %s
-                 AND "approvals_prolongationrequest"."created_at" >= %s
-                 AND "approvals_prolongationrequest"."prescriber_organization_id" = %s
-                 AND "approvals_prolongationrequest"."status" = %s)
-          LIMIT 1
-        ''',
-      }),
-      dict({
-        'origin': list([
-          'can_view_external_actions[www/job_seekers_views/views.py]',
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT %s AS "a"
-          FROM "users_jobseekerassignment"
-          WHERE ("users_jobseekerassignment"."job_seeker_id" = %s
-                 AND "users_jobseekerassignment"."last_action_at" >= %s
-                 AND "users_jobseekerassignment"."prescriber_organization_id" = %s
-                 AND NOT ("users_jobseekerassignment"."last_action_kind" = %s))
-          LIMIT 1
-        ''',
-      }),
-      dict({
-        'origin': list([
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT "rdv_insertion_participation"."id",
-                 "rdv_insertion_participation"."job_seeker_id",
-                 "rdv_insertion_participation"."appointment_id",
-                 "rdv_insertion_participation"."status",
-                 "rdv_insertion_participation"."rdv_insertion_user_id",
-                 "rdv_insertion_participation"."rdv_insertion_id",
-                 "rdv_insertion_appointment"."id",
-                 "rdv_insertion_appointment"."company_id",
-                 "rdv_insertion_appointment"."location_id",
-                 "rdv_insertion_appointment"."status",
-                 "rdv_insertion_appointment"."reason_category",
-                 "rdv_insertion_appointment"."reason",
-                 "rdv_insertion_appointment"."is_collective",
-                 "rdv_insertion_appointment"."start_at",
-                 "rdv_insertion_appointment"."duration",
-                 "rdv_insertion_appointment"."canceled_at",
-                 "rdv_insertion_appointment"."address",
-                 "rdv_insertion_appointment"."total_participants",
-                 "rdv_insertion_appointment"."max_participants",
-                 "rdv_insertion_appointment"."rdv_insertion_id",
-                 "companies_company"."id",
-                 "companies_company"."fields_history",
-                 "companies_company"."address_line_1",
-                 "companies_company"."address_line_2",
-                 "companies_company"."post_code",
-                 "companies_company"."city",
-                 "companies_company"."department",
-                 "companies_company"."coords",
-                 "companies_company"."geocoding_score",
-                 "companies_company"."geocoding_updated_at",
-                 "companies_company"."ban_api_resolved_address",
-                 "companies_company"."insee_city_id",
-                 "companies_company"."name",
-                 "companies_company"."created_at",
-                 "companies_company"."updated_at",
-                 "companies_company"."uid",
-                 "companies_company"."active_members_email_reminder_last_sent_at",
-                 "companies_company"."automatic_geocoding_update",
-                 "companies_company"."siret",
-                 "companies_company"."naf",
-                 "companies_company"."kind",
-                 "companies_company"."brand",
-                 "companies_company"."phone",
-                 "companies_company"."email",
-                 "companies_company"."auth_email",
-                 "companies_company"."website",
-                 "companies_company"."description",
-                 "companies_company"."provided_support",
-                 "companies_company"."source",
-                 "companies_company"."created_by_id",
-                 "companies_company"."block_job_applications",
-                 "companies_company"."job_applications_blocked_at",
-                 "companies_company"."spontaneous_applications_open_since",
-                 "companies_company"."convention_id",
-                 "companies_company"."job_app_score",
-                 "companies_company"."is_searchable",
-                 "companies_company"."rdv_solidarites_id",
-                 "rdv_insertion_location"."id",
-                 "rdv_insertion_location"."name",
-                 "rdv_insertion_location"."address",
-                 "rdv_insertion_location"."phone_number",
-                 "rdv_insertion_location"."rdv_solidarites_id"
-          FROM "rdv_insertion_participation"
-          INNER JOIN "rdv_insertion_appointment" ON ("rdv_insertion_participation"."appointment_id" = "rdv_insertion_appointment"."id")
-          INNER JOIN "companies_company" ON ("rdv_insertion_appointment"."company_id" = "companies_company"."id")
-          LEFT OUTER JOIN "rdv_insertion_location" ON ("rdv_insertion_appointment"."location_id" = "rdv_insertion_location"."id")
-          WHERE "rdv_insertion_participation"."job_seeker_id" = %s
-          ORDER BY RANDOM() ASC
         ''',
       }),
       dict({
@@ -9139,7 +8940,7 @@
 # ---
 # name: TestJobTab.test_tab[geiq or opcs][SQL queries]
   dict({
-    'num_queries': 15,
+    'num_queries': 14,
     'queries': list([
       dict({
         'origin': list([
@@ -9518,86 +9319,6 @@
           GROUP BY "users_user"."id",
                    "users_jobseekerprofile"."user_id"
           LIMIT 21
-        ''',
-      }),
-      dict({
-        'origin': list([
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT "rdv_insertion_participation"."id",
-                 "rdv_insertion_participation"."job_seeker_id",
-                 "rdv_insertion_participation"."appointment_id",
-                 "rdv_insertion_participation"."status",
-                 "rdv_insertion_participation"."rdv_insertion_user_id",
-                 "rdv_insertion_participation"."rdv_insertion_id",
-                 "rdv_insertion_appointment"."id",
-                 "rdv_insertion_appointment"."company_id",
-                 "rdv_insertion_appointment"."location_id",
-                 "rdv_insertion_appointment"."status",
-                 "rdv_insertion_appointment"."reason_category",
-                 "rdv_insertion_appointment"."reason",
-                 "rdv_insertion_appointment"."is_collective",
-                 "rdv_insertion_appointment"."start_at",
-                 "rdv_insertion_appointment"."duration",
-                 "rdv_insertion_appointment"."canceled_at",
-                 "rdv_insertion_appointment"."address",
-                 "rdv_insertion_appointment"."total_participants",
-                 "rdv_insertion_appointment"."max_participants",
-                 "rdv_insertion_appointment"."rdv_insertion_id",
-                 "companies_company"."id",
-                 "companies_company"."fields_history",
-                 "companies_company"."address_line_1",
-                 "companies_company"."address_line_2",
-                 "companies_company"."post_code",
-                 "companies_company"."city",
-                 "companies_company"."department",
-                 "companies_company"."coords",
-                 "companies_company"."geocoding_score",
-                 "companies_company"."geocoding_updated_at",
-                 "companies_company"."ban_api_resolved_address",
-                 "companies_company"."insee_city_id",
-                 "companies_company"."name",
-                 "companies_company"."created_at",
-                 "companies_company"."updated_at",
-                 "companies_company"."uid",
-                 "companies_company"."active_members_email_reminder_last_sent_at",
-                 "companies_company"."automatic_geocoding_update",
-                 "companies_company"."siret",
-                 "companies_company"."naf",
-                 "companies_company"."kind",
-                 "companies_company"."brand",
-                 "companies_company"."phone",
-                 "companies_company"."email",
-                 "companies_company"."auth_email",
-                 "companies_company"."website",
-                 "companies_company"."description",
-                 "companies_company"."provided_support",
-                 "companies_company"."source",
-                 "companies_company"."created_by_id",
-                 "companies_company"."block_job_applications",
-                 "companies_company"."job_applications_blocked_at",
-                 "companies_company"."spontaneous_applications_open_since",
-                 "companies_company"."convention_id",
-                 "companies_company"."job_app_score",
-                 "companies_company"."is_searchable",
-                 "companies_company"."rdv_solidarites_id",
-                 "rdv_insertion_location"."id",
-                 "rdv_insertion_location"."name",
-                 "rdv_insertion_location"."address",
-                 "rdv_insertion_location"."phone_number",
-                 "rdv_insertion_location"."rdv_solidarites_id"
-          FROM "rdv_insertion_participation"
-          INNER JOIN "rdv_insertion_appointment" ON ("rdv_insertion_participation"."appointment_id" = "rdv_insertion_appointment"."id")
-          INNER JOIN "companies_company" ON ("rdv_insertion_appointment"."company_id" = "companies_company"."id")
-          LEFT OUTER JOIN "rdv_insertion_location" ON ("rdv_insertion_appointment"."location_id" = "rdv_insertion_location"."id")
-          WHERE ("rdv_insertion_participation"."job_seeker_id" = %s
-                 AND "rdv_insertion_appointment"."company_id" = %s)
-          ORDER BY RANDOM() ASC
         ''',
       }),
       dict({
@@ -10147,7 +9868,7 @@
 # ---
 # name: TestJobTab.test_tab[iae employer][SQL queries]
   dict({
-    'num_queries': 23,
+    'num_queries': 22,
     'queries': list([
       dict({
         'origin': list([
@@ -10526,86 +10247,6 @@
           GROUP BY "users_user"."id",
                    "users_jobseekerprofile"."user_id"
           LIMIT 21
-        ''',
-      }),
-      dict({
-        'origin': list([
-          '_get_job_seeker_appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.appointments[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT "rdv_insertion_participation"."id",
-                 "rdv_insertion_participation"."job_seeker_id",
-                 "rdv_insertion_participation"."appointment_id",
-                 "rdv_insertion_participation"."status",
-                 "rdv_insertion_participation"."rdv_insertion_user_id",
-                 "rdv_insertion_participation"."rdv_insertion_id",
-                 "rdv_insertion_appointment"."id",
-                 "rdv_insertion_appointment"."company_id",
-                 "rdv_insertion_appointment"."location_id",
-                 "rdv_insertion_appointment"."status",
-                 "rdv_insertion_appointment"."reason_category",
-                 "rdv_insertion_appointment"."reason",
-                 "rdv_insertion_appointment"."is_collective",
-                 "rdv_insertion_appointment"."start_at",
-                 "rdv_insertion_appointment"."duration",
-                 "rdv_insertion_appointment"."canceled_at",
-                 "rdv_insertion_appointment"."address",
-                 "rdv_insertion_appointment"."total_participants",
-                 "rdv_insertion_appointment"."max_participants",
-                 "rdv_insertion_appointment"."rdv_insertion_id",
-                 "companies_company"."id",
-                 "companies_company"."fields_history",
-                 "companies_company"."address_line_1",
-                 "companies_company"."address_line_2",
-                 "companies_company"."post_code",
-                 "companies_company"."city",
-                 "companies_company"."department",
-                 "companies_company"."coords",
-                 "companies_company"."geocoding_score",
-                 "companies_company"."geocoding_updated_at",
-                 "companies_company"."ban_api_resolved_address",
-                 "companies_company"."insee_city_id",
-                 "companies_company"."name",
-                 "companies_company"."created_at",
-                 "companies_company"."updated_at",
-                 "companies_company"."uid",
-                 "companies_company"."active_members_email_reminder_last_sent_at",
-                 "companies_company"."automatic_geocoding_update",
-                 "companies_company"."siret",
-                 "companies_company"."naf",
-                 "companies_company"."kind",
-                 "companies_company"."brand",
-                 "companies_company"."phone",
-                 "companies_company"."email",
-                 "companies_company"."auth_email",
-                 "companies_company"."website",
-                 "companies_company"."description",
-                 "companies_company"."provided_support",
-                 "companies_company"."source",
-                 "companies_company"."created_by_id",
-                 "companies_company"."block_job_applications",
-                 "companies_company"."job_applications_blocked_at",
-                 "companies_company"."spontaneous_applications_open_since",
-                 "companies_company"."convention_id",
-                 "companies_company"."job_app_score",
-                 "companies_company"."is_searchable",
-                 "companies_company"."rdv_solidarites_id",
-                 "rdv_insertion_location"."id",
-                 "rdv_insertion_location"."name",
-                 "rdv_insertion_location"."address",
-                 "rdv_insertion_location"."phone_number",
-                 "rdv_insertion_location"."rdv_solidarites_id"
-          FROM "rdv_insertion_participation"
-          INNER JOIN "rdv_insertion_appointment" ON ("rdv_insertion_participation"."appointment_id" = "rdv_insertion_appointment"."id")
-          INNER JOIN "companies_company" ON ("rdv_insertion_appointment"."company_id" = "companies_company"."id")
-          LEFT OUTER JOIN "rdv_insertion_location" ON ("rdv_insertion_appointment"."location_id" = "rdv_insertion_location"."id")
-          WHERE ("rdv_insertion_participation"."job_seeker_id" = %s
-                 AND "rdv_insertion_appointment"."company_id" = %s)
-          ORDER BY RANDOM() ASC
         ''',
       }),
       dict({
