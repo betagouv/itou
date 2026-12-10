@@ -56,6 +56,11 @@ class AuthorizationDetailsView(BaseAuthorizationMixin, DetailView):
     queryset = PrescriberOrganization.objects
     context_object_name = "organization"
 
+    def get_template_names(self):
+        if self.request.htmx:
+            return ["professionals/includes/authorization_members.html"]
+        return super().get_template_names()
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["back_url"] = reverse("professionals_views:authorizations_list")

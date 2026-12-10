@@ -189,27 +189,29 @@
                                   <h3 class="mb-0">
                                       Membres actifs de la structure
                                   </h3>
-                                  <div class="table-responsive mt-3 mt-md-4">
-                                      <table class="table table-hover">
-                                          <caption class="visually-hidden">
-                                              Liste des collaborateurs
-                                          </caption>
-                                          <thead>
-                                              <tr>
-                                                  <th scope="col">
-                                                      Nom Prénom
-                                                  </th>
-                                                  <th scope="col">
-                                                      Email
-                                                  </th>
-                                                  <th scope="col">
-                                                      Date d'inscription
-                                                  </th>
-                                              </tr>
-                                          </thead>
-                                          <tbody>
-                                          </tbody>
-                                      </table>
+                                  <div id="members-list">
+                                      <div class="table-responsive mt-3 mt-md-4">
+                                          <table class="table table-hover">
+                                              <caption class="visually-hidden">
+                                                  Liste des collaborateurs
+                                              </caption>
+                                              <thead>
+                                                  <tr>
+                                                      <th scope="col">
+                                                          Nom Prénom
+                                                      </th>
+                                                      <th scope="col">
+                                                          Email
+                                                      </th>
+                                                      <th scope="col">
+                                                          Date d'inscription
+                                                      </th>
+                                                  </tr>
+                                              </thead>
+                                              <tbody>
+                                              </tbody>
+                                          </table>
+                                      </div>
                                   </div>
                               </div>
                           </div>
@@ -780,27 +782,29 @@
                                   <h3 class="mb-0">
                                       Membres actifs de la structure
                                   </h3>
-                                  <div class="table-responsive mt-3 mt-md-4">
-                                      <table class="table table-hover">
-                                          <caption class="visually-hidden">
-                                              Liste des collaborateurs
-                                          </caption>
-                                          <thead>
-                                              <tr>
-                                                  <th scope="col">
-                                                      Nom Prénom
-                                                  </th>
-                                                  <th scope="col">
-                                                      Email
-                                                  </th>
-                                                  <th scope="col">
-                                                      Date d'inscription
-                                                  </th>
-                                              </tr>
-                                          </thead>
-                                          <tbody>
-                                          </tbody>
-                                      </table>
+                                  <div id="members-list">
+                                      <div class="table-responsive mt-3 mt-md-4">
+                                          <table class="table table-hover">
+                                              <caption class="visually-hidden">
+                                                  Liste des collaborateurs
+                                              </caption>
+                                              <thead>
+                                                  <tr>
+                                                      <th scope="col">
+                                                          Nom Prénom
+                                                      </th>
+                                                      <th scope="col">
+                                                          Email
+                                                      </th>
+                                                      <th scope="col">
+                                                          Date d'inscription
+                                                      </th>
+                                                  </tr>
+                                              </thead>
+                                              <tbody>
+                                              </tbody>
+                                          </table>
+                                      </div>
                                   </div>
                               </div>
                           </div>

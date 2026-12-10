@@ -8,7 +8,14 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 from freezegun import freeze_time
-from pytest_django.asserts import assertContains, assertMessages, assertNotContains, assertRedirects
+from pytest_django.asserts import (
+    assertContains,
+    assertMessages,
+    assertNotContains,
+    assertRedirects,
+    assertTemplateNotUsed,
+    assertTemplateUsed,
+)
 
 from itou.institutions.enums import InstitutionKind
 from itou.institutions.models import Institution
@@ -29,6 +36,7 @@ from tests.users.factories import (
     PrescriberFactory,
     ProfessionalFactory,
 )
+from tests.utils.htmx.testing import assertSoupEqual
 from tests.utils.testing import parse_response_to_soup, pretty_indented
 
 
@@ -429,6 +437,27 @@ class TestAuthorizationDetailsView:
 
         response = client.get(url, {"page": 2})
         assert len(response.context["members"]) == 1
+
+    def test_members_pagination_htmx(self, client):
+        org = get_organization(PrescriberOrganizationKind.ODC, PrescriberAuthorizationStatus.NOT_SET)
+        PrescriberMembershipFactory.create_batch(21, organization=org)
+        client.force_login(dept_user())
+        url = reverse("professionals_views:authorizations_details", kwargs={"uid": org.uid})
+
+        simulated_page = parse_response_to_soup(client.get(url))
+        [nav] = simulated_page.select("#members-list nav")
+        assert nav["hx-boost"] == "true"
+        assert nav["hx-target"] == "#members-list"
+        assert nav["hx-swap"] == "outerHTML"
+
+        response = client.get(url, {"page": 2}, headers={"HX-Request": "true"})
+        assertTemplateUsed(response, "professionals/includes/authorization_members.html")
+        assertTemplateNotUsed(response, "professionals/authorizations_details.html")
+        # Simulate the boosted link outerHTML swap
+        simulated_page.select_one("#members-list").replace_with(parse_response_to_soup(response, "#members-list"))
+
+        fresh_page = parse_response_to_soup(client.get(url, {"page": 2}))
+        assertSoupEqual(simulated_page, fresh_page)
 
 
 class AuthorizationActionMixin:
