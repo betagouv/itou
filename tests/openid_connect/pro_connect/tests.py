@@ -413,6 +413,52 @@ class TestProConnectCallbackView:
             ],
         )
 
+    @pytest.mark.parametrize(
+        "channel,expected_end_of_message",
+        [
+            (None, "est différente de celle que vous avez indiquée précédemment (autre@exemple.fr)."),
+            (ProConnectChannel.INVITATION, "ne correspond pas à l’adresse e-mail de l’invitation (autre@exemple.fr)."),
+        ],
+    )
+    def test_callback_email_mismatch_does_not_create_user(self, client, pro_connect, channel, expected_end_of_message):
+        response = pro_connect.mock_oauth_dance(
+            client, user_email="autre@exemple.fr", channel=channel, expected_failure=True
+        )
+        assertMessages(
+            response,
+            [
+                messages.Message(
+                    messages.ERROR,
+                    "L’adresse e-mail que vous avez utilisée pour vous connecter avec ProConnect "
+                    f"(michel@lestontons.fr) {expected_end_of_message}",
+                )
+            ],
+        )
+        assert not User.objects.exists()
+        assert auth.SESSION_KEY not in client.session
+
+    @pytest.mark.parametrize("channel", [None, ProConnectChannel.INVITATION])
+    def test_callback_email_mismatch_does_not_update_user(self, client, pro_connect, channel):
+        pc_user_data = ProConnectUserData.from_user_info(pro_connect.oidc_userinfo)
+        user = ProfessionalFactory(
+            username=pc_user_data.username,
+            email=pc_user_data.email,
+            first_name="Jean",
+            last_name="Gabin",
+            identity_provider=IdentityProvider.PRO_CONNECT,
+            allow_next_sso_sub_update=True,
+        )
+        external_data_source_history = user.external_data_source_history
+
+        pro_connect.mock_oauth_dance(client, user_email="autre@exemple.fr", channel=channel, expected_failure=True)
+        user.refresh_from_db()
+        assert user.first_name == "Jean"
+        assert user.last_name == "Gabin"
+        assert user.email == pc_user_data.email
+        assert user.external_data_source_history == external_data_source_history
+        assert user.allow_next_sso_sub_update is True
+        assert auth.SESSION_KEY not in client.session
+
     def test_callback_update_sub_on_sub_conflict(self, client, pro_connect):
         oidc_user_data = ProConnectUserData.from_user_info(pro_connect.oidc_userinfo)
         user = ProfessionalFactory(
