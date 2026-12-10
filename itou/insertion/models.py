@@ -697,6 +697,43 @@ class WordFrequency(models.Model):
         return self.stem
 
 
+class ServiceSearch(models.Model):
+    visit_id = models.UUIDField(verbose_name="identifiant de visite")
+    user = models.ForeignKey(User, verbose_name="utilisateur", on_delete=models.CASCADE, null=True, related_name="+")
+    prescriber_organization = models.ForeignKey(
+        PrescriberOrganization,
+        verbose_name="organisation prescriptrice",
+        on_delete=models.CASCADE,
+        null=True,
+        related_name="+",
+    )
+    company = models.ForeignKey(
+        Company,
+        verbose_name="entreprise",
+        on_delete=models.CASCADE,
+        null=True,
+        related_name="+",
+    )
+    job_seeker = models.ForeignKey(
+        User, verbose_name="candidat", on_delete=models.SET_NULL, null=True, related_name="+"
+    )
+    loc_kind = models.CharField(verbose_name="type de lieu", blank=True)
+    loc_code = models.CharField(verbose_name="code du lieu", blank=True)
+    keyword = models.CharField(verbose_name="mot-clé", blank=True)
+    categories = ArrayField(models.CharField(), verbose_name="thématiques")
+    reception = models.CharField(verbose_name="mode d'accueil", blank=True)
+    services = ArrayField(models.CharField(), verbose_name="types de service")
+    funding_labels = ArrayField(models.CharField(), verbose_name="financeurs")
+    page = models.PositiveIntegerField(verbose_name="page")
+    num_results = models.PositiveIntegerField(verbose_name="nombre de résultats")
+    result_uids = ArrayField(models.CharField(), verbose_name="services affichés")
+    created_at = models.DateTimeField(verbose_name="date de création", auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "recherche de services"
+        verbose_name_plural = "recherches de services"
+
+
 class MobilizationEventManager(models.Manager):
     def create_mobilization_event(
         self, *, session_key, kind, user, organization, structure, service=None, service_external_link=""

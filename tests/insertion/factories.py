@@ -15,6 +15,7 @@ from itou.insertion.models import (
     Orientation,
     OrientationProcessLink,
     Service,
+    ServiceSearch,
     Structure,
 )
 from itou.job_applications.enums import SenderKind
@@ -147,6 +148,19 @@ class MobilizationEventFactory(factory.django.DjangoModelFactory):
     hashed_session_key = factory.LazyFunction(lambda: hashlib.sha256(str(uuid.uuid4()).encode()).hexdigest())
     kind = MobilizationEventKind.STRUCTURE_CONTACT
     structure = factory.SubFactory(StructureFactory)
+
+
+class ServiceSearchFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = ServiceSearch
+
+    visit_id = factory.LazyFunction(uuid.uuid4)
+    categories = []
+    services = []
+    funding_labels = []
+    page = 1
+    num_results = 0
+    result_uids = []
 
 
 class MobilizationEmailFactory(factory.django.DjangoModelFactory):

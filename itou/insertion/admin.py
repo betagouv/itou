@@ -19,6 +19,7 @@ from itou.insertion.models import (
     OrientationProcessLink,
     OrientationTransitionLog,
     Service,
+    ServiceSearch,
     Structure,
 )
 from itou.utils.admin import ItouModelAdmin, ItouTabularInline, ReadonlyMixin, get_admin_view_link
@@ -215,6 +216,15 @@ class MobilizationEventAdmin(InsertionAdmin):
                 obj.orientation, content=f"Orientation pour {obj.orientation.beneficiary.get_full_name()}"
             )
         return "-"
+
+
+@admin.register(ServiceSearch)
+class ServiceSearchAdmin(InsertionAdmin):
+    list_display = ["pk", "loc_kind", "loc_code", "keyword", "num_results", "page", "user", "created_at"]
+    list_filter = ["loc_kind"]
+    list_select_related = ["user"]
+    ordering = ["-created_at"]
+    show_full_result_count = False
 
 
 @admin.register(MobilizationEmail)
