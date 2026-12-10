@@ -68,16 +68,6 @@ urlpatterns = [
         name="prescriber_choose_org",
     ),
     path(
-        "prescriber/choose_kind",
-        views.prescriber_choose_kind,
-        name="prescriber_choose_kind",
-    ),
-    path(
-        "prescriber/confirm_authorization",
-        views.prescriber_confirm_authorization,
-        name="prescriber_confirm_authorization",
-    ),
-    path(
         "prescriber/france-travail/search",
         views.prescriber_search_ft_org,
         name="prescriber_search_ft_org",

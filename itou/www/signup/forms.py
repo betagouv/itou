@@ -18,7 +18,6 @@ from itou.utils import constants as global_constants
 from itou.utils.apis import api_entreprise, geocoding as api_geocoding
 from itou.utils.apis.exceptions import GeocodingDataError
 from itou.utils.validators import validate_code_safir, validate_nir, validate_siren, validate_siret
-from itou.utils.widgets import RadioSelectWithHelpTexts
 
 
 def _get_organization_data_from_api(siret):
@@ -323,44 +322,6 @@ class PrescriberChooseOrgKindForm(forms.Form):
     def clean(self):
         super().clean()
         self.org_data = _get_organization_data_from_api(self.siret)
-
-
-class PrescriberChooseKindForm(forms.Form):
-    KIND_AUTHORIZED_ORG = "authorized_org"
-    KIND_UNAUTHORIZED_ORG = "unauthorized_org"
-
-    KIND_CHOICES = (
-        (KIND_AUTHORIZED_ORG, "Pour une organisation habilitée"),
-        (KIND_UNAUTHORIZED_ORG, "Pour une organisation non-habilitée"),
-    )
-
-    kind = forms.ChoiceField(
-        label="Pour qui travaillez-vous ?",
-        choices=KIND_CHOICES,
-        widget=RadioSelectWithHelpTexts(
-            help_texts={
-                KIND_AUTHORIZED_ORG: (
-                    "Les organisations habilitées permettent à leurs collaborateurs de valider l'éligibilité "
-                    "d'une personne candidate au dispositif d'Insertion par l'Activité Économique. "
-                    "Cette habilitation est officialisée par arrêté préfectoral."
-                ),
-            }
-        ),
-    )
-
-
-class PrescriberConfirmAuthorizationForm(forms.Form):
-    CONFIRM_AUTHORIZATION_CHOICES = (
-        (1, "Oui, je confirme que mon organisation est habilitée"),
-        (0, "Non, mon organisation n’est pas habilitée"),
-    )
-
-    confirm_authorization = forms.TypedChoiceField(
-        label="Votre habilitation est-elle officialisée par arrêté préfectoral ?",
-        choices=CONFIRM_AUTHORIZATION_CHOICES,
-        widget=forms.RadioSelect,
-        coerce=int,
-    )
 
 
 class PrescriberPoleEmploiSafirCodeForm(forms.Form):

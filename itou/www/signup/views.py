@@ -497,6 +497,7 @@ def prescriber_request_invitation(request, membership_id):
     return redirect("dashboard:index")
 
 
+# FIXME(alaurent) rename this step : we chose the kind here...
 @valid_prescriber_signup_session_required
 @push_url_in_history(global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY)
 def prescriber_choose_org(request, siret, template_name="signup/prescriber_choose_org.html"):
@@ -514,12 +515,11 @@ def prescriber_choose_org(request, siret, template_name="signup/prescriber_choos
         authorization_status = None
 
         if prescriber_kind == PrescriberOrganizationKind.OTHER.value:
-            next_url = reverse("signup:prescriber_choose_kind")
+            authorization_status = PrescriberAuthorizationStatus.NOT_REQUIRED.value
 
         else:
             # A pre-existing kind of authorized organization was chosen.
             authorization_status = PrescriberAuthorizationStatus.NOT_SET.value
-            next_url = reverse("signup:prescriber_join_org")
 
         session_data.update(
             {
@@ -528,83 +528,7 @@ def prescriber_choose_org(request, siret, template_name="signup/prescriber_choos
             }
         )
         request.session.modified = True
-        return HttpResponseRedirect(next_url)
-
-    context = {
-        "form": form,
-        "prev_url": get_prev_url_from_history(request, global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY),
-        "reset_url": reverse("dashboard:index"),
-    }
-    return render(request, template_name, context)
-
-
-@valid_prescriber_signup_session_required
-@push_url_in_history(global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY)
-def prescriber_choose_kind(request, template_name="signup/prescriber_choose_kind.html"):
-    """
-    If the user hasn't found his organization in the pre-existing list, ask him to choose his kind.
-    """
-
-    session_data = request.session[global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY]
-
-    form = forms.PrescriberChooseKindForm(data=request.POST or None)
-
-    if request.method == "POST" and form.is_valid():
-        prescriber_kind = form.cleaned_data["kind"]
-        authorization_status = None
-        kind = None
-
-        next_url = reverse(
-            "signup:prescriber_confirm_authorization"
-            if prescriber_kind == form.KIND_AUTHORIZED_ORG
-            else "signup:prescriber_join_org"
-        )
-
-        if prescriber_kind == form.KIND_UNAUTHORIZED_ORG:
-            authorization_status = PrescriberAuthorizationStatus.NOT_REQUIRED.value
-            kind = PrescriberOrganizationKind.OTHER.value
-
-        session_data.update(
-            {
-                "authorization_status": authorization_status,
-                "kind": kind,
-            }
-        )
-        request.session.modified = True
-        return HttpResponseRedirect(next_url)
-
-    context = {
-        "form": form,
-        "prev_url": get_prev_url_from_history(request, global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY),
-        "reset_url": reverse("dashboard:index"),
-    }
-    return render(request, template_name, context)
-
-
-@valid_prescriber_signup_session_required
-@push_url_in_history(global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY)
-def prescriber_confirm_authorization(request, template_name="signup/prescriber_confirm_authorization.html"):
-    """
-    Ask the user to confirm the "authorized" character of his organization.
-
-    That should help the support team with illegitimate or erroneous requests.
-    """
-
-    session_data = request.session[global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY]
-
-    form = forms.PrescriberConfirmAuthorizationForm(data=request.POST or None)
-
-    if request.method == "POST" and form.is_valid():
-        authorization_status = "NOT_SET" if form.cleaned_data["confirm_authorization"] else "NOT_REQUIRED"
-        session_data.update(
-            {
-                "authorization_status": PrescriberAuthorizationStatus[authorization_status].value,
-                "kind": PrescriberOrganizationKind.OTHER.value,
-            }
-        )
-        request.session.modified = True
-        next_url = reverse("signup:prescriber_join_org")
-        return HttpResponseRedirect(next_url)
+        return HttpResponseRedirect(reverse("signup:prescriber_join_org"))
 
     context = {
         "form": form,
