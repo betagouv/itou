@@ -49,7 +49,47 @@
 
                             {% csrf_token %}
 
-                            {% bootstrap_form form alert_error_type="all" %}
+                            {% bootstrap_form_errors form type="all" %}
+
+                            <div class="form-group form-group-required">
+                                <label class="form-label">{{ form.kind.label }}</label>
+                                <div id="id_kind">
+                                    {% for radio in form.kind %}
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                                   type="radio"
+                                                   name="{{ radio.data.name }}"
+                                                   value="{{ radio.data.value }}"
+                                                   required=""
+                                                   id="{{ radio.id_for_label }}"
+                                                   {% if radio.data.selected %}checked{% endif %}
+                                                   {% if radio.data.help_text %}aria-describedby="{{ radio.id_for_label }}-helptext"{% endif %}>
+                                            <label class="form-check-label"
+                                                   for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                                        </div>
+                                        {% if radio.data.value == "OHPD" %}
+                                            <div id="ohpd-info"{% if form.kind.value != "OHPD" %}class="d-none"{% endif %}>
+                                                {% component_info c_info__summary=c_info__summary c_info__detail=c_info__detail extra_classes="mb-1" %}
+                                                    {% fragment as c_info__summary %}
+                                                        Cette habilitation est officialisée par arrêté préfectoral.
+                                                    {% endfragment %}
+                                                    {% fragment as c_info__detail %}
+                                                        <p>
+                                                            Les organisations habilitées permettent à leurs collaborateurs de valider l’éligibilité d'une personne candidate au dispositif d'Insertion par l’Activité Économique.
+                                                            L’arrêté préfectoral portant mention de cette habilitation vous sera demandé pour valider votre compte de prescripteur habilité.
+                                                        </p>
+                                                        <a href="{{ ITOU_HELP_CENTER_URL }}/articles/14741016074385--Les-prescripteurs-habilités"
+                                                           rel="noopener"
+                                                           target="_blank"
+                                                           aria-label="En savoir plus sur les différents prescripteurs (ouverture dans un nouvel onglet)"
+                                                           class="has-external-link">En savoir plus sur les différents prescripteurs</a>
+                                                    {% endfragment %}
+                                                {% endcomponent_info %}
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
 
                             {% itou_buttons_form primary_label="Suivant" secondary_url=prev_url reset_url=reset_url %}
 
@@ -59,4 +99,18 @@
             </div>
         </div>
     </section>
+{% endblock %}
+
+{% block script %}
+    {{ block.super }}
+    <script nonce="{{ csp_nonce }}">
+        (function() {
+            const ohpdInfo = document.getElementById("ohpd-info");
+            document.querySelectorAll('input[name="kind"]').forEach(function(radio) {
+                radio.addEventListener("change", function() {
+                    ohpdInfo.classList.toggle("d-none", this.value !== "OHPD"); // no-typography-rule-check
+                });
+            });
+        })();
+    </script>
 {% endblock %}
