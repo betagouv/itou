@@ -8,6 +8,7 @@ from pytest_django.asserts import assertRedirects, assertTemplateUsed
 
 from itou.cities.cache import CACHE_DIRECTORY_ACTIVE_CITY_IDS_KEY
 from itou.cities.models import DirectoryActiveCity
+from itou.www.directory_views.views import ContactInfoMode
 from tests.cities.factories import create_city_vannes
 from tests.companies.factories import CompanyMembershipFactory
 from tests.institutions.factories import InstitutionMembershipFactory
@@ -29,7 +30,50 @@ class Directory:
         assertTemplateUsed(response, "directory/people_results.html")
 
 
-DIRECTORY_VIEWS = [Directory]
+class MembershipDetail:
+    urlname = "directory:membership_detail"
+
+    @staticmethod
+    def request(client, directory_membership):
+        return client.get(
+            reverse(
+                MembershipDetail.urlname,
+                kwargs={
+                    "organization_kind": directory_membership.get_organization().ORGANIZATION_KIND,
+                    "membership_id": directory_membership.id,
+                },
+            )
+        )
+
+    @staticmethod
+    def assertion(response):
+        assert response.status_code == 200
+        assertTemplateUsed(response, "directory/membership_detail.html")
+
+
+class DisplayContactInfo:
+    urlname = "directory:display_contact_info"
+
+    @staticmethod
+    def request(client, directory_membership):
+        return client.get(
+            reverse(
+                DisplayContactInfo.urlname,
+                kwargs={
+                    "organization_kind": directory_membership.get_organization().ORGANIZATION_KIND,
+                    "membership_id": directory_membership.id,
+                    "mode": ContactInfoMode.USER_EMAIL,
+                },
+            )
+        )
+
+    @staticmethod
+    def assertion(response):
+        assert response.status_code == 200
+        assertTemplateUsed(response, "directory/includes/display_contact_info.html")
+
+
+DIRECTORY_VIEWS = [Directory, MembershipDetail, DisplayContactInfo]
 
 
 def directory_authorized_prescriber():

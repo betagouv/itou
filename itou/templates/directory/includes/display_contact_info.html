@@ -1,0 +1,19 @@
+{% load format_filters %}
+{% load should_not_happen %}
+{% if info %}
+    {% if mode == "phone" or mode == "org_phone" %}
+        {% with phone_number=info|cut:" " formatted_phone_number=info|format_phone %}
+            <a href="tel:{{ phone_number }}"
+               aria-label="Appeler le {{ formatted_phone_number }}"
+               class="text-truncate">{{ formatted_phone_number }}</a>
+            {% include "includes/copy_to_clipboard.html" with content=phone_number css_classes="btn-link fw-medium ms-1" only_icon=True only %}
+        {% endwith %}
+    {% elif mode == "email" or mode == "org_email" %}
+        <a href="mailto:{{ info }}" aria-label="Composer un e-mail à {{ info }}" class="text-truncate">{{ info }}</a>
+        {% include "includes/copy_to_clipboard.html" with content=info css_classes="btn-link fw-medium ms-1" only_icon=True only %}
+    {% else %}
+        {% should_not_happen "Unexpected value for mode: '%s'" mode %}
+    {% endif %}
+{% else %}
+    <i class="text-disabled">Non renseigné</i>
+{% endif %}

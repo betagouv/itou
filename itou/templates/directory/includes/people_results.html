@@ -1,7 +1,7 @@
 <div id="people-search-results">
     {% for membership in results %}
         {% with organization=membership.get_organization %}
-            <div class="c-box c-box--results mb-3 mb-md-4">
+            <div class="c-box c-box--results has-one-link-inside mb-3 mb-md-4">
                 <div class="c-box--results__header">
                     <div class="d-flex flex-column flex-md-row gap-2 gap-md-3">
                         <div class="c-box--results__summary flex-grow-1">
@@ -10,6 +10,10 @@
                                 <h3>{{ membership.user.get_inverted_full_name }}</h3>
                                 <span>{{ membership.function|default:organization.member_kind_display|capfirst }}</span>
                             </div>
+                        </div>
+                        <div>
+                            <a class="btn btn-outline-primary btn-block w-100 w-md-auto stretched-link"
+                               href="{% url 'directory:membership_detail' organization_kind=organization.ORGANIZATION_KIND membership_id=membership.pk %}?back_url={{ request.get_full_path|urlencode }}">Voir ses coordonnées</a>
                         </div>
                     </div>
                 </div>
