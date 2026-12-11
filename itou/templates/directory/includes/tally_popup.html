@@ -1,0 +1,82 @@
+{% comment %}
+Tally popup form to collect feedback on the professional directory feature.
+doc: https://tally.so/help/popup-forms#0646a5f050464bfbb72b5b1d97de357f
+
+- Shown after 3 minutes on a directory page (the timer restarts on each page).
+- Hidden for 15 days after the user submits it, for 5 hours after the user closes it.
+- The next display date is stored per user in localStorage, so that each user of a shared device is handled separately.
+- Never shown when localStorage is unavailable, since the user's choice could not be remembered.
+- Hidden fields: the user's email and kind in their current organization, the current organization's name and city.
+{% endcomment %}
+
+{% if TALLY_URL %}
+    <script src="{{ TALLY_URL }}/widgets/embed.js"></script>
+    <script nonce="{{ csp_nonce }}"
+            data-user-id="{{ request.user.pk }}"
+            data-kind="{{ request.current_organization.member_kind_display }}"
+            data-mail="{{ request.user.email }}"
+            data-org="{{ request.current_organization.display_name }}"
+            data-town="{{ request.current_organization.city }}">
+        "use strict";
+        (function() {
+            const data = document.currentScript.dataset;
+            const formId = "RGyB44";
+            const storageKey = `directory-tally-next-display-${data.userId}`;
+            const secondsBeforeShowingPopup = 3 * 60;
+            const hoursBeforeNextDisplayAfterClose = 5;
+            const daysBeforeNextDisplayAfterSubmit = 15;
+
+            function getNextDisplay() {
+                return Number(localStorage.getItem(storageKey)) || 0;
+            }
+
+            function postponeNextDisplay(delayInMilliseconds) {
+                const postponedNextDisplay = Date.now() + delayInMilliseconds;
+                // Closing the popup after submission must preserve the longer, 15-day delay.
+                if (postponedNextDisplay > getNextDisplay()) {
+                    localStorage.setItem(storageKey, postponedNextDisplay);
+                }
+            }
+
+            function shouldDisplayTallyPopup() {
+                try {
+                    if (getNextDisplay() > Date.now()) {
+                        return false;
+                    }
+                    // Check that storage is writable to remember the user's choice.
+                    localStorage.setItem(storageKey, "0");
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function displayTallyPopup() {
+                // Checked once the delay has elapsed, so that a popup closed or submitted in another tab
+                // in the meantime is taken into account. Tally may also have failed to load.
+                if (!window.Tally || !shouldDisplayTallyPopup()) {
+                    return;
+                }
+                window.Tally.openPopup(formId, {
+                    width: 350,
+                    hideTitle: true,
+                    autoClose: 3000,
+                    hiddenFields: {
+                        kind: data.kind,
+                        mail: data.mail,
+                        org: data.org,
+                        town: data.town,
+                    },
+                    onClose: () => {
+                        postponeNextDisplay(hoursBeforeNextDisplayAfterClose * 3600 * 1000);
+                    },
+                    onSubmit: () => {
+                        postponeNextDisplay(daysBeforeNextDisplayAfterSubmit * 24 * 3600 * 1000);
+                    },
+                });
+            }
+
+            setTimeout(displayTallyPopup, secondsBeforeShowingPopup * 1000);
+        })();
+    </script>
+{% endif %}
