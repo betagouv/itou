@@ -1,0 +1,235 @@
+{% extends "layout/base.html" %}
+{% load components %}
+{% load format_filters %}
+{% load matomo %}
+{% load static %}
+
+{% block title %}Gestion des habilitations {{ block.super }}{% endblock %}
+
+{% block title_navinfo %}
+    {% include "layout/previous_step.html" with back_url=back_url only %}
+{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main c_title__cta=c_title__cta %}
+        {% fragment as c_title__main %}
+            <h1>
+                {{ organization.name }}
+                {% include "professionals/includes/authorization_badge.html" with organization=organization only %}
+            </h1>
+        {% endfragment %}
+        {% fragment as c_title__cta %}
+            <button class="btn btn-lg btn-ico-only btn-link"
+                    type="button"
+                    data-it-action="print"
+                    {% matomo_event "habilitation" "clic" "impression-fiche-habilitation" %}
+                    aria-label="Imprimer l’habilitation de {{ organization.name }}">
+                <i class="ri-printer-line fw-normal" aria-hidden="true"></i>
+            </button>
+            {% if organization.is_authorized %}
+                {# FIXME: Add action #}
+                <button type="button" class="btn btn-danger btn-lg btn-ico" data-bs-toggle="modal" data-bs-target="">
+                    <i class="ri-arrow-go-back-line fw-medium" aria-hidden="true"></i>
+                    <span>Annuler l’habilitation</span>
+                </button>
+            {% endif %}
+        {% endfragment %}
+    {% endcomponent_title %}
+
+    {% if not organization.is_authorized %}
+        <div class="c-box c-box--action">
+            <h2 class="visually-hidden">Actions rapides</h2>
+            <div class="form-row align-items-center gx-3">
+                <div class="form-group col-12 col-lg-auto">
+                    {# FIXME: Add action #}
+                    <button class="btn btn-lg btn-white btn-block btn-ico justify-content-center"
+                            action=""
+                            type="button"
+                            {% matomo_event "habilitation" "clic" "valider" %}>
+                        <i class="ri-check-line fw-medium" aria-hidden="true"></i>
+                        <span>Valider</span>
+                    </button>
+                </div>
+                <div class="form-group col-12 col-lg-auto">
+                    {# FIXME: Add action #}
+                    <button class="btn btn-lg btn-outline-white btn-block btn-ico"
+                            type="button"
+                            {% matomo_event "habilitation" "clic" "décliner" %}>
+                        <i class="ri-close-line fw-medium" aria-hidden="true"></i>
+                        <span>Refuser</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="s-section__row row">
+                <div class="s-section__col col-12">
+                    <div class="row">
+                        <div class="col-12 col-xxl-12 order-1 order-xxl-1">
+                            <h2 class="mb-3 mb-md-4">Informations générales</h2>
+                        </div>
+                        <div class="col-12 col-xxl-8 col-xxxl-9 order-3 order-xxl-2">
+                            <div class="c-box mb-3 mb-md-4" id="creator-box">
+                                <div class="row mb-3">
+                                    <div class="col-12 col-sm">
+                                        <h3 class="mb-0">Informations de l’emetteur</h3>
+                                    </div>
+                                </div>
+
+                                <ul class="list-data mb-3">
+                                    {% if not organization.created_by %}
+                                        <li>
+                                            <small>Prénom et Nom</small>
+                                            <i class="text-disabled">Non disponible</i>
+                                        </li>
+                                        <li>
+                                            <small>Adresse e-mail</small>
+                                            <i class="text-disabled">Non disponible</i>
+                                        </li>
+                                    {% elif organization.created_by.is_staff %}
+                                        <li>
+                                            <small>Prénom et Nom</small>
+                                            <strong>Plateforme de l'inclusion</strong>
+                                        </li>
+                                        <li>
+                                            <small>Adresse e-mail</small>
+                                            <i class="text-disabled">Non disponible</i>
+                                        </li>
+                                    {% else %}
+                                        <li>
+                                            <small>Prénom et Nom</small>
+                                            <strong>{{ organization.created_by.get_full_name }}</strong>
+                                        </li>
+                                        <li>
+                                            <small>Adresse e-mail</small>
+                                            {% if organization.created_by.email %}
+                                                <strong>{{ organization.created_by.email }}</strong>
+                                            {% else %}
+                                                <i class="text-disabled">Non disponible</i>
+                                            {% endif %}
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                                {% if not organization.is_authorized %}
+                                    {% component_alert title=title content=content variant="warning" extra_classes="mb-0" %}
+                                        {% fragment as title %}
+                                            Avant de valider une habilitation
+                                        {% endfragment %}
+                                        {% fragment as content %}
+                                            <p class="mb-0">Vérifiez l’identité du professionnel ainsi que son appartenance à la structure. Soyez particulièrement vigilant quant à l’adresse e-mail utilisée afin de prévenir toute tentative d’accès frauduleux.</p>
+                                        {% endfragment %}
+                                    {% endcomponent_alert %}
+                                {% endif %}
+                            </div>
+                            <div class="c-box mb-3 mb-md-4">
+                                <div class="row mb-3">
+                                    <div class="col-12 col-sm">
+                                        <h3 class="mb-0">Informations de la structure</h3>
+                                    </div>
+                                </div>
+
+                                <ul class="list-data mb-3">
+                                    <li>
+                                        <small>Organisation</small>
+                                        <strong>{{ organization.name }}</strong>
+                                    </li>
+                                    <li>
+                                        <small>Type</small>
+                                        <strong>{{ organization.get_kind_display }}</strong>
+                                    </li>
+                                    <li>
+                                        <small>SIRET</small>
+                                        <strong>{{ organization.siret|format_siret }}</strong>
+                                    </li>
+                                    <li>
+                                        <small>Adresse</small>
+                                        <strong>{{ organization.address_on_one_line }}</strong>
+                                    </li>
+                                    <li>
+                                        <small>Téléphone</small>
+                                        {% if organization.phone %}
+                                            <strong>{{ organization.phone|format_phone }}</strong>
+                                        {% else %}
+                                            <i class="text-disabled">Non renseigné</i>
+                                        {% endif %}
+                                    </li>
+                                    <li>
+                                        <small>Adresse e-mail</small>
+                                        {% if organization.email %}
+                                            <strong>{{ organization.email }}</strong>
+                                        {% else %}
+                                            <i class="text-disabled">Non renseigné</i>
+                                        {% endif %}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-12 col-xxl-4 col-xxxl-3 order-2 order-xxl-3">
+                            {% include "professionals/includes/authorization_box.html" %}
+                        </div>
+                    </div>
+                </div>
+                <div class="s-section__col col-12">
+
+                    <div class="c-box mb-3 mb-md-4">
+                        <div class="row mb-3">
+                            <div class="col-12 col-sm">
+                                <h3 class="mb-0">Membres actifs de la structure</h3>
+                                <div class="table-responsive mt-3 mt-md-4">
+                                    <table class="table table-hover">
+                                        <caption class="visually-hidden">Liste des collaborateurs</caption>
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Nom Prénom</th>
+                                                <th scope="col">Email</th>
+                                                <th scope="col">Date d'inscription</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {# FIXME Add paginator when more than 20 members #}
+                                            {% for member in members %}
+                                                <tr>
+                                                    <td>
+                                                        {{ member.user.get_inverted_full_name }}
+                                                        {% if member.is_admin %}
+                                                            <button type="button"
+                                                                    class="badge badge-sm rounded-pill bg-info"
+                                                                    data-bs-toggle="tooltip"
+                                                                    data-bs-title="Administrateur de la structure">
+                                                                Admin<span class="visually-hidden">istrateur de la structure</span>
+                                                            </button>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        <a href="mailto:{{ member.user.email }}"
+                                                           class="btn-link">{{ member.user.email }}</a>
+                                                    </td>
+                                                    <td>{{ member.joined_at|date:"d F Y à H:i" }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+
+{% block script %}
+    {{ block.super }}
+    <script src="{% static 'js/sliding_tabs.js' %}"></script>
+    <script src='{% static "js/htmx_compat.js" %}'></script>
+{% endblock %}

@@ -303,7 +303,10 @@ NAV_ENTRIES = {
     "professionals-authorizations-list": NavItem(
         label="Gestion des habilitations",
         target=reverse_lazy("professionals_views:authorizations_list"),
-        active_view_names=["professionals_views:authorizations_list"],
+        active_view_names=[
+            "professionals_views:authorizations_list",
+            "professionals_views:authorizations_details",
+        ],
         matomo_event_category="offcanvasNav",
         matomo_event_name="clic",
         matomo_event_option="professionnels-liste-habilitations",
