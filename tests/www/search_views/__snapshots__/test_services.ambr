@@ -513,7 +513,7 @@
           <hr class="m-0"/>
           <div class="c-box--results__body">
               <span class="badge badge-xs rounded-pill bg-info">
-                  Mobilisation par : Formulaire | Email
+                  Mobilisation par : Email
               </span>
               <span class="badge badge-xs rounded-pill bg-light text-primary">
                   Source : dora, via data·inclusion
