@@ -63,6 +63,7 @@
     button.addEventListener('click', () => {
       const firstInput = document.querySelector('[data-it-code=group] input');
       if (firstInput) {
+        firstInput.scrollIntoView({ block: "center" });
         firstInput.focus();
       }
     });
