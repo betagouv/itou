@@ -1,0 +1,44 @@
+{% extends "layout/base.html" %}
+{% load components %}
+{% load str_filters %}
+
+{% block title %}Gestion des habilitations {{ block.super }}{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>Territoire</h1>
+            <p>Gérez le conventionnement des organisations et accédez aux principaux indicateurs de leur activité.</p>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock %}
+
+{% block title_extra %}
+    {# XXX Wait for the new activity tab #}
+{% endblock %}
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="s-section__row row">
+                <div class="col-12">
+                    <div class="tab-content">
+                        <h2 class="mb-3 mb-md-4">Gestion des habilitations</h2>
+                        {% if request.from_prescriber %}
+                            <p>Cet espace vous permet de consulter les organisations délégataires déjà habilitées et de traiter les nouvelles demandes. Cette page est accessible uniquement aux administrateurs de votre structure.</p>
+                        {% else %}
+                            <p>Cet espace vous permet de suivre les OHPD (Organisations habilitées par le préfet du département) déjà habilitées, ainsi que de traiter les nouvelles demandes.</p>
+                        {% endif %}
+
+                        <p class="mb-0">
+                            {% with paginator.count as counter %}
+                                {{ counter }} résultat{{ counter|pluralizefr }}
+                            {% endwith %}
+                        </p>
+                        {% include "professionals/includes/authorizations_list_results.html" %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

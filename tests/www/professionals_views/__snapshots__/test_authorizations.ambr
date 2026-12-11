@@ -1,0 +1,323 @@
+# serializer version: 1
+# name: TestAuthorizationListView.test_list[DDETS_IAE]
+  '''
+  <main class="s-main" id="main" role="main">
+      <div aria-atomic="true" aria-live="polite" class="toast-container">
+      </div>
+      <section class="s-title-02">
+          <div class="s-title-02__container container">
+              <div class="s-title-02__row row">
+                  <div class="s-title-02__col col-12">
+                      <div class="c-title">
+                          <div class="c-title__main">
+                              <h1>
+                                  Territoire
+                              </h1>
+                              <p>
+                                  Gérez le conventionnement des organisations et accédez aux principaux indicateurs de leur activité.
+                              </p>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </section>
+      <section class="s-section">
+          <div class="s-section__container container">
+              <div class="s-section__row row">
+                  <div class="col-12">
+                      <div class="tab-content">
+                          <h2 class="mb-3 mb-md-4">
+                              Gestion des habilitations
+                          </h2>
+                          <p>
+                              Cet espace vous permet de suivre les OHPD (Organisations habilitées par le préfet du département) déjà habilitées, ainsi que de traiter les nouvelles demandes.
+                          </p>
+                          <p class="mb-0">
+                              3 résultats
+                          </p>
+                          <div id="authorizations-list">
+                              <div class="table-responsive mt-3 mt-md-4">
+                                  <table class="table table-hover table-sortable">
+                                      <caption class="visually-hidden">
+                                          Liste des habilitations
+                                      </caption>
+                                      <thead>
+                                          <tr>
+                                              <th class="text-nowrap" scope="col">
+                                                  Structure
+                                              </th>
+                                              <th scope="col">
+                                                  Ville
+                                              </th>
+                                              <th scope="col">
+                                                  Émetteur
+                                              </th>
+                                              <th scope="col">
+                                                  Statut
+                                              </th>
+                                              <th scope="col">
+                                                  Date de validation
+                                              </th>
+                                              <th class="text-end w-50px" scope="col">
+                                              </th>
+                                          </tr>
+                                      </thead>
+                                      <tbody>
+                                          <tr>
+                                              <td>
+                                                  <a class="btn-link" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      OHPD 2
+                                                  </a>
+                                              </td>
+                                              <td>
+                                                  Valserhône (01)
+                                              </td>
+                                              <td>
+                                                  Pierre DUPONT
+                                              </td>
+                                              <td>
+                                                  <span class="badge rounded-pill badge-sm bg-accent-03 text-primary">
+                                                      En attente
+                                                  </span>
+                                              </td>
+                                              <td>
+                                                  -
+                                              </td>
+                                              <td class="text-end w-50px align-middle">
+                                                  <a class="btn btn-sm btn-link btn-ico-only" data-bs-title="Voir la structure OHPD 2" data-bs-toggle="tooltip" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      <i aria-label="Voir la structure OHPD 2" class="ri-arrow-drop-right-line fs-lg">
+                                                      </i>
+                                                  </a>
+                                              </td>
+                                          </tr>
+                                          <tr>
+                                              <td>
+                                                  <a class="btn-link" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      OHPD 1
+                                                  </a>
+                                              </td>
+                                              <td>
+                                                  Oyonnax (01)
+                                              </td>
+                                              <td>
+                                                  Plateforme de l'inclusion
+                                              </td>
+                                              <td>
+                                                  <span class="badge rounded-pill badge-sm bg-success">
+                                                      Validée
+                                                  </span>
+                                              </td>
+                                              <td>
+                                                  20/11/2026
+                                              </td>
+                                              <td class="text-end w-50px align-middle">
+                                                  <a class="btn btn-sm btn-link btn-ico-only" data-bs-title="Voir la structure OHPD 1" data-bs-toggle="tooltip" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      <i aria-label="Voir la structure OHPD 1" class="ri-arrow-drop-right-line fs-lg">
+                                                      </i>
+                                                  </a>
+                                              </td>
+                                          </tr>
+                                          <tr>
+                                              <td>
+                                                  <a class="btn-link" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      OHPD 3
+                                                  </a>
+                                              </td>
+                                              <td>
+                                                  Ambérieu-En-Bugey (01)
+                                              </td>
+                                              <td>
+                                                  <i class="text-disabled">
+                                                      Non disponible
+                                                  </i>
+                                              </td>
+                                              <td>
+                                                  <span class="badge rounded-pill badge-sm bg-success">
+                                                      Validée
+                                                  </span>
+                                              </td>
+                                              <td>
+                                                  02/10/2026
+                                              </td>
+                                              <td class="text-end w-50px align-middle">
+                                                  <a class="btn btn-sm btn-link btn-ico-only" data-bs-title="Voir la structure OHPD 3" data-bs-toggle="tooltip" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      <i aria-label="Voir la structure OHPD 3" class="ri-arrow-drop-right-line fs-lg">
+                                                      </i>
+                                                  </a>
+                                              </td>
+                                          </tr>
+                                      </tbody>
+                                  </table>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </section>
+  </main>
+  
+  '''
+# ---
+# name: TestAuthorizationListView.test_list[DEPT]
+  '''
+  <main class="s-main" id="main" role="main">
+      <div aria-atomic="true" aria-live="polite" class="toast-container">
+      </div>
+      <section class="s-title-02">
+          <div class="s-title-02__container container">
+              <div class="s-title-02__row row">
+                  <div class="s-title-02__col col-12">
+                      <div class="c-title">
+                          <div class="c-title__main">
+                              <h1>
+                                  Territoire
+                              </h1>
+                              <p>
+                                  Gérez le conventionnement des organisations et accédez aux principaux indicateurs de leur activité.
+                              </p>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </section>
+      <section class="s-section">
+          <div class="s-section__container container">
+              <div class="s-section__row row">
+                  <div class="col-12">
+                      <div class="tab-content">
+                          <h2 class="mb-3 mb-md-4">
+                              Gestion des habilitations
+                          </h2>
+                          <p>
+                              Cet espace vous permet de consulter les organisations délégataires déjà habilitées et de traiter les nouvelles demandes. Cette page est accessible uniquement aux administrateurs de votre structure.
+                          </p>
+                          <p class="mb-0">
+                              3 résultats
+                          </p>
+                          <div id="authorizations-list">
+                              <div class="table-responsive mt-3 mt-md-4">
+                                  <table class="table table-hover table-sortable">
+                                      <caption class="visually-hidden">
+                                          Liste des habilitations
+                                      </caption>
+                                      <thead>
+                                          <tr>
+                                              <th class="text-nowrap" scope="col">
+                                                  Structure
+                                              </th>
+                                              <th scope="col">
+                                                  Ville
+                                              </th>
+                                              <th scope="col">
+                                                  Émetteur
+                                              </th>
+                                              <th scope="col">
+                                                  Statut
+                                              </th>
+                                              <th scope="col">
+                                                  Date de validation
+                                              </th>
+                                              <th class="text-end w-50px" scope="col">
+                                              </th>
+                                          </tr>
+                                      </thead>
+                                      <tbody>
+                                          <tr>
+                                              <td>
+                                                  <a class="btn-link" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      ODC en attente
+                                                  </a>
+                                              </td>
+                                              <td>
+                                                  Valserhône (01)
+                                              </td>
+                                              <td>
+                                                  Pierre DUPONT
+                                              </td>
+                                              <td>
+                                                  <span class="badge rounded-pill badge-sm bg-accent-03 text-primary">
+                                                      En attente
+                                                  </span>
+                                              </td>
+                                              <td>
+                                                  -
+                                              </td>
+                                              <td class="text-end w-50px align-middle">
+                                                  <a class="btn btn-sm btn-link btn-ico-only" data-bs-title="Voir la structure ODC en attente" data-bs-toggle="tooltip" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      <i aria-label="Voir la structure ODC en attente" class="ri-arrow-drop-right-line fs-lg">
+                                                      </i>
+                                                  </a>
+                                              </td>
+                                          </tr>
+                                          <tr>
+                                              <td>
+                                                  <a class="btn-link" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      ODC validée 1
+                                                  </a>
+                                              </td>
+                                              <td>
+                                                  Oyonnax (01)
+                                              </td>
+                                              <td>
+                                                  Plateforme de l'inclusion
+                                              </td>
+                                              <td>
+                                                  <span class="badge rounded-pill badge-sm bg-success">
+                                                      Validée
+                                                  </span>
+                                              </td>
+                                              <td>
+                                                  20/11/2026
+                                              </td>
+                                              <td class="text-end w-50px align-middle">
+                                                  <a class="btn btn-sm btn-link btn-ico-only" data-bs-title="Voir la structure ODC validée 1" data-bs-toggle="tooltip" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      <i aria-label="Voir la structure ODC validée 1" class="ri-arrow-drop-right-line fs-lg">
+                                                      </i>
+                                                  </a>
+                                              </td>
+                                          </tr>
+                                          <tr>
+                                              <td>
+                                                  <a class="btn-link" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      ODC validée 2
+                                                  </a>
+                                              </td>
+                                              <td>
+                                                  Ambérieu-En-Bugey (01)
+                                              </td>
+                                              <td>
+                                                  <i class="text-disabled">
+                                                      Non disponible
+                                                  </i>
+                                              </td>
+                                              <td>
+                                                  <span class="badge rounded-pill badge-sm bg-success">
+                                                      Validée
+                                                  </span>
+                                              </td>
+                                              <td>
+                                                  02/10/2026
+                                              </td>
+                                              <td class="text-end w-50px align-middle">
+                                                  <a class="btn btn-sm btn-link btn-ico-only" data-bs-title="Voir la structure ODC validée 2" data-bs-toggle="tooltip" data-matomo-action="clic" data-matomo-category="habilitations" data-matomo-event="true" data-matomo-option="détail-organisation" href="?back_url=/professionals/authorizations/list">
+                                                      <i aria-label="Voir la structure ODC validée 2" class="ri-arrow-drop-right-line fs-lg">
+                                                      </i>
+                                                  </a>
+                                              </td>
+                                          </tr>
+                                      </tbody>
+                                  </table>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </section>
+  </main>
+  
+  '''
+# ---
