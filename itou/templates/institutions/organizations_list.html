@@ -1,5 +1,7 @@
 {% extends "stats/stats.html" %}
 {% load components %}
+{% load professionals_views %}
+{% load static %}
 {% load support %}
 
 {% block title %}Listes des organisations inscrites dans mon département {{ block.super }}{% endblock %}
@@ -8,8 +10,16 @@
     {% component_title c_title__main=c_title__main %}
         {% fragment as c_title__main %}
             <h1>Territoire</h1>
+            <p>Gérez le conventionnement des organisations et accédez aux principaux indicateurs de leur activité.</p>
         {% endfragment %}
     {% endcomponent_title %}
+{% endblock %}
+
+
+{% block title_extra %}
+    {% if request|can_access_authorizations_view %}
+        {% include "institutions/includes/territory_nav_tabs.html" with active_tab="organizations_list" only %}
+    {% endif %}
 {% endblock %}
 
 
@@ -46,4 +56,11 @@
             </div>
         </div>
     </section>
+{% endblock %}
+
+
+{% block script %}
+    {{ block.super }}
+    <script src="{% static 'js/sliding_tabs.js' %}"></script>
+    <script src='{% static "js/htmx_compat.js" %}'></script>
 {% endblock %}

@@ -1,4 +1,5 @@
 {% load components %}
+{% load professionals_views %}
 
 <div class="col mb-3 mb-md-4">
     {% component_box_dashboard title=title list=list %}
@@ -6,6 +7,18 @@
             Territoire
         {% endfragment %}
         {% fragment as list %}
+            {% if request|can_access_authorizations_view %}
+                <li class="d-flex justify-content-between align-items-center mb-3">
+                    <a href="{% url 'professionals_views:authorizations_list' %}" class="btn-link btn-ico">
+                        <i class="ri-shield-check-line ri-lg fw-normal" aria-hidden="true"></i>
+                        <span>Gestion des habilitations</span>
+                    </a>
+                    {% pending_authorizations_count request as pending_count %}
+                    {% if pending_count %}
+                        <span class="badge rounded-pill badge-xs bg-info-lighter text-info">{{ pending_count }}</span>
+                    {% endif %}
+                </li>
+            {% endif %}
             <li class="d-flex justify-content-between align-items-center mb-3">
                 <a href="{% url 'institutions_views:organizations_list' %}" class="btn-link btn-ico">
                     <i class="ri-list-view ri-lg fw-normal" aria-hidden="true"></i>

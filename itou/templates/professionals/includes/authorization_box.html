@@ -1,0 +1,37 @@
+<div class="c-box c-box--pass {% if organization.is_authorized %}bg-success-lightest border-success{% else %}bg-warning-lightest border-warning{% endif %} mb-3 mb-md-4"
+     id="authorization-box">
+    <div class="mb-3 mb-md-4">
+        {% if organization.is_authorized %}
+            <span class="badge rounded-pill bg-success"><i class="ri-checkbox-circle-line 1"></i>Habilitation validée</span>
+        {% else %}
+            <span class="badge rounded-pill bg-accent-03 text-primary"><i class="ri-pause-circle-line"></i>Habilitation en attente</span>
+        {% endif %}
+    </div>
+
+    <ul class="list-data">
+        <li>
+            <small>Date d’inscription</small>
+            <strong>{{ organization.created_at|date:"d/m/Y" }}</strong>
+        </li>
+        {% if organization.is_authorized and authorization_log %}
+            <li>
+                <small>Validée le</small>
+                <strong>{{ authorization_log.timestamp|date:"d/m/Y" }}</strong>
+            </li>
+            <li>
+                <small>Validée par</small>
+                {% if not authorization_log.user %}
+                    <i class="text-disabled">Non disponible</i>
+                {% elif authorization_log.user.is_staff %}
+                    <strong>{% brand %}</strong>
+                {% else %}
+                    <strong>{{ authorization_log.user.get_full_name }}</strong>
+                    {% if authorization_log.user_org %}({{ authorization_log.user_org.name }}){% endif %}
+                {% endif %}
+            </li>
+        {% endif %}
+    </ul>
+    {% if not organization.is_authorized %}
+        <p class="mt-3 mb-0"><i>En attente d'habilitation, la structure peut orienter des bénéficiaires mais n'a pas encore le statut de prescripteur habilité.</i></p>
+    {% endif %}
+</div>

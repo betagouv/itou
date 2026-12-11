@@ -1,0 +1,36 @@
+<div id="members-list">
+    <div class="table-responsive mt-3 mt-md-4">
+        <table class="table table-hover">
+            <caption class="visually-hidden">Liste des collaborateurs</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Nom Prénom</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Date d'inscription</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                    <tr>
+                        <td>
+                            {{ member.user.get_inverted_full_name }}
+                            {% if member.is_admin %}
+                                <button type="button"
+                                        class="badge badge-sm rounded-pill bg-info"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-title="Administrateur de la structure">
+                                    Admin<span class="visually-hidden">istrateur de la structure</span>
+                                </button>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="mailto:{{ member.user.email }}" class="btn-link">{{ member.user.email }}</a>
+                        </td>
+                        <td>{{ member.joined_at|date:"d F Y à H:i" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "includes/pagination.html" with page=members boost=True boost_target="#members-list" boost_indicator="#members-list" extra_attributes='hx-swap="outerHTML"' request=request only %}
+</div>

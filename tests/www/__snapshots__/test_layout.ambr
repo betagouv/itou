@@ -908,6 +908,11 @@
                       <div class="collapse" id="collapse-nav-territoire">
                           <ul>
                               <li>
+                                  <a data-matomo-action="clic" data-matomo-category="offcanvasNav" data-matomo-event="true" data-matomo-option="professionnels-liste-habilitations" href="/professionals/authorizations/list">
+                                      Gestion des habilitations
+                                  </a>
+                              </li>
+                              <li>
                                   <a data-matomo-action="clic" data-matomo-category="offcanvasNav" data-matomo-event="true" data-matomo-option="liste-organisations" href="/institutions/organizations-list">
                                       Listes des organisations
                                   </a>
@@ -1119,6 +1124,357 @@
                       <li>
                           <div class="dropdown-divider">
                           </div>
+                      </li>
+                      <li>
+                          <a class="dropdown-item" href="/dashboard/edit_user_info">
+                              Modifier mon profil
+                          </a>
+                      </li>
+                      <li class="dropdown-divider">
+                      </li>
+                      <li class="dropdown-item position-relative">
+                          <form action="/accounts/logout/" method="post">
+                              <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
+                              <button class="text-danger stretched-link" type="submit">
+                                  Déconnexion
+                              </button>
+                          </form>
+                      </li>
+                  </ul>
+              </div>
+          </li>
+      </ul>
+  </nav>
+  
+  '''
+# ---
+# name: test_navigation_authenticated[PrescriberDEPTWithAuthorizationViewAccess][navigation]
+  '''
+  <div aria-label="Barre de navigation principale" class="offcanvas" id="offcanvasNav">
+      <div class="offcanvas-header offcanvas-header--organization">
+          <div class="dropdown dropdown-organization flex-grow-1 py-4">
+              <div class="dropdown-toggle dropdown-toggle__summary">
+                  <i aria-hidden="true" class="ri-home-smile-line">
+                  </i>
+                  <span>
+                      DEPT
+                  </span>
+                  <strong>
+                      Pres. Org.
+                  </strong>
+              </div>
+          </div>
+          <div class="border-start border-nuance-08 d-xl-none">
+              <button aria-label="Fermer" class="btn-link ps-4 pt-5 pe-2 me-n2" data-bs-dismiss="offcanvas" type="button">
+                  <i aria-hidden="true" class="ri-close-line">
+                  </i>
+              </button>
+          </div>
+      </div>
+      <div class="offcanvas-body d-flex flex-column">
+          <nav aria-label="Navigation principale" class="flex-grow-1" role="navigation">
+              <ul class="nav nav-tabs flex-column mb-3">
+                  <li class="nav-item">
+                      <a class="nav-link active" href="/dashboard/">
+                          <i aria-hidden="true" class="ri-home-line fw-medium">
+                          </i>
+                          <span>
+                              Accueil
+                          </span>
+                      </a>
+                  </li>
+                  <li class="nav-item">
+                      <button aria-controls="collapse-nav-territoire" aria-expanded="false" class="nav-link has-collapse-caret w-100 text-start" data-bs-target="#collapse-nav-territoire" data-bs-toggle="collapse" type="button">
+                          <i aria-hidden="true" class="ri-global-line fw-medium">
+                          </i>
+                          <span>
+                              Territoire
+                          </span>
+                      </button>
+                      <div class="collapse" id="collapse-nav-territoire">
+                          <ul>
+                              <li>
+                                  <a data-matomo-action="clic" data-matomo-category="offcanvasNav" data-matomo-event="true" data-matomo-option="professionnels-liste-habilitations" href="/professionals/authorizations/list">
+                                      Gestion des habilitations
+                                  </a>
+                              </li>
+                          </ul>
+                      </div>
+                  </li>
+                  <li class="nav-item">
+                      <button aria-controls="collapse-nav-demandes-envoyees" aria-expanded="false" class="nav-link has-collapse-caret w-100 text-start" data-bs-target="#collapse-nav-demandes-envoyees" data-bs-toggle="collapse" type="button">
+                          <i aria-hidden="true" class="ri-mail-send-line fw-medium">
+                          </i>
+                          <span>
+                              Demandes envoyées
+                          </span>
+                      </button>
+                      <div class="collapse" id="collapse-nav-demandes-envoyees">
+                          <ul>
+                              <li>
+                                  <a data-matomo-action="clic" data-matomo-category="offcanvasNav" data-matomo-event="true" data-matomo-option="candidatures" href="/apply/prescriptions/list">
+                                      Candidatures vers des emplois
+                                  </a>
+                              </li>
+                              <li>
+                                  <a data-matomo-action="clic" data-matomo-category="offcanvasNav" data-matomo-event="true" data-matomo-option="orientations-prescripteurs" href="/insertion/orientations/">
+                                      Orientations vers des services
+                                  </a>
+                              </li>
+                          </ul>
+                      </div>
+                  </li>
+                  <li class="nav-item">
+                      <button aria-controls="collapse-nav-accompagnements" aria-expanded="false" class="nav-link has-collapse-caret w-100 text-start" data-bs-target="#collapse-nav-accompagnements" data-bs-toggle="collapse" type="button">
+                          <i aria-hidden="true" class="ri-team-line fw-medium">
+                          </i>
+                          <span>
+                              Accompagnements
+                          </span>
+                      </button>
+                      <div class="collapse" id="collapse-nav-accompagnements">
+                          <ul>
+                              <li>
+                                  <a data-matomo-action="clic" data-matomo-category="offcanvasNav" data-matomo-event="true" data-matomo-option="candidats-utilisateur" href="/job-seekers/list">
+                                      Usagers accompagnés
+                                  </a>
+                              </li>
+                              <li>
+                                  <a href="/approvals/prolongation/requests?only_pending=on">
+                                      Prolongations de PASS IAE
+                                  </a>
+                              </li>
+                          </ul>
+                      </div>
+                  </li>
+                  <li class="nav-item">
+                      <button aria-controls="collapse-nav-organisation" aria-expanded="false" class="nav-link has-collapse-caret w-100 text-start" data-bs-target="#collapse-nav-organisation" data-bs-toggle="collapse" type="button">
+                          <i aria-hidden="true" class="ri-community-line fw-medium">
+                          </i>
+                          <span>
+                              Organisation
+                          </span>
+                      </button>
+                      <div class="collapse" id="collapse-nav-organisation">
+                          <ul>
+                              <li>
+                                  <a data-matomo-action="clic" data-matomo-category="offcanvasNav" data-matomo-event="true" data-matomo-option="prescriber-presentation" href="/prescribers/overview">
+                                      Fiche de présentation
+                                  </a>
+                              </li>
+                              <li>
+                                  <a data-matomo-action="clic" data-matomo-category="offcanvasNav" data-matomo-event="true" data-matomo-option="collaborateurs" href="/prescribers/colleagues">
+                                      Collaborateurs
+                                  </a>
+                              </li>
+                          </ul>
+                      </div>
+                  </li>
+                  <li class="nav-item">
+                      <button aria-controls="collapse-nav-rechercher" aria-expanded="false" class="nav-link has-collapse-caret w-100 text-start" data-bs-target="#collapse-nav-rechercher" data-bs-toggle="collapse" type="button">
+                          <i aria-hidden="true" class="ri-search-line fw-medium">
+                          </i>
+                          <span>
+                              Rechercher
+                          </span>
+                      </button>
+                      <div class="collapse" id="collapse-nav-rechercher">
+                          <ul>
+                              <li>
+                                  <a href="/search/employers/results">
+                                      Un emploi inclusif
+                                  </a>
+                              </li>
+                              <li>
+                                  <a href="/search/services/results">
+                                      Un service d'insertion
+                                  </a>
+                              </li>
+                              <li>
+                                  <a href="/search/prescribers/results">
+                                      Un accompagnement
+                                  </a>
+                              </li>
+                          </ul>
+                      </div>
+                  </li>
+              </ul>
+          </nav>
+          <div class="dropup dropup-center">
+              <button aria-controls="dashboardUserDropdownMobile" aria-expanded="false" aria-haspopup="true" class="btn btn-outline-primary btn-ico btn-block bg-white dropdown-toggle my-3" data-bs-toggle="dropdown" type="button">
+                  <i aria-hidden="true" class="ri-account-circle-line">
+                  </i>
+                  <span class="ms-2">
+                      Mon espace
+                  </span>
+              </button>
+              <div class="dropdown-menu" id="dashboardUserDropdownMobile">
+                  <ul class="list-unstyled">
+                      <li class="dropdown-item">
+                          <div class="d-flex align-items-center">
+                              <span class="flex-shrink-0">
+                                  <i aria-hidden="true" class="ri-user-line ri-2x">
+                                  </i>
+                              </span>
+                              <div class="flex-grow-1 ms-2 lh-sm w-75">
+                                  <span>
+                                      John DOE
+                                  </span>
+                                  <br/>
+                                  <span class="fs-sm lh-sm text-muted has-ellipsis d-inline-block w-100">
+                                      john.doe@example.com
+                                  </span>
+                              </div>
+                          </div>
+                      </li>
+                      <li>
+                          <div class="dropdown-divider">
+                          </div>
+                      </li>
+                      <li>
+                          <a class="dropdown-item" href="/dashboard/edit_user_notifications">
+                              Mes notifications
+                          </a>
+                      </li>
+                      <li class="dropdown-divider">
+                      </li>
+                      <li>
+                          <a class="dropdown-item" href="/dashboard/edit_user_info">
+                              Modifier mon profil
+                          </a>
+                      </li>
+                      <li class="dropdown-divider">
+                      </li>
+                      <li class="dropdown-item position-relative">
+                          <form action="/accounts/logout/" method="post">
+                              <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
+                              <button class="text-danger stretched-link" type="submit">
+                                  Déconnexion
+                              </button>
+                          </form>
+                      </li>
+                  </ul>
+              </div>
+          </div>
+          <div class="dropup dropup-center">
+              <button aria-controls="helpDropdownMobile" aria-expanded="false" aria-haspopup="true" class="btn btn-link btn-block dropdown-toggle p-0" data-bs-toggle="dropdown" type="button">
+                  Besoin d'aide ?
+              </button>
+              <div class="dropdown-menu" id="helpDropdownMobile">
+                  <ul class="list-unstyled">
+                      <li>
+                          <a aria-label="Accéder à l'espace de documentation (nouvel onglet)" class="dropdown-item has-external-link" data-matomo-action="clic" data-matomo-category="help" data-matomo-event="true" data-matomo-option="header_documentation" href="https://aide.emplois.inclusion.beta.gouv.fr/hc/fr" rel="noopener" target="_blank">
+                              Documentation
+                          </a>
+                      </li>
+                      <li>
+                          <a aria-label="Qui peut bénéficier des contrats d'IAE ? (ouverture dans un nouvel onglet)" class="dropdown-item has-external-link" data-matomo-action="clic" data-matomo-category="help" data-matomo-event="true" data-matomo-option="header_comprendre-liae" href="https://aide.emplois.inclusion.beta.gouv.fr/hc/fr/articles/14733403281937--Comprendre-l-IAE" rel="noopener" target="_blank">
+                              Qui peut bénéficier des contrats d'IAE ?
+                          </a>
+                      </li>
+                      <li>
+                          <a aria-label="Prescrire un parcours IAE (guide pratique) (ouverture dans un nouvel onglet)" class="dropdown-item has-external-link" data-matomo-action="clic" data-matomo-category="help" data-matomo-event="true" data-matomo-option="header_prescrire-parcours-iae-guide" href="https://travail-emploi.gouv.fr/actualites/l-actualite-du-ministere/article/guide-pratique-la-prescription-de-parcours-d-insertion-par-l-activite" rel="noopener" target="_blank">
+                              Prescrire un parcours IAE (guide pratique)
+                          </a>
+                      </li>
+                      <li>
+                          <a aria-label="contacter le support (ouverture dans un nouvel onglet)" class="dropdown-item has-external-link" data-matomo-action="clic" data-matomo-category="help" data-matomo-event="true" data-matomo-option="zendesk_form" href="https://aide.emplois.inclusion.beta.gouv.fr/hc/fr/requests/new?tf_anonymous_requester_email=john.doe%40example.com&tf_30473760509585=0612345678&tf_15923279049745=prescripteur_prescripteur-habilit%C3%A9&tf_16096272057233=services-sociaux-cd&tf_16096639918353=01234567891010&tf_16096931518225=Pres.+Org." rel="noopener" target="_blank">
+                              Contacter l’assistance
+                          </a>
+                      </li>
+                      <li>
+                          <a aria-label="Les nouveautés du site de La plateforme de l’inclusion" class="dropdown-item" data-matomo-action="clic" data-matomo-category="help" data-matomo-event="true" data-matomo-option="header_nouveautes" href="/announcements/news/">
+                              Nouveautés
+                          </a>
+                      </li>
+                  </ul>
+              </div>
+          </div>
+      </div>
+      <div class="offcanvas-footer flex-column align-items-stretch">
+          <div class="offcanvas-footer__legal">
+              <div class="d-none d-xl-block">
+                  <img alt="La plateforme de l’inclusion" height="50" src="/static/vendor/theme-inclusion/images/logo-plateforme-inclusion.svg"/>
+              </div>
+              <ul>
+                  <li>
+                      <a href="/accessibility/">
+                          Accessibilité : partiellement conforme
+                      </a>
+                  </li>
+                  <li>
+                      <a href="https://github.com/gip-inclusion/les-emplois" rel="noopener" target="_blank">
+                          Code source
+                      </a>
+                  </li>
+                  <li>
+                      <a href="/static/pdf/syntheseSecurite.pdf" rel="noopener" target="_blank">
+                          Homologation sécurité
+                      </a>
+                  </li>
+                  <li>
+                      <a href="/legal/notice/">
+                          Mentions légales
+                      </a>
+                  </li>
+                  <li>
+                      <a href="/legal/privacy/">
+                          Confidentialité
+                      </a>
+                  </li>
+                  <li>
+                      <a href="/legal/terms/">
+                          CGU
+                      </a>
+                  </li>
+              </ul>
+          </div>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: test_navigation_authenticated[PrescriberDEPTWithAuthorizationViewAccess][user menu]
+  '''
+  <nav aria-label="Navigation principale" id="nav-primary" role="navigation">
+      <ul>
+          <li class="dropdown d-none d-sm-inline-block">
+              <button aria-controls="dashboardUserDropdown" aria-expanded="false" aria-haspopup="true" class="btn btn-outline-primary btn-ico bg-white dropdown-toggle" data-bs-toggle="dropdown" type="button">
+                  <i aria-hidden="true" class="ri-account-circle-line">
+                  </i>
+                  <span class="ms-2">
+                      Mon espace
+                  </span>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end" id="dashboardUserDropdown">
+                  <ul class="list-unstyled">
+                      <li class="dropdown-item">
+                          <div class="d-flex align-items-center">
+                              <span class="flex-shrink-0">
+                                  <i aria-hidden="true" class="ri-user-line ri-2x">
+                                  </i>
+                              </span>
+                              <div class="flex-grow-1 ms-2 lh-sm">
+                                  <span>
+                                      John DOE
+                                  </span>
+                                  <br/>
+                                  <span class="fs-sm lh-sm text-muted">
+                                      john.doe@example.com
+                                  </span>
+                              </div>
+                          </div>
+                      </li>
+                      <li>
+                          <div class="dropdown-divider">
+                          </div>
+                      </li>
+                      <li>
+                          <a class="dropdown-item" href="/dashboard/edit_user_notifications">
+                              Mes notifications
+                          </a>
+                      </li>
+                      <li class="dropdown-divider">
                       </li>
                       <li>
                           <a class="dropdown-item" href="/dashboard/edit_user_info">

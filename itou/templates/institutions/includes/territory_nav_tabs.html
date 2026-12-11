@@ -1,0 +1,10 @@
+<ul class="s-tabs-01__nav nav nav-tabs mb-0" data-it-sliding-tabs="true">
+    <li class="nav-item">
+        <a class="nav-link{% if active_tab == "authorizations_list" %} active{% endif %}"
+           href="{% url 'professionals_views:authorizations_list' %}">Gestion des habilitations</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{% if active_tab == "organizations_list" %} active{% endif %}"
+           href="{% url 'institutions_views:organizations_list' %}">Listes des organisations</a>
+    </li>
+</ul>

@@ -22,6 +22,7 @@ from itou.employee_record.enums import Status
 from itou.institutions.enums import InstitutionKind
 from itou.job_applications.enums import JobApplicationState
 from itou.prescribers.enums import PrescriberAuthorizationStatus, PrescriberOrganizationKind
+from itou.prescribers.models import PrescriberOrganization
 from itou.siae_evaluations import enums as evaluation_enums
 from itou.siae_evaluations.constants import CAMPAIGN_VIEWABLE_DURATION
 from itou.siae_evaluations.models import Sanctions
@@ -57,6 +58,12 @@ from tests.users.factories import (
     ProfessionalFactory,
 )
 from tests.utils.testing import parse_response_to_soup, pretty_indented
+from tests.www.professionals_views.test_authorizations import (
+    ddets_iae_user,
+    dept_user,
+    get_ddets_iae_fixtures,
+    get_dept_fixtures,
+)
 
 
 DISABLED_NIR = 'disabled aria-describedby="id_nir_helptext" id="id_nir"'
@@ -1126,8 +1133,30 @@ class TestDashboardView:
         response = client.get(url)
         assert pretty_indented(parse_response_to_soup(response, selector="#geiq-eligibility-diagnosis")) == snapshot
 
+    def test_prescriber_with_authorization_pending_warning_message(self, client, subtests):
+        prescriber_org = prescribers_factories.PrescriberOrganizationFactory(
+            with_pending_authorization=True,
+            with_membership=True,
+        )
+
+        prescriber = prescriber_org.members.first()
+        client.force_login(prescriber)
+
+        mapping = {
+            PrescriberOrganizationKind.OHPD: "votre DDETS",
+            PrescriberOrganizationKind.ODC: "le service social du Conseil départemental",
+        }
+
+        for kind in PrescriberOrganizationKind:
+            with subtests.test(kind=kind):
+                prescriber_org.kind = kind
+                prescriber_org.save()
+                response = client.get(reverse("dashboard:index"))
+                display_name = mapping.get(kind, "notre équipe")
+                assertContains(response, f"est en cours de vérification par {display_name}.")
+
     @override_settings(TALLY_URL="http://tally.fake")
-    def test_prescriber_with_authorization_pending_dashboard_must_contain_tally_link(self, client):
+    def test_prescriber_other_kind_with_authorization_pending_dashboard_must_contain_tally_link(self, client):
         prescriber_org = prescribers_factories.PrescriberOrganizationFactory(
             kind=PrescriberOrganizationKind.OTHER,
             with_pending_authorization=True,
@@ -1189,6 +1218,38 @@ class TestDashboardView:
         staff_user.groups.clear()
         response = client.get(reverse("dashboard:index"))
         assert pretty_indented(parse_response_to_soup(response, ".s-section")) == snapshot(name="full")
+
+    def test_prescriber_pending_authorizations_count(self, client):
+        user = dept_user()
+        client.force_login(user)
+        badge = '<span class="badge rounded-pill badge-xs bg-info-lighter text-info">{}</span>'
+
+        get_dept_fixtures()  # 1 pending ODC in the department
+        response = client.get(reverse("dashboard:index"))
+        assertContains(response, badge.format(1), html=True)
+
+        PrescriberOrganization.objects.filter(
+            authorization_status=PrescriberAuthorizationStatus.NOT_SET, kind=PrescriberOrganizationKind.ODC
+        ).update(authorization_status=PrescriberAuthorizationStatus.VALIDATED, is_brsa=True)
+        response = client.get(reverse("dashboard:index"))
+        assertContains(response, reverse("professionals_views:authorizations_list"))
+        assertNotContains(response, "bg-info-lighter text-info")
+
+    def test_institutional_pending_authorizations_count(self, client):
+        user = ddets_iae_user()
+        client.force_login(user)
+        badge = '<span class="badge rounded-pill badge-xs bg-info-lighter text-info">{}</span>'
+
+        get_ddets_iae_fixtures()  # 1 pending OHPD in the department
+        response = client.get(reverse("dashboard:index"))
+        assertContains(response, badge.format(1), html=True)
+
+        PrescriberOrganization.objects.filter(
+            authorization_status=PrescriberAuthorizationStatus.NOT_SET, kind=PrescriberOrganizationKind.OHPD
+        ).update(authorization_status=PrescriberAuthorizationStatus.VALIDATED)
+        response = client.get(reverse("dashboard:index"))
+        assertContains(response, reverse("professionals_views:authorizations_list"))
+        assertNotContains(response, "bg-info-lighter text-info")
 
 
 @pytest.mark.parametrize(
