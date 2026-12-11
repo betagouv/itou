@@ -118,14 +118,15 @@
                 <p class="mb-4">
                     {# Displayed again without the email, so that its check is cleared too. #}
                     <button type="button"
-                            class="btn btn-link p-0"
+                            class="btn btn-link btn-ico p-0"
                             hx-post="{% url "job_seekers_views:reload_pro_support_report_recipient" public_id=job_seeker.public_id %}"
                             hx-vals='{"prescriber_email": ""}'
                             hx-target="#pro-support-report-recipient"
                             hx-swap="outerHTML"
                             hx-indicator="#pro-support-report-recipient"
                             {% matomo_event "employeurs" "clic" "garder-prescripteur-propose-bilan" %}>
-                        Annuler et garder {{ suggested_recipient.professional.get_full_name }}
+                        <i class="ri-close-line ri-lg" aria-hidden="true"></i>
+                        <span>Annuler et garder {{ suggested_recipient.professional.get_full_name }}</span>
                     </button>
                 </p>
             {% endif %}
