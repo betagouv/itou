@@ -4,13 +4,14 @@ import pytest
 from data_inclusion.schema import v1 as data_inclusion_v1
 from django.test import override_settings
 from django.urls import reverse, reverse_lazy
+from itoutils.django.decoupage_administratif.models import Department
 from itoutils.django.testing import assertSnapshotQueries
 from pytest_django.asserts import assertContains, assertNotContains, assertQuerySetEqual
 
 from itou.insertion.enums import GenericReferenceItemKind
 from itou.insertion.models import Service
 from itou.www.search_views.forms import ServiceSearchForm
-from tests.cities.factories import create_city_vannes
+from tests.cities.factories import create_city_geispolsheim, create_city_vannes
 from tests.insertion.factories import (
     IN_PERSON_RECEPTION_VALUE,
     REMOTE_RECEPTION_VALUE,
@@ -55,8 +56,9 @@ class TestSearchServices:
         with pytest.warns(RuntimeWarning, match="Access to 'search_home' while authenticated"):
             client.get(reverse("search:services_home"))
 
-    def test_invalid_query_parameters(self, client):
-        response = client.get(self.URL, {"city": "foo-44", "categories": ["foobar"]})
+    @pytest.mark.parametrize("loc", ["foo-44", "department:99", "planet:1"])
+    def test_invalid_query_parameters(self, client, loc):
+        response = client.get(self.URL, {"loc": loc, "categories": ["foobar"]})
         assertContains(response, "Rechercher un service d'insertion")
         assertContains(response, "Sélectionnez un choix valide. Ce choix ne fait pas partie de ceux disponibles.")
 
@@ -87,7 +89,7 @@ class TestSearchServices:
         Service.include_inactive.update_search_index()
 
         response = client.get(
-            self.URL, {"city": vannes.slug, "keyword": KEYWORD, "reception": ServiceSearchForm.RECEPTION_ALL_VALUE}
+            self.URL, {"loc": vannes.slug, "keyword": KEYWORD, "reception": ServiceSearchForm.RECEPTION_ALL_VALUE}
         )
         assertContains(response, "2 résultats")
         expected_title = f"Services d'insertion « {KEYWORD} » autour de {vannes} - La plateforme de l’inclusion"
@@ -99,7 +101,7 @@ class TestSearchServices:
         service = ServiceFactory(coordinates=vannes.coords, city="Vannes")
         Service.include_inactive.update_search_index()
 
-        response = client.get(self.URL, {"city": vannes.slug, "keyword": KEYWORD})
+        response = client.get(self.URL, {"loc": vannes.slug, "keyword": KEYWORD})
         href = parse_response_to_soup(response, selector=self.FIRST_RESULT_LINK)["href"]
         assert href.startswith(reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}))
         assert "back_url=" in href
@@ -113,7 +115,7 @@ class TestSearchServices:
         client.force_login(PrescriberFactory(membership__organization__authorized=True))
 
         response = client.get(
-            self.URL, {"city": vannes.slug, "keyword": KEYWORD, "job_seeker_public_id": job_seeker.public_id}
+            self.URL, {"loc": vannes.slug, "keyword": KEYWORD, "job_seeker_public_id": job_seeker.public_id}
         )
         href = parse_response_to_soup(response, selector=self.FIRST_RESULT_LINK)["href"]
         assert f"job_seeker_public_id={job_seeker.public_id}" in href
@@ -122,7 +124,7 @@ class TestSearchServices:
 
     def test_no_results(self, client):
         vannes = create_city_vannes()
-        response = client.get(self.URL, {"city": vannes.slug, "keyword": KEYWORD})
+        response = client.get(self.URL, {"loc": vannes.slug, "keyword": KEYWORD})
         assertContains(response, "Aucun résultat avec les filtres actuels.")
 
     @override_settings(PAGE_SIZE_SMALL=1)
@@ -131,7 +133,7 @@ class TestSearchServices:
         ServiceFactory.create_batch(2, coordinates=vannes.coords, city="Vannes")
         Service.include_inactive.update_search_index()
 
-        url = reverse("search:services_results", query={"city": vannes.slug, "keyword": KEYWORD})
+        url = reverse("search:services_results", query={"loc": vannes.slug, "keyword": KEYWORD})
         assertContains(client.get(url), PAGINATION_PAGE_ONE_MARKUP % (url + "&page=1"), html=True)
 
     def test_htmx_reload_for_filters(self, client, htmx_client):
@@ -142,7 +144,7 @@ class TestSearchServices:
         Service.include_inactive.update_search_index()
 
         simulated_page = parse_response_to_soup(
-            client.get(self.URL, {"city": vannes.slug, "keyword": KEYWORD, "reception": IN_PERSON_RECEPTION_VALUE})
+            client.get(self.URL, {"loc": vannes.slug, "keyword": KEYWORD, "reception": IN_PERSON_RECEPTION_VALUE})
         )
         [checkbox] = simulated_page.find_all(
             "input", attrs={"type": "checkbox", "name": "categories", "value": data_inclusion_v1.Categorie.MOBILITE}
@@ -162,7 +164,7 @@ class TestSearchServices:
             htmx_client.get(
                 self.URL,
                 {
-                    "city": vannes.slug,
+                    "loc": vannes.slug,
                     "keyword": KEYWORD,
                     "categories": [data_inclusion_v1.Categorie.MOBILITE],
                     "reception": REMOTE_RECEPTION_VALUE,
@@ -174,7 +176,7 @@ class TestSearchServices:
             client.get(
                 self.URL,
                 {
-                    "city": vannes.slug,
+                    "loc": vannes.slug,
                     "keyword": KEYWORD,
                     "categories": [data_inclusion_v1.Categorie.MOBILITE],
                     "reception": REMOTE_RECEPTION_VALUE,
@@ -190,7 +192,7 @@ class TestSearchServices:
         )  # real case
         Service.include_inactive.update_search_index()
 
-        response = client.get(self.URL, {"city": vannes.slug, "keyword": KEYWORD})
+        response = client.get(self.URL, {"loc": vannes.slug, "keyword": KEYWORD})
         assertContains(response, reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}))
 
     def test_categories_filter(self, client):
@@ -210,14 +212,14 @@ class TestSearchServices:
         Service.include_inactive.update_search_index()
 
         response = client.get(
-            self.URL, {"city": vannes.slug, "keyword": KEYWORD, "categories": [data_inclusion_v1.Categorie.MOBILITE]}
+            self.URL, {"loc": vannes.slug, "keyword": KEYWORD, "categories": [data_inclusion_v1.Categorie.MOBILITE]}
         )
         assertQuerySetEqual(response.context["results"], [service_mobilite])
 
         response = client.get(
             self.URL,
             {
-                "city": vannes.slug,
+                "loc": vannes.slug,
                 "keyword": KEYWORD,
                 "categories": [data_inclusion_v1.Categorie.MOBILITE, data_inclusion_v1.Categorie.CHOISIR_UN_METIER],
             },
@@ -225,7 +227,7 @@ class TestSearchServices:
         assertQuerySetEqual(response.context["results"], [service_mobilite, service_metier])
 
         # No category means all categories
-        response = client.get(self.URL, {"city": vannes.slug, "keyword": KEYWORD})
+        response = client.get(self.URL, {"loc": vannes.slug, "keyword": KEYWORD})
         assertQuerySetEqual(response.context["results"], [service_mobilite, service_metier], ordered=False)
 
     def test_funding_labels_filter(self, client, snapshot):
@@ -234,7 +236,7 @@ class TestSearchServices:
 
         unfunded = ServiceFactory(coordinates=vannes.coords, city="Vannes", extra={"funding_labels": None})
         Service.include_inactive.update_search_index()
-        params = {"city": vannes.slug, "keyword": KEYWORD}
+        params = {"loc": vannes.slug, "keyword": KEYWORD}
         response = client.get(self.URL, params)
         assertContains(response, "1 résultat")
         assertNotContains(response, FUNDING_LABELS_FILTER_LABEL)
@@ -310,7 +312,7 @@ class TestSearchServices:
         remote.receptions.set([RemoteReceptionFactory()])
         Service.include_inactive.update_search_index()
 
-        params = {"city": vannes.slug, "keyword": KEYWORD}
+        params = {"loc": vannes.slug, "keyword": KEYWORD}
         simulated_page = parse_response_to_soup(
             client.get(self.URL, params | {"reception": IN_PERSON_RECEPTION_VALUE})
         )
@@ -344,7 +346,7 @@ class TestSearchServices:
         )
         remote.receptions.set([RemoteReceptionFactory()])
         Service.include_inactive.update_search_index()
-        params = {"city": vannes.slug, "keyword": KEYWORD, "reception": IN_PERSON_RECEPTION_VALUE}
+        params = {"loc": vannes.slug, "keyword": KEYWORD, "reception": IN_PERSON_RECEPTION_VALUE}
 
         # The remote service is not part of (in person) results so the funding
         # label selected beforehand must not hide all the results.
@@ -373,7 +375,7 @@ class TestSearchServices:
         vannes = create_city_vannes()
         ServiceFactory(coordinates=vannes.coords, city="Vannes", extra={"funding_labels": [FUNDING_LABEL_VIENNE]})
         Service.include_inactive.update_search_index()
-        params = {"city": vannes.slug, "keyword": KEYWORD, "reception": IN_PERSON_RECEPTION_VALUE}
+        params = {"loc": vannes.slug, "keyword": KEYWORD, "reception": IN_PERSON_RECEPTION_VALUE}
 
         def get(current_params, params):
             current_url = f"http://testserver{self.URL}?{urlencode(current_params, doseq=True)}"
@@ -388,7 +390,7 @@ class TestSearchServices:
 
         response = get(params, params | {"reception": REMOTE_RECEPTION_VALUE})
         assertContains(response, FUNDING_LABEL_FILTER[1:])
-        response = get({"city": vannes.slug}, params)
+        response = get({"loc": vannes.slug}, params)
         assertContains(response, FUNDING_LABEL_FILTER[1:])
         response = htmx_client.get(self.URL, params)  # No HX-Current-URL header.
         assertContains(response, FUNDING_LABEL_FILTER[1:])
@@ -401,14 +403,34 @@ class TestSearchServices:
         ServiceFactory()
         Service.include_inactive.update_search_index()
 
-        params = {"city": vannes.slug}
+        params = {"loc": vannes.slug}
         response = client.get(self.URL, params)
         assertQuerySetEqual(response.context["results"], [in_person])
 
         # Other filters work
-        params = {"city": vannes.slug, "reception": "tous"}
+        params = {"loc": vannes.slug, "reception": "tous"}
         response = client.get(self.URL, params)
         assertQuerySetEqual(response.context["results"], [in_person, remote])
+
+    def test_search_area(self, client):
+        Department.objects.create(code="56", name="Morbihan", region="53")
+        vannes = create_city_vannes()
+        far_in_area = ServiceFactory(
+            coordinates=create_city_geispolsheim().coords,
+            post_code="56000",
+            city="Vannes",
+            insee_city=vannes,
+            name=KEYWORD,
+        )
+        ServiceFactory(coordinates=vannes.coords, city="Vannes", name=KEYWORD)
+        Service.include_inactive.update_search_index()
+
+        response = client.get(self.URL, {"loc": "department:56", "keyword": KEYWORD})
+        assertQuerySetEqual(response.context["results"], [far_in_area])
+        assertContains(response, f"«\N{NO-BREAK SPACE}{KEYWORD}\N{NO-BREAK SPACE}» autour de Morbihan (56)")
+        assertContains(response, '<option value="department:56" selected>Morbihan (département)</option>', html=True)
+        assertContains(response, '<address class="m-0">56000 Vannes</address>', html=True)
+        assertNotContains(response, "de votre lieu de recherche")
 
     def test_search_keyword_only(self, client):
         vannes = create_city_vannes()

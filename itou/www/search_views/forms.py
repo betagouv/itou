@@ -1,10 +1,12 @@
 from data_inclusion.schema import v1 as data_inclusion_v1
 from django import forms
+from django.core.exceptions import ObjectDoesNotExist
 from django.http import QueryDict
 from django.urls import reverse_lazy
 from django.utils.datastructures import MultiValueDict
 from django.utils.text import format_lazy
 from django_select2.forms import Select2Widget
+from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
 
 from itou.cities.models import City
 from itou.common_apps.address.departments import (
@@ -214,19 +216,44 @@ class ResultsDependentMultipleChoiceField(forms.MultipleChoiceField):
         return True
 
 
+class ServiceSearchLocationField(forms.Field):
+    """A city slug, or `<model name>:<code>` for a region, department or EPCI."""
+
+    AREA_MODELS = {model._meta.model_name: model for model in [Region, Department, EPCI]}
+
+    @staticmethod
+    def choice(location):
+        if isinstance(location, City):
+            return location.slug, location.autocomplete_display()
+        return f"{location._meta.model_name}:{location.code}", f"{location.name} ({location._meta.verbose_name})"
+
+    def to_python(self, value):
+        if value in self.empty_values:
+            return None
+        kind, _, code = value.rpartition(":")
+        try:
+            location = self.AREA_MODELS[kind].objects.get(code=code) if kind else City.objects.get(slug=code)
+        except KeyError, ObjectDoesNotExist:
+            raise forms.ValidationError(
+                forms.ModelChoiceField.default_error_messages["invalid_choice"], code="invalid_choice"
+            )
+        # Why: the remote autocomplete widget only renders the options it is given.
+        self.widget.choices = [self.choice(location)]
+        return location
+
+
 class ServiceSearchForm(forms.Form):
     RECEPTION_ALL_VALUE = "tous"
 
-    city = forms.ModelChoiceField(
-        queryset=City.objects,
+    loc = ServiceSearchLocationField(
         label="Ville",
-        to_field_name="slug",
         widget=RemoteAutocompleteSelect2Widget(
             attrs={
                 "class": "form-control",
-                "data-ajax--url": format_lazy("{}?slug=", reverse_lazy("autocomplete:cities")),
+                "data-ajax--url": reverse_lazy("autocomplete:services_locations"),
+                "data-ajax--delay": 250,
                 "data-minimum-input-length": 2,
-                "data-placeholder": "Ville ou code postal",
+                "data-placeholder": "Ville, code postal, département ou région",
                 "data-service-search-city": "true",
             }
         ),
@@ -271,7 +298,7 @@ class ServiceSearchForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        if not cleaned_data.get("city") and not cleaned_data.get("keyword"):
+        if not cleaned_data.get("loc") and not cleaned_data.get("keyword"):
             raise forms.ValidationError("Veuillez renseigner une ville et/ou un mot-clé.")
 
 

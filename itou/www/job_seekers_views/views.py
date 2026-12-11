@@ -113,7 +113,7 @@ def build_services_search_url(request, job_seeker):
     }
     # can_view_personal_information is handled in templates, not here.
     if job_seeker.city_slug:
-        query["city"] = job_seeker.city_slug
+        query["loc"] = job_seeker.city_slug
     return reverse("search:services_results", query=query)
 
 

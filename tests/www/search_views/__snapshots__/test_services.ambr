@@ -1,10 +1,11 @@
 # serializer version: 1
 # name: TestSearchServices.test_funding_labels_filter[SQL queries]
   dict({
-    'num_queries': 7,
+    'num_queries': 6,
     'queries': list([
       dict({
         'origin': list([
+          'ServiceSearchLocationField.to_python[www/search_views/forms.py]',
           'search_services_results[www/search_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -139,7 +140,8 @@
                                                                         %s])::varchar[]
                       OR "insertion_service"."eligibility_zones" = %s::varchar[])
                  AND "insertion_service_receptions"."genericreferenceitem_id" IN (%s)
-                 AND ST_DWithin("insertion_service"."coordinates", %s, %s)
+                 AND ("insertion_service"."insee_city_id" = %s
+                      OR ST_DWithin("insertion_service"."coordinates", %s, %s))
                  AND EXISTS
                    (SELECT %s AS "a"
                     FROM "insertion_service_thematics" "U0"
@@ -197,7 +199,8 @@
                                                                         %s])::varchar[]
                       OR "insertion_service"."eligibility_zones" = %s::varchar[])
                  AND "insertion_service_receptions"."genericreferenceitem_id" IN (%s)
-                 AND ST_DWithin("insertion_service"."coordinates", %s, %s)
+                 AND ("insertion_service"."insee_city_id" = %s
+                      OR ST_DWithin("insertion_service"."coordinates", %s, %s))
                  AND EXISTS
                    (SELECT %s AS "a"
                     FROM "insertion_service_thematics" "U0"
@@ -221,33 +224,6 @@
                                                                                                  ORDER BY similarity(stem, lexeme) + 0.05 * ln(service_count + 1) DESC
                                                                                                  LIMIT 4) AS closest) AS expansion))))
                  AND ("insertion_service"."extra" -> %s) ? | %s)
-        ''',
-      }),
-      dict({
-        'origin': list([
-          'RemoteAutocompleteSelect2Widget.optgroups[utils/widgets.py]',
-          'VariableNode[search/includes/services_search_form.html]',
-          'IncludeNode[search/services/results.html]',
-          'BlockNode[layout/base.html]',
-          'ExtendsNode[search/services/results.html]',
-          'search_services_results[www/search_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT "cities_city"."id",
-                 "cities_city"."name",
-                 "cities_city"."normalized_name",
-                 "cities_city"."slug",
-                 "cities_city"."department",
-                 "cities_city"."post_codes",
-                 "cities_city"."code_insee",
-                 "cities_city"."siren_epci",
-                 "cities_city"."coords",
-                 "cities_city"."edition_mode",
-                 "cities_city"."last_synced_at"
-          FROM "cities_city"
-          WHERE "cities_city"."slug" IN (%s)
-          ORDER BY RANDOM() ASC
         ''',
       }),
       dict({
@@ -305,6 +281,9 @@
                  (%s - ((ST_Distance("insertion_service"."coordinates", %s) / %s) / %s)) AS "distance_score",
                  %s AS "is_in_person",
                  %s AS "is_remote",
+                 (%s
+                  AND ("insertion_service"."insee_city_id" = %s
+                       OR (ST_Distance("insertion_service"."coordinates", %s) / %s) <= %s)) AS "is_local",
                  ROUND((ts_rank_cd("insertion_service"."search_vector", to_tsquery(%s::regconfig, (
                                                                                                      (SELECT string_agg('(' || concat_ws('|', quote_literal(lexeme), expansion.variants) || ')', ' & ')
                                                                                                       FROM unnest(tsvector_to_array(to_tsvector('french_unaccent', %s))) AS lexeme
@@ -335,14 +314,14 @@
                                                                                                                                                                                                  AND stem %% lexeme
                                                                                                                                                                                                ORDER BY similarity(stem, lexeme) + 0.05 * ln(service_count + 1) DESC
                                                                                                                                                                                                LIMIT 4) AS closest) AS expansion))), %s))::numeric(1000, 15), %s) * %s)) AS "total_score",
-                 "T4"."id",
-                 "T4"."source",
-                 "T4"."kind",
-                 "T4"."value",
-                 "T4"."label",
-                 "T4"."description",
-                 "T4"."created_at",
-                 "T4"."updated_at",
+                 "T5"."id",
+                 "T5"."source",
+                 "T5"."kind",
+                 "T5"."value",
+                 "T5"."label",
+                 "T5"."description",
+                 "T5"."created_at",
+                 "T5"."updated_at",
                  "insertion_structure"."id",
                  "insertion_structure"."address_line_1",
                  "insertion_structure"."address_line_2",
@@ -367,7 +346,7 @@
                  "insertion_structure"."updated_at"
           FROM "insertion_service"
           INNER JOIN "insertion_service_receptions" ON ("insertion_service"."id" = "insertion_service_receptions"."service_id")
-          INNER JOIN "insertion_genericreferenceitem" "T4" ON ("insertion_service"."source_id" = "T4"."id")
+          INNER JOIN "insertion_genericreferenceitem" "T5" ON ("insertion_service"."source_id" = "T5"."id")
           INNER JOIN "insertion_structure" ON ("insertion_service"."structure_id" = "insertion_structure"."id")
           WHERE ("insertion_service"."is_active"
                  AND "insertion_service"."coordinates" IS NOT NULL
@@ -376,7 +355,8 @@
                                                                         %s])::varchar[]
                       OR "insertion_service"."eligibility_zones" = %s::varchar[])
                  AND "insertion_service_receptions"."genericreferenceitem_id" IN (%s)
-                 AND ST_DWithin("insertion_service"."coordinates", %s, %s)
+                 AND ("insertion_service"."insee_city_id" = %s
+                      OR ST_DWithin("insertion_service"."coordinates", %s, %s))
                  AND EXISTS
                    (SELECT %s AS "a"
                     FROM "insertion_service_thematics" "U0"
@@ -400,7 +380,7 @@
                                                                                                  ORDER BY similarity(stem, lexeme) + 0.05 * ln(service_count + 1) DESC
                                                                                                  LIMIT 4) AS closest) AS expansion))))
                  AND ("insertion_service"."extra" -> %s) ? | %s)
-          ORDER BY 42 DESC,
+          ORDER BY 43 DESC,
                    "insertion_service"."id" ASC
           LIMIT 1
         ''',
@@ -416,15 +396,15 @@
      <form action="/search/services/results" aria-label="Rechercher un service d’insertion" role="search">
       <div class="c-search__bar__grid">
        <div class="input-group input-group-lg flex-nowrap align-items-center">
-        <label class="input-group-text mb-0" for="id_services_city">
+        <label class="input-group-text mb-0" for="id_services_loc">
          <span class="visually-hidden">
           Ville
          </span>
          <i aria-hidden="true" class="ri-map-pin-line fw-medium ri-xl text-tertiary">
          </i>
         </label>
-        <select class="form-control django-select2" data-ajax--url="/autocomplete/cities?slug=" data-allow-clear="true" data-minimum-input-length="2" data-placeholder="Ville ou code postal" data-service-search-city="true" data-theme="bootstrap-5" id="id_services_city" lang="fr" name="city">
-         <option value="">
+        <select class="form-control django-select2" data-ajax--delay="250" data-ajax--url="/autocomplete/services-locations" data-allow-clear="true" data-minimum-input-length="2" data-placeholder="Ville, code postal, département ou région" data-service-search-city="true" data-theme="bootstrap-5" id="id_services_loc" lang="fr" name="loc">
+         <option selected="" value="">
          </option>
         </select>
        </div>
@@ -444,7 +424,7 @@
         </div>
        </div>
        <div class="input-group input-group-lg">
-        <button aria-label="Rechercher un service d'insertion par ville ou code postal" class="btn btn-block btn-ico btn-primary js-search-button" type="submit">
+        <button aria-label="Rechercher un service d'insertion par ville, département, région..." class="btn btn-block btn-ico btn-primary js-search-button" type="submit">
          <i aria-hidden="true" class="ri-search-line ri-xl fw-bold">
          </i>
          <span class="me-1">
@@ -502,7 +482,7 @@
                       </li>
                   </ul>
                   <div class="mt-md-1">
-                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/dora-presentiel/?back_url=%2Fsearch%2Fservices%2Fresults%3Fcity%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26reception%3Dtous">
+                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/dora-presentiel/?back_url=%2Fsearch%2Fservices%2Fresults%3Floc%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26reception%3Dtous">
                           <span>
                               Voir la fiche détaillée
                           </span>
@@ -543,7 +523,7 @@
                       </li>
                   </ul>
                   <div class="mt-md-1">
-                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/autre-distanciel/?back_url=%2Fsearch%2Fservices%2Fresults%3Fcity%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26reception%3Dtous">
+                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/autre-distanciel/?back_url=%2Fsearch%2Fservices%2Fresults%3Floc%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26reception%3Dtous">
                           <span>
                               Voir la fiche détaillée
                           </span>

@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.gis.geos import Point
+from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
 
 from itou.insertion.enums import GenericReferenceItemKind
 from itou.insertion.models import Service, WordFrequency
@@ -17,9 +18,9 @@ from tests.insertion.factories import (
 
 
 class TestServiceFilterSearch:
-    def _search(self, *, city, reception, thematics=None):
+    def _search(self, *, loc, reception, thematics=None):
         return Service.objects.filter_search(
-            city=city,
+            loc=loc,
             thematics=thematics or [THEMATIC_VALUE],
             reception=reception,
             service_types=[],
@@ -30,8 +31,45 @@ class TestServiceFilterSearch:
         near = ServiceFactory(coordinates=vannes.coords, city="Vannes")
         ServiceFactory(coordinates=create_city_geispolsheim().coords, city="Geispolsheim")
 
-        results = self._search(city=vannes, reception=IN_PERSON_RECEPTION_VALUE)
+        results = self._search(loc=vannes, reception=IN_PERSON_RECEPTION_VALUE)
         assert list(results) == [near]
+
+    @pytest.mark.parametrize("reception", [IN_PERSON_RECEPTION_VALUE, ""])
+    def test_in_person_in_city_beyond_radius(self, mocker, reception):
+        mocker.patch("itou.insertion.models.SERVICE_SEARCH_RADIUS_KM", 1)
+        vannes = create_city_vannes()
+        # Both are beyond the radius: Vannes train station is 4.8 km away from the city center, Séné town hall 7.4 km.
+        gare_de_vannes = ServiceFactory(coordinates=Point(-2.755624, 47.664036), city="Vannes", insee_city=vannes)
+        ServiceFactory(coordinates=Point(-2.737512, 47.619581), city="Séné")
+
+        results = self._search(loc=vannes, reception=reception)
+        assert [(service, service.is_local) for service in results] == [(gare_de_vannes, True)]
+
+    @pytest.mark.parametrize(
+        "area",
+        [Region(code="53"), Department(code="56"), EPCI(code="200067932")],
+        ids=["region", "department", "epci"],
+    )
+    @pytest.mark.parametrize(
+        "reception,expected",
+        [
+            (IN_PERSON_RECEPTION_VALUE, {"in_person": True}),
+            ("", {"in_person": True, "remote": False}),
+        ],
+    )
+    def test_area_returns_services_located_inside_regardless_of_distance(self, area, reception, expected):
+        Department.objects.create(code="56", name="Morbihan", region="53")
+        vannes = create_city_vannes()
+        vannes.siren_epci = "200067932"
+        vannes.save()
+        geispolsheim = create_city_geispolsheim()
+        ServiceFactory(uid="in_person", coordinates=geispolsheim.coords, insee_city=vannes, eligibility_zones=["67"])
+        ServiceFactory(uid="remote", insee_city=vannes, receptions=[RemoteReceptionFactory()])
+        ServiceFactory(uid="outside", coordinates=vannes.coords, insee_city=geispolsheim)
+        ServiceFactory(uid="no_insee_city", coordinates=vannes.coords)
+
+        results = self._search(loc=area, reception=reception)
+        assert {service.uid: service.is_local for service in results} == expected
 
     def test_in_person_excludes_neighbour_commune_not_covering_city(self):
         vannes = create_city_vannes()
@@ -39,7 +77,7 @@ class TestServiceFilterSearch:
         covering = ServiceFactory(coordinates=Point(-2.75, 47.70), city="Theix", eligibility_zones=["56"])
         ServiceFactory(coordinates=Point(-2.75, 47.70), city="Theix", eligibility_zones=["56251"])
 
-        results = self._search(city=vannes, reception=IN_PERSON_RECEPTION_VALUE)
+        results = self._search(loc=vannes, reception=IN_PERSON_RECEPTION_VALUE)
         assert set(results) == {unspecified, covering}
 
     def test_remote_matched_on_eligibility_zones(self):
@@ -56,7 +94,7 @@ class TestServiceFilterSearch:
         excluded = ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=["67"])
         excluded.receptions.set([RemoteReceptionFactory()])
 
-        results = self._search(city=vannes, reception=REMOTE_RECEPTION_VALUE)
+        results = self._search(loc=vannes, reception=REMOTE_RECEPTION_VALUE)
         assert set(results) == {nationwide, department, commune, unspecified}
 
     def test_remote_matched_on_epci(self):
@@ -67,7 +105,7 @@ class TestServiceFilterSearch:
         other = ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=["200000999"])
         other.receptions.set([RemoteReceptionFactory()])
 
-        results = self._search(city=vannes, reception=REMOTE_RECEPTION_VALUE)
+        results = self._search(loc=vannes, reception=REMOTE_RECEPTION_VALUE)
         assert set(results) == {epci}
 
     @pytest.mark.parametrize(
@@ -88,7 +126,7 @@ class TestServiceFilterSearch:
         mixte = ServiceFactory(uid="mixte", coordinates=vannes.coords, city="Vannes", eligibility_zones=["56"])
         mixte.receptions.set([InPersonReceptionFactory(), RemoteReceptionFactory()])
 
-        results = self._search(city=vannes, reception=reception)
+        results = self._search(loc=vannes, reception=reception)
         assert {service.uid for service in results} == expected
 
     def test_filter_on_thematic(self):
@@ -97,7 +135,7 @@ class TestServiceFilterSearch:
         other = ServiceFactory(coordinates=vannes.coords, city="Vannes")
         other.thematics.set([OtherThematicFactory()])
 
-        results = self._search(city=vannes, reception=IN_PERSON_RECEPTION_VALUE)
+        results = self._search(loc=vannes, reception=IN_PERSON_RECEPTION_VALUE)
         assert list(results) == [match]
 
     def test_filter_on_service_type(self):
@@ -110,7 +148,7 @@ class TestServiceFilterSearch:
         ServiceFactory(kind=formation, coordinates=vannes.coords, city="Vannes")
 
         results = Service.objects.search(
-            city=vannes,
+            loc=vannes,
             thematics=[THEMATIC_VALUE],
             reception=IN_PERSON_RECEPTION_VALUE,
             service_types=["accompagnement"],
@@ -124,14 +162,14 @@ class TestServiceFilterSearch:
         ServiceFactory(coordinates=None, city="Vannes")
         ServiceFactory(coordinates=vannes.coords, city="")
 
-        results = self._search(city=vannes, reception=IN_PERSON_RECEPTION_VALUE)
+        results = self._search(loc=vannes, reception=IN_PERSON_RECEPTION_VALUE)
         assert list(results) == [located]
 
     def test_search_does_not_join_genericreferenceitem(self):
         vannes = create_city_vannes()
         ServiceFactory(coordinates=vannes.coords, city="Vannes")
 
-        sql = str(self._search(city=vannes, reception=IN_PERSON_RECEPTION_VALUE).query)
+        sql = str(self._search(loc=vannes, reception=IN_PERSON_RECEPTION_VALUE).query)
         assert 'INNER JOIN "insertion_genericreferenceitem"' not in sql
         assert "genericreferenceitem_id" in sql
 
@@ -306,10 +344,17 @@ class TestServiceKeywordSearch:
 
 
 class TestMixedSearchAndOrder:
-    def _search(self, *, city=None, keyword=None, thematics=[THEMATIC_VALUE], reception=""):
+    def _search(self, *, loc=None, keyword=None, thematics=[THEMATIC_VALUE], reception=""):
         return Service.objects.search(
-            city=city, thematics=thematics, reception=reception, service_types=[], keyword=keyword
+            loc=loc, thematics=thematics, reception=reception, service_types=[], keyword=keyword
         )
+
+    def test_area_search_orders_by_quality(self):
+        vannes = create_city_vannes()
+        low = ServiceFactory(insee_city=vannes, score_qualite=0.2)
+        high = ServiceFactory(insee_city=vannes, score_qualite=0.9)
+
+        assert list(self._search(loc=Department(code="56"))) == [high, low]
 
     def test_filter_search_orders_in_person_first_then_by_distance(self):
         vannes = create_city_vannes()
@@ -318,7 +363,7 @@ class TestMixedSearchAndOrder:
         mid = ServiceFactory(coordinates=Point(-2.75, 47.70), city="Vannes")
         close = ServiceFactory(coordinates=vannes.coords, city="Vannes")
 
-        results = self._search(city=vannes, reception="")
+        results = self._search(loc=vannes, reception="")
         assert list(results) == [close, mid, remote]
 
     @pytest.mark.parametrize(
@@ -438,7 +483,7 @@ class TestMixedSearchAndOrder:
         # No keyword search -- order: distance then pk, remote at the end
         assert list(
             self._search(
-                city=vannes,
+                loc=vannes,
                 thematics=[thematic.value],
                 reception="",
                 keyword=None,
@@ -448,7 +493,7 @@ class TestMixedSearchAndOrder:
         # Keyword search -- order: distance + text search score (more weight on name than description) then pk
         assert list(
             self._search(
-                city=vannes,
+                loc=vannes,
                 thematics=[thematic.value],
                 reception="",
                 keyword="Super-aidants",
@@ -467,7 +512,7 @@ class TestMixedSearchAndOrder:
         ServiceFactory(coordinates=create_city_geispolsheim().coords, city="Geispolsheim")
         ServiceFactory(coordinates=vannes.coords, city="")
 
-        assert list(self._search(city=vannes)) == [in_person, remote]
+        assert list(self._search(loc=vannes)) == [in_person, remote]
 
     def test_mixed_search_keyword_only_returns_all_services(self):
         vannes = create_city_vannes()

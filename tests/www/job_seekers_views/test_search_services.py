@@ -85,7 +85,7 @@ def test_search_services_no_city(client, make_url, expected_markup, has_city_slu
         "back_url": url,
     }
     if has_city_slug:
-        query["city"] = job_seeker.city_slug
+        query["loc"] = job_seeker.city_slug
     expected_url = reverse("search:services_results", query=query)
     assertContains(
         response,
@@ -100,7 +100,7 @@ def assert_has_more_actions(response, list_url, job_seeker):
         "back_url": list_url,
     }
     if job_seeker.city_slug:
-        query["city"] = job_seeker.city_slug
+        query["loc"] = job_seeker.city_slug
     expected_url = reverse("search:services_results", query=query)
     assertContains(response, list_markup(expected_url), html=True)
     assertContains(response, 'aria-label="Plus d’actions"')

@@ -1,0 +1,874 @@
+[
+{
+  "model": "decoupage_administratif.department",
+  "pk": "01",
+  "fields": {
+    "name": "Ain",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "02",
+  "fields": {
+    "name": "Aisne",
+    "region": "32"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "03",
+  "fields": {
+    "name": "Allier",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "04",
+  "fields": {
+    "name": "Alpes-de-Haute-Provence",
+    "region": "93"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "05",
+  "fields": {
+    "name": "Hautes-Alpes",
+    "region": "93"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "06",
+  "fields": {
+    "name": "Alpes-Maritimes",
+    "region": "93"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "07",
+  "fields": {
+    "name": "Ardèche",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "08",
+  "fields": {
+    "name": "Ardennes",
+    "region": "44"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "09",
+  "fields": {
+    "name": "Ariège",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "10",
+  "fields": {
+    "name": "Aube",
+    "region": "44"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "11",
+  "fields": {
+    "name": "Aude",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "12",
+  "fields": {
+    "name": "Aveyron",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "13",
+  "fields": {
+    "name": "Bouches-du-Rhône",
+    "region": "93"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "14",
+  "fields": {
+    "name": "Calvados",
+    "region": "28"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "15",
+  "fields": {
+    "name": "Cantal",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "16",
+  "fields": {
+    "name": "Charente",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "17",
+  "fields": {
+    "name": "Charente-Maritime",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "18",
+  "fields": {
+    "name": "Cher",
+    "region": "24"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "19",
+  "fields": {
+    "name": "Corrèze",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "21",
+  "fields": {
+    "name": "Côte-d'Or",
+    "region": "27"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "22",
+  "fields": {
+    "name": "Côtes-d'Armor",
+    "region": "53"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "23",
+  "fields": {
+    "name": "Creuse",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "24",
+  "fields": {
+    "name": "Dordogne",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "25",
+  "fields": {
+    "name": "Doubs",
+    "region": "27"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "26",
+  "fields": {
+    "name": "Drôme",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "27",
+  "fields": {
+    "name": "Eure",
+    "region": "28"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "28",
+  "fields": {
+    "name": "Eure-et-Loir",
+    "region": "24"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "29",
+  "fields": {
+    "name": "Finistère",
+    "region": "53"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "2A",
+  "fields": {
+    "name": "Corse-du-Sud",
+    "region": "94"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "2B",
+  "fields": {
+    "name": "Haute-Corse",
+    "region": "94"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "30",
+  "fields": {
+    "name": "Gard",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "31",
+  "fields": {
+    "name": "Haute-Garonne",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "32",
+  "fields": {
+    "name": "Gers",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "33",
+  "fields": {
+    "name": "Gironde",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "34",
+  "fields": {
+    "name": "Hérault",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "35",
+  "fields": {
+    "name": "Ille-et-Vilaine",
+    "region": "53"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "36",
+  "fields": {
+    "name": "Indre",
+    "region": "24"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "37",
+  "fields": {
+    "name": "Indre-et-Loire",
+    "region": "24"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "38",
+  "fields": {
+    "name": "Isère",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "39",
+  "fields": {
+    "name": "Jura",
+    "region": "27"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "40",
+  "fields": {
+    "name": "Landes",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "41",
+  "fields": {
+    "name": "Loir-et-Cher",
+    "region": "24"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "42",
+  "fields": {
+    "name": "Loire",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "43",
+  "fields": {
+    "name": "Haute-Loire",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "44",
+  "fields": {
+    "name": "Loire-Atlantique",
+    "region": "52"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "45",
+  "fields": {
+    "name": "Loiret",
+    "region": "24"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "46",
+  "fields": {
+    "name": "Lot",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "47",
+  "fields": {
+    "name": "Lot-et-Garonne",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "48",
+  "fields": {
+    "name": "Lozère",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "49",
+  "fields": {
+    "name": "Maine-et-Loire",
+    "region": "52"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "50",
+  "fields": {
+    "name": "Manche",
+    "region": "28"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "51",
+  "fields": {
+    "name": "Marne",
+    "region": "44"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "52",
+  "fields": {
+    "name": "Haute-Marne",
+    "region": "44"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "53",
+  "fields": {
+    "name": "Mayenne",
+    "region": "52"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "54",
+  "fields": {
+    "name": "Meurthe-et-Moselle",
+    "region": "44"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "55",
+  "fields": {
+    "name": "Meuse",
+    "region": "44"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "56",
+  "fields": {
+    "name": "Morbihan",
+    "region": "53"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "57",
+  "fields": {
+    "name": "Moselle",
+    "region": "44"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "58",
+  "fields": {
+    "name": "Nièvre",
+    "region": "27"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "59",
+  "fields": {
+    "name": "Nord",
+    "region": "32"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "60",
+  "fields": {
+    "name": "Oise",
+    "region": "32"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "61",
+  "fields": {
+    "name": "Orne",
+    "region": "28"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "62",
+  "fields": {
+    "name": "Pas-de-Calais",
+    "region": "32"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "63",
+  "fields": {
+    "name": "Puy-de-Dôme",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "64",
+  "fields": {
+    "name": "Pyrénées-Atlantiques",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "65",
+  "fields": {
+    "name": "Hautes-Pyrénées",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "66",
+  "fields": {
+    "name": "Pyrénées-Orientales",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "67",
+  "fields": {
+    "name": "Bas-Rhin",
+    "region": "44"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "68",
+  "fields": {
+    "name": "Haut-Rhin",
+    "region": "44"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "69",
+  "fields": {
+    "name": "Rhône",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "70",
+  "fields": {
+    "name": "Haute-Saône",
+    "region": "27"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "71",
+  "fields": {
+    "name": "Saône-et-Loire",
+    "region": "27"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "72",
+  "fields": {
+    "name": "Sarthe",
+    "region": "52"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "73",
+  "fields": {
+    "name": "Savoie",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "74",
+  "fields": {
+    "name": "Haute-Savoie",
+    "region": "84"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "75",
+  "fields": {
+    "name": "Paris",
+    "region": "11"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "76",
+  "fields": {
+    "name": "Seine-Maritime",
+    "region": "28"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "77",
+  "fields": {
+    "name": "Seine-et-Marne",
+    "region": "11"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "78",
+  "fields": {
+    "name": "Yvelines",
+    "region": "11"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "79",
+  "fields": {
+    "name": "Deux-Sèvres",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "80",
+  "fields": {
+    "name": "Somme",
+    "region": "32"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "81",
+  "fields": {
+    "name": "Tarn",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "82",
+  "fields": {
+    "name": "Tarn-et-Garonne",
+    "region": "76"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "83",
+  "fields": {
+    "name": "Var",
+    "region": "93"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "84",
+  "fields": {
+    "name": "Vaucluse",
+    "region": "93"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "85",
+  "fields": {
+    "name": "Vendée",
+    "region": "52"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "86",
+  "fields": {
+    "name": "Vienne",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "87",
+  "fields": {
+    "name": "Haute-Vienne",
+    "region": "75"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "88",
+  "fields": {
+    "name": "Vosges",
+    "region": "44"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "89",
+  "fields": {
+    "name": "Yonne",
+    "region": "27"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "90",
+  "fields": {
+    "name": "Territoire de Belfort",
+    "region": "27"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "91",
+  "fields": {
+    "name": "Essonne",
+    "region": "11"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "92",
+  "fields": {
+    "name": "Hauts-de-Seine",
+    "region": "11"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "93",
+  "fields": {
+    "name": "Seine-Saint-Denis",
+    "region": "11"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "94",
+  "fields": {
+    "name": "Val-de-Marne",
+    "region": "11"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "95",
+  "fields": {
+    "name": "Val-d'Oise",
+    "region": "11"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "971",
+  "fields": {
+    "name": "Guadeloupe",
+    "region": "01"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "972",
+  "fields": {
+    "name": "Martinique",
+    "region": "02"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "973",
+  "fields": {
+    "name": "Guyane",
+    "region": "03"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "974",
+  "fields": {
+    "name": "La Réunion",
+    "region": "04"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "975",
+  "fields": {
+    "name": "Saint-Pierre-et-Miquelon",
+    "region": "975"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "976",
+  "fields": {
+    "name": "Mayotte",
+    "region": "06"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "977",
+  "fields": {
+    "name": "Saint-Barthélemy",
+    "region": "977"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "978",
+  "fields": {
+    "name": "Saint-Martin",
+    "region": "978"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "984",
+  "fields": {
+    "name": "Terres australes et antarctiques françaises",
+    "region": "984"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "986",
+  "fields": {
+    "name": "Wallis-et-Futuna",
+    "region": "986"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "987",
+  "fields": {
+    "name": "Polynésie française",
+    "region": "987"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "988",
+  "fields": {
+    "name": "Nouvelle-Calédonie",
+    "region": "988"
+  }
+},
+{
+  "model": "decoupage_administratif.department",
+  "pk": "989",
+  "fields": {
+    "name": "Île de Clipperton",
+    "region": "989"
+  }
+}
+]

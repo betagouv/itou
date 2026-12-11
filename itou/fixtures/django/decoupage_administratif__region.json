@@ -1,0 +1,128 @@
+[
+{
+  "model": "decoupage_administratif.region",
+  "pk": "01",
+  "fields": {
+    "name": "Guadeloupe"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "02",
+  "fields": {
+    "name": "Martinique"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "03",
+  "fields": {
+    "name": "Guyane"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "04",
+  "fields": {
+    "name": "La Réunion"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "06",
+  "fields": {
+    "name": "Mayotte"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "11",
+  "fields": {
+    "name": "Île-de-France"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "24",
+  "fields": {
+    "name": "Centre-Val de Loire"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "27",
+  "fields": {
+    "name": "Bourgogne-Franche-Comté"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "28",
+  "fields": {
+    "name": "Normandie"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "32",
+  "fields": {
+    "name": "Hauts-de-France"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "44",
+  "fields": {
+    "name": "Grand Est"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "52",
+  "fields": {
+    "name": "Pays de la Loire"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "53",
+  "fields": {
+    "name": "Bretagne"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "75",
+  "fields": {
+    "name": "Nouvelle-Aquitaine"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "76",
+  "fields": {
+    "name": "Occitanie"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "84",
+  "fields": {
+    "name": "Auvergne-Rhône-Alpes"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "93",
+  "fields": {
+    "name": "Provence-Alpes-Côte d'Azur"
+  }
+},
+{
+  "model": "decoupage_administratif.region",
+  "pk": "94",
+  "fields": {
+    "name": "Corse"
+  }
+}
+]
