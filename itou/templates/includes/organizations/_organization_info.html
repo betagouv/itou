@@ -18,17 +18,15 @@
          id="collapseBoxOrganization">
         <hr class="my-4">
         <ul class="c-box--organization__list-contact">
-            <li>
-                <i class="ri-map-pin-2-line fw-normal me-2" aria-hidden="true"></i>
-                <address class="m-0">{{ organization.address_on_one_line }}</address>
-                {% include "includes/copy_to_clipboard.html" with content=organization.address_on_one_line css_classes="btn-link fw-medium ms-1" only_icon=True %}
-            </li>
+            {% if organization.address_on_one_line %}
+                {% include "includes/organizations/address_li.html" with address=organization.address_on_one_line only %}
+            {% endif %}
             {% include "includes/organizations/_organization_details.html" with organization=organization only %}
         </ul>
         {% if company_show_cta %}
             {% if job_app_to_transfer|default:False %}
                 <a href="{% url 'apply:job_application_external_transfer_step_1_company_card' job_application_id=job_app_to_transfer company_pk=organization.pk %}{% if back_url|default:"" %}?back_url={{ back_url|urlencode }}{% endif %}"
-                   class="btn btn-secondary btn-block mt-4">Voir la fiche de l'entreprise</a>
+                   class="btn btn-secondary btn-block mt-3">Voir la fiche de l'entreprise</a>
             {% else %}
                 {% url 'companies_views:card' company_pk=organization.pk as company_url %}
                 {% if back_url|default:"" and not open_in_tab|default:False %}
@@ -37,7 +35,7 @@
                     {% url_add_query company_url job_seeker_public_id=job_seeker.public_id|default:'' as company_url_params %}
                 {% endif %}
                 <a href="{{ company_url_params }}"
-                   class="btn btn-secondary btn-block mt-4"
+                   class="btn btn-secondary btn-block mt-3"
                    {% if open_in_tab|default:False %}target="_blank"{% endif %}>Voir la fiche de l'entreprise</a>
             {% endif %}
         {% endif %}

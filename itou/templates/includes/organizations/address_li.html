@@ -1,0 +1,5 @@
+<li>
+    <i class="ri-map-pin-2-line fw-normal me-2" aria-hidden="true"></i>
+    <address class="m-0">{{ address }}</address>
+    {% include "includes/copy_to_clipboard.html" with content=address css_classes="btn-link fw-medium ms-1" only_icon=True text="Copier l'adresse postale" %}
+</li>

@@ -2123,14 +2123,14 @@
                                   <li>
                                       <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
                                       </i>
-                                      <span class="text-break">
+                                      <a aria-label="Contact par mail claire.durand@drome.fr" class="text-truncate" href="mailto:claire.durand@drome.fr">
                                           claire.durand@drome.fr
-                                      </span>
+                                      </a>
                                       <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="claire.durand@drome.fr" type="button">
                                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                                           </i>
                                           <span class="visually-hidden">
-                                              Copier
+                                              Copier l'adresse e-mail
                                           </span>
                                       </button>
                                   </li>

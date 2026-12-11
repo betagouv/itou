@@ -175,7 +175,7 @@
                               <p class="mb-0">
                                   Gonflable
                               </p>
-                              <a class="btn btn-secondary btn-block mt-4" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/structure-uid/?back_url=/insertion/orientations/00000000-1111-2222-3333-444444444444/" rel="noopener noreferrer" target="_blank">
+                              <a class="btn btn-secondary btn-block mt-3" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/structure-uid/?back_url=/insertion/orientations/00000000-1111-2222-3333-444444444444/" rel="noopener noreferrer" target="_blank">
                                   Voir la fiche structure
                               </a>
                           </div>
@@ -813,7 +813,7 @@
                               <p class="mb-0">
                                   Gonflable
                               </p>
-                              <a class="btn btn-secondary btn-block mt-4" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/structure-uid/?back_url=/insertion/orientations/00000000-1111-2222-3333-444444444444/" rel="noopener noreferrer" target="_blank">
+                              <a class="btn btn-secondary btn-block mt-3" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/structure-uid/?back_url=/insertion/orientations/00000000-1111-2222-3333-444444444444/" rel="noopener noreferrer" target="_blank">
                                   Voir la fiche structure
                               </a>
                           </div>
@@ -1081,7 +1081,7 @@
                               <p class="mb-0">
                                   Structure complète
                               </p>
-                              <a class="btn btn-secondary btn-block mt-4" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/structure-uid/?back_url=/insertion/orientations/00000000-1111-2222-3333-444444444444/" rel="noopener noreferrer" target="_blank">
+                              <a class="btn btn-secondary btn-block mt-3" data-matomo-action="clic" data-matomo-category="orientation" data-matomo-event="true" data-matomo-option="voir-fiche-structure" href="/insertion/structures/structure-uid/?back_url=/insertion/orientations/00000000-1111-2222-3333-444444444444/" rel="noopener noreferrer" target="_blank">
                                   Voir la fiche structure
                               </a>
                           </div>

@@ -89,11 +89,7 @@
                             <div class="c-box--organization__detail">
                                 <hr class="my-4">
                                 <ul class="c-box--organization__list-contact">
-                                    <li>
-                                        <i class="ri-mail-line fw-normal me-2" aria-hidden="true"></i>
-                                        <span class="text-break">{{ agent.email }}</span>
-                                        {% include "includes/copy_to_clipboard.html" with content=agent.email css_classes="btn-link fw-medium ms-1" only_icon=True only %}
-                                    </li>
+                                    {% include "includes/organizations/email_li.html" with email=agent.email only %}
                                 </ul>
                             </div>
                         </div>

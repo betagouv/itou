@@ -19,15 +19,12 @@
         <hr class="my-4">
         <p class="mb-0">{{ service.structure.name }}</p>
         {% if service.structure.address_on_one_line %}
-            <ul class="c-box--organization__list-contact mt-4">
-                <li>
-                    <i class="ri-map-pin-2-line fw-normal me-2" aria-hidden="true"></i>
-                    <address class="m-0">{{ service.structure.address_on_one_line }}</address>
-                </li>
+            <ul class="c-box--organization__list-contact mt-3">
+                {% include "includes/organizations/address_li.html" with address=service.structure.address_on_one_line only %}
             </ul>
         {% endif %}
         <a href="{% url 'insertion_views:structure_card' structure_uid=service.structure.uid %}?back_url={{ request.get_full_path|urlencode }}"
-           class="btn btn-secondary btn-block mt-4"
+           class="btn btn-secondary btn-block mt-3"
            target="_blank"
            rel="noopener noreferrer"
            {% matomo_event "orientation" "clic" "voir-fiche-structure" %}>Voir la fiche structure</a>

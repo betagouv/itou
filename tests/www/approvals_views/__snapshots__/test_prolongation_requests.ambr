@@ -1987,21 +1987,21 @@
                                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                                           </i>
                                           <span class="visually-hidden">
-                                              Copier
+                                              Copier l'adresse postale
                                           </span>
                                       </button>
                                   </li>
                                   <li>
                                       <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
                                       </i>
-                                      <a aria-label="Contact par mail" class="text-break" href="mailto:contact@acmeinc.com">
+                                      <a aria-label="Contact par mail contact@acmeinc.com" class="text-truncate" href="mailto:contact@acmeinc.com">
                                           contact@acmeinc.com
                                       </a>
                                       <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="contact@acmeinc.com" type="button">
                                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                                           </i>
                                           <span class="visually-hidden">
-                                              Copier
+                                              Copier l'adresse e-mail
                                           </span>
                                       </button>
                                   </li>
@@ -2013,12 +2013,12 @@
                                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                                           </i>
                                           <span class="visually-hidden">
-                                              Copier
+                                              Copier le numéro de téléphone
                                           </span>
                                       </button>
                                   </li>
                               </ul>
-                              <a class="btn btn-secondary btn-block mt-4" href="/company/[PK of Company]/card">
+                              <a class="btn btn-secondary btn-block mt-3" href="/company/[PK of Company]/card">
                                   Voir la fiche de l'entreprise
                               </a>
                           </div>
@@ -2257,21 +2257,21 @@
                                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                                           </i>
                                           <span class="visually-hidden">
-                                              Copier
+                                              Copier l'adresse postale
                                           </span>
                                       </button>
                                   </li>
                                   <li>
                                       <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
                                       </i>
-                                      <a aria-label="Contact par mail" class="text-break" href="mailto:contact@acmeinc.com">
+                                      <a aria-label="Contact par mail contact@acmeinc.com" class="text-truncate" href="mailto:contact@acmeinc.com">
                                           contact@acmeinc.com
                                       </a>
                                       <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="contact@acmeinc.com" type="button">
                                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                                           </i>
                                           <span class="visually-hidden">
-                                              Copier
+                                              Copier l'adresse e-mail
                                           </span>
                                       </button>
                                   </li>
@@ -2283,12 +2283,12 @@
                                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                                           </i>
                                           <span class="visually-hidden">
-                                              Copier
+                                              Copier le numéro de téléphone
                                           </span>
                                       </button>
                                   </li>
                               </ul>
-                              <a class="btn btn-secondary btn-block mt-4" href="/company/[PK of Company]/card">
+                              <a class="btn btn-secondary btn-block mt-3" href="/company/[PK of Company]/card">
                                   Voir la fiche de l'entreprise
                               </a>
                           </div>
@@ -2563,21 +2563,21 @@
                                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                                           </i>
                                           <span class="visually-hidden">
-                                              Copier
+                                              Copier l'adresse postale
                                           </span>
                                       </button>
                                   </li>
                                   <li>
                                       <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
                                       </i>
-                                      <a aria-label="Contact par mail" class="text-break" href="mailto:contact@acmeinc.com">
+                                      <a aria-label="Contact par mail contact@acmeinc.com" class="text-truncate" href="mailto:contact@acmeinc.com">
                                           contact@acmeinc.com
                                       </a>
                                       <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="contact@acmeinc.com" type="button">
                                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                                           </i>
                                           <span class="visually-hidden">
-                                              Copier
+                                              Copier l'adresse e-mail
                                           </span>
                                       </button>
                                   </li>
@@ -2589,12 +2589,12 @@
                                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                                           </i>
                                           <span class="visually-hidden">
-                                              Copier
+                                              Copier le numéro de téléphone
                                           </span>
                                       </button>
                                   </li>
                               </ul>
-                              <a class="btn btn-secondary btn-block mt-4" href="/company/[PK of Company]/card">
+                              <a class="btn btn-secondary btn-block mt-3" href="/company/[PK of Company]/card">
                                   Voir la fiche de l'entreprise
                               </a>
                           </div>
