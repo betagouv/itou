@@ -1,4 +1,3 @@
-import enum
 import itertools
 
 from django.conf import settings
@@ -7,6 +6,7 @@ from django.contrib.gis.measure import D
 from django.db import models
 from django.shortcuts import render
 
+from itou.common_apps.organizations.models import OrganizationKind
 from itou.companies.models import Company, CompanyMembership
 from itou.prescribers.models import PrescriberMembership
 from itou.utils.auth import check_request
@@ -18,18 +18,7 @@ from itou.www.directory_views.perms import can_access_directory
 DIRECTORY_RADIUS_KM = 20
 
 
-class MembershipKind(enum.StrEnum):
-    COMPANY = "company"
-    PRESCRIBER_ORG = "prescriber_org"
-
-
-MEMBERSHIP_TO_KIND = {
-    CompanyMembership: MembershipKind.COMPANY,
-    PrescriberMembership: MembershipKind.PRESCRIBER_ORG,
-}
-
-
-def directory_membership_qs(membership_kind, origin):
+def directory_membership_qs(organization_kind, origin):
     within = (origin, D(km=DIRECTORY_RADIUS_KM))
 
     def membership_qs(base_queryset, org_fieldname):
@@ -38,21 +27,19 @@ def directory_membership_qs(membership_kind, origin):
             base_queryset.filter(**coords_lookup)
             .exclude(user__directory_profile__is_opted_out=True)
             .annotate(org_directory_distance_km=Distance(f"{org_fieldname}__coords", origin) / 1_000)
-            .annotate(kind=models.Value(membership_kind))
+            .annotate(org_kind=models.Value(organization_kind))
             .select_related("user", org_fieldname)
         )
 
-    match membership_kind:
-        case MembershipKind.COMPANY:
+    match organization_kind:
+        case OrganizationKind.COMPANY:
             base_queryset = CompanyMembership.objects.filter(company__in=Company.objects.active())
-            org_fieldname = "company"
-        case MembershipKind.PRESCRIBER_ORG:
+        case OrganizationKind.PRESCRIBER_ORGANIZATION:
             base_queryset = PrescriberMembership.objects.all()
-            org_fieldname = "organization"
         case _:
-            raise ValueError(membership_kind)
+            raise ValueError(organization_kind)
 
-    return membership_qs(base_queryset, org_fieldname)
+    return membership_qs(base_queryset, organization_kind)
 
 
 @check_request(can_access_directory)
@@ -70,15 +57,15 @@ def people_results(request, template_name="directory/people_results.html"):
         "user__first_name",
         "user_id",
         "org_directory_distance_km",
-        "kind",
+        "org_kind",
         "pk",
     ]
 
     origin = request.current_organization.coords
-    company_membership_qs = directory_membership_qs(MembershipKind.COMPANY, origin).values_list(
+    company_membership_qs = directory_membership_qs(OrganizationKind.COMPANY, origin).values_list(
         *MEMBERSHIP_SORT_COLUMNS, named=True
     )
-    prescriber_membership_qs = directory_membership_qs(MembershipKind.PRESCRIBER_ORG, origin).values_list(
+    prescriber_membership_qs = directory_membership_qs(OrganizationKind.PRESCRIBER_ORGANIZATION, origin).values_list(
         *MEMBERSHIP_SORT_COLUMNS, named=True
     )
     memberships = company_membership_qs.union(prescriber_membership_qs).order_by(*MEMBERSHIP_SORT_COLUMNS)
@@ -87,26 +74,26 @@ def people_results(request, template_name="directory/people_results.html"):
 
     # Hydrate page memberships.
     company_membership_ids = []
-    prescriber_org_membership_ids = []
+    prescriber_membership_ids = []
     page_index = {}
     for i, membership in enumerate(memberships_page):
-        match membership.kind:
-            case MembershipKind.COMPANY:
+        match membership.org_kind:
+            case OrganizationKind.COMPANY:
                 company_membership_ids.append(membership.pk)
-            case MembershipKind.PRESCRIBER_ORG:
-                prescriber_org_membership_ids.append(membership.pk)
+            case OrganizationKind.PRESCRIBER_ORGANIZATION:
+                prescriber_membership_ids.append(membership.pk)
             case _:
-                raise ValueError(membership.kind)
-        page_index[(membership.kind, membership.pk)] = i
-    company_memberships = CompanyMembership.objects.filter(
-        pk__in=company_membership_ids,
-    ).select_related("user", "company")
-    prescriber_org_memberships = PrescriberMembership.objects.filter(
-        pk__in=prescriber_org_membership_ids
-    ).select_related("user", "organization")
+                raise ValueError(membership.org_kind)
+        page_index[(membership.org_kind, membership.pk)] = i
+    company_memberships = CompanyMembership.objects.filter(pk__in=company_membership_ids).select_related(
+        "user", "company"
+    )
+    prescriber_memberships = PrescriberMembership.objects.filter(pk__in=prescriber_membership_ids).select_related(
+        "user", "organization"
+    )
 
-    results = list(itertools.chain(company_memberships, prescriber_org_memberships))
-    results.sort(key=lambda m: page_index[(MEMBERSHIP_TO_KIND[m._meta.model], m.pk)])
+    results = list(itertools.chain(company_memberships, prescriber_memberships))
+    results.sort(key=lambda m: page_index[(m.get_organization().ORGANIZATION_KIND, m.pk)])
 
     memberships_page.object_list = results
 

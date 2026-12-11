@@ -441,7 +441,7 @@
                           "users_user"."first_name" AS "user__first_name",
                           "companies_companymembership"."user_id" AS "user_id",
                           (ST_Distance("companies_company"."coords", %s) / %s) AS "org_directory_distance_km",
-                          %s AS "kind",
+                          %s AS "org_kind",
                           "companies_companymembership"."id" AS "pk"
                    FROM "companies_companymembership"
                    INNER JOIN "users_user" ON ("companies_companymembership"."user_id" = "users_user"."id")
@@ -474,7 +474,7 @@
                           "users_user"."first_name" AS "user__first_name",
                           "prescribers_prescribermembership"."user_id" AS "user_id",
                           (ST_Distance("prescribers_prescriberorganization"."coords", %s) / %s) AS "org_directory_distance_km",
-                          %s AS "kind",
+                          %s AS "org_kind",
                           "prescribers_prescribermembership"."id" AS "pk"
                    FROM "prescribers_prescribermembership"
                    INNER JOIN "users_user" ON ("prescribers_prescribermembership"."user_id" = "users_user"."id")
@@ -499,7 +499,7 @@
                     "users_user"."first_name" AS "user__first_name",
                     "companies_companymembership"."user_id" AS "user_id",
                     (ST_Distance("companies_company"."coords", %s) / %s) AS "org_directory_distance_km",
-                    %s AS "kind",
+                    %s AS "org_kind",
                     "companies_companymembership"."id" AS "pk"
              FROM "companies_companymembership"
              INNER JOIN "users_user" ON ("companies_companymembership"."user_id" = "users_user"."id")
@@ -533,7 +533,7 @@
                     "users_user"."first_name" AS "user__first_name",
                     "prescribers_prescribermembership"."user_id" AS "user_id",
                     (ST_Distance("prescribers_prescriberorganization"."coords", %s) / %s) AS "org_directory_distance_km",
-                    %s AS "kind",
+                    %s AS "org_kind",
                     "prescribers_prescribermembership"."id" AS "pk"
              FROM "prescribers_prescribermembership"
              INNER JOIN "users_user" ON ("prescribers_prescribermembership"."user_id" = "users_user"."id")
