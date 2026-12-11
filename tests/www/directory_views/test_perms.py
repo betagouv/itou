@@ -4,15 +4,15 @@ import pytest
 from django.core.cache import caches
 from django.urls import get_resolver, reverse
 from itoutils.urls import add_url_params
-from pytest_django.asserts import assertContains, assertRedirects
+from pytest_django.asserts import assertRedirects, assertTemplateUsed
 
 from itou.cities.cache import CACHE_DIRECTORY_ACTIVE_CITY_IDS_KEY
 from itou.cities.models import DirectoryActiveCity
 from tests.cities.factories import create_city_vannes
-from tests.companies.factories import CompanyFactory, CompanyMembershipFactory
+from tests.companies.factories import CompanyMembershipFactory
 from tests.institutions.factories import InstitutionMembershipFactory
 from tests.prescribers.factories import PrescriberMembershipFactory
-from tests.users.factories import EmployerFactory, JobSeekerFactory
+from tests.users.factories import JobSeekerFactory
 from tests.www.directory_views.utils import coords_within_directory_radius
 
 
@@ -20,35 +20,29 @@ class Directory:
     urlname = "directory:people_results"
 
     @staticmethod
-    def request(client, _recipient):
+    def request(client, _directory_membership):
         return client.get(reverse(Directory.urlname))
 
     @staticmethod
-    def assertion(response, _recipient):
-        assertContains(
-            response,
-            """
-            <h1>Annuaire des professionnels
-                <span class="badge rounded-pill bg-important-lighter text-important badge-base">
-                <i class="ri-flask-line" aria-hidden="true"></i>Beta</span>
-            </h1>
-            """,
-            html=True,
-            count=1,
-        )
+    def assertion(response):
+        assert response.status_code == 200
+        assertTemplateUsed(response, "directory/people_results.html")
+
+
+DIRECTORY_VIEWS = [Directory]
 
 
 def directory_authorized_prescriber():
     membership = PrescriberMembershipFactory(organization__authorized=True)
-    return membership.user, membership.organization
+    return membership, membership.user, membership.organization
 
 
 def directory_employer():
     membership = CompanyMembershipFactory()
-    return membership.user, membership.company
+    return membership, membership.user, membership.company
 
 
-@pytest.mark.parametrize("view", [Directory])
+@pytest.mark.parametrize("view", DIRECTORY_VIEWS)
 class TestAccess:
     @pytest.mark.parametrize(
         "populate_directory",
@@ -56,7 +50,7 @@ class TestAccess:
     )
     def test_access(self, client, populate_directory, view):
         vannes = create_city_vannes()
-        user, org = populate_directory()
+        membership, user, org = populate_directory()
 
         def set_coords_within_20kms():
             org.coords = coords_within_directory_radius(vannes.coords)
@@ -79,14 +73,14 @@ class TestAccess:
         for condition in insufficient_cond:
             condition()
             clean_cache()
-            response = view.request(client, user)
+            response = view.request(client, membership)
             assert response.status_code == 403
         last_cond()
         clean_cache()
 
-        response = view.request(client, user)
+        response = view.request(client, membership)
 
-        view.assertion(response, user)
+        view.assertion(response)
 
     @pytest.mark.parametrize(
         "user_factory",
@@ -115,23 +109,25 @@ class TestAccess:
     def test_user_not_allowed(self, client, user_factory, view):
         city = create_city_vannes()
         DirectoryActiveCity.objects.create(city=city)
-        employer = EmployerFactory(membership=False)
-        company = CompanyFactory(coords=city.coords, insee_city=city)
-        CompanyMembershipFactory(user=employer, company=company)
+        directory_membership = CompanyMembershipFactory(
+            company__coords=city.coords,
+            company__insee_city=city,
+        )
 
         client.force_login(user_factory(city))
-        response = view.request(client, employer)
+        response = view.request(client, directory_membership)
 
         assert response.status_code == 403
 
     def test_anonymous_not_allowed(self, client, view):
         city = create_city_vannes()
         DirectoryActiveCity.objects.create(city=city)
-        employer = EmployerFactory(membership=False)
-        company = CompanyFactory(coords=city.coords, insee_city=city)
-        CompanyMembershipFactory(user=employer, company=company)
+        directory_membership = CompanyMembershipFactory(
+            company__coords=city.coords,
+            company__insee_city=city,
+        )
 
-        response = view.request(client, employer)
+        response = view.request(client, directory_membership)
 
         assertRedirects(response, add_url_params(reverse("account_login"), {"next": response.request["PATH_INFO"]}))
 
@@ -143,7 +139,7 @@ def test_all_views_checked():
     root_resolver = get_resolver()
     namespace = "directory"
     _path, directory_resolver = root_resolver.namespace_dict[namespace]
-    known_names = {Directory.urlname}
+    known_names = {View.urlname for View in DIRECTORY_VIEWS}
     for pattern in directory_resolver.url_patterns:
         known_names.remove(f"{namespace}:{pattern.name}")
     assert known_names == set()
