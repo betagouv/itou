@@ -196,7 +196,6 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {# FIXME Add paginator when more than 20 members #}
                                             {% for member in members %}
                                                 <tr>
                                                     <td>
@@ -220,8 +219,7 @@
                                         </tbody>
                                     </table>
                                 </div>
-
-
+                                {% include "includes/pagination.html" with page=members request=request only %}
                             </div>
                         </div>
                     </div>

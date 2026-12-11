@@ -20,7 +20,7 @@ from itou.prescribers.enums import (
 from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberOrganization
 from itou.utils.templatetags.professionals_views import pending_authorizations_count
 from itou.www.professionals_views.utils import get_authorization_filters
-from tests.prescribers.factories import PrescriberOrganizationFactory
+from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
 from tests.users.factories import (
     EmployerFactory,
     ItouStaffFactory,
@@ -410,7 +410,25 @@ class TestAuthorizationDetailsView:
         response = client.get(reverse("professionals_views:authorizations_details", kwargs={"uid": org.uid}))
         assert pretty_indented(parse_response_to_soup(response, "#authorization-box")) == snapshot
 
-    # FIXME(alaurent) test members pagination on 21+
+    def test_members_pagination(self, client):
+        org = get_organization(PrescriberOrganizationKind.ODC, PrescriberAuthorizationStatus.NOT_SET)
+        PrescriberMembershipFactory.create_batch(20, organization=org)
+        client.force_login(dept_user())
+        url = reverse("professionals_views:authorizations_details", kwargs={"uid": org.uid})
+
+        # 20 members: no pagination
+        response = client.get(url)
+        assert len(response.context["members"]) == 20
+        assertNotContains(response, 'aria-label="Pagination"')
+
+        # 21 members: 20 on the first page, 1 on the second one
+        PrescriberMembershipFactory(organization=org)
+        response = client.get(url)
+        assert len(response.context["members"]) == 20
+        assertContains(response, 'aria-label="Pagination"')
+
+        response = client.get(url, {"page": 2})
+        assert len(response.context["members"]) == 1
 
 
 class AuthorizationActionMixin:

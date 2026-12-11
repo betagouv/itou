@@ -10,7 +10,7 @@ from django.views.generic.detail import SingleObjectMixin
 
 from itou.prescribers.enums import PrescriberAuthorizationLogSource
 from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberOrganization
-from itou.utils.pagination import ItouPaginator
+from itou.utils.pagination import ItouPaginator, pager
 from itou.www.professionals_views.utils import can_access_authorizations_view, get_authorization_filters
 
 
@@ -59,7 +59,11 @@ class AuthorizationDetailsView(BaseAuthorizationMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["back_url"] = reverse("professionals_views:authorizations_list")
-        context["members"] = self.object.memberships.all()
+        context["members"] = pager(
+            self.object.memberships.select_related("user").order_by("user__last_name", "user__first_name", "pk"),
+            self.request.GET.get("page"),
+            items_per_page=settings.PAGE_SIZE_DEFAULT,
+        )
         context["authorization_log"] = self.object.authorization_logs.order_by("timestamp").last()
         return context
 
