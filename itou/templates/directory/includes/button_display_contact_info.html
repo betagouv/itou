@@ -1,0 +1,19 @@
+{% load should_not_happen %}
+<button type="button"
+        class="btn-link btn-ico"
+        hx-get="{% url "directory:display_contact_info" membership.get_organization.ORGANIZATION_KIND membership.pk mode %}"
+        hx-swap="outerHTML">
+    <div class="stable-text">
+        {% if mode == "email" or mode == "org_email" %}
+            <span>Afficher l’adresse e-mail</span>
+        {% elif mode == "phone" or mode == "org_phone" %}
+            <span>Afficher le numéro de téléphone</span>
+        {% else %}
+            {% should_not_happen "Unexpected value for mode: '%s'" mode %}
+        {% endif %}
+    </div>
+    <div class="loading-text">
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span>Affichage en cours</span>
+    </div>
+</button>
