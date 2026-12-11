@@ -11,6 +11,7 @@ from django.views.generic.detail import SingleObjectMixin
 from itou.prescribers.enums import PrescriberAuthorizationLogSource
 from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberOrganization
 from itou.utils.pagination import ItouPaginator, pager
+from itou.utils.urls import get_safe_url
 from itou.www.professionals_views.utils import can_access_authorizations_view, get_authorization_filters
 
 
@@ -23,6 +24,10 @@ class BaseAuthorizationMixin(UserPassesTestMixin):
 
     def get_queryset(self):
         return super().get_queryset().filter(self.get_filters()).select_related("created_by")
+
+    def get_back_url(self):
+        # Keep the list filters and pagination when going back to the list
+        return get_safe_url(self.request, "back_url", fallback_url=reverse("professionals_views:authorizations_list"))
 
 
 class AuthorizationListView(BaseAuthorizationMixin, ListView):
@@ -63,7 +68,7 @@ class AuthorizationDetailsView(BaseAuthorizationMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["back_url"] = reverse("professionals_views:authorizations_list")
+        context["back_url"] = self.get_back_url()
         context["members"] = pager(
             self.object.memberships.select_related("user").order_by("user__last_name", "user__first_name", "pk"),
             self.request.GET.get("page"),
@@ -89,9 +94,7 @@ class BaseAuthorizationActionView(BaseAuthorizationMixin, SingleObjectMixin, Vie
         messages.info(
             self.request, f"L’habilitation de « {organization.name} » a déjà été traitée.", extra_tags="toast"
         )
-        return HttpResponseRedirect(
-            reverse("professionals_views:authorizations_details", kwargs={"uid": organization.uid})
-        )
+        return HttpResponseRedirect(self.get_back_url())
 
 
 class AuthorizationAcceptView(BaseAuthorizationActionView):
@@ -108,9 +111,7 @@ class AuthorizationAcceptView(BaseAuthorizationActionView):
             user_organization=request.current_organization,
         )
         messages.success(request, f"L’habilitation de « {organization.name} » a bien été validée.", extra_tags="toast")
-        return HttpResponseRedirect(
-            reverse("professionals_views:authorizations_details", kwargs={"uid": organization.uid})
-        )
+        return HttpResponseRedirect(self.get_back_url())
 
 
 class AuthorizationRefuseView(BaseAuthorizationActionView):
@@ -128,4 +129,4 @@ class AuthorizationRefuseView(BaseAuthorizationActionView):
         )
         messages.success(request, f"L’habilitation de « {organization.name} » a bien été refusée.", extra_tags="toast")
         # The organization is now of kind OTHER and no longer visible in the details view
-        return HttpResponseRedirect(reverse("professionals_views:authorizations_list"))
+        return HttpResponseRedirect(self.get_back_url())

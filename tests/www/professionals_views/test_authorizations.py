@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 from freezegun import freeze_time
+from itoutils.urls import add_url_params
 from pytest_django.asserts import (
     assertContains,
     assertMessages,
@@ -155,6 +156,13 @@ def get_ddets_iae_fixtures():
         ),
     ]
     return displayed, not_displayed
+
+
+def details_url(org, back_url=None):
+    return add_url_params(
+        reverse("professionals_views:authorizations_details", kwargs={"uid": org.uid}),
+        {"back_url": back_url or reverse("professionals_views:authorizations_list")},
+    )
 
 
 def get_organization(kind, status, **kwargs):
@@ -345,6 +353,26 @@ class TestAuthorizationDetailsView:
         )
         assertNotContains(response, "cancel_authorization_modal")
 
+    @pytest.mark.parametrize(
+        "status", [PrescriberAuthorizationStatus.NOT_SET, PrescriberAuthorizationStatus.VALIDATED]
+    )
+    def test_back_url(self, client, status):
+        org = get_organization(PrescriberOrganizationKind.ODC, status)
+        client.force_login(dept_user())
+        list_url = reverse("professionals_views:authorizations_list")
+        back_url = f"{list_url}?page=2"
+
+        response = client.get(details_url(org, back_url=back_url))
+        soup = parse_response_to_soup(response)
+        assert soup.select_one(".c-prevstep a")["href"] == back_url
+        assert [elt["value"] for elt in soup.select("input[name=back_url]")] == [back_url]
+
+        # Unsafe URLs are ignored
+        response = client.get(details_url(org, back_url="https://evil.com"))
+        soup = parse_response_to_soup(response)
+        assert soup.select_one(".c-prevstep a")["href"] == list_url
+        assert [elt["value"] for elt in soup.select("input[name=back_url]")] == [list_url]
+
     def test_accepted_authorization(self, client, snapshot):
         user = dept_user()
         org = get_organization(PrescriberOrganizationKind.ODC, PrescriberAuthorizationStatus.VALIDATED)
@@ -501,6 +529,22 @@ class AuthorizationActionMixin:
                 assert PrescriberAuthorizationLog.objects.count() == log_count
                 assert mailoutbox == []
 
+    @pytest.mark.parametrize(
+        "status", [PrescriberAuthorizationStatus.NOT_SET, PrescriberAuthorizationStatus.VALIDATED]
+    )
+    def test_redirect_to_back_url(self, client, status):
+        org = get_organization(PrescriberOrganizationKind.ODC, status)
+        client.force_login(dept_user())
+        back_url = f"{reverse('professionals_views:authorizations_list')}?page=2"
+        response = client.post(self.get_url(org), {"back_url": back_url})
+        assertRedirects(response, back_url, fetch_redirect_response=False)
+
+    def test_unsafe_back_url(self, client):
+        org = get_organization(PrescriberOrganizationKind.ODC, PrescriberAuthorizationStatus.NOT_SET)
+        client.force_login(dept_user())
+        response = client.post(self.get_url(org), {"back_url": "https://evil.com"})
+        assertRedirects(response, reverse("professionals_views:authorizations_list"))
+
 
 class TestAuthorizationAcceptView(AuthorizationActionMixin):
     def get_url(self, org):
@@ -511,7 +555,7 @@ class TestAuthorizationAcceptView(AuthorizationActionMixin):
         log_count = PrescriberAuthorizationLog.objects.count()
         client.force_login(dept_user())
         response = client.post(self.get_url(org), follow=True)
-        assertRedirects(response, reverse("professionals_views:authorizations_details", kwargs={"uid": org.uid}))
+        assertRedirects(response, reverse("professionals_views:authorizations_list"))
         assertMessages(
             response,
             [
@@ -541,7 +585,7 @@ class TestAuthorizationAcceptView(AuthorizationActionMixin):
         client.force_login(user)
 
         response = client.post(self.get_url(org), follow=True)
-        assertRedirects(response, reverse("professionals_views:authorizations_details", kwargs={"uid": org.uid}))
+        assertRedirects(response, reverse("professionals_views:authorizations_list"))
         assertMessages(
             response,
             [

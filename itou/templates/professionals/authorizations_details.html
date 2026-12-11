@@ -43,6 +43,7 @@
             <h2 class="visually-hidden">Actions rapides</h2>
             <form method="post" class="js-prevent-multiple-submit">
                 {% csrf_token %}
+                <input type="hidden" name="back_url" value="{{ back_url }}">
                 <div class="form-row align-items-center gx-3">
                     <div class="form-group col-12 col-lg-auto">
                         <button class="btn btn-lg btn-white btn-block btn-ico justify-content-center"
@@ -225,6 +226,7 @@
                               action="{% url "professionals_views:authorizations_refuse" uid=organization.uid %}"
                               class="js-prevent-multiple-submit">
                             {% csrf_token %}
+                            <input type="hidden" name="back_url" value="{{ back_url }}">
                             <button type="submit"
                                     class="btn btn-danger"
                                     {% matomo_event "habilitation" "clic" "annuler" %}>

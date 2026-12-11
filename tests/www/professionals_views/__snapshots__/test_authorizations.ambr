@@ -255,6 +255,7 @@
                   </button>
                   <form action="/professionals/authorizations/details/[Org UID]/refuse" class="js-prevent-multiple-submit" method="post">
                       <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
+                      <input name="back_url" type="hidden" value="/professionals/authorizations/list"/>
                       <button class="btn btn-danger" data-matomo-action="clic" data-matomo-category="habilitation" data-matomo-event="true" data-matomo-option="annuler" type="submit">
                           Confirmer l’annulation de l’habilitation
                       </button>
@@ -605,6 +606,7 @@
                           </h2>
                           <form class="js-prevent-multiple-submit" method="post">
                               <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
+                              <input name="back_url" type="hidden" value="/professionals/authorizations/list"/>
                               <div class="form-row align-items-center gx-3">
                                   <div class="form-group col-12 col-lg-auto">
                                       <button class="btn btn-lg btn-white btn-block btn-ico justify-content-center" data-matomo-action="clic" data-matomo-category="habilitation" data-matomo-event="true" data-matomo-option="valider" formaction="/professionals/authorizations/details/[Org UID]/accept" type="submit">
