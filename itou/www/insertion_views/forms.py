@@ -11,7 +11,7 @@ from itou.users.enums import UserKind
 from itou.users.models import User
 from itou.utils.constants import MB
 from itou.utils.perms.utils import can_view_personal_information
-from itou.utils.phone import normalize_phone_number
+from itou.utils.phone import clean_phone_number
 from itou.utils.templatetags.str_filters import mask_unless
 
 
@@ -114,10 +114,7 @@ class OrientationReferentForm(forms.Form):
     )
 
     def clean_referent_phone(self):
-        phone = self.cleaned_data["referent_phone"]
-        if normalized_phone := normalize_phone_number(phone):
-            return normalized_phone
-        raise ValidationError("Saisissez un numéro de téléphone valide à 10 chiffres.")
+        return clean_phone_number(self.cleaned_data["referent_phone"])
 
 
 class OrientationDocumentsForm(forms.Form):

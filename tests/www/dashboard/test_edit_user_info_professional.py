@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 from freezegun import freeze_time
-from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
+from pytest_django.asserts import assertContains, assertFormError, assertNotContains, assertRedirects
 
 from itou.companies.models import CompanyMembership
 from itou.directory.models import DirectoryProfile
@@ -216,6 +216,7 @@ def test_professional_can_set_function_for_each_organization(client):
         now = timezone.now()
         post_data = {
             **membership_formsets_management_data(company_memberships_count=1, prescriber_memberships_count=1),
+            "phone": "0610203050",
             "company_memberships-0-id": company_membership.pk,
             "company_memberships-0-function": COMPANY_FUNCTION,
             "prescriber_memberships-0-id": prescriber_membership.pk,
@@ -243,6 +244,7 @@ def test_unchanged_membership_is_not_updated(client):
         now = timezone.now()
         post_data = {
             **membership_formsets_management_data(company_memberships_count=1),
+            "phone": "0610203050",
             "company_memberships-0-id": unchanged_membership.pk,
             "company_memberships-0-function": COMPANY_FUNCTION,
         }
@@ -262,6 +264,7 @@ def test_professional_cannot_set_function_of_another_user_membership(client):
 
     post_data = {
         **membership_formsets_management_data(company_memberships_count=1),
+        "phone": "0610203050",
         "company_memberships-0-id": other_user_membership.pk,
         "company_memberships-0-function": "Directeur",
     }
@@ -280,6 +283,7 @@ def test_professional_cannot_create_membership_with_extra_form(client):
 
     post_data = {
         **membership_formsets_management_data(company_memberships_count=1),
+        "phone": "0610203050",
         "company_memberships-TOTAL_FORMS": 2,
         "company_memberships-0-id": company_membership.pk,
         "company_memberships-0-function": "",
@@ -299,6 +303,7 @@ def test_professional_cannot_set_function_with_error(client):
 
     post_data = {
         **membership_formsets_management_data(company_memberships_count=1),
+        "phone": "0610203050",
         "company_memberships-0-id": company_membership.pk,
         "company_memberships-0-function": COMPANY_FUNCTION_TOO_LONG,
     }
@@ -430,3 +435,28 @@ def test_edit_user_sso_alert(client):
     # djlint wraps long tags over several lines
     normalized_content = " ".join(response.content.decode().split())
     assert ALERT_COMPONENT in normalized_content
+
+
+@pytest.mark.parametrize(
+    "phone,error",
+    [("", "Ce champ est obligatoire."), ("abc", "Saisissez un numéro de téléphone valide à 10 chiffres.")],
+)
+def test_professional_phone_is_required(client, phone, error):
+    user = PrescriberFactory()
+    client.force_login(user)
+    url = reverse("dashboard:edit_user_info")
+
+    response = client.get(url)
+    assertContains(response, "Votre numéro de téléphone")
+
+    response = client.post(
+        url,
+        {
+            **membership_formsets_management_data(),
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "phone": phone,
+        },
+    )
+    assert response.status_code == 200
+    assertFormError(response.context["form"], "phone", error)

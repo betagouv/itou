@@ -253,6 +253,17 @@ def answer_email_tracking_consent(client, response, consent=False, follow=True):
     return client.post(response.wsgi_request.get_full_path(), data=post_data, follow=follow)
 
 
+def provide_phone(client, response):
+    """Helper to fill the phone number intermediate screen shown to professionals without a phone number."""
+    edit_user_phone_url = reverse("dashboard:edit_user_phone")
+    if response.status_code == 302:
+        response = client.get(response.url, follow=True)
+    assert response.wsgi_request.path == edit_user_phone_url, (
+        f"Expected to end up on {edit_user_phone_url}, but landed on {response.wsgi_request.path}"
+    )
+    return client.post(response.wsgi_request.get_full_path(), data={"phone": "0610203050"}, follow=True)
+
+
 def create_fake_postcode(ignore=None):
     departments_to_choose_from = set(DEPARTMENTS) - set(ignore or [])
     department = random.choice(list(departments_to_choose_from))

@@ -12,6 +12,7 @@ from django.http.response import HttpResponse, HttpResponseServerError
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.cache import add_never_cache_headers
+from django.utils.module_loading import import_string
 
 from itou.utils.legal_terms import terms_acceptance_required
 from itou.utils.logging import current_organization_info
@@ -158,13 +159,32 @@ class ComplianceMiddleware:
     """Base middleware redirecting authenticated users to a compliance page they must go through before using the app.
 
     Subclasses define when the redirection is needed, and the name of the view it leads to. That view is exempt from
-    its own redirection, but not from the ones of the middlewares placed before: they chain in the settings order.
+    its own redirection and from the ones of the middlewares placed after (to avoid loops between them), but not from
+    the ones of the middlewares placed before: they chain in the settings order.
     """
 
     redirect_view_name = None
+    exempted_path_prefixes = ("/accounts/",)
+    exempted_app_names = (
+        "logout",
+        "itou.api",
+        # Anyway, this should be only reachable by superusers and staff members... But we don't want
+        # professionals reaching these endpoints to first go through the compliance page and then get a 403/404
+        "admin",
+        "itou_staff_views",
+        "otp_views",
+    )
 
     def __init__(self, get_response):
         self.get_response = get_response
+        # Our own page/redirection and the ones of the compliance middlewares placed before us
+        self.exempted_view_names = set()
+        for middleware_path in settings.MIDDLEWARE:
+            middleware = import_string(middleware_path)
+            if isinstance(middleware, type) and issubclass(middleware, ComplianceMiddleware):
+                self.exempted_view_names.add(middleware.redirect_view_name)
+            if middleware is type(self):
+                break
 
     def __call__(self, request):
         return self.get_response(request)
@@ -186,22 +206,14 @@ class ComplianceMiddleware:
             return None
         if request.method == "POST" or request.htmx:
             return None  # avoid a brutal redirection for HTMX requests or form submissions
-        if request.path.startswith("/accounts/"):
+        if request.path.startswith(self.exempted_path_prefixes):
             return None
         if not (match := getattr(request, "resolver_match", None)):
             return None
-        if match.view_name == self.redirect_view_name:
+        if match.view_name in self.exempted_view_names:
             return None
         top_level_app_name = match.app_names[0] if match.app_names else ""
-        if top_level_app_name in [
-            "logout",
-            "itou.api",
-            # Anyway, this should be only reachable by superusers and staff members... But we don't want
-            # professionals reaching these endpoints to first go through the compliance page and then get a 403/404
-            "admin",
-            "itou_staff_views",
-            "otp_views",
-        ]:
+        if top_level_app_name in self.exempted_app_names:
             return None
         if getattr(view_func, "_skip_compliance_checks", False):  # views can be decorated to be exempt from the check
             return None
@@ -226,6 +238,21 @@ class EmailTrackingConsentMiddleware(ComplianceMiddleware):
         if not settings.REQUIRE_EMAIL_TRACKING_CONSENT:
             return False
         return request.user.must_answer_email_tracking_consent
+
+
+class MissingPhoneMiddleware(ComplianceMiddleware):
+    """Ensure that professionals have provided a valid phone number before accessing the app.
+
+    Our support team may need it to confirm the identity of a professional who lost access to their account
+    (e.g. during the process of resetting their MFA).
+    """
+
+    redirect_view_name = "dashboard:edit_user_phone"
+    # Professionals going through signup may not have an organization yet, so we don't redirect them to the dashboard.
+    exempted_path_prefixes = ComplianceMiddleware.exempted_path_prefixes + ("/signup/",)
+
+    def must_redirect(self, request):
+        return request.user.must_provide_phone
 
 
 class RedirectToNewDomainMiddleware:

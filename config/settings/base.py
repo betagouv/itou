@@ -171,6 +171,7 @@ MIDDLEWARE = [
     # The terms come first: the email tracking consent is only asked once they are accepted
     "itou.www.middleware.TermsAcceptanceMiddleware",
     "itou.www.middleware.EmailTrackingConsentMiddleware",
+    "itou.www.middleware.MissingPhoneMiddleware",
     "itou.utils.perms.middleware.ItouCurrentOrganizationMiddleware",
     "itou.www.middleware.never_cache",
     "itou.www.middleware.RedirectToNewDomainMiddleware",

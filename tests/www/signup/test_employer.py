@@ -242,7 +242,10 @@ class TestCompanySignup:
         response = client.get(response.url, follow=True)
         response = accept_legal_terms(client, response)
         response = answer_email_tracking_consent(client, response)
-        assertRedirects(response, reverse("welcoming_tour:index"))
+        # New professionals have to provide their phone number.
+        assertRedirects(
+            response, reverse("dashboard:edit_user_phone", query={"next": reverse("welcoming_tour:index")})
+        )
 
         # Check `User` state.
         user = User.objects.get(email=pro_connect.oidc_userinfo["email"])

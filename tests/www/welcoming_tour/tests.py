@@ -8,7 +8,7 @@ from itou.utils import constants as global_constants
 from tests.companies.factories import CompanyFactory
 from tests.invitations.factories import PrescriberWithOrgInvitationFactory
 from tests.users.factories import DEFAULT_PASSWORD, JobSeekerFactory, LaborInspectorFactory
-from tests.utils.testing import accept_legal_terms, answer_email_tracking_consent
+from tests.utils.testing import accept_legal_terms, answer_email_tracking_consent, provide_phone
 
 
 def get_confirm_email_url(request, email):
@@ -67,6 +67,7 @@ class TestWelcomingTour:
         response = client.get(response.url, follow=True)
         response = accept_legal_terms(client, response)
         response = answer_email_tracking_consent(client, response)
+        response = provide_phone(client, response)
 
         # User should be redirected to the welcoming tour as he just signed up
         assert response.wsgi_request.path == reverse("welcoming_tour:index")
@@ -85,6 +86,7 @@ class TestWelcomingTour:
         response = client.get(response.url, follow=True)
         response = accept_legal_terms(client, response)
         response = answer_email_tracking_consent(client, response)
+        response = provide_phone(client, response)
 
         # User should be redirected to the welcoming tour as he just signed up
         assert response.wsgi_request.path == reverse("welcoming_tour:index")
