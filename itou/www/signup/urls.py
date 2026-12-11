@@ -63,9 +63,9 @@ urlpatterns = [
         name="prescriber_request_invitation",
     ),
     re_path(
-        r"^prescriber/choose_org/(?P<siret>\d{14})?$",
-        views.prescriber_choose_org,
-        name="prescriber_choose_org",
+        r"^prescriber/choose_kind/(?P<siret>\d{14})?$",
+        views.prescriber_choose_kind,
+        name="prescriber_choose_kind",
     ),
     path(
         "prescriber/france-travail/search",
