@@ -88,7 +88,9 @@ class UserFactory(factory.django.DjangoModelFactory):
     email = factory.Sequence("email{}@domain.com".format)
     identity_provider = IdentityProvider.DJANGO
     password = factory.LazyAttribute(default_password)
-    phone = factory.Faker("phone_number", locale="fr_FR")
+    # Faker French numbers are not always valid (e.g. `+33 5 90...` instead of `+590 590 …`) and not every 06 range is
+    # valid either (e.g. 0694 is for French Guiana, 0639 for Mayotte).
+    phone = factory.Faker("numerify", text="061#######")
 
     @factory.post_generation
     def with_disabled_notifications(obj, create, extracted, **kwargs):

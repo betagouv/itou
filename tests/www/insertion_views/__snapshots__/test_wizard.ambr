@@ -643,12 +643,52 @@
                                   <input class="form-control" id="id_referent_first_name" name="referent_first_name" required="" type="text" value="Pierre"/>
                               </div>
                               <div class="form-group form-group-input-w-lg-66 form-group-required">
-                                  <label class="form-label" for="id_referent_phone">
+                                  <label class="form-label" for="id_referent_phone_1">
                                       Téléphone
                                   </label>
-                                  <input aria-describedby="id_referent_phone_helptext" class="form-control" id="id_referent_phone" name="referent_phone" required="" type="tel" value="0612345678"/>
+                                  <div class="input-group input-group-phone">
+                                      <select aria-describedby="id_referent_phone_helptext" aria-label="Indicatif" class="form-select" id="id_referent_phone_0" name="referent_phone_0" required="">
+                                          <option selected="" value="FR">
+                                              France métropolitaine (+33)
+                                          </option>
+                                          <option value="GP">
+                                              Guadeloupe (+590)
+                                          </option>
+                                          <option value="MQ">
+                                              Martinique (+596)
+                                          </option>
+                                          <option value="GF">
+                                              Guyane (+594)
+                                          </option>
+                                          <option value="RE">
+                                              La Réunion (+262)
+                                          </option>
+                                          <option value="YT">
+                                              Mayotte (+262)
+                                          </option>
+                                          <option value="BL">
+                                              Saint-Barthélemy (+590)
+                                          </option>
+                                          <option value="MF">
+                                              Saint-Martin (+590)
+                                          </option>
+                                          <option value="PM">
+                                              Saint-Pierre-et-Miquelon (+508)
+                                          </option>
+                                          <option value="NC">
+                                              Nouvelle-Calédonie (+687)
+                                          </option>
+                                          <option value="PF">
+                                              Polynésie française (+689)
+                                          </option>
+                                          <option value="WF">
+                                              Wallis-et-Futuna (+681)
+                                          </option>
+                                      </select>
+                                      <input aria-describedby="id_referent_phone_helptext" autocomplete="tel-national" class="form-control" id="id_referent_phone_1" name="referent_phone_1" required="" type="tel" value="06 12 34 56 78"/>
+                                  </div>
                                   <div class="form-text" id="id_referent_phone_helptext">
-                                      Ex : 0123456789
+                                      Ex : 01 23 45 67 89
                                   </div>
                               </div>
                               <div class="form-group form-group-input-w-lg-66 form-group-required">

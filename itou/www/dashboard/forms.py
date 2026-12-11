@@ -20,6 +20,7 @@ from itou.prescribers.models import PrescriberMembership
 from itou.users.forms import JobSeekerProfileModelForm
 from itou.users.models import JobSeekerProfile, User
 from itou.utils.brand import product_name
+from itou.utils.phone import FrenchSplitPhoneNumberField
 from itou.utils.urls import get_zendesk_form_url
 
 
@@ -221,7 +222,7 @@ class EditUserInfoForm(EmailTrackingConsentFieldMixin, SSOReadonlyMixin, forms.M
             "last_name",
             "phone",
         ]
-        widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}
+        field_classes = {"phone": FrenchSplitPhoneNumberField}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

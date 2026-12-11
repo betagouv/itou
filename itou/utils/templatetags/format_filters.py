@@ -12,6 +12,7 @@ from django.template.defaultfilters import floatformat, stringfilter
 from django.utils import formats
 from django.utils.html import conditional_escape, format_html
 from django.utils.safestring import mark_safe
+from phonenumber_field.phonenumber import to_python
 
 from itou.utils.phone import normalize_phone_number
 
@@ -27,11 +28,16 @@ def format_phone(phone_number):
         {% load format_filters %}
         {{ user.phone|format_phone }}
 
-    French E.164 numbers (+33 …) are shown in national form (leading 0).
+    French international (E.164) numbers (e.g. `+33...`) are shown in their national form (i.e. with a leading 0).
+    Other international numbers (e.g. `+687...`) are shown in their international form.
     """
     if not phone_number:
         return ""
-    return " ".join(wrap(normalize_phone_number(phone_number) or phone_number.strip(), 2))
+    phone_number = phone_number.strip()
+    normalized = normalize_phone_number(phone_number)
+    if not normalized and phone_number.startswith("+") and (number := to_python(phone_number)).is_valid():
+        return number.as_international
+    return " ".join(wrap(normalized or phone_number, 2))
 
 
 @register.filter
