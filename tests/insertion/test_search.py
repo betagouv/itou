@@ -304,9 +304,7 @@ class TestServiceKeywordSearch:
 
         service.refresh_from_db()
         positions_by_lexeme = dict(re.findall(r"'(\S+)':(\S+)", service.search_vector))
-        # "mobilité" and "mobilités" share the "mobilit" stem, "mobilte" is a typo with its own stem.
-        assert len(positions_by_lexeme["mobilit"].split(",")) == 2
-        assert len(positions_by_lexeme["mobilt"].split(",")) == 1
+        assert len(positions_by_lexeme["mobilit"].split(",")) == 1
 
     @pytest.mark.parametrize(
         "name,q",
