@@ -28,6 +28,7 @@
       dict({
         'origin': list([
           'ItouPaginator.count[<site-packages>/django/core/paginator.py]',
+          'ItouPaginator.validate_number[utils/pagination.py]',
           'pager[utils/pagination.py]',
           'JobDescriptionSearchView.get_results_page_and_counts[www/search_views/views.py]',
           'JobDescriptionSearchView.form_valid[www/search_views/views.py]',
@@ -359,6 +360,7 @@
       dict({
         'origin': list([
           'ItouPaginator.count[<site-packages>/django/core/paginator.py]',
+          'ItouPaginator.validate_number[utils/pagination.py]',
           'pager[utils/pagination.py]',
           'JobDescriptionSearchView.get_results_page_and_counts[www/search_views/views.py]',
           'JobDescriptionSearchView.form_valid[www/search_views/views.py]',
@@ -756,6 +758,7 @@
       dict({
         'origin': list([
           'ItouPaginator.count[<site-packages>/django/core/paginator.py]',
+          'ItouPaginator.validate_number[utils/pagination.py]',
           'pager[utils/pagination.py]',
           'EmployerSearchView.get_results_page_and_counts[www/search_views/views.py]',
           'EmployerSearchView.form_valid[www/search_views/views.py]',
@@ -1191,6 +1194,7 @@
       dict({
         'origin': list([
           'ItouPaginator.count[<site-packages>/django/core/paginator.py]',
+          'ItouPaginator.validate_number[utils/pagination.py]',
           'pager[utils/pagination.py]',
           'EmployerSearchView.get_results_page_and_counts[www/search_views/views.py]',
           'EmployerSearchView.form_valid[www/search_views/views.py]',
@@ -1625,6 +1629,7 @@
       dict({
         'origin': list([
           'ItouPaginator.count[<site-packages>/django/core/paginator.py]',
+          'ItouPaginator.validate_number[utils/pagination.py]',
           'pager[utils/pagination.py]',
           'EmployerSearchView.get_results_page_and_counts[www/search_views/views.py]',
           'EmployerSearchView.form_valid[www/search_views/views.py]',
@@ -2093,6 +2098,7 @@
       dict({
         'origin': list([
           'ItouPaginator.count[<site-packages>/django/core/paginator.py]',
+          'ItouPaginator.validate_number[utils/pagination.py]',
           'pager[utils/pagination.py]',
           'EmployerSearchView.get_results_page_and_counts[www/search_views/views.py]',
           'EmployerSearchView.form_valid[www/search_views/views.py]',

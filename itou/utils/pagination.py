@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.core.paginator import EmptyPage, InvalidPage, Page, Paginator
+from django.core.paginator import EmptyPage, Page, PageNotAnInteger, Paginator
 from django.db import connection
 from django.utils.functional import cached_property
 
@@ -8,6 +8,19 @@ class ItouPaginator(Paginator):
     def __init__(self, object_list, per_page, orphans=0, allow_empty_first_page=True, max_pages_num=10):
         super().__init__(object_list, per_page, orphans=orphans, allow_empty_first_page=allow_empty_first_page)
         self.max_pages_num = max_pages_num
+
+    def validate_number(self, number):
+        # Be lenient: deliver the first page if the number is not an integer,
+        # and the last page if it is out of range (e.g. after the last item of the last page was removed).
+        # This applies to every view using this paginator.
+        try:
+            return super().validate_number(number)
+        except PageNotAnInteger:
+            number = 1
+        except EmptyPage:
+            number = self.num_pages
+        # Still raise when there is no page at all (empty list with allow_empty_first_page=False)
+        return super().validate_number(number)
 
     def _get_page(self, *args, **kwargs):
         return ItouPage(*args, **kwargs)
@@ -51,20 +64,7 @@ def pager(queryset, page, items_per_page=settings.PAGE_SIZE_SMALL, pages_num=10)
             pages_to_display: list, allow to iterate and create a google-style pager
             display_pager: bool, True if there are more than one page to display
     """
-    paginator = ItouPaginator(queryset, items_per_page, max_pages_num=pages_num)
-
-    try:
-        page = int(page)
-    except ValueError, TypeError:
-        page = 1
-
-    total_pages = paginator.num_pages
-
-    try:
-        return paginator.page(page)
-    except EmptyPage, InvalidPage:
-        # If page request is out of range, deliver last page of results.
-        return paginator.page(total_pages)
+    return ItouPaginator(queryset, items_per_page, max_pages_num=pages_num).page(page)
 
 
 class FuzzyCount(int):

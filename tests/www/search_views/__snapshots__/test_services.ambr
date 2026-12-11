@@ -182,6 +182,7 @@
       dict({
         'origin': list([
           'ItouPaginator.count[<site-packages>/django/core/paginator.py]',
+          'ItouPaginator.validate_number[utils/pagination.py]',
           'pager[utils/pagination.py]',
           'search_services_results[www/search_views/views.py]',
           'wrapper[utils/readonly.py]',
