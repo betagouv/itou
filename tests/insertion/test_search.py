@@ -161,10 +161,9 @@ class TestServiceKeywordSearch:
 
         service.refresh_from_db()
         assert service.search_vector == (
-            "'agefiph':15B 'btp':4A 'decouvr':1A 'emploi':26C 'franc':13B 'garag':6A 'handicape':22B 'insert':19B "
-            "'jeun':23C 'meti':3A 'person':21B,24C 'reconvers':5A 'repar':16B 'san':25C 'solidair':7A 'travail':14B "
-            "'vehicul':18B 'zzdecouvertemetier':8A 'zzespacesverts':10A 'zzespacevert':9A 'zzforummetiers':11A "
-            "'zzorientationprofessionnelle':12A"
+            "'agefiph':12B 'decouvr':1A 'emploi':23C 'franc':10B 'garag':5A 'handicape':19B 'insert':16B 'jeun':20C "
+            "'meti':3A 'person':18B,21C 'reconvers':4A 'repar':13B 'san':22C 'solidair':6A 'travail':11B "
+            "'vehicul':15B 'zzdecouvertemetier':7A 'zzforummetiers':8A 'zzorientationprofessionnelle':9A"
         )
 
     def test_update_search_index_without_thematics_nor_publics(self):
