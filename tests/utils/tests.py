@@ -1346,6 +1346,27 @@ class TestPaginator:
         assert pager.display_pager
         assert pager.pages_to_display == range(5, 16)
 
+    @pytest.mark.parametrize(
+        "number,expected",
+        [
+            (2, 2),
+            ("2", 2),
+            (None, 1),
+            ("abc", 1),
+            (3.14, 1),
+            (0, 4),
+            (5, 4),
+            (999, 4),
+        ],
+    )
+    def test_paginator_lenient_page(self, number, expected):
+        paginator = pagination.ItouPaginator(range(20), 5)
+        assert paginator.page(number).number == expected
+
+    def test_paginator_lenient_page_empty(self):
+        paginator = pagination.ItouPaginator([], 5)
+        assert paginator.page(3).number == 1
+
 
 def test_yield_sync_diff():
     # NOTE(vperron): not ideal, since I'm using models from a different Django app.

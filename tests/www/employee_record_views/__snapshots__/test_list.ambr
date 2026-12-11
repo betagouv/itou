@@ -452,6 +452,7 @@
       dict({
         'origin': list([
           'ItouPaginator.count[<site-packages>/django/core/paginator.py]',
+          'ItouPaginator.validate_number[utils/pagination.py]',
           'pager[utils/pagination.py]',
           'list_employee_records[www/employee_record_views/views.py]',
           'wrapper[utils/readonly.py]',
