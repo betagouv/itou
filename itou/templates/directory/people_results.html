@@ -52,3 +52,8 @@
         </div>
     </section>
 {% endblock %}
+
+{% block script %}
+    {{ block.super }}
+    {% include "directory/includes/tally_popup.html" %}
+{% endblock %}
