@@ -1,4 +1,5 @@
 import logging
+import uuid
 import warnings
 from collections import defaultdict, namedtuple
 from urllib.parse import urlencode, urlsplit
@@ -16,10 +17,11 @@ from django.views.decorators.http import require_POST
 from django.views.generic import FormView
 from itoutils.urls import add_url_params
 
+from itou.cities.models import City
 from itou.common_apps.address.departments import DEPARTMENTS_WITH_DISTRICTS
 from itou.companies.enums import CompanyKind, JobSource, JobSourceTag
 from itou.companies.models import Company, JobDescription
-from itou.insertion.models import Service
+from itou.insertion.models import Service, ServiceSearch
 from itou.insertion.utils import get_orient_for_job_seeker_context
 from itou.job_applications.models import JobApplication, JobApplicationWorkflow
 from itou.prescribers.enums import PrescriberAuthorizationStatus, kinds_for_category
@@ -29,7 +31,7 @@ from itou.search.models import MAX_SAVED_SEARCHES_COUNT, SavedSearch
 from itou.utils.auth import LoginNotRequiredMixin
 from itou.utils.htmx import hx_trigger_modal_control
 from itou.utils.pagination import pager
-from itou.utils.readonly import ReadonlyViewMixin, readonly_view
+from itou.utils.readonly import ReadonlyViewMixin, http_methods, readonly_view
 from itou.www.apply.views.submit_views import ApplyForJobSeekerMixin
 from itou.www.search_views.forms import (
     CompanySearchForm,
@@ -416,7 +418,7 @@ def _must_refresh_funding_labels_filter(request):
 
 
 @login_not_required
-@readonly_view
+@http_methods(db_write=["GET", "HEAD"])
 def search_services_results(request, template_name="search/services/results.html"):
     loc, keyword = None, None
     form = ServiceSearchForm(data=request.GET or None)
@@ -471,6 +473,25 @@ def search_services_results(request, template_name="search/services/results.html
         detail_query["job_seeker_public_id"] = str(job_seeker.public_id)
 
     results = pager(services, request.GET.get("page"), items_per_page=settings.PAGE_SIZE_SMALL)
+
+    if form.is_valid():
+        ServiceSearch.objects.create(
+            visit_id=request.session.setdefault("visit_id", str(uuid.uuid4())),
+            user=request.user if request.user.is_authenticated else None,
+            prescriber_organization=request.current_organization if request.from_prescriber else None,
+            company=request.current_organization if request.from_employer else None,
+            job_seeker=job_seeker,
+            loc_kind=loc._meta.model_name if loc else "",
+            loc_code=(loc.code_insee if isinstance(loc, City) else loc.code) if loc else "",
+            keyword=keyword,
+            categories=categories,
+            reception=form.cleaned_data["reception"],
+            services=form.cleaned_data["services"],
+            funding_labels=selected_funding_labels,
+            page=results.number,
+            num_results=results.paginator.count,
+            result_uids=[service.uid for service in results],
+        )
 
     context = {
         "form": form,
