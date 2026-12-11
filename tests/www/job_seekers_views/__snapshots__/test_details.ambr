@@ -393,7 +393,7 @@
                       </span>
                   </div>
                   <div class="col">
-                      <a class="fw-bold text-decoration-none stretched-link" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                      <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="visualisation-rdv" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                           Rendez-vous d'orientation
                       </a>
                       <span class="d-block text-muted fs-sm">
@@ -424,7 +424,7 @@
                       </span>
                   </div>
                   <div class="col">
-                      <a class="fw-bold text-decoration-none stretched-link" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                      <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="visualisation-rdv" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                           Entretien d'embauche
                       </a>
                       <span class="d-block text-muted fs-sm">
@@ -2385,7 +2385,7 @@
                               </span>
                           </div>
                           <div class="col">
-                              <a class="fw-bold text-decoration-none stretched-link" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="visualisation-rdv" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
                                   Entretien d'embauche
                               </a>
                               <span class="d-block text-muted fs-sm">
@@ -3580,7 +3580,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" data-matomo-action="clic" data-matomo-category="prescribers" data-matomo-event="true" data-matomo-option="valider-eligibilite-iae" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
@@ -3803,7 +3803,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" data-matomo-action="clic" data-matomo-category="prescribers" data-matomo-event="true" data-matomo-option="valider-eligibilite-iae" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
@@ -3880,7 +3880,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" data-matomo-action="clic" data-matomo-category="prescribers" data-matomo-event="true" data-matomo-option="valider-eligibilite-iae" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
@@ -3905,7 +3905,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 24/09/2026 · par DUPONT Pierre (France Travail - CHATELLERAULT)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="voir_orientation" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 1 · (Structure 1)
                               </a>
                           </div>
@@ -3920,7 +3920,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 23/09/2026 · par MARTIN Coralie (France Travail - CHATELLERAULT)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="voir_orientation" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 2 · (Structure 2)
                               </a>
                           </div>
@@ -4007,7 +4007,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 24/09/2026 · par DUPONT Pierre (Mann Co.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="voir_orientation" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 1 · (Structure 1)
                               </a>
                           </div>
@@ -4022,7 +4022,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 23/09/2026 · par MARTIN Coralie (Mann Co.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="voir_orientation" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 2 · (Structure 2)
                               </a>
                           </div>
@@ -4076,7 +4076,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-primary" href="/search/prescribers/results">
+                      <a class="btn btn-primary" data-matomo-action="clic" data-matomo-category="prescribers" data-matomo-event="true" data-matomo-option="trouver-prescripteur-habilite" href="/search/prescribers/results">
                           Trouver un prescripteur habilité
                       </a>
                   </div>
@@ -4101,7 +4101,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 24/09/2026 · par DUPONT Pierre (Presc. Org.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="voir_orientation" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 1 · (Structure 1)
                               </a>
                           </div>
@@ -4116,7 +4116,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 23/09/2026 · par MARTIN Coralie (Presc. Org.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="voir_orientation" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 2 · (Structure 2)
                               </a>
                           </div>
@@ -4290,7 +4290,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" data-matomo-action="clic" data-matomo-category="prescribers" data-matomo-event="true" data-matomo-option="valider-eligibilite-iae" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
@@ -4710,7 +4710,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 29/11/2026 · par DUPONT Pierre (Pres. Org.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="voir_orientation" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 1 · (Structure 1)
                               </a>
                           </div>
@@ -4725,7 +4725,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 28/11/2026 · par MARTIN Coralie (Pres. Org.)
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="voir_orientation" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                                   Service 2 · (Structure 2)
                               </a>
                           </div>
@@ -7635,7 +7635,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 30/11/2026
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="voir_candidature_prescripteur" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
                                   Buy n Large (EI) ·
                                                   
                                                       
@@ -8907,7 +8907,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 30/11/2026
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="voir_candidature_prescripteur" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
                                   Buy n Large (EI) ·
                                                   
                                                       
@@ -9797,7 +9797,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 30/11/2026
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="voir_candidature_prescripteur" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
                                   Buy n Large (EI) ·
                                                   
                                                       
@@ -11081,7 +11081,7 @@
                               <span class="d-block text-muted fs-sm">
                                   Le 30/11/2026
                               </span>
-                              <a class="fw-bold text-decoration-none stretched-link" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
+                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidature" data-matomo-event="true" data-matomo-option="voir_candidature_prescripteur" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
                                   Buy n Large (EI) ·
                                                   
                                                       
@@ -12775,7 +12775,7 @@
 # ---
 # name: TestNavBar.test_assignments_tab_title
   '''
-  <a aria-controls="assignments-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#assignments-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#assignments-tab" hx-trigger="click once" hx-vals='{"tab": "assignments"}' id="assignments-tab-title" role="tab" tabindex="-1">
+  <a aria-controls="assignments-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="accompagnement" href="#assignments-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#assignments-tab" hx-trigger="click once" hx-vals='{"tab": "assignments"}' id="assignments-tab-title" role="tab" tabindex="-1">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Accompagnement
@@ -12798,7 +12798,7 @@
 # ---
 # name: TestNavBar.test_diagnosis_tab_title_eligibility[expired iae eligibility diagnosis]
   '''
-  <a aria-controls="diagnosis-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#diagnosis-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-trigger="click once" hx-vals='{"tab": "diagnosis"}' id="diagnosis-tab-title" role="tab" tabindex="-1">
+  <a aria-controls="diagnosis-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="diagnostic-freins" href="#diagnosis-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-trigger="click once" hx-vals='{"tab": "diagnosis"}' id="diagnosis-tab-title" role="tab" tabindex="-1">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Diagnostic, freins et orientations
@@ -12821,7 +12821,7 @@
 # ---
 # name: TestNavBar.test_diagnosis_tab_title_eligibility[no iae eligibility diagnosis]
   '''
-  <a aria-controls="diagnosis-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#diagnosis-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-trigger="click once" hx-vals='{"tab": "diagnosis"}' id="diagnosis-tab-title" role="tab" tabindex="-1">
+  <a aria-controls="diagnosis-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="diagnostic-freins" href="#diagnosis-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-trigger="click once" hx-vals='{"tab": "diagnosis"}' id="diagnosis-tab-title" role="tab" tabindex="-1">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Diagnostic, freins et orientations
@@ -12844,7 +12844,7 @@
 # ---
 # name: TestNavBar.test_diagnosis_tab_title_eligibility[valid iae eligibility diagnosis]
   '''
-  <a aria-controls="diagnosis-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#diagnosis-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-trigger="click once" hx-vals='{"tab": "diagnosis"}' id="diagnosis-tab-title" role="tab" tabindex="-1">
+  <a aria-controls="diagnosis-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="diagnostic-freins" href="#diagnosis-tab" hx-get="?back_url=/job-seekers/list" hx-indicator="#tab-content" hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-trigger="click once" hx-vals='{"tab": "diagnosis"}' id="diagnosis-tab-title" role="tab" tabindex="-1">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Diagnostic, freins et orientations
@@ -12867,7 +12867,7 @@
 # ---
 # name: TestNavBar.test_informations_tab_title[False-authorized prescriber]
   '''
-  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="informations" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Informations personnelles
@@ -12890,7 +12890,7 @@
 # ---
 # name: TestNavBar.test_informations_tab_title[False-employer]
   '''
-  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="informations" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Informations personnelles
@@ -12913,7 +12913,7 @@
 # ---
 # name: TestNavBar.test_informations_tab_title[False-prescriber]
   '''
-  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="informations" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Informations personnelles
@@ -12929,7 +12929,7 @@
 # ---
 # name: TestNavBar.test_informations_tab_title[True-authorized prescriber]
   '''
-  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="informations" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Informations personnelles
@@ -12952,7 +12952,7 @@
 # ---
 # name: TestNavBar.test_informations_tab_title[True-employer]
   '''
-  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="informations" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Informations personnelles
@@ -12975,7 +12975,7 @@
 # ---
 # name: TestNavBar.test_informations_tab_title[True-prescriber]
   '''
-  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
+  <a aria-controls="informations-tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="informations" href="#informations-tab" id="informations-tab-title" role="tab" tabindex="-1">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Informations personnelles
@@ -12991,7 +12991,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_approval[expired approval]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13016,7 +13016,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_approval[no approval]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13038,7 +13038,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_approval[ongoing approval]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13063,7 +13063,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_contract[authorized_prescriber_org]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13093,7 +13093,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_contract[geiq_or_opcs]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13115,7 +13115,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_contract[prescriber_org]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13137,7 +13137,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_contract[siae_with_finished_contract]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13167,7 +13167,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_contract[siae_with_ongoing_contract]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13197,7 +13197,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_contract[siae_without_contract]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13224,7 +13224,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_no_contract_with_hiring_planned[False-False]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13254,7 +13254,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_no_contract_with_hiring_planned[False-True]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13284,7 +13284,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_no_contract_with_hiring_planned[True-False]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE
@@ -13314,7 +13314,7 @@
 # ---
 # name: TestNavBar.test_job_tab_title_no_contract_with_hiring_planned[True-True]
   '''
-  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-matomo-action="clic-onglet" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="emploi-pass" href="#job-tab" id="job-tab-title" role="tab">
       <div class="flex-grow-1">
           <span class="h4 mb-0">
               Emploi & PASS IAE

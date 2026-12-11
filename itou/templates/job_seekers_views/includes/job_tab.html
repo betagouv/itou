@@ -1,5 +1,6 @@
 {% load badges %}
 {% load components %}
+{% load matomo %}
 {% load progress_bar %}
 {% load str_filters %}
 
@@ -133,7 +134,8 @@
                     {% endfragment %}
                     {% fragment as call_to_action %}
                         <a class="btn btn-sm btn-primary"
-                           href="{% url 'approvals:prolongation_request_show' prolongation_request_id=pending_prolongation_request.id %}?back_url={{ request.get_full_path|urlencode }}">
+                           href="{% url 'approvals:prolongation_request_show' prolongation_request_id=pending_prolongation_request.id %}?back_url={{ request.get_full_path|urlencode }}"
+                           {% matomo_event "prescribers" "clic" "traiter-prolongation-pass-iae" %}>
                             Traiter la demande
                         </a>
                     {% endfragment %}
@@ -154,9 +156,8 @@
                     {% endfragment %}
                     {% fragment as call_to_action %}
                         <a class="btn btn-sm btn-primary"
-                           href="{% url 'approvals:suspend' approval_id=approval.id %}?back_url={{ request.get_full_path|urlencode }}">
-                            Suspendre le PASS IAE
-                        </a>
+                           href="{% url 'approvals:suspend' approval_id=approval.id %}?back_url={{ request.get_full_path|urlencode }}"
+                           {% matomo_event request.from_prescriber|yesno:"prescribers,employeurs" "clic" "suspendre-pass-iae" %}>Suspendre le PASS IAE</a>
                     {% endfragment %}
                 {% endcomponent_alert %}
             {% elif user_should_prolong_approval %}
@@ -171,9 +172,8 @@
                     {% endfragment %}
                     {% fragment as call_to_action %}
                         <a class="btn btn-sm btn-primary"
-                           href="{% url 'approvals:declare_prolongation' approval_id=approval.id %}?back_url={{ request.get_full_path|urlencode }}">
-                            Déclarer une prolongation
-                        </a>
+                           href="{% url 'approvals:declare_prolongation' approval_id=approval.id %}?back_url={{ request.get_full_path|urlencode }}"
+                           {% matomo_event request.from_prescriber|yesno:"prescribers,employeurs" "clic" "prolonger-pass-iae" %}>Déclarer une prolongation</a>
                     {% endfragment %}
                 {% endcomponent_alert %}
             {% endif %}
@@ -194,7 +194,8 @@
                                         <span class="d-block text-muted fs-sm">Le {{ jobapp.created_at|date:"d/m/Y" }}</span>
                                         {% if jobapp.user_can_see_details %}
                                             <a class="fw-bold text-decoration-none stretched-link"
-                                               href="{% url "apply:details_for_prescriber" job_application_id=jobapp.id %}">
+                                               href="{% url "apply:details_for_prescriber" job_application_id=jobapp.id %}"
+                                               {% matomo_event "candidature" "clic" "voir_candidature_prescripteur" %}>
                                                 {{ jobapp.to_company.display_name }} ({{ jobapp.to_company.kind }}) ·
                                                 {% with all_jobs=jobapp.selected_jobs.all %}
                                                     {% if all_jobs|length == 0 %}
@@ -279,7 +280,8 @@
                                             <span class="d-block text-muted fs-sm">Le {{ jobapp.created_at|date:"d/m/Y" }}</span>
                                             {% if jobapp.user_can_see_details %}
                                                 <a class="fw-bold text-decoration-none stretched-link"
-                                                   href="{% url "apply:details_for_company" job_application_id=jobapp.id %}">
+                                                   href="{% url "apply:details_for_company" job_application_id=jobapp.id %}"
+                                                   {% matomo_event "candidature" "clic" "voir-candidature-employeur" %}>
                                                     {{ jobapp.to_company.display_name }} ({{ jobapp.to_company.kind }}) ·
                                                     {% with all_jobs=jobapp.selected_jobs.all %}
                                                         {% if all_jobs|length == 0 %}

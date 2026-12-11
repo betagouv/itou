@@ -1,6 +1,7 @@
 {% extends "layout/base.html" %}
 {% load enums %}
 {% load format_filters %}
+{% load matomo %}
 {% load static %}
 {% load str_filters %}
 {% load url_add_query %}
@@ -37,7 +38,8 @@
                                    role="tab"
                                    aria-controls="job-tab"
                                    aria-selected="true"
-                                   {% if active_tab != 'job' %} hx-get="{{ details_url }}" hx-vals='{"tab": "job"}' hx-swap="innerHTML" hx-target="#job-tab" hx-indicator="#tab-content" hx-trigger="click once" {% endif %}>
+                                   {% if active_tab != 'job' %} hx-get="{{ details_url }}" hx-vals='{"tab": "job"}' hx-swap="innerHTML" hx-target="#job-tab" hx-indicator="#tab-content" hx-trigger="click once" {% endif %}
+                                   {% matomo_event "candidat" "clic-onglet" "emploi-pass" %}>
                                     <div class="flex-grow-1">
                                         <span class="h4 mb-0">Emploi & PASS IAE</span>
                                         <hr>
@@ -112,7 +114,8 @@
                                    aria-controls="diagnosis-tab"
                                    aria-selected="false"
                                    tabindex="-1"
-                                   {% if active_tab != 'diagnosis' %} hx-get="{{ details_url }}" hx-vals='{"tab": "diagnosis"}' hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-indicator="#tab-content" hx-trigger="click once" {% endif %}>
+                                   {% if active_tab != 'diagnosis' %} hx-get="{{ details_url }}" hx-vals='{"tab": "diagnosis"}' hx-swap="innerHTML" hx-target="#diagnosis-tab" hx-indicator="#tab-content" hx-trigger="click once" {% endif %}
+                                   {% matomo_event "candidat" "clic-onglet" "diagnostic-freins" %}>
                                     <div class="flex-grow-1">
                                         <span class="h4 mb-0">Diagnostic, freins et orientations</span>
                                         <hr>
@@ -157,7 +160,8 @@
                                    aria-controls="assignments-tab"
                                    aria-selected="false"
                                    tabindex="-1"
-                                   {% if active_tab != 'assignments' %} hx-get="{{ details_url }}" hx-vals='{"tab": "assignments"}' hx-swap="innerHTML" hx-target="#assignments-tab" hx-indicator="#tab-content" hx-trigger="click once" {% endif %}>
+                                   {% if active_tab != 'assignments' %} hx-get="{{ details_url }}" hx-vals='{"tab": "assignments"}' hx-swap="innerHTML" hx-target="#assignments-tab" hx-indicator="#tab-content" hx-trigger="click once" {% endif %}
+                                   {% matomo_event "candidat" "clic-onglet" "accompagnement" %}>
                                     <div class="flex-grow-1">
                                         <span class="h4 mb-0">Accompagnement</span>
                                         <hr>
@@ -181,7 +185,8 @@
                                    role="tab"
                                    aria-controls="informations-tab"
                                    aria-selected="false"
-                                   tabindex="-1">
+                                   tabindex="-1"
+                                   {% matomo_event "candidat" "clic-onglet" "informations" %}>
                                     <div class="flex-grow-1">
                                         <span class="h4 mb-0">Informations personnelles</span>
                                         {% if job_seeker.email or job_seeker.phone %}

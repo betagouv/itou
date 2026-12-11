@@ -577,7 +577,9 @@ class TestJobTab(BaseTestDetails):
             "approvals:prolongation_request_show", kwargs={"prolongation_request_id": pending_prolongation_request.id}
         )
         alert_pending_prolongation_request = f"""
-            <a href="{prolongation_request_url}?back_url={url}" class="btn btn-sm btn-primary">
+            <a href="{prolongation_request_url}?back_url={url}" class="btn btn-sm btn-primary"
+                data-matomo-event="true" data-matomo-category="prescribers"
+                data-matomo-action="clic" data-matomo-option="traiter-prolongation-pass-iae">
                 Traiter la demande
             </a>
         """
@@ -642,8 +644,17 @@ class TestJobTab(BaseTestDetails):
         )
         url = self.get_details_url(job_seeker)
         suspend_approval_url = reverse("approvals:suspend", kwargs={"approval_id": approval.id})
-        alert_suspend_warning = f"""
-            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary">
+        alert_suspend_warning_prescribers = f"""
+            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary"
+                data-matomo-event="true" data-matomo-category="prescribers"
+                data-matomo-action="clic" data-matomo-option="suspendre-pass-iae">
+                Suspendre le PASS IAE
+            </a>
+        """
+        alert_suspend_warning_employers = f"""
+            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary"
+                data-matomo-event="true" data-matomo-category="employeurs"
+                data-matomo-action="clic" data-matomo-option="suspendre-pass-iae">
                 Suspendre le PASS IAE
             </a>
         """
@@ -672,7 +683,12 @@ class TestJobTab(BaseTestDetails):
             with subtests.test(user_kind):
                 client.force_login(user)
                 response = client.get(url)
-                assert_function(alert_suspend_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                assert_function(
+                    alert_suspend_warning_prescribers
+                    if "prescriber" in user_kind
+                    else alert_suspend_warning_employers,
+                    str(parse_response_to_soup(response, selector="#job-tab")),
+                )
                 assert_function(
                     ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
                 )
@@ -683,7 +699,12 @@ class TestJobTab(BaseTestDetails):
             with subtests.test(user_kind):
                 client.force_login(user)
                 response = client.get(url)
-                assertNotInHTML(alert_suspend_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                assertNotInHTML(
+                    alert_suspend_warning_prescribers, str(parse_response_to_soup(response, selector="#job-tab"))
+                )
+                assertNotInHTML(
+                    alert_suspend_warning_employers, str(parse_response_to_soup(response, selector="#job-tab"))
+                )
                 assertNotInHTML(
                     ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
                 )
@@ -703,8 +724,17 @@ class TestJobTab(BaseTestDetails):
             accepted_jobapp.accept(user=EmployerFactory(membership__company=accepted_jobapp.to_company))
         url = self.get_details_url(job_seeker)
         suspend_approval_url = reverse("approvals:suspend", kwargs={"approval_id": approval.id})
-        alert_suspend_warning = f"""
-            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary">
+        alert_suspend_warning_prescribers = f"""
+            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary"
+                data-matomo-event="true" data-matomo-category="prescribers"
+                data-matomo-action="clic" data-matomo-option="suspendre-pass-iae">
+                Suspendre le PASS IAE
+            </a>
+        """
+        alert_suspend_warning_employers = f"""
+            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary"
+                data-matomo-event="true" data-matomo-category="employeurs"
+                data-matomo-action="clic" data-matomo-option="suspendre-pass-iae">
                 Suspendre le PASS IAE
             </a>
         """
@@ -733,7 +763,12 @@ class TestJobTab(BaseTestDetails):
                 with subtests.test(user_kind):
                     client.force_login(user)
                     response = client.get(url)
-                    assertNotInHTML(alert_suspend_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                    assertNotInHTML(
+                        alert_suspend_warning_prescribers, str(parse_response_to_soup(response, selector="#job-tab"))
+                    )
+                    assertNotInHTML(
+                        alert_suspend_warning_employers, str(parse_response_to_soup(response, selector="#job-tab"))
+                    )
                     assertNotInHTML(
                         ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
                     )
@@ -742,7 +777,12 @@ class TestJobTab(BaseTestDetails):
                 with subtests.test(user_kind):
                     client.force_login(user)
                     response = client.get(url)
-                    assert_function(alert_suspend_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                    assert_function(
+                        alert_suspend_warning_prescribers
+                        if "prescriber" in user_kind
+                        else alert_suspend_warning_employers,
+                        str(parse_response_to_soup(response, selector="#job-tab")),
+                    )
                     assert_function(
                         ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
                     )
@@ -753,7 +793,12 @@ class TestJobTab(BaseTestDetails):
                 with subtests.test(user_kind):
                     client.force_login(user)
                     response = client.get(url)
-                    assertNotInHTML(alert_suspend_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                    assertNotInHTML(
+                        alert_suspend_warning_prescribers, str(parse_response_to_soup(response, selector="#job-tab"))
+                    )
+                    assertNotInHTML(
+                        alert_suspend_warning_employers, str(parse_response_to_soup(response, selector="#job-tab"))
+                    )
                     assertNotInHTML(
                         ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
                     )
@@ -765,8 +810,17 @@ class TestJobTab(BaseTestDetails):
         contract = ContractFactory(job_seeker=job_seeker, end_date=approval.end_at + relativedelta(days=1))
         url = self.get_details_url(job_seeker)
         declare_prolongation_url = reverse("approvals:declare_prolongation", kwargs={"approval_id": approval.id})
-        alert_prolongation_warning = f"""
-            <a href="{declare_prolongation_url}?back_url={url}" class="btn btn-sm btn-primary">
+        alert_prolongation_warning_prescribers = f"""
+            <a href="{declare_prolongation_url}?back_url={url}" class="btn btn-sm btn-primary"
+                data-matomo-event="true" data-matomo-category="prescribers"
+                data-matomo-action="clic" data-matomo-option="prolonger-pass-iae">
+                Déclarer une prolongation
+            </a>
+        """
+        alert_prolongation_warning_employers = f"""
+            <a href="{declare_prolongation_url}?back_url={url}" class="btn btn-sm btn-primary"
+                data-matomo-event="true" data-matomo-category="employeurs"
+                data-matomo-action="clic" data-matomo-option="prolonger-pass-iae">
                 Déclarer une prolongation
             </a>
         """
@@ -784,7 +838,12 @@ class TestJobTab(BaseTestDetails):
             with subtests.test(user_kind):
                 client.force_login(user)
                 response = client.get(url)
-                assert_function(alert_prolongation_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                assert_function(
+                    alert_prolongation_warning_prescribers
+                    if "prescriber" in user_kind
+                    else alert_prolongation_warning_employers,
+                    str(parse_response_to_soup(response, selector="#job-tab")),
+                )
                 assert_function(
                     ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
                 )
@@ -795,7 +854,12 @@ class TestJobTab(BaseTestDetails):
             with subtests.test(user_kind):
                 client.force_login(user)
                 response = client.get(url)
-                assertNotInHTML(alert_prolongation_warning, str(parse_response_to_soup(response, selector="#job-tab")))
+                assertNotInHTML(
+                    alert_prolongation_warning_prescribers, str(parse_response_to_soup(response, selector="#job-tab"))
+                )
+                assertNotInHTML(
+                    alert_prolongation_warning_employers, str(parse_response_to_soup(response, selector="#job-tab"))
+                )
                 assertNotInHTML(
                     ACTION_EXPECTED_BADGE, str(parse_response_to_soup(response, selector="#job-tab-title"))
                 )
@@ -1223,14 +1287,18 @@ class TestDiagnosisTab(BaseTestDetails):
         find_authorized_prescriber_url = reverse("search:prescribers_results")
         valide_eligibility_btn = f"""
             <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                <a href="{update_eligibility_url}?back_url={urlencode_filter(url)}" class="btn btn-ico btn-primary">
+                <a href="{update_eligibility_url}?back_url={urlencode_filter(url)}" class="btn btn-ico btn-primary"
+                data-matomo-event="true" data-matomo-category="prescribers" data-matomo-action="clic"
+                data-matomo-option="valider-eligibilite-iae">
                     Valider l’éligibilité
                 </a>
             </div>
         """
         find_authorized_prescriber_btn = f"""
             <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                <a href="{find_authorized_prescriber_url}" class="btn btn-primary">
+                <a href="{find_authorized_prescriber_url}" class="btn btn-primary"
+                data-matomo-event="true" data-matomo-category="prescribers" data-matomo-action="clic"
+                data-matomo-option="trouver-prescripteur-habilite">
                     Trouver un prescripteur habilité
                 </a>
             </div>

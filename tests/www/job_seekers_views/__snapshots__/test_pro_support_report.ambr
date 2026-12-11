@@ -51,7 +51,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" data-matomo-action="clic" data-matomo-category="prescribers" data-matomo-event="true" data-matomo-option="valider-eligibilite-iae" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
@@ -178,7 +178,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" data-matomo-action="clic" data-matomo-category="prescribers" data-matomo-event="true" data-matomo-option="valider-eligibilite-iae" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
@@ -428,7 +428,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" data-matomo-action="clic" data-matomo-category="prescribers" data-matomo-event="true" data-matomo-option="valider-eligibilite-iae" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
@@ -555,7 +555,7 @@
                       </p>
                   </div>
                   <div class="col-12 col-md-auto mt-3 mt-md-0 d-flex align-items-center justify-content-center">
-                      <a class="btn btn-ico btn-primary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <a class="btn btn-ico btn-primary" data-matomo-action="clic" data-matomo-category="prescribers" data-matomo-event="true" data-matomo-option="valider-eligibilite-iae" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
                           Valider l’éligibilité
                       </a>
                   </div>
