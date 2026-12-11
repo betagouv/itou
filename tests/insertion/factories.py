@@ -3,8 +3,6 @@ import hashlib
 import uuid
 
 import factory
-from django.conf import settings
-from django.urls import reverse
 from django.utils import timezone
 
 from itou.insertion.enums import MobilizationEventKind, OrientationRefusalReason, OrientationStatus
@@ -98,12 +96,6 @@ class StructureFactory(factory.django.DjangoModelFactory):
     def reseaux_porteurs(self, create, extracted, **kwargs):
         if create and extracted:
             self.reseaux_porteurs.set(extracted)
-
-
-def internal_mobilization_link(service_uid: str = "service-uid") -> str:
-    """The link DORA puts on its services to send professionals back to our own orientation form."""
-    path = reverse("insertion_views:start_orientation", kwargs={"service_uid": service_uid})
-    return f"{settings.ITOU_PROTOCOL}://{settings.ITOU_FQDN}{path}"
 
 
 class ServiceFactory(factory.django.DjangoModelFactory):

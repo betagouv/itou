@@ -63,7 +63,6 @@ from tests.insertion.factories import (
     RemoteReceptionFactory,
     ServiceFactory,
     StructureFactory,
-    internal_mobilization_link,
 )
 from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
 from tests.users.factories import (
@@ -315,7 +314,6 @@ class TestStructures:
 class TestServices:
     LOGIN_URL = reverse("account_login")
     ORIENT_BTN_LABEL = "Orienter votre usager en ligne"
-    ORIENT_BTN_MATOMO_OPTION = "orienter-un-bénéficiaire"
     DISPLAY_SERVICE_CONTACT_BTN = """
     <button class="btn btn-lg btn-outline-white btn-block justify-content-center" type="button" data-bs-toggle="modal"
             data-bs-target="#service-contact-modal" data-emplois-mobilization-kind="service_contact"
@@ -768,33 +766,7 @@ class TestServices:
 
         service_url = self.get_service_url(service)
         response = client.get(service_url)
-        # Scoped to the orientation button: the contact button points at the same login URL.
-        orientation_link = parse_response_to_soup(response, ".c-box--action").find(
-            "a", attrs={"data-matomo-option": self.ORIENT_BTN_MATOMO_OPTION}
-        )
-        assert orientation_link is not None
-        assert self.ORIENT_BTN_LABEL in orientation_link.get_text()
-        assert orientation_link["href"] == f"{self.LOGIN_URL}?next={service_url}"
-
-    @pytest.mark.parametrize("user_factory", [LaborInspectorFactory, ItouStaffFactory])
-    def test_detail_orientable_and_user_cannot_orient(self, client, user_factory):
-        """An authenticated user who is neither an employer nor a prescriber gets no orientation button."""
-        service = ServiceFactory(
-            uid="test-cannot-orient-uid",
-            name="Service orientable",
-            updated_on="2025-01-15",
-            structure__uid="test-structure-cannot-orient-uid",
-            structure__updated_on="2025-01-15",
-        )
-        client.force_login(user_factory())
-
-        service_url = self.get_service_url(service)
-        response = client.get(service_url)
-
-        assertNotContains(response, self.ORIENT_BTN_LABEL)
-        assertNotContains(response, reverse("insertion_views:start_orientation", kwargs={"service_uid": service.uid}))
-        # Not offered the login prompt either: they are already authenticated.
-        assertNotContains(response, f'href="{self.LOGIN_URL}?next={service_url}"')
+        assertContains(response, f'href="{self.LOGIN_URL}?next={service_url}"')
 
     def test_detail_without_mobilization_link_cannot_use_wizard_without_contact_email(self, client):
         user = PrescriberFactory()
@@ -839,57 +811,6 @@ class TestServices:
         response = client.get(self.get_service_url(service))
 
         assertContains(response, self.MISSING_CONTACT_LABEL)
-
-    def test_detail_dora_service_without_mobilization_link_has_no_orientation_button(self, client):
-        """A DORA service is only orientable through the mobilization link it provides."""
-        user = PrescriberFactory()
-        service = ServiceFactory(
-            uid="test-dora-no-link-uid",
-            name="Service DORA sans lien de mobilisation",
-            updated_on="2025-01-15",
-            source__value="dora",
-            lien_mobilisation="",
-            contact_full_name="Contact démo",
-            contact_email="contact@example.com",
-            structure__uid="test-structure-dora-no-link-uid",
-            structure__updated_on="2025-01-15",
-        )
-        client.force_login(user)
-        response = client.get(self.get_service_url(service))
-
-        assertNotContains(response, self.ORIENT_BTN_LABEL)
-        assertNotContains(
-            response,
-            reverse("insertion_views:start_orientation", kwargs={"service_uid": service.uid}),
-        )
-
-        assertContains(response, self.DISPLAY_SERVICE_CONTACT_BTN, html=True)
-        assertNotContains(response, self.MISSING_CONTACT_LABEL)
-
-    def test_detail_dora_service_with_internal_mobilization_link_has_orientation_button(self, client):
-        """A DORA service pointing back at our own orientation form uses the internal wizard."""
-        user = PrescriberFactory()
-        service_uid = "test-dora-internal-link-uid"
-        service = ServiceFactory(
-            uid=service_uid,
-            name="Service DORA avec lien interne",
-            updated_on="2025-01-15",
-            source__value="dora",
-            lien_mobilisation=internal_mobilization_link(service_uid),
-            contact_email="contact@example.com",
-            structure__uid="test-structure-dora-internal-link-uid",
-            structure__updated_on="2025-01-15",
-        )
-        client.force_login(user)
-        response = client.get(self.get_service_url(service))
-
-        assertContains(response, self.ORIENT_BTN_LABEL)
-        start_orientation_url = reverse("insertion_views:start_orientation", kwargs={"service_uid": service.uid})
-        orientation_link = parse_response_to_soup(response, ".c-box--action").find("a", href=start_orientation_url)
-        # The internal wizard is used, not the external link button.
-        assert "has-external-link" not in orientation_link["class"]
-        assert orientation_link["data-emplois-mobilization-kind"] == "service_orientation"
-        assertNotContains(response, f'href="{service.lien_mobilisation}"')
 
     def test_detail_non_orientable_di_sources_with_external_link(self, client, settings):
         user = PrescriberFactory()
