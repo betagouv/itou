@@ -45,5 +45,6 @@ urlpatterns = [
         name="orientation_details_for_service_provider",
     ),
     path("orientations/refuse/", views.refuse_orientation, name="refuse_orientation"),
+    path("orientations/demo/", views.demo_orientation, name="demo_orientation"),
     path("orientations/", views.orientations_list, name="orientations_list"),
 ]

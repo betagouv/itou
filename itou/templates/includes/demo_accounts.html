@@ -48,51 +48,12 @@
                             </p>
                         {% endfragment %}
                     {% endcomponent_alert %}
-                    <div>
-                        <h4 class="h5">Employeurs</h4>
-                        <div class="d-flex flex-column flex-sm-row gap-3">
-                            {% employers_accounts_tag as employers_accounts %}
-                            {% for account in employers_accounts %}
-                                <button type="button"
-                                        class="btn btn-secondary postLogin"
-                                        data-email="{{ account.email }}"
-                                        data-action-url="{{ account.action_url }}">{{ account.title }}</button>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    <hr class="my-4">
-                    <div>
-                        <h4 class="h5">Prescripteurs</h4>
-                        <div class="d-flex flex-column flex-sm-row gap-3">
-                            {% prescribers_accounts_tag as prescribers_accounts %}
-                            {% for account in prescribers_accounts %}
-                                <button type="button"
-                                        class="btn btn-secondary postLogin"
-                                        data-email="{{ account.email }}"
-                                        data-action-url="{{ account.action_url }}">{{ account.title }}</button>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    <hr class="my-4">
-                    <div>
-                        <h4 class="h5">Usager</h4>
-                        <div class="d-flex flex-column flex-sm-row gap-3">
-                            {% job_seekers_accounts_tag as job_seekers_accounts %}
-                            {% for account in job_seekers_accounts %}
-                                <button type="button"
-                                        class="btn btn-secondary postLogin"
-                                        data-email="{{ account.email }}"
-                                        data-action-url="{{ account.action_url }}">{{ account.title }}</button>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% if ITOU_ENVIRONMENT == "DEV" or ITOU_ENVIRONMENT == "REVIEW-APP" %}
-                        <hr class="my-4">
-                        <div>
-                            <h4 class="h5">Administrateur</h4>
-                            <div class="d-flex flex-column flex-sm-row gap-3">
-                                {% admin_accounts_tag as admin_accounts %}
-                                {% for account in admin_accounts %}
+                    <div class="d-flex flex-column row-gap-sm-2">
+                        <div class="row gx-3 align-items-baseline">
+                            <h4 class="h5 col-sm-3 text-sm-end mb-sm-0">Employeurs</h4>
+                            <div class="col-sm d-flex flex-wrap gap-3">
+                                {% employers_accounts_tag as employers_accounts %}
+                                {% for account in employers_accounts %}
                                     <button type="button"
                                             class="btn btn-secondary postLogin"
                                             data-email="{{ account.email }}"
@@ -100,7 +61,58 @@
                                 {% endfor %}
                             </div>
                         </div>
-                    {% endif %}
+                        <hr class="my-4 d-sm-none">
+                        <div class="row gx-3 align-items-baseline">
+                            <h4 class="h5 col-sm-3 text-sm-end mb-sm-0">Prescripteurs</h4>
+                            <div class="col-sm d-flex flex-wrap gap-3">
+                                {% prescribers_accounts_tag as prescribers_accounts %}
+                                {% for account in prescribers_accounts %}
+                                    <button type="button"
+                                            class="btn btn-secondary postLogin"
+                                            data-email="{{ account.email }}"
+                                            data-action-url="{{ account.action_url }}">{{ account.title }}</button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <hr class="my-4 d-sm-none">
+                        <div class="row gx-3 align-items-baseline">
+                            <h4 class="h5 col-sm-3 text-sm-end mb-sm-0">Usager</h4>
+                            <div class="col-sm d-flex flex-wrap gap-3">
+                                {% job_seekers_accounts_tag as job_seekers_accounts %}
+                                {% for account in job_seekers_accounts %}
+                                    <button type="button"
+                                            class="btn btn-secondary postLogin"
+                                            data-email="{{ account.email }}"
+                                            data-action-url="{{ account.action_url }}">{{ account.title }}</button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <hr class="my-4 d-sm-none">
+                        <div class="row gx-3 align-items-baseline">
+                            <h4 class="h5 col-sm-3 text-sm-end mb-sm-0">Offreur de service</h4>
+                            <div class="col-sm d-flex flex-wrap gap-3">
+                                <form method="post" action="{% url 'insertion_views:demo_orientation' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-secondary">Demande d’orientation reçue</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% if ITOU_ENVIRONMENT == "DEV" or ITOU_ENVIRONMENT == "REVIEW-APP" %}
+                            <hr class="my-4 d-sm-none">
+                            <div class="row gx-3 align-items-baseline">
+                                <h4 class="h5 col-sm-3 text-sm-end mb-sm-0">Administrateur</h4>
+                                <div class="col-sm d-flex flex-wrap gap-3">
+                                    {% admin_accounts_tag as admin_accounts %}
+                                    {% for account in admin_accounts %}
+                                        <button type="button"
+                                                class="btn btn-secondary postLogin"
+                                                data-email="{{ account.email }}"
+                                                data-action-url="{{ account.action_url }}">{{ account.title }}</button>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
                 </div>
                 <div class="d-none">
                     <!-- `action` is set by demo_accounts.js based on clicked link's "data-action-url" attribute. -->

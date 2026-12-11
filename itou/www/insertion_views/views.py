@@ -27,7 +27,7 @@ from rest_framework import status
 
 from itou.companies.models import Company
 from itou.files.models import File, save_file
-from itou.insertion import models as insertion_models
+from itou.insertion import fixtures as insertion_fixtures, models as insertion_models
 from itou.insertion.division_labels import bulk_load_division_labels
 from itou.insertion.enums import MobilizationEventKind, OrientationStatus
 from itou.insertion.opening_hours import format_osm_hours
@@ -827,3 +827,16 @@ def refuse_orientation(request):
     }
 
     return render(request, template_name, context)
+
+
+@require_POST
+@login_not_required
+def demo_orientation(request):
+    if not settings.SHOW_DEMO_ACCOUNTS_BANNER:
+        raise Http404
+
+    orientation = insertion_fixtures.copy_demo_orientation()
+    link = insertion_models.OrientationProcessLink.objects.create(orientation=orientation)
+    return HttpResponseRedirect(
+        reverse("insertion_views:orientation_details_for_service_provider", query={"token": link.id})
+    )
