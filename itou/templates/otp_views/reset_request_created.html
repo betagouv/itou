@@ -20,8 +20,18 @@
                     <div class="c-form">
                         <h2 class="h3">Demande envoyée</h2>
                         <p>
-                            <strong>Votre demande a bien été transmise au support technique {% brand 'de' %}.</strong>
-                            Vous serez notifié par <strong>e-mail</strong> dès que votre <strong>demande aura été traitée</strong>.
+                            <strong>Votre demande a bien été transmise.</strong>
+                        </p>
+                        <p>
+                            {% if org_has_admins %}
+                                <strong>Rapprochez-vous des administrateurs</strong>
+                                de votre structure afin qu’ils puissent la traiter.
+                                Sans réponse de leur part, contactez le support technique {% brand 'de' %}.
+                                Vous recevrez également un e-mail dès que votre demande aura été traitée.
+                            {% else %}
+                                Elle sera examinée par le <strong>support technique {% brand 'de' %}</strong>.
+                                Vous serez notifié par <strong>e-mail</strong> dès que votre <strong>demande aura été traitée</strong>.
+                            {% endif %}
                         </p>
                         {% itou_buttons_form primary_label="Revenir à la connexion" primary_url=next_url show_mandatory_fields_mention=False reset_url=None %}
                     </div>

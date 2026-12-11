@@ -48,7 +48,7 @@
 # ---
 # name: TestSavedSearches.test_display_saved_searches_and_delete_modal[/dashboard/][SQL queries]
   dict({
-    'num_queries': 8,
+    'num_queries': 10,
     'queries': list([
       dict({
         'origin': list([
@@ -263,6 +263,48 @@
                  "cities_city"."last_synced_at"
           FROM "cities_city"
           WHERE "cities_city"."slug" IN (%s)
+          ORDER BY RANDOM() ASC
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'PrescriberOrganization.has_admin[common_apps/organizations/models.py]',
+          'get_admin_organizations[common_apps/organizations/utils.py]',
+          'get_reset_requests_managed_by[otp/utils.py]',
+          'dashboard[www/dashboard/views.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT %s AS "a"
+          FROM "users_user"
+          INNER JOIN "prescribers_prescribermembership" ON ("users_user"."id" = "prescribers_prescribermembership"."user_id")
+          WHERE ("prescribers_prescribermembership"."id" IN
+                   (SELECT "U0"."id"
+                    FROM "prescribers_prescribermembership" "U0"
+                    INNER JOIN "users_user" "U1" ON ("U0"."user_id" = "U1"."id")
+                    WHERE ("U1"."is_active"
+                           AND "U0"."is_active"
+                           AND "U0"."organization_id" = %s
+                           AND "U0"."is_admin"
+                           AND "U1"."is_active"))
+                 AND "users_user"."id" = %s)
+          LIMIT 1
+        ''',
+      }),
+      dict({
+        'origin': list([
+          'get_members_organizations[common_apps/organizations/utils.py]',
+          'get_reset_requests_managed_by[otp/utils.py]',
+          'dashboard[www/dashboard/views.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': '''
+          SELECT "prescribers_prescribermembership"."user_id" AS "user_id"
+          FROM "prescribers_prescribermembership"
+          INNER JOIN "users_user" ON ("prescribers_prescribermembership"."user_id" = "users_user"."id")
+          WHERE ("users_user"."is_active"
+                 AND "prescribers_prescribermembership"."is_active"
+                 AND "prescribers_prescribermembership"."organization_id" = %s)
           ORDER BY RANDOM() ASC
         ''',
       }),

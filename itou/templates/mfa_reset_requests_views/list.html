@@ -1,0 +1,109 @@
+{% extends "layout/base.html" %}
+{% load components %}
+{% load enums %}
+{% load static %}
+{% load str_filters %}
+
+{% block title %}Réinitialisation de double authentification {{ block.super }}{% endblock %}
+
+{% block title_navinfo %}
+    {% include "layout/previous_step.html" with back_url=back_url only %}
+{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>Réinitialisation de double authentification</h1>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock %}
+
+{% block content %}
+    {% enums "otp" "ResetRequestState" as ResetRequestState %}
+    <section class="s-section" hx-select=".s-section" hx-target=".s-section" hx-swap="outerHTML show:window:top">
+        <div class="s-section__container container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="d-flex flex-column flex-lg-row gap-3 align-items-lg-center justify-content-lg-between mb-3">
+                        <h2 class="mb-0">Demandes de réinitialisation</h2>
+                        <div class="d-flex align-items-center">
+                            <strong class="me-2">Filtres :</strong>
+                            <form action="{% url "mfa_reset_requests_views:list" %}"
+                                  hx-boost="true"
+                                  hx-trigger="change">
+                                {{ form.only_pending }}
+                                {{ form.only_pending.label_tag }}
+                            </form>
+                        </div>
+                    </div>
+                    <p class="mb-0">{{ pager.paginator.count }} résultat{{ pager.paginator.count|pluralizefr }}</p>
+
+                    {% if pager %}
+                        <div class="table-responsive mt-3 mt-md-4">
+                            <table class="table">
+                                <caption class="visually-hidden">Liste des demandes de réinitialisation de double authentification</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Utilisateur</th>
+                                        <th scope="col">Structure</th>
+                                        <th scope="col">Demandée le</th>
+                                        <th scope="col">Statut</th>
+                                        <th scope="col" class="text-end w-50px">
+                                            <span class="visually-hidden">Actions possibles sur les demandes</span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reset_request in pager %}
+                                        <tr>
+                                            <td>{{ reset_request.user.get_inverted_full_name }}</td>
+                                            <td>{{ reset_request.organizations|join:", " }}</td>
+                                            <td>{{ reset_request.created_at|date:"d/m/Y" }}</td>
+                                            <td>
+                                                {% include "mfa_reset_requests_views/_status_badge.html" with badge_size="badge-sm" %}
+                                            </td>
+                                            <td class="text-end w-50px">
+                                                <a class="btn btn-sm btn-link btn-ico-only"
+                                                   href="{% url "mfa_reset_requests_views:details" reset_request.pk %}"
+                                                   data-bs-toggle="tooltip"
+                                                   {% if reset_request.state == ResetRequestState.PENDING %}data-bs-title="Traiter"{% else %}data-bs-title="Ouvrir"{% endif %}>
+                                                    {% if reset_request.state == ResetRequestState.PENDING %}
+                                                        <i class="ri-pencil-line"
+                                                           aria-label="Traiter la demande de {{ reset_request.user.get_inverted_full_name }}"></i>
+                                                    {% else %}
+                                                        <i class="ri-eye-line"
+                                                           aria-label="Ouvrir la demande de {{ reset_request.user.get_inverted_full_name }}"></i>
+                                                    {% endif %}
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <hr class="my-3">
+                        <div class="text-center my-3 my-md-4">
+                            <img class="img-fluid"
+                                 src="{% static 'img/illustration-card-no-result.png' %}"
+                                 alt=""
+                                 loading="lazy">
+                            <p class="mb-1 mt-3">
+                                <strong>Aucune demande de réinitialisation pour le moment</strong>
+                            </p>
+                            <p>
+                                <i>
+                                    Lorsqu’un collaborateur demandera la réinitialisation de sa double authentification,
+                                    <br class="d-none d-lg-inline">
+                                    vous la retrouverez sur cette page.
+                                </i>
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    {% include "includes/pagination.html" with page=pager boost=True request=request only %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,8 +1,9 @@
 from django.conf import settings
 from django.db import transaction
 
+from itou.common_apps.organizations.utils import get_admin_organizations, get_members_organizations
 from itou.companies.models import CompanyMembership
-from itou.otp.models import ItouStaticDevice, ItouStaticToken, ItouTOTPDevice
+from itou.otp.models import ItouStaticDevice, ItouStaticToken, ItouTOTPDevice, ResetRequest
 from itou.prescribers.models import PrescriberMembership
 
 
@@ -181,3 +182,20 @@ class ExternalTOTPDevice:
     @property
     def persistent_id(self):
         return f"{FAKE_DEVICE_MODEL}/{self.user_id}"
+
+
+def get_reset_requests_managed_by(user, organizations):
+    """Return the reset requests the given user can manage as an organization admin.
+
+    Returns a tuple (queryset, members_organizations) where members_organizations is a dict
+    of user_id: [organizations] restricted to the organizations the user is an admin of.
+    The queryset is None if the user is not an admin of any of the given organizations.
+
+    The organizations param should be taken from `request.organizations`.
+    """
+    admin_organizations = get_admin_organizations(organizations, user)
+    if not admin_organizations:
+        return None, {}
+    members_organizations = get_members_organizations(admin_organizations, exclude_user=user)
+    reset_requests = ResetRequest.objects.filter(user_id__in=members_organizations.keys()).select_related("user")
+    return reset_requests, members_organizations

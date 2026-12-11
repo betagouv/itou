@@ -2,7 +2,7 @@
 {% load matomo %}
 
 <div class="col mb-3 mb-md-4">
-    {% component_box_dashboard title=title title_badge=title_badge cta=cta list=list %}
+    {% component_box_dashboard title=title title_badge=title_badge cta=cta list=list extra_boxes=extra_boxes %}
         {% fragment as title %}
             Structure
         {% endfragment %}
@@ -56,6 +56,12 @@
                         <span class="badge badge-xs rounded-pill bg-warning-lighter text-warning"><i class="ri-error-warning-line" aria-hidden="true"></i>Action requise</span>
                     {% endif %}
                 </li>
+            {% endif %}
+            {% include "dashboard/includes/mfa_reset_requests_link.html" %}
+        {% endfragment %}
+        {% fragment as extra_boxes %}
+            {% if pending_mfa_reset_requests %}
+                {% include "dashboard/includes/mfa_reset_requests_box.html" %}
             {% endif %}
         {% endfragment %}
     {% endcomponent_box_dashboard %}

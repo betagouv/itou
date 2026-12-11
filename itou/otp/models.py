@@ -198,6 +198,9 @@ class ResetRequestQuerySet(models.QuerySet):
     def cancellable(self):
         return self.filter(state__in=ResetRequestWorkflow.ACTIVE_STATES)
 
+    def pending(self):
+        return self.filter(state=ResetRequestState.PENDING)
+
     def expired_requests(self):
         expired_pending_requests = models.Q(
             state=ResetRequestState.PENDING, created_at__lt=timezone.now() - settings.MFA_RESET_REQUEST_VALIDITY

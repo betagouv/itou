@@ -1,0 +1,13 @@
+{% load enums %}
+{% enums "otp" "ResetRequestState" as ResetRequestState %}
+{% with state=reset_request.state base_classes="badge rounded-pill" %}
+    {% if state == ResetRequestState.PENDING %}
+        <span class="{{ base_classes }} {{ badge_size }} bg-warning text-primary">À traiter</span>
+    {% elif state == ResetRequestState.ACCEPTED or state == ResetRequestState.DONE %}
+        <span class="{{ base_classes }} {{ badge_size }} bg-success">Traitée</span>
+    {% elif state == ResetRequestState.DENIED %}
+        <span class="{{ base_classes }} {{ badge_size }} bg-danger">Refusée</span>
+    {% elif state == ResetRequestState.CANCELLED %}
+        <span class="{{ base_classes }} {{ badge_size }} bg-info">Annulée</span>
+    {% endif %}
+{% endwith %}
