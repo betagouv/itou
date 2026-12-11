@@ -18,6 +18,18 @@
                               </p>
                           </div>
                       </div>
+                      <ul class="s-tabs-01__nav nav nav-tabs mb-0" data-it-sliding-tabs="true">
+                          <li class="nav-item">
+                              <a class="nav-link active" href="/professionals/authorizations/list">
+                                  Gestion des habilitations
+                              </a>
+                          </li>
+                          <li class="nav-item">
+                              <a class="nav-link" href="/institutions/organizations-list">
+                                  Listes des organisations
+                              </a>
+                          </li>
+                      </ul>
                   </div>
               </div>
           </div>
