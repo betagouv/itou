@@ -1,0 +1,13 @@
+<div class="accordion-item">
+    <h4 class="accordion-header">
+        <button class="accordion-button collapsed"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#{{ item_id }}"
+                aria-expanded="false"
+                aria-controls="{{ item_id }}">{{ title }}</button>
+    </h4>
+    <div id="{{ item_id }}" class="accordion-collapse collapse" data-bs-parent="#otp-help-accordion">
+        <div class="accordion-body">{{ body }}</div>
+    </div>
+</div>

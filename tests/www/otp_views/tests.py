@@ -30,7 +30,11 @@ from itou.otp.utils import (
 from itou.www.otp_views.enums import DeviceType
 from itou.www.otp_views.forms import ConfirmTOTPDeviceForm
 from tests.otp.factories import ItouTOTPDeviceFactory, ResetRequestFactory
-from tests.prescribers.factories import PrescriberOrganizationWith2MembershipFactory
+from tests.prescribers.factories import (
+    PrescriberMembershipFactory,
+    PrescriberOrganizationFactory,
+    PrescriberOrganizationWith2MembershipFactory,
+)
 from tests.users.factories import (
     EmployerFactory,
     ItouStaffFactory,
@@ -751,11 +755,57 @@ class TestLogin:
             user=user,
             last_used_at=timezone.make_aware(datetime.datetime(2026, 6, 1, 12, 0)),
         )
+        ItouTOTPDeviceFactory(
+            name="Ordinateur pro",
+            user=user,
+            last_used_at=timezone.make_aware(datetime.datetime(2026, 5, 1, 9, 30)),
+        )
 
         response = pro_connect.mock_oauth_dance(client)
         response = client.get(response.url, follow=True)
         assert response.wsgi_request.path == "/otp/verify"
         assert pretty_indented(parse_response_to_soup(response, selector=".c-form")) == snapshot()
+
+    def test_help_shows_organization_admins_and_backup_code(self, client):
+        organization = PrescriberOrganizationFactory()
+        PrescriberMembershipFactory(organization=organization, user__first_name="julie", user__last_name="Martin")
+        PrescriberMembershipFactory(organization=organization, user__first_name="karim", user__last_name="Benali")
+        PrescriberMembershipFactory(
+            organization=organization, is_admin=False, user__first_name="Non", user__last_name="Admin"
+        )
+        user = PrescriberMembershipFactory(organization=organization, is_admin=False).user
+        ItouTOTPDeviceFactory(user=user)
+        ItouStaticDevice.objects.create(user=user)
+        client.force_login(user)
+
+        response = client.get(reverse("otp_views:verify_otp"))
+        assertContains(response, "Demandez à Julie M. ou à Karim B.", count=2)
+        assertNotContains(response, "Non A.")
+        assertContains(response, f'href="{reverse("otp_views:login_with_backup_code")}"', count=1)
+
+    def test_help_shown_with_query_param(self, client):
+        user = random_pro_user_factory()
+        ItouTOTPDeviceFactory(user=user)
+        client.force_login(user)
+
+        response = client.get(reverse("otp_views:verify_otp"))
+        assertContains(response, '<div class="collapse otp-help-collapse" id="otp-help">', html=False)
+        assertContains(response, 'aria-expanded="false"')
+
+        response = client.get(reverse("otp_views:verify_otp", query={"aide": ""}))
+        assertContains(response, '<div class="collapse show otp-help-collapse" id="otp-help">', html=False)
+        assertContains(response, 'aria-expanded="true"')
+
+    def test_help_without_organization_admins_nor_backup_code(self, client):
+        user = random_pro_user_factory()
+        ItouTOTPDeviceFactory(user=user)
+        client.force_login(user)
+
+        response = client.get(reverse("otp_views:verify_otp"))
+        assertContains(
+            response, "Demandez à l’un des administrateurs de votre structure de vous inviter à la rejoindre."
+        )
+        assertNotContains(response, reverse("otp_views:login_with_backup_code"))
 
 
 class TestConfirmTOTPDeviceForm:

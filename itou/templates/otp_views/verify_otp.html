@@ -1,7 +1,8 @@
 {% extends "layout/base.html" %}
-{% load buttons_form %}
+{% load branding %}
 {% load components %}
 {% load django_bootstrap5 %}
+{% load static %}
 
 {% block title %}Connexion {{ block.super }}{% endblock %}
 
@@ -23,44 +24,227 @@
 
                         {% component_alert title=title content=content variant="info" %}
                             {% fragment as title %}
-                                Ouvrez l’un de vos appareils configurés et recopiez le code affiché 
+                                Ouvrez l’un des appareils configurés et recopiez le code affiché
                             {% endfragment %}
                             {% fragment as content %}
-                                <ol class="list-unstyled">
+                                <ul class="mb-0">
                                     {% for device in devices %}
                                         <li>
                                             <em>{{ device.name }}</em>
                                             {% if device.last_used_at %}
                                                 –
-                                                Dernière utilisation le
-                                                {{ device.last_used_at|date:"d F Y à H\hi" }}
+                                                dernière utilisation le
+                                                {{ device.last_used_at|date:"d/m/Y à G\hi" }}
                                             {% endif %}
                                         </li>
                                     {% endfor %}
-                                </ol>
-                                <p>
-                                    <strong>Vous n’avez plus accès à votre appareil ?</strong>
-                                    <a href="{% url "otp_views:login_with_backup_code" %}"
-                                       class="btn-link">Cliquez ici pour utiliser votre code de récupération</a>.
-                                </p>
-                                <h5>Où trouver mon code ?</h5>
-                                <p>Lors de l’activation de la double authentification, vous avez associé votre compte à une <strong>application d’authentification</strong> installée sur votre téléphone ou votre ordinateur.</p>
-                                <p>Il s’agit peut-être de l’une des <a href="{% url 'otp_views:enrollment_step_2_download_app_for_phones' %}" target="_blank" aria-label="Ouverture dans un nouvel onglet">applications recommandées</a>, comme Google Authenticator, Aegis, Microsoft Authenticator, Authy, ou un gestionnaire de mots de passe comme Bitwarden.</p>
-                                <p class="mb-0">Elle affiche automatiquement un <strong>code à 6 chiffres</strong> à recopier ci-dessous.</p>
+                                </ul>
                             {% endfragment %}
                         {% endcomponent_alert %}
 
                         <form method="post" class="js-prevent-multiple-submit">
                             {% csrf_token %}
-                            <fieldset>
-                                {% bootstrap_form_errors form type="all" %}
-                                {% bootstrap_field form.otp_token %}
-                            </fieldset>
-                            {% itou_buttons_form primary_label="Valider" reset_url=None %}
+                            {% bootstrap_form_errors form type="all" %}
+                            <div class="form-group form-group-required">
+                                <label for="code-auth-1"
+                                       id="code-auth-label"
+                                       class="form-label">{{ form.otp_token.label }}</label>
+                                <div class="input-group-auth"
+                                     data-it-code="group"
+                                     role="group"
+                                     aria-labelledby="code-auth-label"
+                                     aria-describedby="code-auth-helptext">
+                                    {% for digit in "123456" %}
+                                        <input type="text"
+                                               id="code-auth-{{ digit }}"
+                                               name="{{ form.otp_token.html_name }}"
+                                               inputmode="numeric"
+                                               pattern="[0-9]"
+                                               {% if forloop.first %}autocomplete="one-time-code" autofocus{% else %}maxlength="1" autocomplete="off"{% endif %}
+                                               aria-label="Chiffre {{ digit }} sur 6"
+                                               class="form-control{% if form.otp_token.errors %} is-invalid{% endif %}"
+                                               required>
+                                    {% endfor %}
+                                </div>
+                                <div class="form-text" id="code-auth-helptext">{{ form.otp_token.help_text }}</div>
+                            </div>
+
+                            <div class="collapse{% if show_help %} show{% endif %} otp-help-collapse" id="otp-help">
+                                <h3 class="pt-2">Où trouver mon code&nbsp;?</h3>
+                                <div class="row">
+                                    {% fragment as text %}
+                                        Sur <strong>mon téléphone</strong> ou <strong>mon ordinateur</strong>, j’ouvre l’<strong>application que j'ai choisie</strong> lors de l'activation de la <strong>double authentification</strong>.
+                                    {% endfragment %}
+                                    {% include "otp_views/includes/help_step.html" with number=1 img="img/otp/etape-1-appareils.svg" alt="Illustration : ordinateur ou smartphone." text=text only %}
+                                    {% fragment as text %}
+                                        Dans cette application, je cherche le <strong>code temporaire à 6 chiffres</strong> associé à la <strong>Plateforme de l’inclusion</strong>.
+                                    {% endfragment %}
+                                    {% include "otp_views/includes/help_step.html" with number=2 img="img/otp/etape-2-code.svg" alt="Illustration : code OTP dans l’application." text=text only %}
+                                    {% include "otp_views/includes/help_step.html" with number=3 img="img/otp/etape-3-saisie-validee.svg" alt="Illustration : saisie du code OTP." text="Je le recopie ci-dessus." only %}
+                                </div>
+                                <div class="accordion" id="otp-help-accordion">
+                                    {# No memory of an authentication app #}
+                                    {% fragment as body %}
+                                        <p>
+                                            Ce code ne vous est pas transmis par e-mail ou par SMS&nbsp;: il s’affiche dans une <strong>application</strong>.
+                                        </p>
+                                        <ol class="list-ordered mb-0">
+                                            <li class="mb-3">
+                                                <div>
+                                                    <p class="fw-bold mb-2">
+                                                        Cherchez «&nbsp;2FA&nbsp;» ou «&nbsp;Authenticator&nbsp;» sur votre appareil, ou identifiez l’une de ces applications&nbsp;:
+                                                    </p>
+                                                    <ul class="list-inline mb-0 fs-sm">
+                                                        <li class="list-inline-item">Google Authenticator</li>
+                                                        <li class="list-inline-item text-muted"
+                                                            aria-hidden="true">·</li>
+                                                        <li class="list-inline-item">Microsoft Authenticator</li>
+                                                        <li class="list-inline-item text-muted"
+                                                            aria-hidden="true">·</li>
+                                                        <li class="list-inline-item">Proton Authenticator</li>
+                                                        <li class="list-inline-item text-muted"
+                                                            aria-hidden="true">·</li>
+                                                        <li class="list-inline-item">Aegis</li>
+                                                        <li class="list-inline-item text-muted"
+                                                            aria-hidden="true">·</li>
+                                                        <li class="list-inline-item">Authy</li>
+                                                        <li class="list-inline-item text-muted"
+                                                            aria-hidden="true">·</li>
+                                                        <li class="list-inline-item">Bitwarden</li>
+                                                        <li class="list-inline-item text-muted"
+                                                            aria-hidden="true">·</li>
+                                                        <li class="list-inline-item">Dashlane</li>
+                                                        <li class="list-inline-item text-muted"
+                                                            aria-hidden="true">·</li>
+                                                        <li class="list-inline-item">KeePassXC</li>
+                                                        <li class="list-inline-item text-muted"
+                                                            aria-hidden="true">·</li>
+                                                        <li class="list-inline-item">Vaultwarden</li>
+                                                    </ul>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div>
+                                                    <p class="fw-bold mb-2">Ouvrez l’application, repérez «&nbsp;{% brand %}&nbsp;» et retenez le code à 6 chiffres.</p>
+                                                    {% include "otp_views/includes/focus_code_button.html" %}
+                                                </div>
+                                            </li>
+                                        </ol>
+                                    {% endfragment %}
+                                    {% include "otp_views/includes/help_accordion_item.html" with item_id="otp-help-no-app" title="Je ne me souviens pas d’avoir installé une application d’authentification." body=body only %}
+
+                                    {# Shared account #}
+                                    {% fragment as body %}
+                                        <p>
+                                            <strong>Nous vous recommandons d’avoir un compte par personne</strong> afin de ne pas dépendre de vos collègues pour vous connecter&nbsp;:
+                                        </p>
+                                        <ol class="list-ordered">
+                                            <li class="mb-3">
+                                                <p class="fw-bold mb-0">
+                                                    {% if admin_colleague_names %}
+                                                        Demandez à {% include "otp_views/includes/colleague_names.html" with colleague_names=admin_colleague_names only %} de vous inviter à la rejoindre.
+                                                    {% else %}
+                                                        Demandez à l’un des administrateurs de votre structure de vous inviter à la rejoindre.
+                                                    {% endif %}
+                                                </p>
+                                            </li>
+                                            <li>
+                                                <p class="fw-bold mb-0">Créez votre compte grâce à l’invitation reçue par e-mail, puis configurez une application d’authentification sur votre propre appareil.</p>
+                                            </li>
+                                        </ol>
+                                        <hr class="mb-3">
+                                        <p class="fw-bold">Besoin de vous connecter immédiatement&nbsp;?</p>
+                                        <ol class="list-ordered mb-0">
+                                            <li class="mb-3">
+                                                <p class="fw-bold mb-0">
+                                                    {% if admin_colleague_names %}
+                                                        Demandez à {% include "otp_views/includes/colleague_names.html" with colleague_names=admin_colleague_names only %}
+                                                    {% else %}
+                                                        Demandez à votre collègue
+                                                    {% endif %}
+                                                    de vous communiquer le code à 6 chiffres affiché pour «&nbsp;{% brand %}&nbsp;».
+                                                </p>
+                                            </li>
+                                            <li>
+                                                <div>
+                                                    <p class="fw-bold mb-2">Saisissez-les rapidement, ce code n'est valable que 30 secondes.</p>
+                                                    {% include "otp_views/includes/focus_code_button.html" %}
+                                                </div>
+                                            </li>
+                                        </ol>
+                                    {% endfragment %}
+                                    {% include "otp_views/includes/help_accordion_item.html" with item_id="otp-help-shared-account" title="L’application est sur l’appareil d’un ou une collègue (car nous partageons notre compte)." body=body only %}
+
+                                    {# Lost device #}
+                                    {% fragment as body %}
+                                        <p>
+                                            Votre application d’authentification a été <strong>supprimée</strong> ou l’appareil sur lequel elle était installée est <strong>définitivement inaccessible</strong> (perdu, remplacé, réinitialisé)&nbsp;?
+                                        </p>
+                                        <ul class="mb-0">
+                                            <li class="mb-3">
+                                                <div>
+                                                    <p class="fw-bold mb-2">
+                                                        Si vous avez déjà utilisé Google Authenticator, Microsoft Authenticator ou une autre application associée à un compte (Google, Microsoft ou Apple), réinstallez-la et connectez-vous à ce compte pour retrouver accès à vos codes.
+                                                    </p>
+                                                    {% include "otp_views/includes/focus_code_button.html" %}
+                                                </div>
+                                            </li>
+                                            {% if has_backup_code %}
+                                                <li class="mb-3">
+                                                    <div>
+                                                        <p class="fw-bold mb-2">
+                                                            Si vous ne pouvez plus accéder à votre application, utilisez le code de récupération qui vous a été remis lors de l’activation de la double authentification. Cherchez-le parmi vos documents imprimés ou dans votre gestionnaire de mots de passe.
+                                                        </p>
+                                                        <a href="{% url "otp_views:login_with_backup_code" %}"
+                                                           class="btn btn-sm btn-outline-primary">Utiliser mon code de récupération</a>
+                                                    </div>
+                                                </li>
+                                            {% endif %}
+                                            <li>
+                                                <div>
+                                                    <p class="fw-bold mb-2">
+                                                        Si vous avez définitivement perdu accès à votre application{% if has_backup_code %} et que vous avez également égaré votre code de récupération{% endif %}, contactez-nous.
+                                                    </p>
+                                                    <a href="{% url "otp_views:reset_request_init" %}"
+                                                       class="btn btn-sm btn-outline-primary">Contacter le support</a>
+                                                </div>
+                                            </li>
+                                        </ol>
+                                    {% endfragment %}
+                                    {% include "otp_views/includes/help_accordion_item.html" with item_id="otp-help-lost-device" title="Je n’ai plus accès à mon appareil ou à mon application de double authentification." body=body only %}
+                                </div>
+                                <div class="pb-5"></div>
+                            </div>
+
+                            <hr class="mb-3">
+                            <div class="form-row align-items-center justify-content-end gx-3">
+                                <div class="form-group col col-lg-auto collapse{% if not show_help %} show{% endif %} otp-help-collapse"
+                                     id="otp-help-toggle">
+                                    {# Toggles both the help and its own wrapper. The button disappears when the help is displayed. #}
+                                    <button type="button"
+                                            class="btn btn-block btn-outline-primary"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target=".otp-help-collapse"
+                                            aria-expanded="{{ show_help|yesno:"true,false" }}"
+                                            aria-controls="otp-help otp-help-toggle">J’ai besoin d’aide</button>
+                                </div>
+                                <div class="form-group col col-lg-auto">
+                                    <button type="submit"
+                                            class="btn btn-block btn-primary"
+                                            aria-label="Valider le code d’authentification">
+                                        <span>Valider</span>
+                                    </button>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+{% endblock %}
+
+{% block script %}
+    {{ block.super }}
+    <script src="{% static "js/otp_code_input.js" %}"></script>
 {% endblock %}
