@@ -1,12 +1,10 @@
 import datetime
 
-from django.urls import reverse
 from django.utils import timezone
 
 from itou.insertion.models import Orientation, Service
 from itou.users.enums import ActionKind
 from itou.users.models import JobSeekerAssignment
-from itou.utils.urls import get_absolute_url
 
 
 # Orientation id: (days since creation, days since last update, days since processing)
@@ -64,17 +62,3 @@ def update_orientation_dates():
 
 def build_service_search_index():
     Service.include_inactive.update_search_index()
-
-
-# DORA services that mobilize through our own orientation form rather than an external website.
-# The link can't live in the JSON fixture: review apps get a dynamic domain, so the FQDN is only
-# known at runtime (see `ITOU_FQDN` in .github/workflows/review-app-creation.yml).
-INTERNAL_MOBILIZATION_LINK_SERVICE_UIDS = [
-    "dora--0c7c0b07-a5f4-4151-9483-69a360c12164",
-]
-
-
-def set_internal_mobilization_links() -> None:
-    for uid in INTERNAL_MOBILIZATION_LINK_SERVICE_UIDS:
-        link = get_absolute_url(reverse("insertion_views:start_orientation", kwargs={"service_uid": uid}))
-        Service.include_inactive.filter(uid=uid).update(lien_mobilisation=link)
