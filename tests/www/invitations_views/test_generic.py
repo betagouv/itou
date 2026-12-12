@@ -582,6 +582,8 @@ class BaseTestAcceptInvitation:
         )
         assert response.wsgi_request.get_full_path() == previous_url
         assert not User.objects.filter(email=invitation.email).exists()
+        assert not User.objects.filter(email=pro_connect.oidc_userinfo["email"]).exists()
+        assert not User.objects.filter(username=pro_connect.oidc_userinfo["sub"]).exists()
 
 
 class TestAcceptInstitutionInvitation(InstitutionMixin, BaseTestAcceptInvitation):

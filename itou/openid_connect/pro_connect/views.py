@@ -115,6 +115,15 @@ def _generate_pro_params_from_session(pc_data, host):
     return data
 
 
+def _redirect_to_pro_connect_logout(pro_connect_state, token_data):
+    """Log the user out of ProConnect, then send them back to the page they came from."""
+    logout_url_params = {
+        "redirect_url": pro_connect_state.data["previous_url"],
+        "token": token_data["id_token"],
+    }
+    return HttpResponseRedirect(f"{reverse('pro_connect:logout')}?{urlencode(logout_url_params)}")
+
+
 def _add_user_kind_error_message(request, existing_user):
     messages.error(
         request,
@@ -278,7 +287,7 @@ def pro_connect_callback(request):
                 f"est différente de celle que vous avez indiquée précédemment ({pc_session_email})."
             )
         messages.error(request, error)
-        is_successful = False
+        return _redirect_to_pro_connect_logout(pro_connect_state, token_data)
 
     try:
         user, _ = pc_user_data.create_or_update_user(
@@ -355,12 +364,7 @@ def pro_connect_callback(request):
             )
 
     if not is_successful:
-        logout_url_params = {
-            "redirect_url": pro_connect_state.data["previous_url"],
-            "token": token_data["id_token"],
-        }
-        next_url = f"{reverse('pro_connect:logout')}?{urlencode(logout_url_params)}"
-        return HttpResponseRedirect(next_url)
+        return _redirect_to_pro_connect_logout(pro_connect_state, token_data)
 
     ProConnectAuthentication.objects.create(
         user_public_id=user.public_id,
