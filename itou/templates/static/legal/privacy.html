@@ -285,7 +285,12 @@
 
                     <h3 class="mt-3 mt-lg-5" id="mesure-ouverture-emails">Mesure d’ouverture des e-mails</h3>
                     <p>
-                        Avec le consentement de l’utilisateur, {% brand %} mesure l’ouverture des e-mails qu’elle lui envoie grâce à un pixel de suivi, afin d’améliorer ses communications. L’utilisateur peut, à tout moment, donner ou retirer ce consentement depuis la page <a href="{% url 'dashboard:edit_user_info' %}#email-tracking-consent">« Modifier mon profil »</a> de son compte. La prise en compte d’une modification peut prendre jusqu’à 48 heures.
+                        Avec le consentement de l’utilisateur, {% brand %} mesure l’ouverture des e-mails qu’elle lui envoie grâce à un pixel de suivi, afin d’améliorer ses communications.
+                        {% if EMAIL_TRACKING_CONSENT_ENABLED %}
+                            L’utilisateur peut, à tout moment, donner ou retirer ce consentement depuis la page <a href="{% url 'dashboard:edit_user_info' %}#email-tracking-consent">« Modifier mon profil »</a> de son compte. La prise en compte d’une modification peut prendre jusqu’à 48 heures.
+                        {% else %}
+                            L’utilisateur peut retirer ce consentement à tout moment en cliquant sur le lien « Refuser les pixels de suivi » présent en bas de chaque e-mail.
+                        {% endif %}
                     </p>
 
                     <h2 class="mt-3 mt-lg-5"

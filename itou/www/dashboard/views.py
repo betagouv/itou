@@ -357,7 +357,9 @@ def edit_user_info(request, template_name="dashboard/edit_user_info.html"):
     """
     dashboard_url = reverse_lazy("dashboard:index")
     prev_url = get_safe_url(request, "prev_url", fallback_url=dashboard_url)
-    with_email_tracking_consent = request.user.can_answer_email_tracking_consent
+    with_email_tracking_consent = (
+        settings.EMAIL_TRACKING_CONSENT_ENABLED and request.user.can_answer_email_tracking_consent
+    )
     memberships_formsets = []
 
     if request.user.is_job_seeker:
@@ -533,6 +535,8 @@ def email_tracking_consent(request, template_name="dashboard/email_tracking_cons
     Users are redirected here by EmailTrackingConsentMiddleware until they answer, once TermsAcceptanceMiddleware
     no longer redirects them to the terms.
     """
+    if not settings.EMAIL_TRACKING_CONSENT_ENABLED:
+        raise Http404
     next_url = get_safe_url(request, "next", fallback_url=reverse("dashboard:index"))
     if not request.user.must_answer_email_tracking_consent:
         return HttpResponseRedirect(next_url)

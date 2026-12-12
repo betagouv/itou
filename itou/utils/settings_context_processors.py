@@ -22,6 +22,7 @@ def expose_settings(request):
         "ALLOWED_HOSTS": settings.ALLOWED_HOSTS,
         "API_EMAIL_CONTACT": settings.API_EMAIL_CONTACT,
         "DORA_WWW_BASE_URL": settings.DORA_WWW_BASE_URL,
+        "EMAIL_TRACKING_CONSENT_ENABLED": settings.EMAIL_TRACKING_CONSENT_ENABLED,
         "ITOU_HELP_CENTER_URL": help_center_url,
         "ITOU_CONTACT_FORM_URL": global_constants.ITOU_CONTACT_FORM_URL,
         "ITOU_EMAIL_CONTACT": settings.ITOU_EMAIL_CONTACT,

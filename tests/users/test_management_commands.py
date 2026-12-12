@@ -835,6 +835,32 @@ class TestCommandSendUsersToBrevo:
         ]
         assert caplog.record_tuples == snapshot(name="send_users_to_brevo_errors")
 
+    @pytest.mark.parametrize("status_code", [202, 400])
+    @freeze_time("2025-02-25")
+    def test_wet_run_email_tracking_consent_disabled(self, caplog, settings, status_code):
+        settings.EMAIL_TRACKING_CONSENT_ENABLED = False
+        self.import_mock.mock(return_value=httpx.Response(status_code, json={}))
+        CompanyMembershipFactory(
+            user__email="employer@mailinator.com",
+            user__with_verified_email=True,
+            user__email_tracking_consent=True,
+            company__kind=CompanyKind.EI,
+        )
+        JobSeekerFactory(email="job.seeker@mailinator.com", with_verified_email=True, email_tracking_consent=False)
+
+        call_command("send_users_to_brevo", wet_run=True)
+
+        # The consent is collected by a Brevo form: ours is never sent
+        assert self.imports(update_existing_contacts=True) == []
+        contacts = [contact for payload in self.imports() for contact in payload["jsonBody"]]
+        assert sorted(contact["email"] for contact in contacts) == [
+            "employer@mailinator.com",
+            "job.seeker@mailinator.com",
+        ]
+        assert all("_PIXEL_TRACKING_CONSENT" not in contact["attributes"] for contact in contacts)
+        assert not any("email tracking consent answer" in message for message in caplog.messages)
+        assert CONSENT_CATCH_UP_ERROR not in caplog.messages
+
     @freeze_time("2025-02-25")
     def test_wet_run_email_tracking_consents_job_seekers(self, caplog):
         now = timezone.now()

@@ -2,6 +2,7 @@ import datetime
 from zoneinfo import ZoneInfo
 
 from allauth.account.models import EmailAddress
+from django.conf import settings
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 from sentry_sdk.crons import monitor
@@ -61,6 +62,9 @@ def has_prescriber_membership(*, include_inactive=False, **filters):
 
 
 def email_tracking_consent_attributes(user):
+    if not settings.EMAIL_TRACKING_CONSENT_ENABLED:
+        # The consent is collected by a Brevo form: never overwrite it
+        return {}
     if user.email_tracking_consent_updated_at is None:
         # Never asked: no attribute, Brevo must consider that there is no consent
         return {}
@@ -152,14 +156,16 @@ class Command(BaseCommand):
             kind=UserKind.JOB_SEEKER,
             is_active=True,
         ).order_by("pk")
+        sync_consents = settings.EMAIL_TRACKING_CONSENT_ENABLED
         try:
             self.import_professionals(professionals)
             self.import_job_seekers(job_seekers)
             # Imports are asynchronous, so this update doesn't depend on the daily import above. A user
             # in both is sent twice with the same consent, which is harmless.
-            consents_sent = self.update_email_tracking_consents(professionals, job_seekers)
+            consents_sent = not sync_consents or self.update_email_tracking_consents(professionals, job_seekers)
         except Exception:
-            self.log_email_tracking_consent_catch_up()
+            if sync_consents:
+                self.log_email_tracking_consent_catch_up()
             raise
         if not consents_sent:
             self.log_email_tracking_consent_catch_up()

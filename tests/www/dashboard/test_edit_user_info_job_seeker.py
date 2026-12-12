@@ -874,6 +874,20 @@ class TestEditUserInfoView:
         assert user.email_tracking_consent is False
         assert user.email_tracking_consent_updated_at == answered_at
 
+    def test_no_email_tracking_consent_section_when_disabled(self, client, settings):
+        settings.EMAIL_TRACKING_CONSENT_ENABLED = False
+        user = JobSeekerFactory(jobseeker_profile__nir="178122978200508", email_tracking_consent=False)
+        answered_at = user.email_tracking_consent_updated_at
+        client.force_login(user)
+
+        response = client.get(reverse("dashboard:edit_user_info"))
+        assertNotContains(response, EMAIL_TRACKING_CONSENT_FIELD_ID)
+        assert "email_tracking_consent" not in response.context["form"].fields
+
+        self._post_user_info(client, user, email_tracking_consent="True")
+        assert user.email_tracking_consent is False
+        assert user.email_tracking_consent_updated_at == answered_at
+
     @pytest.mark.parametrize(
         "identity_provider",
         [IdentityProvider.FRANCE_CONNECT, IdentityProvider.FT_CONNECT],

@@ -54,6 +54,19 @@ class TestEmailTrackingConsent:
             },
         ]
 
+    @pytest.mark.parametrize("method", ["GET", "POST"])
+    def test_disabled(self, client, settings, method):
+        settings.EMAIL_TRACKING_CONSENT_ENABLED = False
+        user = JobSeekerFactory(email_tracking_consent_updated_at=None)
+        client.force_login(user)
+        if method == "GET":
+            response = client.get(self.url)
+        else:
+            response = client.post(self.url, {"email_tracking_consent": "True"})
+        assert response.status_code == 404
+        user.refresh_from_db()
+        assert user.email_tracking_consent_updated_at is None
+
     def test_post_with_unsafe_next_url(self, client):
         client.force_login(JobSeekerFactory(email_tracking_consent_updated_at=None))
         response = client.post(

@@ -19,7 +19,7 @@ def test_middleware_redirects_users_who_never_answered(client, factory, url_name
 
 
 def test_middleware_is_switched_off(client, settings):
-    settings.REQUIRE_EMAIL_TRACKING_CONSENT = False
+    settings.EMAIL_TRACKING_CONSENT_ENABLED = False
     client.force_login(EmployerFactory(email_tracking_consent_updated_at=None))
     response = client.get(reverse("dashboard:index"))
     assertTemplateUsed(response, "dashboard/dashboard.html")
