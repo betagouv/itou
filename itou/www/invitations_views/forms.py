@@ -32,7 +32,7 @@ class PrescriberWithOrgInvitationForm(forms.ModelForm):
         user = User.objects.filter(email__iexact=email).first()
         if user:
             if not user.is_professional:
-                error = forms.ValidationError("Cet utilisateur n'est pas un professionel.")
+                error = forms.ValidationError("Cet utilisateur n’est pas un professionnel.")
                 self.add_error("email", error)
             else:
                 user_is_member = self.organization.active_members.filter(email=user.email).exists()
@@ -106,7 +106,7 @@ class EmployerInvitationForm(forms.ModelForm):
         user = User.objects.filter(email__iexact=email).first()
         if user:
             if not user.is_professional:
-                error = forms.ValidationError("Cet utilisateur n'est pas un professionel.")
+                error = forms.ValidationError("Cet utilisateur n’est pas un professionnel.")
                 self.add_error("email", error)
             else:
                 user_is_member = self.company.active_members.filter(email=user.email).exists()
@@ -163,7 +163,7 @@ class LaborInspectorInvitationForm(forms.ModelForm):
         user = User.objects.filter(email__iexact=email).first()
         if user:
             if not user.is_professional:
-                error = forms.ValidationError("Cet utilisateur n'est pas un professionel.")
+                error = forms.ValidationError("Cet utilisateur n’est pas un professionnel.")
                 self.add_error("email", error)
             else:
                 user_is_member = self.institution.active_members.filter(email=user.email).exists()

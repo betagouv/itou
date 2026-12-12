@@ -47,10 +47,17 @@ class TestMembers:
         client.force_login(user)
         url = reverse("prescribers_views:members")
         response = client.get(url)
-        assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot
+        assert (
+            pretty_indented(
+                parse_response_to_soup(
+                    response, "#main", replace_in_attr=[("href", str(organization.uid), "[UID of Organization]")]
+                )
+            )
+            == snapshot
+        )
 
-        # Check invitation link
-        invite_url = reverse("invitations_views:invite_prescriber_with_org")
+        # Check invitation link, which carries the organization of the page
+        invite_url = reverse("invitations_views:invite_prescriber_with_org", query={"organization": organization.uid})
         assertContains(response, invite_url)
 
         PrescriberWithOrgInvitationFactory(organization=organization)

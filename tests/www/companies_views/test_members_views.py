@@ -56,10 +56,17 @@ class TestMembers:
         client.force_login(user)
         url = reverse("companies_views:members")
         response = client.get(url)
-        assert pretty_indented(parse_response_to_soup(response, "#main")) == snapshot
+        assert (
+            pretty_indented(
+                parse_response_to_soup(
+                    response, "#main", replace_in_attr=[("href", str(company.uid), "[UID of Organization]")]
+                )
+            )
+            == snapshot
+        )
 
-        # Check invitation link
-        invite_url = reverse("invitations_views:invite_employer")
+        # Check invitation link, which carries the organization of the page
+        invite_url = reverse("invitations_views:invite_employer", query={"organization": company.uid})
         assertContains(response, invite_url)
 
         EmployerInvitationFactory.create_batch(50, company=company)

@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render, reverse
 from django.urls import reverse_lazy
 from django.utils import formats, safestring
 from django.views.generic import TemplateView
+from itoutils.urls import add_url_params
 
 from itou.invitations.models import (
     EmployerInvitation,
@@ -133,8 +134,26 @@ class BaseInviteUserView(UserPassesTestMixin, TemplateView):
         return super().setup(request, *args, **kwargs)
 
     def dispatch(self, request, *args, **kwargs):
+        # Set by the form action and the links of invitation requests, checked on display and submission
+        if (organization_uid := request.GET.get("organization")) is not None:
+            organization = next((org for org in request.organizations if str(org.uid) == organization_uid), None)
+            if organization is None:
+                messages.error(
+                    request,
+                    "Cet ajout de collaborateurs concerne une structure dont vous ne faites pas ou plus partie.",
+                )
+                return redirect("dashboard:index")
+            if organization != self.organization:
+                # Never switch silently, it would change the organization of every other tab
+                return render(
+                    request,
+                    "invitations_views/switch_organization.html",
+                    # The members page may not be available for the current organization
+                    {"organization": organization, "back_url": reverse("dashboard:index")},
+                )
+
         if self.invitation_left < 1:
-            messages.error(request, f"Vous ne pouvez avoir plus de {MAX_PENDING_INVITATION} invitations.")
+            messages.error(request, f"Vous ne pouvez pas avoir plus de {MAX_PENDING_INVITATION} invitations.")
             return HttpResponseRedirect(self.back_url)
 
         return super().dispatch(request, *args, **kwargs)
@@ -163,7 +182,9 @@ class BaseInviteUserView(UserPassesTestMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["back_url"] = self.back_url
-        context["form_post_url"] = self.form_post_url
+        context["form_post_url"] = add_url_params(
+            str(self.form_post_url), {"organization": str(self.organization.uid)}
+        )
         context["formset"] = self.get_formset()
         context["organization"] = self.organization
         return context

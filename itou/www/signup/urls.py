@@ -73,9 +73,9 @@ urlpatterns = [
         name="prescriber_search_ft_org",
     ),
     path(
-        "prescriber/france-travail/join/<uuid:uuid>",
-        views.prescriber_join_ft_org,
-        name="prescriber_join_ft_org",
+        "prescriber/france-travail/request_invitation/<uuid:uuid>",
+        views.prescriber_request_ft_invitation,
+        name="prescriber_request_ft_invitation",
     ),
     path(
         "prescriber/join_org",

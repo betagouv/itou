@@ -5,70 +5,101 @@
       <div class="s-section__container container">
           <div class="s-section__row row">
               <div class="s-section__col col-12 col-xxl-8 col-xxxl-9">
-                  <p class="mb-0">
-                      Vous êtes déjà membre de
-                      <b>
-                          Pres. Org.
-                      </b>
-                      .
-                  </p>
-                  <form class="js-prevent-multiple-submit" method="post">
-                      <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
-                      <div class="row">
-                          <div class="col-12">
-                              <hr class="mb-3"/>
-                              <div class="form-row align-items-center justify-content-end gx-3">
-                                  <div class="form-group col-12 col-lg order-3 order-lg-1">
-                                      <button aria-label="Annuler la saisie de ce formulaire" class="btn btn-link btn-ico ps-lg-0 w-100 w-lg-auto" data-bs-target="#confirm_reset_modal" data-bs-toggle="modal" type="button">
-                                          <i aria-hidden="true" class="ri-close-line ri-lg">
-                                          </i>
-                                          <span>
-                                              Annuler
-                                          </span>
-                                      </button>
+                  <div class="c-form">
+                      <form class="js-prevent-multiple-submit" method="post">
+                          <input name="csrfmiddlewaretoken" type="hidden" value="NORMALIZED_CSRF_TOKEN"/>
+                          <div class="form-group form-group-required">
+                              <label class="form-label" for="id_safir_code">
+                                  Code SAFIR
+                              </label>
+                              <input aria-describedby="id_safir_code_helptext" class="form-control is-valid" id="id_safir_code" maxlength="5" name="safir_code" required="" type="text" value="12345"/>
+                              <div class="form-text" id="id_safir_code_helptext">
+                                  Le code SAFIR contient 5 chiffres.
+                              </div>
+                          </div>
+                          <div class="row">
+                              <div class="col-12">
+                                  <hr class="mb-3"/>
+                                  <small class="d-inline-block mb-3">
+                                      * champs obligatoires
+                                  </small>
+                                  <div class="form-row align-items-center justify-content-end gx-3">
+                                      <div class="form-group col-12 col-lg order-3 order-lg-1">
+                                          <button aria-label="Annuler la saisie de ce formulaire" class="btn btn-link btn-ico ps-lg-0 w-100 w-lg-auto" data-bs-target="#confirm_reset_modal" data-bs-toggle="modal" type="button">
+                                              <i aria-hidden="true" class="ri-close-line ri-lg">
+                                              </i>
+                                              <span>
+                                                  Annuler
+                                              </span>
+                                          </button>
+                                      </div>
+                                      <div class="form-group col col-lg-auto order-1 order-lg-2">
+                                          <a aria-label="Retourner à l’étape précédente" class="btn btn-block btn-outline-primary" href="/signup/professional/kind">
+                                              <span>
+                                                  Retour
+                                              </span>
+                                          </a>
+                                      </div>
+                                      <div class="form-group col col-lg-auto order-2 order-lg-3">
+                                          <button aria-label="Rechercher ce code SAFIR" class="btn btn-block btn-primary" type="submit">
+                                              <span>
+                                                  Rechercher
+                                              </span>
+                                          </button>
+                                      </div>
                                   </div>
-                                  <div class="form-group col col-lg-auto order-1 order-lg-2">
-                                      <a aria-label="Retourner à l’étape précédente" class="btn btn-block btn-outline-primary" href="/signup/prescriber/france-travail/search">
-                                          <span>
+                              </div>
+                          </div>
+                          <div aria-hidden="true" class="modal fade" id="confirm_reset_modal" tabindex="-1">
+                              <div class="modal-dialog modal-dialog-centered">
+                                  <div class="modal-content">
+                                      <div class="modal-header">
+                                          <h3 class="modal-title">
+                                              Êtes-vous sûr de vouloir annuler ?
+                                          </h3>
+                                      </div>
+                                      <div class="modal-body">
+                                          Les informations renseignées ne seront pas enregistrées.
+                                          <br/>
+                                          Cette action est irréversible.
+                                      </div>
+                                      <div class="modal-footer">
+                                          <button class="btn btn-outline-primary" data-bs-dismiss="modal" type="button">
                                               Retour
-                                          </span>
-                                      </a>
-                                  </div>
-                                  <div class="form-group col col-lg-auto order-2 order-lg-3">
-                                      <button class="btn btn-block btn-primary disabled" type="submit">
-                                          <span>
-                                              Suivant
-                                          </span>
-                                      </button>
+                                          </button>
+                                          <a class="btn btn-danger" href="/dashboard/">
+                                              Confirmer l'annulation
+                                          </a>
+                                      </div>
                                   </div>
                               </div>
                           </div>
-                      </div>
-                      <div aria-hidden="true" class="modal fade" id="confirm_reset_modal" tabindex="-1">
-                          <div class="modal-dialog modal-dialog-centered">
-                              <div class="modal-content">
-                                  <div class="modal-header">
-                                      <h3 class="modal-title">
-                                          Êtes-vous sûr de vouloir annuler ?
-                                      </h3>
-                                  </div>
-                                  <div class="modal-body">
-                                      Les informations renseignées ne seront pas enregistrées.
-                                      <br/>
-                                      Cette action est irréversible.
-                                  </div>
-                                  <div class="modal-footer">
-                                      <button class="btn btn-outline-primary" data-bs-dismiss="modal" type="button">
-                                          Retour
-                                      </button>
-                                      <a class="btn btn-danger" href="/dashboard/">
-                                          Confirmer l'annulation
-                                      </a>
-                                  </div>
-                              </div>
+                      </form>
+                  </div>
+                  <div class="mt-3 mt-md-4">
+                      <h2>
+                          Organisation correspondant à ce code SAFIR
+                      </h2>
+                      <div class="card my-4">
+                          <div class="card-body">
+                              <h3 class="h4 card-title">
+                                  Pres. Org.
+                              </h3>
+                              <p class="mb-0">
+                                  Code SAFIR : 12345
+                                  <br/>
+                                  39 rue d'Artois
+                                  <br/>
+                                  75008 Paris
+                              </p>
+                          </div>
+                          <div class="card-footer">
+                              <p class="mb-0">
+                                  Vous êtes déjà membre de cette organisation.
+                              </p>
                           </div>
                       </div>
-                  </form>
+                  </div>
               </div>
           </div>
       </div>

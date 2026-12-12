@@ -1,0 +1,22 @@
+{% load support %}
+{% comment %}
+    Ask a member of an organization to send an invitation.
+
+    Context:
+    * `membership`: the member to ask, none when the organization has no member
+    * `request_invitation_url`: the URL the invitation request is posted to
+{% endcomment %}
+{% if membership %}
+    {# For security, display only the first char of the last name. #}
+    <i>
+        Si vous souhaitez rejoindre cette organisation, demandez à
+        {{ membership.user.get_truncated_full_name }}
+        de vous ajouter en tant que collaborateur.
+    </i>
+    <form method="post" action="{{ request_invitation_url }}" class="js-prevent-multiple-submit">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary mt-2">Demander à rejoindre cette organisation</button>
+    </form>
+{% else %}
+    <i>Cette organisation n'a pas de membre. Si vous souhaitez la rejoindre, veuillez <a href="{% zendesk_form_url request=request %}" target="_blank" rel="noopener" class="has-external-link">contacter notre support technique</a>.</i>
+{% endif %}

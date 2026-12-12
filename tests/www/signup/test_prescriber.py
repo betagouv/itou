@@ -1,25 +1,25 @@
 import random
-import uuid
 
 import httpx
 import pytest
 import respx
 from django.conf import settings
+from django.contrib import messages
 from django.urls import reverse
 from django.utils.html import escape
 from django.utils.http import urlencode
 from pytest_django.asserts import (
     assertContains,
+    assertMessages,
     assertNotContains,
-    assertQuerySetEqual,
     assertRedirects,
     assertTemplateUsed,
 )
 
+from itou.invitations.models import PrescriberWithOrgInvitation
 from itou.prescribers.enums import PrescriberAuthorizationStatus, PrescriberOrganizationKind
 from itou.prescribers.models import PrescriberMembership, PrescriberOrganization
 from itou.users.enums import IdentityProvider
-from itou.users.models import User
 from itou.utils import constants as global_constants
 from itou.utils.mocks.api_entreprise import ETABLISSEMENT_API_RESULT_MOCK, INSEE_API_RESULT_MOCK
 from itou.utils.mocks.geocoding import BAN_GEOCODING_API_RESULT_MOCK
@@ -36,6 +36,14 @@ def setup_api_insee(settings):
     settings.API_INSEE_CLIENT_SECRET = "bar"
 
 
+@pytest.fixture
+def ft_agent():
+    return ProfessionalFactory(
+        email=f"athos{global_constants.FRANCE_TRAVAIL_EMAIL_SUFFIX}",
+        identity_provider=IdentityProvider.PRO_CONNECT,
+    )
+
+
 class TestPrescriberSignup:
     FT_KIND_TEXT = "Vous travaillez dans une organisation France Travail"
 
@@ -48,71 +56,114 @@ class TestPrescriberSignup:
         )
 
     @pytest.mark.parametrize("already_has_membership", [True, False])
-    def test_professional_is_member_of_france_travail(self, client, mailoutbox, already_has_membership):
-        email = f"athos{global_constants.FRANCE_TRAVAIL_EMAIL_SUFFIX}"
-        user = ProfessionalFactory(email=email, identity_provider=IdentityProvider.PRO_CONNECT)
-        client.force_login(user)
-
+    def test_ft_agent_requests_invitation_from_safir_search(
+        self, client, ft_agent, mailoutbox, already_has_membership
+    ):
         if already_has_membership:
-            # create a previous org to ensure the user is switched to the new org
-            old_org = PrescriberMembershipFactory(user=user, organization__france_travail=True).organization
-        organization = PrescriberOrganizationFactory(france_travail=True)
+            # The agent's current organization must not change
+            old_org = PrescriberMembershipFactory(user=ft_agent, organization__france_travail=True).organization
+        ft_org = PrescriberOrganizationFactory(france_travail=True)
+        PrescriberMembershipFactory(organization=ft_org, user__first_name="Porthos", is_admin=False)
+        admin_membership = PrescriberMembershipFactory(
+            organization=ft_org, user__first_name="Aramis", user__last_name="Dumas", is_admin=True
+        )
+        client.force_login(ft_agent)
 
-        # Go through each step to ensure session data is recorded properly.
-        # Step 1: the user works for PE follows PE link
+        # Step 1: the agent works for France Travail
         url = reverse("signup:choose_pro_membership_kind")
         response = client.get(url)
         assertContains(response, self.FT_KIND_TEXT)
-
         response = client.post(url, data={"kind": "FT"})
         safir_step_url = reverse("signup:prescriber_search_ft_org")
         assertRedirects(response, safir_step_url)
+
+        # Step 2: find the organization from its SAFIR code
+        response = client.post(safir_step_url, data={"safir_code": ft_org.code_safir_pole_emploi})
+        assert response.status_code == 200
+        assertContains(response, ft_org.display_name)
+        assertContains(
+            response,
+            escape(
+                "Si vous souhaitez rejoindre cette organisation, demandez à Aramis D. de vous ajouter "
+                "en tant que collaborateur."
+            ),
+            html=True,
+        )
+        request_url = reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": ft_org.uid})
+        assertContains(response, request_url)
+
+        # Step 3: ask its first member for an invitation
+        response = client.post(request_url)
+        assertRedirects(response, safir_step_url)
+        assertMessages(
+            response,
+            [
+                messages.Message(
+                    messages.SUCCESS,
+                    f"Votre demande d’ajout pour rejoindre « {ft_org.display_name} » a bien été envoyée. "
+                    "Aramis D. vient de recevoir un e-mail contenant un lien vers le formulaire d’invitation, "
+                    "déjà rempli avec vos informations : c’est désormais à cette personne de vous inviter. "
+                    "En attendant, vous pouvez fermer cet onglet ou saisir le code SAFIR d’une autre agence "
+                    "à laquelle vous appartenez.",
+                )
+            ],
+        )
+        [email] = mailoutbox
+        assert email.to == [admin_membership.user.email]
+        data = {
+            "first_name": ft_agent.first_name,
+            "last_name": ft_agent.last_name,
+            "email": ft_agent.email,
+            "organization": ft_org.uid,
+        }
+        invitation_url = f"{reverse('invitations_views:invite_prescriber_with_org')}?{urlencode(data)}"
+        assert invitation_url in email.body
+        assert not ft_org.has_member(ft_agent)
         if already_has_membership:
             assert (
                 client.session.get(global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY)
                 == old_org.organization_switch_key
             )
 
-        # Step 2: find PE organization by SAFIR code.
-        response = client.get(url)
-        post_data = {"safir_code": organization.code_safir_pole_emploi}
-        response = client.post(safir_step_url, data=post_data)
+        # An agent without any organization can still search, e.g. for another agency
+        response = client.get(safir_step_url)
+        assert response.status_code == 200
 
-        join_step_url = reverse("signup:prescriber_join_ft_org", kwargs={"uuid": organization.uid})
-        assertRedirects(response, join_step_url)
+        # The admin also works in another agency, selected in their session
+        other_agency = PrescriberMembershipFactory(
+            user=admin_membership.user, organization__france_travail=True
+        ).organization
+        client.force_login(admin_membership.user)
+        session = client.session
+        session[global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY] = other_agency.organization_switch_key
+        session.save()
 
-        # Step3 3: join the organization
-        response = client.post(join_step_url, data=post_data)
-        assertRedirects(response, reverse("welcoming_tour:index"))
-
-        # Organization
+        # The link of the e-mail offers to switch to the requested agency first
+        response = client.get(invitation_url)
+        assertTemplateUsed(response, "invitations_views/switch_organization.html")
         assert (
-            client.session.get(global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY)
-            == organization.organization_switch_key
+            client.session[global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY]
+            == other_agency.organization_switch_key
         )
-        response = client.get(reverse("dashboard:index"))
-        assertContains(response, f"Code SAFIR {organization.code_safir_pole_emploi}")
-
-        user = User.objects.get(email=email)
-
-        # Emails are not checked in Django anymore.
-        assert not user.emailaddress_set.exists()
-
-        # Check organization.
-        assert organization.is_authorized
-        assert organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
-
-        # Check membership.
-        assertQuerySetEqual(
-            user.prescribermembership_set.all(),
-            [old_org, organization] if already_has_membership else [organization],
-            transform=lambda m: m.organization,
-            ordered=False,
+        response = client.post(
+            reverse("dashboard:switch_organization", query={"next_url": invitation_url}),
+            {"organization_key": ft_org.organization_switch_key},
         )
-        assert user.company_set.count() == 0
-
-        [email] = mailoutbox
-        assert email.subject == "[TEST] Votre rôle d’administrateur"
+        assertRedirects(response, invitation_url, fetch_redirect_response=False)
+        response = client.get(invitation_url)
+        assertContains(response, ft_agent.email)
+        response = client.post(
+            response.context["form_post_url"],
+            data={
+                "form-TOTAL_FORMS": "1",
+                "form-INITIAL_FORMS": "0",
+                "form-0-first_name": ft_agent.first_name,
+                "form-0-last_name": ft_agent.last_name,
+                "form-0-email": ft_agent.email,
+            },
+        )
+        assertRedirects(response, reverse("prescribers_views:members"), fetch_redirect_response=False)
+        assert PrescriberWithOrgInvitation.objects.get(email=ft_agent.email).organization == ft_org
 
     def test_professional_is_not_member_of_france_travail(self, client):
         user = ProfessionalFactory(identity_provider=IdentityProvider.PRO_CONNECT)
@@ -125,25 +176,95 @@ class TestPrescriberSignup:
         response = client.post(url, data={"kind": "FT"})
         assert response.context["form"].errors == {"kind": ["Sélectionnez un choix valide. FT n’en fait pas partie."]}
 
-    def test_professional_is_already_member_of_ft_organization(self, client, snapshot):
-        email = f"athos{global_constants.FRANCE_TRAVAIL_EMAIL_SUFFIX}"
-        user = ProfessionalFactory(email=email, identity_provider=IdentityProvider.PRO_CONNECT)
-        client.force_login(user)
+    def test_professional_is_already_member_of_ft_organization(self, client, ft_agent, snapshot):
+        organization = PrescriberOrganizationFactory(
+            france_travail=True, for_snapshot=True, code_safir_pole_emploi="12345"
+        )
+        PrescriberMembershipFactory(user=ft_agent, organization=organization)
+        client.force_login(ft_agent)
 
-        organization = PrescriberOrganizationFactory(france_travail=True, for_snapshot=True)
-        PrescriberMembershipFactory(user=user, organization=organization)
+        response = client.post(
+            reverse("signup:prescriber_search_ft_org"), data={"safir_code": organization.code_safir_pole_emploi}
+        )
 
-        safir_step_url = reverse("signup:prescriber_search_ft_org")
-        post_data = {"safir_code": organization.code_safir_pole_emploi}
-        response = client.post(safir_step_url, data=post_data)
-
-        join_step_url = reverse("signup:prescriber_join_ft_org", kwargs={"uuid": organization.uid})
-        assertRedirects(response, join_step_url)
-        response = client.get(response.url)
+        assert response.status_code == 200
+        assertNotContains(
+            response, reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": organization.uid})
+        )
         assert pretty_indented(parse_response_to_soup(response, ".s-section")) == snapshot
 
-        response = client.post(join_step_url)
-        assert response.status_code == 200  # We stay on the same page
+    def test_ft_agent_searches_unknown_safir_code(self, client, ft_agent):
+        PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi="54321")
+        client.force_login(ft_agent)
+
+        response = client.post(reverse("signup:prescriber_search_ft_org"), data={"safir_code": "12345"})
+
+        assert response.status_code == 200
+        assert response.context["form"].errors == {"safir_code": ["Ce code SAFIR est inconnu."]}
+        assert response.context["ft_org"] is None
+
+    @pytest.mark.parametrize("with_inactive_member", [False, True])
+    def test_ft_agent_requests_invitation_to_ft_organization_without_member(
+        self, client, ft_agent, mailoutbox, with_inactive_member
+    ):
+        ft_org = PrescriberOrganizationFactory(france_travail=True)
+        if with_inactive_member:
+            PrescriberMembershipFactory(organization=ft_org, is_active=False)
+        client.force_login(ft_agent)
+
+        response = client.post(
+            reverse("signup:prescriber_search_ft_org"), data={"safir_code": ft_org.code_safir_pole_emploi}
+        )
+        assertContains(response, "Cette organisation n'a pas de membre.")
+        request_url = reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": ft_org.uid})
+        assertNotContains(response, request_url)
+
+        response = client.post(request_url)
+        assertRedirects(response, reverse("signup:prescriber_search_ft_org"), fetch_redirect_response=False)
+        [message] = list(messages.get_messages(response.wsgi_request))
+        assert message.level == messages.ERROR
+        assert message.message.startswith(f"« {ft_org.display_name} » n’a pas de membre.")
+        assert mailoutbox == []
+
+    def test_ft_agent_requests_invitation_to_own_ft_organization(self, client, ft_agent, mailoutbox):
+        ft_org = PrescriberMembershipFactory(user=ft_agent, organization__france_travail=True).organization
+        PrescriberMembershipFactory(organization=ft_org)
+        client.force_login(ft_agent)
+
+        response = client.post(reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": ft_org.uid}))
+
+        assertRedirects(response, reverse("signup:prescriber_search_ft_org"))
+        assertMessages(
+            response, [messages.Message(messages.INFO, f"Vous êtes déjà membre de « {ft_org.display_name} ».")]
+        )
+        assert mailoutbox == []
+
+    def test_non_ft_user_cannot_request_ft_invitation(self, client, mailoutbox):
+        ft_org = PrescriberMembershipFactory(organization__france_travail=True).organization
+        client.force_login(ProfessionalFactory())
+
+        response = client.post(reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": ft_org.uid}))
+
+        assert response.status_code == 403
+        assert mailoutbox == []
+
+    def test_ft_agent_cannot_request_invitation_to_non_ft_organization(self, client, ft_agent, mailoutbox):
+        org = PrescriberMembershipFactory().organization
+        client.force_login(ft_agent)
+
+        response = client.post(reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": org.uid}))
+
+        assert response.status_code == 404
+        assert mailoutbox == []
+
+    def test_request_ft_invitation_requires_post(self, client, ft_agent, mailoutbox):
+        ft_org = PrescriberMembershipFactory(organization__france_travail=True).organization
+        client.force_login(ft_agent)
+
+        response = client.get(reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": ft_org.uid}))
+
+        assert response.status_code == 405
+        assert mailoutbox == []
 
     @respx.mock
     @pytest.mark.parametrize("authorized", [True, False], ids=["Authorized", "Unauthorized"])
@@ -426,6 +547,7 @@ class TestPrescriberSignup:
             "first_name": user.first_name,
             "last_name": user.last_name,
             "email": user.email,
+            "organization": prescriber_org.uid,
         }
         invitation_url = f"{reverse('invitations_views:invite_prescriber_with_org')}?{urlencode(data)}"
         assert invitation_url in mail_body
@@ -529,19 +651,12 @@ class TestPrescribersViewsExceptions:
         response = client.get(safir_step_url)
         assert response.status_code == 403
 
-        ft_org = PrescriberOrganizationFactory(france_travail=True)
-        join_step_url = reverse("signup:prescriber_join_ft_org", kwargs={"uuid": ft_org.uid})
-        response = client.post(join_step_url)
-        assert response.status_code == 403
-        assert not user.prescriberorganization_set.exists()
-
     def test_permission_denied_when_skiping_first_step(self, client, subtests):
         client.force_login(ProfessionalFactory())
         urls = [
             reverse("signup:prescriber_request_invitation", kwargs={"membership_id": 1}),
             reverse("signup:prescriber_choose_org"),
             reverse("signup:prescriber_search_ft_org"),
-            reverse("signup:prescriber_join_ft_org", kwargs={"uuid": uuid.uuid4()}),
             reverse("signup:prescriber_join_org"),
         ]
         for url in urls:

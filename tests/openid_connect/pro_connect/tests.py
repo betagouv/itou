@@ -173,17 +173,17 @@ class TestProConnectModel:
         assert organization.active_members.count() == 0
         pc_user_data = ProConnectUserData.from_user_info(pro_connect.oidc_userinfo)
         user, _ = pc_user_data.create_or_update_user()
-        pc_user_data.join_org(user=user, safir=organization.code_safir_pole_emploi)
+        assert pc_user_data.join_org(user=user, safir=organization.code_safir_pole_emploi) == organization
 
         assert organization.active_members.count() == 1
         assert organization.has_admin(user)
 
         # User is already a member.
-        pc_user_data.join_org(user=user, safir=organization.code_safir_pole_emploi)
+        assert pc_user_data.join_org(user=user, safir=organization.code_safir_pole_emploi) is None
         assert organization.active_members.count() == 1
         assert organization.has_admin(user)
 
-        # Oganization does not exist.
+        # Organization does not exist.
         safir = "12345"
         with pytest.raises(PrescriberOrganization.DoesNotExist):
             pc_user_data.join_org(user=user, safir=safir)
@@ -465,6 +465,88 @@ class TestProConnectCallbackView:
         )
         assertQuerySetEqual(org.members.all(), [user])
 
+    def test_failed_callback_keeps_the_current_pro_connect_session(self, client, pro_connect):
+        user = ProfessionalFactory(email="aramis@francetravail.fr", identity_provider=IdentityProvider.PRO_CONNECT)
+        PrescriberMembershipFactory(user=user, organization__france_travail=True)
+        client.force_login(user)
+        pro_connect_session = {
+            "token": "id_token",
+            "pro_connect_idp_id": "previous_idp",
+            "amr": ["pwd"],
+            "acr": "previous_acr",
+        }
+        session = client.session
+        session[constants.PRO_CONNECT_SESSION_KEY] = pro_connect_session
+        session.save()
+        organization = PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi="95021")
+
+        # Another ProConnect identity, from another France Travail structure, fails to log in
+        pro_connect.mock_oauth_dance(
+            client,
+            user_email="someone.else@francetravail.fr",
+            oidc_userinfo=pro_connect.oidc_userinfo_with_safir.copy(),
+            expected_failure=True,
+        )
+
+        assert get_user(client) == user
+        assert client.session[constants.PRO_CONNECT_SESSION_KEY] == pro_connect_session
+        assert organization.active_members.count() == 0
+
+    @pytest.mark.parametrize("idp_id", ["france_travail", "another-idp", None])
+    def test_callback_ft_structure_from_another_identity_provider(self, caplog, client, pro_connect, idp_id):
+        organization = PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi="95021")
+        oidc_userinfo = pro_connect.oidc_userinfo_with_safir.copy()
+        if idp_id is None:
+            del oidc_userinfo["idp_id"]
+        elif idp_id != "france_travail":
+            oidc_userinfo["idp_id"] = idp_id
+
+        pro_connect.mock_oauth_dance(client, oidc_userinfo=oidc_userinfo)
+
+        # The agent is still added to the structure, the claim is only logged for now
+        assertQuerySetEqual(organization.members.all(), [User.objects.get(email=oidc_userinfo["email"])])
+        idp_errors = [
+            record
+            for record in caplog.records
+            if record.getMessage()
+            == "ProConnect sent a structureTravail claim from another identity provider than France Travail"
+        ]
+        if idp_id == "france_travail":
+            assert idp_errors == []
+        else:
+            [record] = idp_errors
+            assert record.levelname == "ERROR"
+            assert record.idp_id == (idp_id or "")
+
+    def test_callback_ft_users_join_notice(self, client, pro_connect):
+        # Already accepted the legal terms, which would be asked first otherwise
+        ProfessionalFactory(
+            **dataclasses.asdict(ProConnectUserData.from_user_info(pro_connect.oidc_userinfo_with_safir))
+        )
+        organization = PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi="95021")
+        PrescriberMembershipFactory(organization=organization)
+        join_notice = Message(
+            messages.SUCCESS,
+            f"Votre compte a été rattaché à « {organization.display_name} », "
+            "la structure France Travail indiquée par ProConnect.",
+        )
+        signup_url = reverse("signup:choose_pro_membership_kind")
+
+        response = pro_connect.mock_oauth_dance(
+            client, next_url=signup_url, oidc_userinfo=pro_connect.oidc_userinfo_with_safir.copy()
+        )
+        response = client.get(response.url)
+        assert response.status_code == 200
+        assertMessages(response, [join_notice])
+
+        # Already a member: no notice at the next login
+        response = pro_connect.mock_oauth_dance(
+            client, next_url=signup_url, oidc_userinfo=pro_connect.oidc_userinfo_with_safir.copy()
+        )
+        response = client.get(response.url)
+        assert response.status_code == 200
+        assertMessages(response, [])
+
     def test_callback_ft_users_with_no_org(self, client, pro_connect):
         ProfessionalFactory(**dataclasses.asdict(ProConnectUserData.from_user_info(pro_connect.oidc_userinfo)))
 
@@ -498,10 +580,12 @@ class TestProConnectCallbackView:
             [
                 Message(
                     messages.WARNING,
-                    "L'agence indiquée par NEPTUNE (code SAFIR 95021) n'est pas référencée dans notre service. "
+                    "L’agence indiquée par NEPTUNE (code SAFIR 95021) n’est pas référencée dans notre service. "
                     "Cela arrive quand vous appartenez à un Point Relais mais que vous êtes rattaché à une agence "
                     "mère sur la plateforme des emplois. "
-                    "Si vous pensez qu'il y a une erreur, vérifiez que le code SAFIR est le bon "
+                    f"Dans ce cas, <a href='{reverse('signup:prescriber_search_ft_org')}'>saisissez le code SAFIR "
+                    "de votre agence mère</a> pour demander à l’un de ses membres de vous inviter. "
+                    "Si vous pensez qu’il y a une erreur, vérifiez que le code SAFIR est le bon "
                     f"puis <a href='{global_constants.ITOU_HELP_CENTER_URL}'>contactez le support</a> en indiquant "
                     "le code SAFIR.",
                 ),
@@ -529,10 +613,12 @@ class TestProConnectCallbackView:
             [
                 Message(
                     messages.WARNING,
-                    "L'agence indiquée par NEPTUNE (code SAFIR 95021) n'est pas référencée dans notre service. "
+                    "L’agence indiquée par NEPTUNE (code SAFIR 95021) n’est pas référencée dans notre service. "
                     "Cela arrive quand vous appartenez à un Point Relais mais que vous êtes rattaché à une agence "
                     "mère sur la plateforme des emplois. "
-                    "Si vous pensez qu'il y a une erreur, vérifiez que le code SAFIR est le bon "
+                    f"Dans ce cas, <a href='{reverse('signup:prescriber_search_ft_org')}'>saisissez le code SAFIR "
+                    "de votre agence mère</a> pour demander à l’un de ses membres de vous inviter. "
+                    "Si vous pensez qu’il y a une erreur, vérifiez que le code SAFIR est le bon "
                     f"puis <a href='{global_constants.ITOU_HELP_CENTER_URL}'>contactez le support</a> en indiquant "
                     "le code SAFIR.",
                 )
@@ -911,10 +997,12 @@ class TestProConnectMapChannel:
             [
                 Message(
                     messages.WARNING,
-                    "L'agence indiquée par NEPTUNE (code SAFIR 95021) n'est pas référencée dans notre service. "
+                    "L’agence indiquée par NEPTUNE (code SAFIR 95021) n’est pas référencée dans notre service. "
                     "Cela arrive quand vous appartenez à un Point Relais mais que vous êtes rattaché à une agence "
                     "mère sur la plateforme des emplois. "
-                    "Si vous pensez qu'il y a une erreur, vérifiez que le code SAFIR est le bon "
+                    f"Dans ce cas, <a href='{reverse('signup:prescriber_search_ft_org')}'>saisissez le code SAFIR "
+                    "de votre agence mère</a> pour demander à l’un de ses membres de vous inviter. "
+                    "Si vous pensez qu’il y a une erreur, vérifiez que le code SAFIR est le bon "
                     f"puis <a href='{global_constants.ITOU_HELP_CENTER_URL}'>contactez le support</a> en indiquant "
                     "le code SAFIR.",
                 ),

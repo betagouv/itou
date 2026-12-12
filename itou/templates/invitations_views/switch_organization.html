@@ -1,0 +1,36 @@
+{% extends "layout/base.html" %}
+{% load components %}
+
+{% block title %}Ajouter des collaborateurs {{ block.super }}{% endblock title %}
+
+{% block title_navinfo %}
+    {% include "layout/previous_step.html" with back_url=back_url only %}
+{% endblock title_navinfo %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>Ajouter des collaborateurs</h1>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock title_content %}
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="s-section__row row">
+                <div class="s-section__col col-12 col-xxl-8 col-xxxl-9">
+                    {% component_info c_info__summary=c_info__summary c_info__detail=c_info__detail %}
+                        {% fragment as c_info__summary %}
+                            {% if request.method == "POST" %}Aucun collaborateur n’a été ajouté.{% endif %}
+                            Cet ajout de collaborateurs concerne la structure {{ organization.display_name }}, mais votre structure active est {{ request.current_organization.display_name }}. Connectez-vous à la structure {{ organization.display_name }} pour continuer.
+                        {% endfragment %}
+                        {% fragment as c_info__detail %}
+                            {% include "includes/organizations/switch_organization_button.html" with organization=organization next_url=request.get_full_path csrf_token=csrf_token only %}
+                        {% endfragment %}
+                    {% endcomponent_info %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock content %}

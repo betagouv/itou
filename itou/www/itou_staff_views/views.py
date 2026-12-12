@@ -313,9 +313,9 @@ def merge_users_confirm(
     if to_user == from_user:
         to_user_error = from_user_error = "Les utilisateurs doivent être différents"
     if not to_user.is_professional:
-        to_user_error = "L’utilisateur doit être un professionel"
+        to_user_error = "L’utilisateur doit être un professionnel"
     if not from_user.is_professional:
-        from_user_error = "L’utilisateur doit être un professionel"
+        from_user_error = "L’utilisateur doit être un professionnel"
 
     form = MergeUserConfirmForm(data=request.POST or None)
 
