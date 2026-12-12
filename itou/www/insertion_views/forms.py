@@ -236,3 +236,13 @@ class SendEmailForm(forms.Form):
     body = forms.CharField(
         label="Contenu de l’email", required=True, strip=True, widget=forms.Textarea(attrs={"rows": 12})
     )
+
+
+class ContactOrientationForm(forms.Form):
+    notes = forms.CharField(
+        label="Notes privées",
+        help_text="Ces notes ne sont visibles que par vous et les membres de votre structure.",
+        required=False,
+        strip=True,
+        widget=forms.Textarea(attrs={"rows": 4}),
+    )

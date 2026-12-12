@@ -332,6 +332,7 @@ class OrientationAdmin(ItouModelAdmin):
                     "data_protection_commitment",
                     "refusal_reasons",
                     "refusal_details",
+                    "contact_kind",
                 ]
             },
         ),
