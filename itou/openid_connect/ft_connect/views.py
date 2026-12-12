@@ -5,7 +5,6 @@ import httpx
 import jwt
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
 from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
 from django.http import HttpResponseRedirect, JsonResponse
@@ -27,7 +26,7 @@ from itou.openid_connect.models import (
     MultipleSubSameEmailException,
     MultipleUsersFoundException,
 )
-from itou.openid_connect.utils import init_user_nir_from_session
+from itou.openid_connect.utils import init_user_nir_from_session, login_with_session_data
 from itou.users.enums import IdentityProvider
 from itou.utils import constants as global_constants, triggers
 from itou.utils.readonly import http_methods
@@ -248,10 +247,7 @@ def ft_connect_callback(request):
         huey_import_user_ft_data(user=user, token=access_token, triggers_context=triggers_context)
 
     # Keep token_data["id_token"] to logout from France Travail Connect
-    request.session[constants.FRANCETRAVAIL_CONNECT_SESSION_TOKEN] = token_data["id_token"]
-    request.session.modified = True
-
-    login(request, user)
+    login_with_session_data(request, user, {constants.FRANCETRAVAIL_CONNECT_SESSION_TOKEN: token_data["id_token"]})
 
     next_url = reverse("dashboard:index")
     return HttpResponseRedirect(next_url)

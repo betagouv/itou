@@ -30,6 +30,7 @@ from itou.openid_connect.france_connect.models import FranceConnectState, France
 from itou.openid_connect.models import EmailInUseException, InvalidKindException, MultipleSubSameEmailException
 from itou.users.enums import IdentityProvider, Title, UserKind
 from itou.users.models import User
+from itou.users.utils import deactivate_users
 from itou.utils import triggers
 from tests.eligibility.factories import IAESelectedAdministrativeCriteriaFactory
 from tests.users.factories import JobSeekerFactory, UserFactory
@@ -444,6 +445,27 @@ class TestFranceConnect:
         assert trail.event_type == AuditTrailEventType.LOG_IN
         assert trail.data == {"idp": "FranceConnect"}
         assert trail.browser_id
+
+    @pytest.mark.parametrize("deactivate_other_user", [False, True], ids=["active", "deactivated"])
+    @respx.mock
+    def test_switching_account_keeps_france_connect_token(self, client, deactivate_other_user):
+        other_user = JobSeekerFactory()
+        client.force_login(other_user)
+        if deactivate_other_user:
+            with triggers.fake_context():
+                deactivate_users([other_user])
+
+        mock_oauth_dance(client, expected_url=email_tracking_consent_url())
+
+        user = auth.get_user(client)
+        assert user.email == FC_USERINFO["email"]
+        assert client.session.get(constants.FRANCE_CONNECT_SESSION_TOKEN)
+        trail = AuditTrail.objects.get(user=user)
+        assert trail.event_type == AuditTrailEventType.LOG_IN
+        assert trail.data == {"idp": "FranceConnect"}
+
+        response = client.post(reverse("account_logout"))
+        assert response.url.startswith(reverse("france_connect:logout"))
 
     @respx.mock
     def test_callback_mismatched_nonce(self, client):
