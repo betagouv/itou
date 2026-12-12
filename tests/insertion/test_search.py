@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from django.contrib.gis.geos import Point
 
@@ -159,9 +161,9 @@ class TestServiceKeywordSearch:
 
         service.refresh_from_db()
         assert service.search_vector == (
-            "'agefiph':11B 'decouvr':1A 'emploi':22C 'franc':9B 'garag':5A 'handicape':18B 'insert':15B 'jeun':19C "
-            "'meti':3A 'person':17B,20C 'reconvers':4A 'repar':12B 'san':21C 'solidair':6A 'travail':10B "
-            "'vehicul':14B 'zzdecouvertemetier':7A 'zzforummetiers':8A"
+            "'agefiph':12B 'decouvr':1A 'emploi':23C 'franc':10B 'garag':5A 'handicape':19B 'insert':16B 'jeun':20C "
+            "'meti':3A 'person':18B,21C 'reconvers':4A 'repar':13B 'san':22C 'solidair':6A 'travail':11B "
+            "'vehicul':15B 'zzdecouvertemetier':7A 'zzforummetiers':8A 'zzorientationprofessionnelle':9A"
         )
 
     def test_update_search_index_without_thematics_nor_publics(self):
@@ -277,6 +279,32 @@ class TestServiceKeywordSearch:
         Service.include_inactive.update_search_index()
 
         assert Service.objects.keyword_search(q).exists() is expected
+
+    @pytest.mark.parametrize("q,expected", [("mobilité", True), ("santé", False)])
+    def test_keyword_search_category_aliases(self, q, expected):
+        ServiceFactory(
+            thematics=[
+                GenericReferenceItemFactory(kind="THEMATIC", value="mobilite--preparer-un-permis", label="Code")
+            ],
+        )
+        Service.include_inactive.update_search_index()
+
+        assert Service.objects.keyword_search(q).exists() is expected
+
+    def test_update_search_index_category_aliases_once_per_service(self):
+        service = ServiceFactory(
+            thematics=[
+                GenericReferenceItemFactory(kind="THEMATIC", value="mobilite--preparer-un-permis", label="Code"),
+                GenericReferenceItemFactory(
+                    kind="THEMATIC", value="mobilite--entretenir-reparer-son-vehicule", label="Garage"
+                ),
+            ],
+        )
+        Service.include_inactive.update_search_index()
+
+        service.refresh_from_db()
+        positions_by_lexeme = dict(re.findall(r"'(\S+)':(\S+)", service.search_vector))
+        assert len(positions_by_lexeme["mobilit"].split(",")) == 1
 
     @pytest.mark.parametrize(
         "name,q",
