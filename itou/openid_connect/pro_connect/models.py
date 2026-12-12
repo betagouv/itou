@@ -52,8 +52,10 @@ class ProConnectUserData(OIDConnectUserData):
         except PrescriberOrganization.DoesNotExist:
             logger.warning("Organization with SAFIR %s does not exist. Unable to add user %s.", safir, user)
             raise
-        if not organization.has_member(user):
-            organization.add_or_activate_membership(user)
+        if organization.has_member(user):
+            return None
+        organization.add_or_activate_membership(user)
+        return organization
 
 
 class ProConnectAuthentication(models.Model):

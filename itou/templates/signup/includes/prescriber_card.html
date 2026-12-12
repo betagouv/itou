@@ -1,5 +1,4 @@
 {% load format_filters %}
-{% load support %}
 <div class="card my-4">
     <div class="card-body">
         <h3 class="h2 card-title">
@@ -17,26 +16,14 @@
         {{ prescriber_org.post_code }} {{ prescriber_org.city }}
     </div>
     <div class="card-footer">
-        {# Organizations can exist without a member  #}
-        {% if prescriber_org.memberships.first %}
-            {% with prescriber_org.memberships.first as membership %}
-                {# Ordered by -is_admin and date_joined via prefetch_active_memberships #}
-                {# For security, display only the first char of the last name. #}
-                <i>
-                    Si vous souhaitez rejoindre cette organisation, demandez à
-                    {{ membership.user.get_truncated_full_name }}
-                    de vous ajouter en tant que collaborateur.
-                </i>
-                <form method="post"
-                      action="{% url 'signup:prescriber_request_invitation' membership.id %}"
-                      class="js-prevent-multiple-submit">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="btn btn-secondary mt-2">Demander à rejoindre cette organisation</button>
-                </form>
-            {% endwith %}
-        {% else %}
-            <i>Cette organisation n'a pas de membre. Si vous souhaitez la rejoindre, veuillez <a href="{% zendesk_form_url request=request %}" target="_blank" rel="noopener" class="has-external-link">contacter notre support technique</a>.</i>
-        {% endif %}
+        {# Organizations can exist without a member, ordered by -is_admin and date_joined via prefetch_active_memberships #}
+        {% with prescriber_org.memberships.first as membership %}
+            {% if membership %}
+                {% url 'signup:prescriber_request_invitation' membership.id as request_invitation_url %}
+                {% include "signup/includes/request_invitation.html" with membership=membership request_invitation_url=request_invitation_url csrf_token=csrf_token request=request only %}
+            {% else %}
+                {% include "signup/includes/request_invitation.html" with membership=None request=request only %}
+            {% endif %}
+        {% endwith %}
     </div>
 </div>

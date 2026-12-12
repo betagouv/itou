@@ -3,7 +3,7 @@
 {% load components %}
 {% load django_bootstrap5 %}
 
-{% block title %}Prescripteur France Travail - S’inscrire {{ block.super }}{% endblock %}
+{% block title %}Prescripteur France Travail - S’inscrire {{ block.super }}{% endblock title %}
 
 {% block title_content %}
     {% component_title c_title__main=c_title__main %}
@@ -12,7 +12,7 @@
             <p>Prescripteur France Travail</p>
         {% endfragment %}
     {% endcomponent_title %}
-{% endblock %}
+{% endblock title_content %}
 
 {% block title_extra %}
     <div class="c-stepper">
@@ -28,7 +28,7 @@
             <strong>Étape 2</strong>/3 : Rattachement à votre structure
         </p>
     </div>
-{% endblock %}
+{% endblock title_extra %}
 
 {% block content %}
     <section class="s-section">
@@ -41,11 +41,45 @@
 
                             {% bootstrap_form form alert_error_type="all" %}
 
-                            {% itou_buttons_form primary_label="Suivant" secondary_url=prev_url reset_url=reset_url %}
+                            {% itou_buttons_form primary_label="Rechercher" primary_aria_label="Rechercher ce code SAFIR" secondary_url=prev_url reset_url=reset_url %}
                         </form>
                     </div>
+                    {% if ft_org %}
+                        <div class="mt-3 mt-md-4">
+                            <h2>Organisation correspondant à ce code SAFIR</h2>
+                            {% if not already_member %}
+                                <p>Par mesure de sécurité, seuls les membres déjà inscrits dans cette organisation peuvent ajouter de nouveaux collaborateurs.</p>
+                            {% endif %}
+                            <div class="card my-4">
+                                <div class="card-body">
+                                    <h3 class="h4 card-title">{{ ft_org.display_name }}</h3>
+                                    <p class="mb-0">
+                                        Code SAFIR&nbsp;: {{ ft_org.code_safir_pole_emploi }}
+                                        <br>
+                                        {{ ft_org.address_line_1 }}
+                                        {% if ft_org.address_line_2 %}
+                                            <br>
+                                            {{ ft_org.address_line_2 }}
+                                        {% endif %}
+                                        <br>
+                                        {{ ft_org.post_code }} {{ ft_org.city }}
+                                    </p>
+                                </div>
+                                <div class="card-footer">
+                                    {% if already_member %}
+                                        <p class="mb-0">Vous êtes déjà membre de cette organisation.</p>
+                                    {% else %}
+                                        {% with ft_org.memberships.first as membership %}
+                                            {% url 'signup:prescriber_request_ft_invitation' ft_org.uid as request_invitation_url %}
+                                            {% include "signup/includes/request_invitation.html" with membership=membership request_invitation_url=request_invitation_url csrf_token=csrf_token request=request only %}
+                                        {% endwith %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
     </section>
-{% endblock %}
+{% endblock content %}

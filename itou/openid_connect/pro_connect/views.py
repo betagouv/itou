@@ -326,6 +326,15 @@ def pro_connect_callback(request):
         )
         return HttpResponseRedirect(pro_connect_state.data["previous_url"])
 
+    if not is_successful:
+        logout_url_params = {
+            "redirect_url": pro_connect_state.data["previous_url"],
+            "token": token_data["id_token"],
+        }
+        next_url = f"{reverse('pro_connect:logout')}?{urlencode(logout_url_params)}"
+        return HttpResponseRedirect(next_url)
+
+    # Only stored once the login succeeded, so that a failed login doesn't overwrite the data of the current session
     request.session[constants.PRO_CONNECT_SESSION_KEY] = {
         # "token" is stored for logout purposes:
         "token": token_data["id_token"],
@@ -336,31 +345,42 @@ def pro_connect_callback(request):
     }
 
     code_safir_pole_emploi = user_data.get("custom", {}).get("structureTravail")
-    # Only handle user creation for the moment, not updates.
-    if is_successful and user.is_professional and code_safir_pole_emploi:
+    # Run at every login, but only adds agents who aren't active members of their structure yet
+    if user.is_professional and code_safir_pole_emploi:
+        # TODO: Enforce the IdP check, by refusing the claim instead of only logging it.
+        # Until then, a `structureTravail` claim sent by another identity provider is accepted on purpose,
+        # as a temporary weakness: refusing it right away could stop adding France Travail agents to their
+        # structure if ProConnect doesn't send the expected `idp_id` for all of them.
+        if idp_id != constants.PRO_CONNECT_FT_IDP_HINT:
+            logger.error(
+                "ProConnect sent a structureTravail claim from another identity provider than France Travail",
+                extra={"idp_id": idp_id, "user_id": user.pk},
+            )
         try:
-            pc_user_data.join_org(user=user, safir=code_safir_pole_emploi)
+            organization = pc_user_data.join_org(user=user, safir=code_safir_pole_emploi)
         except PrescriberOrganization.DoesNotExist:
             messages.warning(
                 request,
                 format_html(
-                    "L'agence indiquée par NEPTUNE (code SAFIR {}) n'est pas référencée dans notre service. "
+                    "L’agence indiquée par NEPTUNE (code SAFIR {}) n’est pas référencée dans notre service. "
                     "Cela arrive quand vous appartenez à un Point Relais mais que vous êtes rattaché à une agence "
                     "mère sur la plateforme des emplois. "
-                    "Si vous pensez qu'il y a une erreur, vérifiez que le code SAFIR est le bon "
+                    "Dans ce cas, <a href='{}'>saisissez le code SAFIR de votre agence mère</a> "
+                    "pour demander à l’un de ses membres de vous inviter. "
+                    "Si vous pensez qu’il y a une erreur, vérifiez que le code SAFIR est le bon "
                     "puis <a href='{}'>contactez le support</a> en indiquant le code SAFIR.",
                     code_safir_pole_emploi,
+                    reverse("signup:prescriber_search_ft_org"),
                     global_constants.ITOU_HELP_CENTER_URL,
                 ),
             )
-
-    if not is_successful:
-        logout_url_params = {
-            "redirect_url": pro_connect_state.data["previous_url"],
-            "token": token_data["id_token"],
-        }
-        next_url = f"{reverse('pro_connect:logout')}?{urlencode(logout_url_params)}"
-        return HttpResponseRedirect(next_url)
+        else:
+            if organization is not None:
+                messages.success(
+                    request,
+                    f"Votre compte a été rattaché à « {organization.display_name} », "
+                    "la structure France Travail indiquée par ProConnect.",
+                )
 
     ProConnectAuthentication.objects.create(
         user_public_id=user.public_id,
