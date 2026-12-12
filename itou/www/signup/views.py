@@ -463,7 +463,7 @@ def prescriber_check_already_exists(request, template_name="signup/prescriber_ch
         # to indicate which person to request an invitation from
         if not prescriber_orgs_with_members_same_siret and not prescriber_orgs_with_members_same_siren:
             return HttpResponseRedirect(
-                reverse("signup:prescriber_choose_org", kwargs={"siret": form.cleaned_data["siret"]})
+                reverse("signup:prescriber_choose_kind", kwargs={"siret": form.cleaned_data["siret"]})
             )
 
     context = {
@@ -496,12 +496,11 @@ def prescriber_request_invitation(request, membership_id):
     return redirect("dashboard:index")
 
 
-# FIXME(alaurent) rename this step : we chose the kind here...
 @valid_prescriber_signup_session_required
 @push_url_in_history(global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY)
-def prescriber_choose_org(request, siret, template_name="signup/prescriber_choose_org.html"):
+def prescriber_choose_kind(request, siret, template_name="signup/prescriber_choose_kind.html"):
     """
-    Ask the user to choose his organization in a pre-existing list of authorized organization.
+    Ask the user to choose his organization kind.
     """
     form = forms.PrescriberChooseOrgKindForm(siret=siret, data=request.POST or None)
 
