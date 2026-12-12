@@ -244,3 +244,10 @@ class RadioSelectWithHelpTexts(forms.RadioSelect):
         return super().create_option(name, value, label, selected, index, subindex=subindex, attrs=attrs) | {
             "help_text": self.help_texts.get(value, "")
         }
+
+
+class CheckboxNestedSelectMultiple(forms.CheckboxSelectMultiple):
+    template_name = "utils/widgets/checkbox_nested_select_multiple.html"
+
+    class Media:
+        js = ["js/checkbox_nested_select_multiple.js"]

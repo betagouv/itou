@@ -29,11 +29,13 @@
                   hx-push-url="true"
                   hx-include="#filters_form"
                   hx-indicator="#services-search-results"
+                  hx-swap="outerHTML"
+                  hx-disinherit="*"
                   id="top_search_form">
                 {% if job_seeker.public_id %}
                     <input type="hidden" name="job_seeker_public_id" value="{{ job_seeker.public_id }}">
                 {% endif %}
-                {% include "search/includes/services_search_form.html" with form=form is_home=False only %}
+                {% include "search/services/includes/search_form.html" with form=form is_home=False display_dropdown=display_dropdown only %}
             </form>
         </div>
     </div>
@@ -41,7 +43,7 @@
 
 {% block global_messages %}
     {{ block.super }}
-    {% include "search/includes/services_orientation_banner.html" %}
+    {% include "search/services/includes/orientation_banner.html" %}
 {% endblock %}
 
 {% block content %}
@@ -70,7 +72,7 @@
                                        class="btn btn-ico btn-dropdown-filter"
                                        aria-label="Réinitialiser les filtres actifs"
                                        hx-boost="true"
-                                       hx-indicator="inherit">
+                                       hx-indicator="#services-search-results">
                                         <i class="ri-eraser-line fw-medium" aria-hidden="true"></i>
                                         <span>Effacer tout</span>
                                     </a>
@@ -93,5 +95,7 @@
 {% block script %}
     {{ block.super }}
     <script src='{% static "js/htmx_compat.js" %}'></script>
-    <script src='{% static "js/htmx_dropdown_filter.js" %}'></script>
+    <script src='{% static "js/services_search_select2.js" %}'></script>
+    <!-- Needed to use CheckboxNestedSelectMultiple. -->
+    {{ form.media.js }}
 {% endblock %}

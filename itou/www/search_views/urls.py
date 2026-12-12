@@ -17,6 +17,7 @@ urlpatterns = [
     # Backward compatibility, landing pages for different kinds were separate.
     path("services", views.search_home, name="services_home"),
     path("services/results", views.search_services_results, name="services_results"),
+    path("services/dropdown", views.search_services_dropdown, name="services_dropdown"),
     path("saved-searches/add", views.add_saved_search, name="add_saved_search"),
     path("saved-searches/delete", views.delete_saved_search, name="delete_saved_search"),
 ]

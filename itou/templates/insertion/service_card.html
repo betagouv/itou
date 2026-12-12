@@ -23,7 +23,7 @@
 
 {% block global_messages %}
     {{ block.super }}
-    {% include "search/includes/services_orientation_banner.html" with job_seeker=job_seeker exit_url=exit_url can_view_personal_information=can_view_personal_information only %}
+    {% include "search/services/includes/orientation_banner.html" with job_seeker=job_seeker exit_url=exit_url can_view_personal_information=can_view_personal_information only %}
 {% endblock %}
 
 {% block title_extra %}
