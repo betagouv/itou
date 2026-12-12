@@ -6,6 +6,14 @@
 {% component_title c_title__main=c_title__main c_title__cta=c_title__cta role="group" aria_label="Actions sur l’usager" %}
     {% fragment as c_title__main %}
         <h1>{{ job_seeker.get_inverted_full_name|mask_unless:can_view_personal_information }}</h1>
+        {% if can_view_personal_information and personal_info_subtitle|default:None %}
+            <p>
+                {{ personal_info_subtitle }}
+                {% if job_seeker.jobseeker_profile.pole_emploi_id %}
+                    {% include "includes/copy_to_clipboard.html" with content=job_seeker.jobseeker_profile.pole_emploi_id css_classes="btn-link" only_icon=True %}
+                {% endif %}
+            </p>
+        {% endif %}
         <p id="copy_public_id">
             {% include "includes/job_seekers/copy_public_id.html" with public_id=job_seeker.public_id small=True only %}
         </p>

@@ -9,7 +9,6 @@ from django.utils import timezone
 from django.utils.html import format_html
 from django_select2.forms import Select2MultipleWidget, Select2Widget
 
-from itou.approvals.constants import APPROVAL_ENDING_SOON_DAYS
 from itou.approvals.models import Approval
 from itou.asp import models as asp_models
 from itou.asp.forms import BirthPlaceWithoutBirthdateModelForm
@@ -111,7 +110,7 @@ class FilterForm(forms.Form):
             self.fields["approval_ending_soon"] = forms.BooleanField(
                 label="PASS IAE bientôt expiré",
                 required=False,
-                help_text=f"Dans les {APPROVAL_ENDING_SOON_DAYS} prochains jours",
+                help_text=f"Dans les {Approval.APPROVAL_EXPIRES_SOON_IN_DAYS} prochains jours",
             )
             self.fields["contract_ending_soon"] = forms.BooleanField(
                 label="Contrat IAE bientôt terminé",
@@ -209,7 +208,7 @@ class FilterForm(forms.Form):
         if approval_ending_soon or contract_ending_soon:
             end_of_journey_filter = Q()
             if approval_ending_soon:
-                approval_window = (today, today + datetime.timedelta(days=APPROVAL_ENDING_SOON_DAYS))
+                approval_window = (today, today + datetime.timedelta(days=Approval.APPROVAL_EXPIRES_SOON_IN_DAYS))
                 end_of_journey_filter &= Q(last_approval_end_at__range=approval_window)
             if contract_ending_soon:
                 queryset = queryset.has_contract_ending_soon(siae=self.company)

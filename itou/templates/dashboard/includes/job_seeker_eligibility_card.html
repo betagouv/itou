@@ -56,7 +56,7 @@
                     </div>
                 {% endif %}
             {% elif kind == "GEIQ" %}
-                <p class="fs-sm text-success">Éligibilité GEIQ confirmée par {{ eligibility_diagnosis.author.get_full_name }} ({{ eligibility_diagnosis.author_structure.display_name }}).</p>
+                <p class="fs-sm text-success">Éligibilité GEIQ confirmée par {{ eligibility_diagnosis.author.get_full_name }} ({{ eligibility_diagnosis.author_organization.display_name }}).</p>
                 <ul class="list-data mb-3">
                     <li>
                         <small>Durée de validité du diagnostic</small>

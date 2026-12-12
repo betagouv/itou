@@ -1,0 +1,112 @@
+{% load format_filters %}
+{% load str_filters %}
+
+<div class="tab-pane fade{% if active_tab == 'informations' %} show active{% endif %}"
+     id="informations-tab"
+     role="tabpanel"
+     aria-labelledby="informations-tab-title">
+    <div class="c-box mb-3 mb-md-4">
+        {% if can_view_personal_information %}
+            <div class="row mb-3">
+                <div class="col-12 col-sm">
+                    <h3 class="mb-0">Coordonnées</h3>
+                </div>
+                <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
+                    {% if can_edit_personal_information %}
+                        {% if request.user.pk == job_seeker.pk %}
+                            {% url 'dashboard:edit_user_info' as edit_user_info_url %}
+                        {% else %}
+                            {% url 'dashboard:edit_job_seeker_info' job_seeker_public_id=job_seeker.public_id as edit_user_info_url %}
+                        {% endif %}
+                        <a href="{{ edit_user_info_url }}?back_url={{ request.get_full_path|urlencode }}"
+                           class="btn btn-ico btn-outline-primary"
+                           aria-label="Modifier les informations personnelles de {{ job_seeker.get_inverted_full_name }}">
+                            <i class="ri-pencil-line fw-medium" aria-hidden="true"></i>
+                            <span>Modifier</span>
+                        </a>
+                    {% else %}
+                        <span tabindex="0"
+                              class="btn btn-ico btn-outline-primary disabled"
+                              data-bs-toggle="tooltip"
+                              data-bs-placement="top"
+                              data-bs-title="Cet usager a pris le contrôle de son compte utilisateur. Vous ne pouvez pas modifier ses informations.">
+                            <i class="ri-pencil-line fw-medium" aria-hidden="true"></i>
+                            <span>Modifier</span>
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <ul class="list-data">
+                <li>
+                    <small>Téléphone</small>
+                    {% if job_seeker.phone %}
+                        <strong>{{ job_seeker.phone|format_phone }}</strong>
+                        {% include "includes/copy_to_clipboard.html" with content=job_seeker.phone|cut:" " css_classes="btn-link" only_icon=True %}
+                    {% else %}
+                        <i class="text-disabled">Non renseigné</i>
+                    {% endif %}
+                </li>
+                <li>
+                    <small>Adresse e-mail</small>
+                    {% if job_seeker.email %}
+                        <strong>{{ job_seeker.email }}</strong>
+                        {% include "includes/copy_to_clipboard.html" with content=job_seeker.email css_classes="btn-link" only_icon=True %}
+                    {% else %}
+                        <i class="text-disabled">Non renseignée</i>
+                    {% endif %}
+                </li>
+                <li>
+                    <small>Adresse</small>
+                    {% if job_seeker.address_on_one_line %}
+                        <address>{{ job_seeker.address_on_one_line }}</address>
+                        {% if job_seeker.address_in_qpv %}
+                            <span class="badge badge-sm rounded-pill bg-success text-white">QPV</span>
+                        {% endif %}
+                    {% else %}
+                        <i class="text-disabled">Non renseignée</i>
+                    {% endif %}
+                </li>
+            </ul>
+            <hr class="my-4">
+        {% endif %}
+        <h3>Identité et identifiants</h3>
+        <ul class="list-data">
+            <li>
+                <small>Prénom</small>
+                <strong>{{ job_seeker.first_name|title|mask_unless:can_view_personal_information }}</strong>
+            </li>
+            <li>
+                <small>Nom</small>
+                <strong>{{ job_seeker.last_name|upper|mask_unless:can_view_personal_information }}</strong>
+            </li>
+            {% if can_view_personal_information %}
+                <li>
+                    <small>Date de naissance</small>
+                    {{ job_seeker.jobseeker_profile.birthdate|date:"d/m/Y"|strong_or_disabled_non_filled:"Non renseignée" }}
+                </li>
+                <li>
+                    <small>Numéro de sécurité sociale</small>
+                    {% if job_seeker.jobseeker_profile.nir %}
+                        <strong>{{ job_seeker.jobseeker_profile.nir|format_nir }}</strong>
+                        {% include "includes/copy_to_clipboard.html" with content=job_seeker.jobseeker_profile.nir css_classes="btn-link" only_icon=True %}
+                    {% elif job_seeker.jobseeker_profile.lack_of_nir_reason %}
+                        <strong>{{ job_seeker.jobseeker_profile.get_lack_of_nir_reason_display }}</strong>
+                        {% include "includes/copy_to_clipboard.html" with content=job_seeker.jobseeker_profile.get_lack_of_nir_reason_display css_classes="btn-link" only_icon=True %}
+                    {% else %}
+                        <i class="text-disabled">Non renseigné</i>
+                    {% endif %}
+                </li>
+                <li>
+                    <small>Identifiant France Travail</small>
+                    {% if job_seeker.jobseeker_profile.pole_emploi_id %}
+                        <strong>{{ job_seeker.jobseeker_profile.pole_emploi_id }}</strong>
+                        {% include "includes/copy_to_clipboard.html" with content=job_seeker.jobseeker_profile.pole_emploi_id css_classes="btn-link" only_icon=True %}
+                    {% else %}
+                        <i class="text-disabled">Non renseigné</i>
+                    {% endif %}
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>

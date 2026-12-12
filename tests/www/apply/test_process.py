@@ -2968,7 +2968,7 @@ class TestXpRefIae:
         self.login_ft_agent(client, settings, department=agency_department)
         assert self.get_details(client, job_application).status_code == 200
         assert self.get_resume(client, job_application).status_code == 302
-        url = reverse("job_seekers_views:job_applications", kwargs={"public_id": job_application.job_seeker.public_id})
+        url = reverse("job_seekers_views:details", kwargs={"public_id": job_application.job_seeker.public_id})
         details_url = reverse("apply:details_for_prescriber", kwargs={"job_application_id": job_application.pk})
         assertContains(client.get(url), details_url)
 
@@ -2976,7 +2976,7 @@ class TestXpRefIae:
         job_application = self.create_job_application()
         other_job_application = self.create_job_application()
         self.login_ft_agent(client, settings)
-        url = reverse("job_seekers_views:job_applications", kwargs={"public_id": job_application.job_seeker.public_id})
+        url = reverse("job_seekers_views:details", kwargs={"public_id": job_application.job_seeker.public_id})
         other_details_url = reverse(
             "apply:details_for_prescriber", kwargs={"job_application_id": other_job_application.pk}
         )

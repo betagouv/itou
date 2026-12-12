@@ -23,9 +23,9 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, TemplateView, View
 
-from itou.approvals.constants import APPROVAL_ENDING_SOON_DAYS
-from itou.approvals.enums import ProlongationRequestStatus
+from itou.approvals.enums import ApprovalStatus, ProlongationRequestStatus
 from itou.approvals.models import ProlongationRequest
+from itou.approvals.perms import can_view_approval_details, is_ft_prescriber_and_allowed_to_suspend
 from itou.approvals.utils import get_contracts
 from itou.asp.models import Country
 from itou.asp.utils import guess_birth_place_from_nir
@@ -50,7 +50,7 @@ from itou.users.perms import (
 from itou.utils.apis import rdv_insertion
 from itou.utils.apis.exceptions import AddressLookupError
 from itou.utils.auth import check_request
-from itou.utils.immersion_facile import immersion_convention_url, immersion_search_url
+from itou.utils.date import get_human_readable_estimate, get_timedelta
 from itou.utils.pagination import pager
 from itou.utils.perms.utils import can_edit_personal_information, can_view_personal_information
 from itou.utils.readonly import ReadonlyViewMixin, http_methods, readonly_view
@@ -134,9 +134,14 @@ def get_last_assignment(request, job_seeker, from_all_coworkers=False, archived=
     )
 
 
-class BaseJobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
+class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
     model = User
-    queryset = User.objects.select_related("jobseeker_profile").filter(kind=UserKind.JOB_SEEKER)
+    queryset = (
+        User.objects.select_related("jobseeker_profile")
+        .filter(kind=UserKind.JOB_SEEKER)
+        .with_advisors_count(active=True)
+        .with_advisors_count(active=False)
+    )
     slug_field = "public_id"
     slug_url_kwarg = "public_id"
     context_object_name = "job_seeker"
@@ -156,129 +161,10 @@ class BaseJobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView
         return self.approval is None or self.approval.is_valid is False
 
     @cached_property
-    def appointments(self):
-        return _get_job_seeker_appointments(self.request, self.object)
+    def can_view_external(self):
+        return can_view_external_actions(self.object, self.request)
 
-    def get_context_data(self, **kwargs):
-        fallback_back_url = (
-            reverse("apply:list_prescriptions") if self.request.from_employer else reverse("job_seekers_views:list")
-        )
-
-        return super().get_context_data(**kwargs) | {
-            "matomo_custom_title": "Détail candidat",
-            "back_url": get_safe_url(self.request, "back_url", fallback_back_url),
-            "can_view_personal_information": can_view_personal_information(self.request, self.object),
-            "can_edit_personal_information": can_edit_personal_information(self.request, self.object),
-            "services_search_url": build_services_search_url(self.request, job_seeker=self.object),
-            "show_appointments_tab": bool(self.appointments),
-        }
-
-
-class JobSeekerDetailTabView(BaseJobSeekerDetailView):
-    template_name = "job_seekers_views/details.html"
-
-    def get_queryset(self):
-        queryset = super().get_queryset()
-        if can_fill_pro_support_report(self.request):
-            return (
-                queryset.with_end_of_journey(siae=self.request.current_organization)
-                .with_last_contract_has_pro_support_report(siae=self.request.current_organization)
-                .with_last_contract_end_date(siae=self.request.current_organization)
-            )
-        return queryset.with_end_of_journey()
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        geiq_eligibility_diagnosis = None
-        if self.request.from_prescriber or not self.request.from_iae_actor:
-            geiq_eligibility_diagnosis = (
-                GEIQEligibilityDiagnosis.objects.valid_diagnoses_for(
-                    self.object,
-                    for_geiq=self.request.current_organization if self.request.from_employer else None,
-                )
-                .prefetch_related("selected_administrative_criteria__administrative_criteria")
-                .first()
-            )
-
-        iae_eligibility_diagnosis = None
-        can_edit_iae_eligibility = False
-
-        if self.request.from_iae_actor:
-            iae_eligibility_diagnosis = EligibilityDiagnosis.objects.last_considered_valid(
-                self.object,
-                for_siae=self.request.current_organization if self.request.from_employer else None,
-                prefetch=["selected_administrative_criteria__administrative_criteria"],
-            )
-            if iae_eligibility_diagnosis:
-                # The job_seeker object already contains a lot of information: no need to re-retrieve it
-                iae_eligibility_diagnosis.job_seeker = self.object
-
-        if self.request.from_authorized_prescriber and self.approval_missing_or_expired:
-            can_edit_iae_eligibility = True
-
-        # Job seeker card banner: the pro support report for the SIAE, a support request for the authorized prescriber.
-        contract_end_date = None
-        contract_ended = self.object.last_contract_ended_with_valid_approval
-        at_end_of_journey = self.object.contract_ending_soon or contract_ended
-        create_pro_support_report_url = None
-        pro_support_request_mailto = None
-        if can_fill_pro_support_report(self.request):
-            if at_end_of_journey and not self.object.last_contract_has_pro_support_report:
-                contract_end_date = self.object.last_contract_end_date
-                create_pro_support_report_url = reverse(
-                    "job_seekers_views:create_pro_support_report", kwargs={"public_id": self.object.public_id}
-                )
-        elif self.request.from_authorized_prescriber and at_end_of_journey:
-            if last_contract := self.object.contracts.order_by("-end_date").first():
-                contract_end_date = last_contract.end_date
-                company_email = last_contract.company.email if last_contract.company else None
-                # The job seeker's name is in the mail body: no action when it must stay masked.
-                if company_email and context["can_view_personal_information"]:
-                    pro_support_request_mailto = _build_pro_support_request_mailto(
-                        company_email, self.object.get_full_name(), contract_ended=contract_ended
-                    )
-        approval_expires_soon = (
-            self.approval and self.approval.is_valid and self.approval.remainder.days < APPROVAL_ENDING_SOON_DAYS
-        )
-
-        # Unless a report remains to be filled, the latest report the user can view replaces this banner.
-        pro_support_report = None
-        if not create_pro_support_report_url:
-            pro_support_reports = self.object.pro_support_reports.select_related("company").order_by("-created_at")
-            if self.request.from_employer:
-                pro_support_reports = pro_support_reports.filter(company=self.request.current_organization)
-            elif contract_end_date:
-                # The job seeker is at the end of their last contract: a report on a previous contract,
-                # or on a previous end date of this contract, would hide the request for a new report.
-                pro_support_reports = pro_support_reports.filter(contract=last_contract).covering_contract_end_date()
-            pro_support_report = pro_support_reports.first()
-            if pro_support_report and not can_view_pro_support_report(self.request, pro_support_report):
-                pro_support_report = None
-
-        return context | {
-            "approval": self.approval,
-            "approval_expires_soon": approval_expires_soon,
-            "approval_missing_or_expired": self.approval_missing_or_expired,
-            "contract_end_date": contract_end_date,
-            "contract_ended": contract_ended,
-            "create_pro_support_report_url": create_pro_support_report_url,
-            "pro_support_request_mailto": pro_support_request_mailto,
-            "pro_support_report": pro_support_report,
-            "fiche_banner_extra_id": f"fin-de-contrat-fiche-{self.object.public_id}",
-            "geiq_eligibility_diagnosis": geiq_eligibility_diagnosis,
-            "iae_eligibility_diagnosis": iae_eligibility_diagnosis,
-            "can_edit_iae_eligibility": can_edit_iae_eligibility,
-            "immersion_convention_url": immersion_convention_url(),
-            "immersion_search_url": immersion_search_url(self.object),
-            "last_user_assignment": get_last_assignment(self.request, self.object),
-        }
-
-
-class JobApplicationTabView(BaseJobSeekerDetailView):
-    template_name = "job_seekers_views/job_applications.html"
-
-    def get_job_applications(self, can_view_external):
+    def get_job_applications(self):
         if self.request.from_employer:
             # Retrieve the applications of the job seeker sent by the company or to the company
             applications_qs = JobApplication.objects.for_company(self.request.current_organization).filter(
@@ -290,7 +176,7 @@ class JobApplicationTabView(BaseJobSeekerDetailView):
                 self.request.user,
                 self.request.current_organization,
             ) | xp_ref_iae_job_applications(self.request).filter(job_seeker=self.object)
-        if can_view_external:
+        if self.can_view_external:
             applications = self.object.job_applications.annotate(
                 user_can_see_details=Exists(applications_qs.filter(pk=OuterRef("pk"))),
             ).all()
@@ -300,11 +186,8 @@ class JobApplicationTabView(BaseJobSeekerDetailView):
             "job_seeker", "to_company", "sender", "sender_company", "sender_prescriber_organization"
         ).prefetch_related("selected_jobs")
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        can_view_external = can_view_external_actions(self.object, self.request)
-        job_applications = self.get_job_applications(can_view_external)
+    def get_job_applications_context(self):
+        job_applications = self.get_job_applications()
         received_job_applications, sent_job_applications = None, job_applications
 
         if self.request.from_employer:
@@ -317,21 +200,12 @@ class JobApplicationTabView(BaseJobSeekerDetailView):
 
         has_external_applications = any(not a.user_can_see_details for a in job_applications)
 
-        return context | {
-            "can_view_external_job_applications": can_view_external,
+        return {
+            "can_view_external_job_applications": self.can_view_external,
             "received_job_applications": received_job_applications,
             "sent_job_applications": sent_job_applications,
             "has_external_applications": has_external_applications,
         }
-
-
-class ContractsTabView(BaseJobSeekerDetailView):
-    template_name = "job_seekers_views/contracts.html"
-
-    def test_func(self):
-        return self.request.from_authorized_prescriber or (
-            self.request.from_employer and self.request.current_organization.is_subject_to_iae_rules
-        )
 
     def get_contracts(self):
         """
@@ -341,34 +215,14 @@ class ContractsTabView(BaseJobSeekerDetailView):
         """
         if self.approval_missing_or_expired:
             two_years_ago = timezone.localdate() - relativedelta(years=2)
-            return self.object.contracts.exclude(end_date__lt=two_years_ago).order_by("-start_date")
+            return (
+                self.object.contracts.select_related("company")
+                .exclude(end_date__lt=two_years_ago)
+                .order_by("-start_date")
+            )
         return get_contracts(self.approval)
 
-    def get_context_data(self, **kwargs):
-        contracts = list(self.get_contracts())
-        has_ongoing_contract = self.request.from_employer and any(
-            [
-                (not contract.has_ended) and contract.company_id == self.request.current_organization.pk
-                for contract in contracts
-            ]
-        )
-        return super().get_context_data(**kwargs) | {
-            "contracts": contracts,
-            "approval_missing_or_expired": self.approval_missing_or_expired,
-            "has_ongoing_contract": has_ongoing_contract,
-        }
-
-
-class AdvisorsTabView(BaseJobSeekerDetailView):
-    queryset = (
-        User.objects.select_related("jobseeker_profile")
-        .filter(kind=UserKind.JOB_SEEKER)
-        .with_advisors_count(active=True)
-        .with_advisors_count(active=False)
-    )
-    template_name = "job_seekers_views/advisors.html"
-
-    def get_context_data(self, **kwargs):
+    def get_assignments_context(self):
         assignments = list(
             JobSeekerAssignment.objects.filter(job_seeker=self.object)
             .select_related("professional", "company", "prescriber_organization")
@@ -430,24 +284,20 @@ class AdvisorsTabView(BaseJobSeekerDetailView):
             else:
                 active_assignments.append(assignment)
 
-        return super().get_context_data(**kwargs) | {
+        return {
             "active_assignments": active_assignments,
             "ended_assignments": ended_assignments,
             "calendar_url": settings.ADVISORS_CALENDAR_URL,
         }
 
-
-class OrientationsTabView(BaseJobSeekerDetailView):
-    template_name = "job_seekers_views/orientations.html"
-
-    def get_orientations(self, can_view_external):
+    def get_orientations(self):
         orientation_kwargs = {"beneficiary": self.object} | (
             {"sender_company": self.request.current_organization}
             if self.request.from_employer
             else {"sender_prescriber_organization": self.request.current_organization}
         )
         orientations_qs = Orientation.objects.filter(**orientation_kwargs)
-        if can_view_external:
+        if self.can_view_external:
             orientations = self.object.orientations.annotate(
                 user_can_see_details=Exists(orientations_qs.filter(pk=OuterRef("pk")))
             )
@@ -458,21 +308,289 @@ class OrientationsTabView(BaseJobSeekerDetailView):
             "beneficiary", "sender", "service", "service__structure"
         )
 
-    def get_context_data(self, **kwargs):
-        can_view_external = can_view_external_actions(self.object, self.request)
-        orientations = self.get_orientations(can_view_external)
+    @property
+    def active_tab(self):
+        active_tab = self.request.GET.get("tab")
+        if active_tab in ["job", "diagnosis", "assignments", "informations"]:
+            return active_tab
+        return "job"
 
-        return super().get_context_data(**kwargs) | {
-            "can_view_external_orientations": can_view_external,
-            "orientations": orientations,
+    def get_template_names(self):
+        htmx_templates = {
+            "job": "job_seekers_views/includes/job_tab.html",
+            "diagnosis": "job_seekers_views/includes/diagnosis_tab.html",
+            "assignments": "job_seekers_views/includes/assignments_tab.html",
+            "informations": "job_seekers_views/includes/informations_tab.html",
+        }
+        return [self.request.htmx and htmx_templates.get(self.active_tab) or "job_seekers_views/details.html"]
+
+    def get_job_tab_context(self, context):
+        # Approval-related context
+        job_tab_context = {
+            "can_view_approval_details": bool(
+                self.approval and can_view_approval_details(self.request, self.approval)
+            ),
         }
 
+        # Contracts-related context
+        latest_contract = context["latest_contract"]
+        if context["can_view_contracts"] and latest_contract:
+            latest_contract.display_details = True
+            if latest_contract.has_ended and latest_contract.end_date:
+                SIX_MONTHS_AGO = timezone.localdate() - relativedelta(months=6)
+                latest_contract.display_details = SIX_MONTHS_AGO < latest_contract.end_date
+            if latest_contract.display_details:
+                latest_contract.job = getattr(
+                    JobApplication.objects.accepted()
+                    .select_related("hired_job")
+                    .filter(job_seeker=self.object, to_company=latest_contract.company)
+                    .order_by("-hiring_start_at")
+                    .first(),
+                    "hired_job",
+                    None,
+                )
+        job_tab_context |= {
+            "latest_contract": latest_contract,
+        }
 
-class AppointmentsTabView(BaseJobSeekerDetailView):
-    template_name = "job_seekers_views/appointments.html"
+        # Job applications-related context
+        job_tab_context |= self.get_job_applications_context()
+
+        return job_tab_context
+
+    def get_diagnosis_tab_context(self, context):
+        # Pro support report
+        latest_contract = context["latest_contract"]
+        pro_support_report = context["pro_support_report"]
+        # If no report has been filled yet for the latest contract, retrieve the last report
+        if not pro_support_report:
+            pro_support_report_qs = ProSupportReport.objects.filter(job_seeker=self.object).order_by(
+                "-contract_end_date"
+            )
+            if self.request.from_employer and self.request.current_organization.is_subject_to_iae_rules:
+                pro_support_report_qs = pro_support_report_qs.filter(company=self.request.current_organization)
+            pro_support_report = pro_support_report_qs.first()
+        # Check if the contract related to the report is finished or not for display purposes.
+        if pro_support_report:
+            pro_support_report.contract_has_ended = pro_support_report.contract_end_date < timezone.localdate()
+
+        # Retrieve company email if possible for authorized prescriber to ask them to fill a report
+        pro_support_request_mailto = ""
+        if latest_contract:
+            company_email = latest_contract.company.email if latest_contract.company else None
+            if company_email:
+                pro_support_request_mailto = _build_pro_support_request_mailto(
+                    company_email, self.object.get_full_name(), contract_ended=latest_contract.has_ended
+                )
+
+        diagnosis_tab_context = {
+            "pro_support_request_mailto": pro_support_request_mailto,
+            "pro_support_report": pro_support_report,
+            "can_view_report": bool(
+                pro_support_report and can_view_pro_support_report(self.request, pro_support_report)
+            ),
+        }
+
+        # GEIQ
+        geiq_eligibility_diagnosis = None
+        if self.request.from_prescriber or not self.request.from_iae_actor:
+            geiq_eligibility_diagnosis = (
+                GEIQEligibilityDiagnosis.objects.valid_diagnoses_for(
+                    self.object,
+                    for_geiq=self.request.current_organization if self.request.from_employer else None,
+                )
+                .prefetch_related("selected_administrative_criteria__administrative_criteria")
+                .first()
+            )
+        diagnosis_tab_context |= {"geiq_eligibility_diagnosis": geiq_eligibility_diagnosis}
+
+        # Orientations
+        diagnosis_tab_context |= {"orientations": self.get_orientations()}
+
+        return diagnosis_tab_context
+
+    def get_assignments_tab_context(self):
+        return self.get_assignments_context() | {
+            "appointments": _get_job_seeker_appointments(self.request, self.object),
+        }
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(**kwargs) | {"appointments": self.appointments}
+        context = super().get_context_data(**kwargs)
+
+        iae_eligibility_diagnosis = None
+        can_edit_iae_eligibility = False
+        can_validate_iae_eligibility = False
+
+        if self.request.from_iae_actor:
+            iae_eligibility_diagnosis = EligibilityDiagnosis.objects.last_considered_valid(
+                self.object,
+                for_siae=self.request.current_organization if self.request.from_employer else None,
+                prefetch=["selected_administrative_criteria__administrative_criteria"],
+            )
+            if iae_eligibility_diagnosis:
+                # The job_seeker object already contains a lot of information: no need to re-retrieve it
+                iae_eligibility_diagnosis.job_seeker = self.object
+                can_edit_iae_eligibility = self.request.from_authorized_prescriber and self.approval_missing_or_expired
+            else:
+                can_validate_iae_eligibility = self.request.from_authorized_prescriber
+
+        # We need the latest contract to decide whether to display some alerts
+        # or not in the navbar, so might as well fetch all the contracts now.
+        contracts = []
+        latest_contract = None
+        can_view_contracts = False
+        pro_support_report = None
+        can_view_report = False
+        can_fill_report = False
+        can_ask_for_report = False
+        if self.request.from_iae_actor and (self.request.from_authorized_prescriber or self.request.from_employer):
+            contracts = list(self.get_contracts())
+            can_view_contracts = True
+            if self.request.from_authorized_prescriber:
+                latest_contract = contracts[0] if contracts else None
+            elif self.request.from_employer:
+                company_contracts = [c for c in contracts if c.company == self.request.current_organization]
+                # If the employer doesn't have any ongoing contract with
+                # the job seeker, we only keep their company's contracts.
+                if all(c.has_ended for c in company_contracts):
+                    contracts = company_contracts
+                latest_contract = next(
+                    filter(lambda c: c.company == self.request.current_organization, contracts), None
+                )
+
+            # Check if a pro support report has been filled for the latest contract if need be.
+            # If not, a banner will be displayed for authorized prescribers and the employer.
+            if latest_contract:
+                if (
+                    self.approval and self.approval.is_valid and latest_contract.has_ended
+                ) or latest_contract.ends_soon:
+                    pro_support_report = (
+                        ProSupportReport.objects.covering_contract_end_date()
+                        .filter(job_seeker=self.object, contract=latest_contract)
+                        .order_by("-contract_end_date")
+                        .first()
+                    )
+                    if pro_support_report:
+                        can_view_report = can_view_pro_support_report(self.request, pro_support_report)
+                    else:
+                        can_fill_report = bool(self.request.from_employer and latest_contract.end_date)
+                        can_ask_for_report = bool(self.request.from_authorized_prescriber and latest_contract.end_date)
+
+        # If `latest_contract` is None but the job seeker has a valid approval,
+        # we need to figure out if the job seeker has been hired elsewhere.
+        # We consider the job seeker has no ongoing contract if their last accepted job application
+        # is more than 2 months old and no contract has been received from the ASP.
+        planned_hiring_date = None
+        if self.approval and self.approval.is_valid and not latest_contract:
+            two_months_ago = timezone.now() - relativedelta(months=2)
+            most_recently_accepted_jobapp = (
+                self.object.job_applications.accepted()
+                .with_accepted_at()
+                .filter(approval=self.approval, accepted_at__gte=two_months_ago)
+                .order_by("-accepted_at")
+                .first()
+            )
+            planned_hiring_date = getattr(most_recently_accepted_jobapp, "hiring_start_at", None)
+        next_contract_started = planned_hiring_date and planned_hiring_date <= timezone.localdate()
+
+        # Check if the approval should be suspended or prolonged.
+        pending_prolongation_request = None
+        user_should_suspend_approval = False
+        user_should_prolong_approval = False
+        approval_contract_gap_display = ""
+        if self.approval:
+            # Check if there is any pending prolongation request to handle for the authorized prescriber.
+            if self.request.from_authorized_prescriber:
+                pending_prolongation_request = self.approval.pending_prolongation_request()
+                # Reset pending prolongation request to None if the prescriber organization is different.
+                if (
+                    pending_prolongation_request
+                    and pending_prolongation_request.prescriber_organization_id != self.request.current_organization.pk
+                ):
+                    pending_prolongation_request = None
+            if latest_contract:
+                # If the latest contract has ended and another contract has not
+                # yet began, the approval should be suspended if not already.
+                if latest_contract.has_ended and not next_contract_started:
+                    user_should_suspend_approval = (
+                        self.request.from_employer
+                        and self.approval.can_be_suspended_by_siae(self.request.current_organization)
+                    ) or (
+                        is_ft_prescriber_and_allowed_to_suspend(self.request, self.approval)
+                        and self.approval.can_be_suspended
+                    )
+                # If the approval is set to expire before the contract's end,
+                # a prolongation of the approval should be suggested.
+                elif (
+                    self.approval.expires_soon
+                    and latest_contract.end_date
+                    and self.approval.end_at < latest_contract.end_date
+                ):
+                    user_should_prolong_approval = self.request.from_employer and self.approval.can_be_prolonged
+                    if user_should_prolong_approval:
+                        approval_contract_gap_display = get_human_readable_estimate(
+                            get_timedelta(self.approval.end_at, latest_contract.end_date)
+                        ).lower()
+            # If there is no hiring date in sight or the next contract hasn't
+            # started yet, the approval should be suspended if possible.
+            elif not next_contract_started:
+                user_should_suspend_approval = (
+                    self.request.from_employer
+                    and self.approval.can_be_suspended_by_siae(self.request.current_organization)
+                ) or (
+                    is_ft_prescriber_and_allowed_to_suspend(self.request, self.approval)
+                    and self.approval.can_be_suspended
+                )
+
+        fallback_back_url = (
+            reverse("apply:list_prescriptions") if self.request.from_employer else reverse("job_seekers_views:list")
+        )
+
+        # Build subtitle with the job seeker's personal info
+        personal_informations = []
+        if self.object.jobseeker_profile.birthdate:
+            personal_informations.append(f"{self.object.jobseeker_profile.age} ans")
+        if self.object.city:
+            personal_informations.append(f"{self.object.city}{' (QPV)' if self.object.address_in_qpv else ''}")
+        if self.object.jobseeker_profile.pole_emploi_id:
+            personal_informations.append("Identifiant France Travail " + self.object.jobseeker_profile.pole_emploi_id)
+        personal_info_subtitle = " · ".join(personal_informations)
+
+        context |= {
+            "active_tab": self.active_tab,
+            "approval": self.approval,
+            "ApprovalStatus": ApprovalStatus,
+            "can_view_contracts": can_view_contracts,
+            "contracts": contracts,
+            "latest_contract": latest_contract,
+            "can_edit_iae_eligibility": can_edit_iae_eligibility,
+            "can_validate_iae_eligibility": can_validate_iae_eligibility,
+            "iae_eligibility_diagnosis": iae_eligibility_diagnosis,
+            "planned_hiring_date": planned_hiring_date,
+            "pro_support_report": pro_support_report,
+            "can_view_report": can_view_report,
+            "can_fill_report": can_fill_report,
+            "can_ask_for_report": can_ask_for_report,
+            "pending_prolongation_request": pending_prolongation_request,
+            "user_should_suspend_approval": user_should_suspend_approval,
+            "user_should_prolong_approval": user_should_prolong_approval,
+            "approval_contract_gap_display": approval_contract_gap_display,
+            "personal_info_subtitle": personal_info_subtitle,
+            "matomo_custom_title": "Détail candidat",
+            "back_url": get_safe_url(self.request, "back_url", fallback_back_url),
+            "can_view_personal_information": can_view_personal_information(self.request, self.object),
+            "can_edit_personal_information": can_edit_personal_information(self.request, self.object),
+            "services_search_url": build_services_search_url(self.request, job_seeker=self.object),
+        }
+
+        if self.active_tab == "job":
+            context |= self.get_job_tab_context(context)
+        elif self.active_tab == "diagnosis":
+            context |= self.get_diagnosis_tab_context(context)
+        elif self.active_tab == "assignments":
+            context |= self.get_assignments_tab_context()
+
+        return context
 
 
 @readonly_view
@@ -490,7 +608,9 @@ def appointment_details(
         "job_seeker": job_seeker,
         "appointment": appointment,
         "back_url": get_safe_url(
-            request, "back_url", fallback_url=reverse("job_seekers_views:appointments", args=(public_id,))
+            request,
+            "back_url",
+            fallback_url=reverse("job_seekers_views:details", args=(public_id,), query={"tab": "assignments"}),
         ),
         "matomo_custom_title": "Détail d’un rendez-vous",
     }
@@ -558,7 +678,9 @@ def create_or_edit_assignment(
         )
         if form.is_valid():
             form.save()
-            return HttpResponseRedirect(reverse("job_seekers_views:advisors", args=(public_id,)))
+            return HttpResponseRedirect(
+                reverse("job_seekers_views:details", args=(public_id,), query={"tab": "assignments"})
+            )
     else:
         form = JobSeekerAssignmentForm(instance=assignment, active_assignment_exists=active_assignment_exists)
 
@@ -707,7 +829,11 @@ def pro_support_report(request, public_id, template_name="job_seekers_views/pro_
 @http_methods(db_write=["POST"])
 @check_request(lambda request: request.from_prescriber or request.from_employer)
 def archive_assignment(request, public_id, assignment_pk):
-    next_url = get_safe_url(request, "back_url", fallback_url=reverse("job_seekers_views:advisors", args=(public_id,)))
+    next_url = get_safe_url(
+        request,
+        "back_url",
+        fallback_url=reverse("job_seekers_views:details", args=(public_id,), query={"tab": "assignments"}),
+    )
     job_seeker = get_object_or_404(User.objects.filter(kind=UserKind.JOB_SEEKER), public_id=public_id)
     assignment = get_object_or_404(
         JobSeekerAssignment,

@@ -1,0 +1,85 @@
+{% load badges %}
+{% load matomo %}
+
+<div class="tab-pane fade{% if active_tab == 'assignments' %} show active{% endif %}"
+     id="assignments-tab"
+     role="tabpanel"
+     aria-labelledby="assignments-tab-title">
+    {% if active_tab == "assignments" %}
+        <div class="c-box mb-3 mb-md-4">
+            <form id="display-contact-info-form">
+                {% csrf_token %}{# Used by htmx posts #}
+            </form>
+            <h3>Intervenants actuels</h3>
+            {% if active_assignments %}
+                {% for assignment in active_assignments %}
+                    {% include "job_seekers_views/includes/advisor.html" with assignment=assignment csrf_token=csrf_token request=request only %}
+                {% endfor %}
+            {% else %}
+                <i>Aucun accompagnateur actuel</i>
+            {% endif %}
+            <hr class="my-4">
+            <h3>Accompagnements passés</h3>
+            {% if ended_assignments %}
+                {% for assignment in ended_assignments %}
+                    {% include "job_seekers_views/includes/advisor.html" with assignment=assignment csrf_token=csrf_token request=request only %}
+                {% endfor %}
+            {% else %}
+                <i>Aucun accompagnement passé</i>
+            {% endif %}
+            {% if appointments %}
+                <hr class="my-4">
+                <h3>Rendez-vous</h3>
+                <div id="appointments-content">
+                    <ul class="list-group list-group-link mb-3">
+                        {% for appointment in appointments %}
+                            {% url "job_seekers_views:appointment_details" public_id=job_seeker.public_id rdv_insertion_id=appointment.rdv_insertion_id as details_url %}
+                            {% if forloop.counter == 4 %}
+                                <div class="collapse" id="appointments-collapse">
+                            {% endif %}
+                            <li class="list-group-item list-group-item-action{% if forloop.counter == 4 %} border-top-0{% endif %}">
+                                <div class="row g-0 align-items-center">
+                                    <div class="col-auto pe-3 pe-md-4">
+                                        <strong class="d-block">{{ appointment.start_at|date:"d/m/Y" }}</strong>
+                                        <span class="d-block text-muted fs-sm">{{ appointment.start_at|date:"G\hi" }}</span>
+                                        <span class="d-block text-muted fs-sm">Reçu par</span>
+                                    </div>
+                                    <div class="col">
+                                        <a class="fw-bold text-decoration-none stretched-link"
+                                           href="{{ details_url }}?back_url={{ request.get_full_path|urlencode }}"
+                                           {% matomo_event "candidat" "clic" "visualisation-rdv" %}>{{ appointment.reason }}</a>
+                                        <span class="d-block text-muted fs-sm">{{ appointment.theme }} · {{ appointment.organization_name }}</span>
+                                        {% for agent in appointment.agents %}
+                                            <span class="d-block">{{ agent.get_inverted_full_name }}</span>
+                                            {% if agent.email|lower == request.user.email|lower %}
+                                                <span class="badge badge-sm rounded-pill bg-info-lighter text-info">C’est vous</span>
+                                            {% endif %}
+                                        {% empty %}
+                                            <i class="text-disabled fs-sm">Non renseigné</i>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="col-12 col-lg-auto mt-2 mt-lg-0 ps-lg-3">
+                                        {% participation_status_badge appointment.status appointment.start_at extra_classes="badge-sm" %}
+                                    </div>
+                                </div>
+                            </li>
+                            {% if forloop.last and forloop.counter > 3 %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                    {% if appointments|length > 3 %}
+                        <button class="btn-link has-collapse-caret"
+                                type="button"
+                                data-it-collapse-text-show="Voir plus "
+                                data-it-collapse-text-hide="Voir moins "
+                                data-bs-toggle="collapse"
+                                data-bs-target="#appointments-collapse">de rendez-vous</button>
+                    {% endif %}
+                </div>
+            {% else %}
+                <i>Aucun rendez-vous à afficher.</i>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>

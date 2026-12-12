@@ -414,6 +414,9 @@ class Approval(PENotificationMixin, CommonApprovalMixin):
     PROLONGATION_OPENS_MONTHS_BEFORE_END = 12
     PROLONGATION_CLOSES_MONTHS_AFTER_END = 6
 
+    # An approval is considered to expire 'soon' if it expires in 90 days or less.
+    APPROVAL_EXPIRES_SOON_IN_DAYS = 90
+
     # Error messages.
     ERROR_PASS_IAE_SUSPENDED_FOR_USER = (
         "Votre PASS IAE est suspendu. Vous ne pouvez pas postuler pendant la période de suspension."
@@ -647,9 +650,15 @@ class Approval(PENotificationMixin, CommonApprovalMixin):
 
     get_remainder_display.short_description = "Reliquat"
 
-    def get_time_since_end_display(self):
+    @property
+    def time_since_end_display(self):
         delta = get_timedelta(self.end_at + datetime.timedelta(days=1), timezone.localdate())
         return get_delta_in_days_display(delta, now=self.end_at)
+
+    @property
+    def remainder_until_start_display(self):
+        delta = get_timedelta(timezone.localdate(), self.start_at)
+        return get_delta_in_days_display(delta)
 
     @property
     def remainder_as_date(self):
@@ -666,6 +675,10 @@ class Approval(PENotificationMixin, CommonApprovalMixin):
             ),
             self.end_at,
         )
+
+    @property
+    def expires_soon(self):
+        return self.is_valid and self.remainder.days <= Approval.APPROVAL_EXPIRES_SOON_IN_DAYS
 
     @property
     def state(self):

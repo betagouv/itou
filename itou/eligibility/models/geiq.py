@@ -163,7 +163,7 @@ class GEIQEligibilityDiagnosis(AbstractEligibilityDiagnosisModel):
         return geiq_allowance_amount(self.author_kind == AuthorKind.PRESCRIBER, self.administrative_criteria.all())
 
     @property
-    def author_structure(self):
+    def author_organization(self):
         return self.author_geiq or self.author_prescriber_organization
 
     def selected_administrative_criteria_for_display(self):
