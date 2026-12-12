@@ -1303,7 +1303,7 @@ class TestServices:
         assert email_to_service.to == [service.contact_email]
         assert (
             email_to_service.from_email
-            == f"{sender.get_full_name()} {product_name('via')} <{settings.DEFAULT_FROM_EMAIL}>"
+            == f"{sender.get_full_name()} {product_name('via')} <{settings.DEFAULT_FROM_EMAIL.addr_spec}>"
         )
         inbound_parsing_address = generate_inbound_parsing_address(
             InboundParsingKind.SERVICE_ANSWER, mobilization_email.inbound_parsing_key

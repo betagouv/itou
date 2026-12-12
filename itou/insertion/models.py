@@ -813,7 +813,8 @@ class MobilizationEmail(models.Model):
         sender_organization = self.sender_prescriber_organization or self.sender_company
 
         from_email = Address(
-            display_name=f"{self.sender.get_full_name()} {product_name('via')}", addr_spec=settings.DEFAULT_FROM_EMAIL
+            display_name=f"{self.sender.get_full_name()} {product_name('via')}",
+            addr_spec=settings.DEFAULT_FROM_EMAIL.addr_spec,
         )
         to = [self.service.contact_email]
         reply_to = [

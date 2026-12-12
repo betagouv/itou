@@ -123,7 +123,7 @@ class TestJobSeekerSignup:
         email = mailoutbox[0]
         assert "Confirmez votre adresse e-mail" in email.subject
         assert "Afin de finaliser votre inscription, cliquez sur le lien suivant" in email.body
-        assert email.from_email == settings.DEFAULT_FROM_EMAIL
+        assert email.from_email == str(settings.DEFAULT_FROM_EMAIL)
         assert email.to == [user.email]
         confirmation_token = EmailConfirmationHMAC(user_email).key
         confirm_email_url = reverse("account_confirm_email", kwargs={"key": confirmation_token})

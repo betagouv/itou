@@ -39,7 +39,7 @@ class TestPasswordReset:
         assert remove_greetings(
             re.sub(r"(reset/key/)[A-Za-z0-9\-]+/", r"\1[Reset password key]", email.body)
         ) == snapshot(name="password_reset_key_message")
-        assert email.from_email == settings.DEFAULT_FROM_EMAIL
+        assert email.from_email == str(settings.DEFAULT_FROM_EMAIL)
         assert len(email.to) == 1
         assert email.to[0] == user.email
 

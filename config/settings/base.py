@@ -10,6 +10,7 @@ import pathlib
 import re
 import sys
 
+from anymail.utils import Address
 from botocore.config import Config
 from django.forms import BooleanField
 from django.utils.csp import CSP
@@ -457,7 +458,7 @@ PILOTAGE_INSTITUTION_EMAIL_CONTACT = os.getenv(
 )
 API_EMAIL_CONTACT = os.getenv("API_EMAIL_CONTACT", "api.emplois@inclusion.gouv.fr")
 PRO_SUPPORT_REPORT_REPLY_TO_EMAIL = os.getenv("PRO_SUPPORT_REPORT_REPLY_TO_EMAIL")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@inclusion.beta.gouv.fr")
+DEFAULT_FROM_EMAIL = Address(display_name=product_name(), addr_spec="noreply@inclusion.beta.gouv.fr")
 
 # Sentry
 # Expose the value through the settings_viewer app.

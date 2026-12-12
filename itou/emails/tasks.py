@@ -1,5 +1,6 @@
 import logging
 import warnings
+from email.headerregistry import Address
 from itertools import batched
 
 import sentry_sdk
@@ -85,6 +86,9 @@ def _async_send_message(email_id, *, task=None):
             subject=email.subject,
             body=email.body_text,
         )
+        if isinstance(message.from_email, Address):
+            # https://github.com/anymail/django-anymail/pull/510
+            message.from_email = str(message.from_email)
         if email.body_html:
             message.attach_alternative(email.body_html, "text/html")
         try:

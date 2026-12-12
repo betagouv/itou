@@ -56,7 +56,8 @@ def handle_service_answer_email(email):
     message = "\n".join([part for part in parts if part]) or email.get("RawTextBody") or ""
     from_name = email["From"].get("Name")
     from_email = Address(
-        display_name=f"{from_name} {product_name('via')}" if from_name else "", addr_spec=settings.DEFAULT_FROM_EMAIL
+        display_name=f"{from_name} {product_name('via')}" if from_name else "",
+        addr_spec=settings.DEFAULT_FROM_EMAIL.addr_spec,
     )
     reply_to = Address(display_name=from_name or "", addr_spec=from_email_address)
     mobilization_email.free_form_email_to_sender(

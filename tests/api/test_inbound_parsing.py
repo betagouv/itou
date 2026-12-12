@@ -147,7 +147,7 @@ class TestBrevoInboundParsing:
         assert email_to_sender.to == [mobilization_email.sender.email]
         assert (
             email_to_sender.from_email
-            == f"{email_in_payload['From']['Name']} {product_name('via')} <{settings.DEFAULT_FROM_EMAIL}>"
+            == f"{email_in_payload['From']['Name']} {product_name('via')} <{settings.DEFAULT_FROM_EMAIL.addr_spec}>"
         )
         # The email’s From address is filled in `reply_to`, not the service’s contact_email
         assert email_to_sender.reply_to == [
@@ -220,11 +220,11 @@ class TestBrevoInboundParsing:
         [
             (
                 {"Name": "Jane DOE", "Address": "jane@domain.fake"},
-                f"Jane DOE via La plateforme de l’inclusion <{settings.DEFAULT_FROM_EMAIL}>",
+                f"Jane DOE via La plateforme de l’inclusion <{settings.DEFAULT_FROM_EMAIL.addr_spec}>",
                 "Jane DOE <jane@domain.fake>",
             ),
-            ({"Name": "", "Address": "jane@domain.fake"}, settings.DEFAULT_FROM_EMAIL, "jane@domain.fake"),
-            ({"Address": "jane@domain.fake"}, settings.DEFAULT_FROM_EMAIL, "jane@domain.fake"),
+            ({"Name": "", "Address": "jane@domain.fake"}, settings.DEFAULT_FROM_EMAIL.addr_spec, "jane@domain.fake"),
+            ({"Address": "jane@domain.fake"}, settings.DEFAULT_FROM_EMAIL.addr_spec, "jane@domain.fake"),
         ],
     )
     def test_inbound_parsing_service_answer_email_names(
