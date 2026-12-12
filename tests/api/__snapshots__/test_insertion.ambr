@@ -35,7 +35,8 @@
           FROM "insertion_orientation"
           INNER JOIN "insertion_service" ON ("insertion_orientation"."service_id" = "insertion_service"."id")
           INNER JOIN "insertion_structure" ON ("insertion_service"."structure_id" = "insertion_structure"."id")
-          WHERE "insertion_structure"."uid" = %s
+          WHERE (NOT ("insertion_orientation"."status" = %s)
+                 AND "insertion_structure"."uid" = %s)
         ''',
       }),
       dict({
@@ -312,7 +313,8 @@
           INNER JOIN "users_user" "T6" ON ("insertion_orientation"."sender_id" = "T6"."id")
           LEFT OUTER JOIN "prescribers_prescriberorganization" ON ("insertion_orientation"."sender_prescriber_organization_id" = "prescribers_prescriberorganization"."id")
           LEFT OUTER JOIN "companies_company" ON ("insertion_orientation"."sender_company_id" = "companies_company"."id")
-          WHERE "insertion_structure"."uid" = %s
+          WHERE (NOT ("insertion_orientation"."status" = %s)
+                 AND "insertion_structure"."uid" = %s)
           ORDER BY "insertion_orientation"."created_at" ASC,
                    "insertion_orientation"."id" ASC
           LIMIT 3
@@ -408,7 +410,8 @@
           FROM "insertion_orientation"
           INNER JOIN "insertion_service" ON ("insertion_orientation"."service_id" = "insertion_service"."id")
           INNER JOIN "insertion_structure" ON ("insertion_service"."structure_id" = "insertion_structure"."id")
-          WHERE "insertion_structure"."uid" = %s
+          WHERE (NOT ("insertion_orientation"."status" = %s)
+                 AND "insertion_structure"."uid" = %s)
         ''',
       }),
       dict({

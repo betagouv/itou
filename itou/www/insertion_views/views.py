@@ -54,7 +54,7 @@ from itou.utils.auth import LoginNotRequiredMixin, check_request
 from itou.utils.pagination import pager
 from itou.utils.perms.utils import can_edit_personal_information, can_view_personal_information
 from itou.utils.phone import normalize_phone_number
-from itou.utils.readonly import ReadonlyViewMixin, readonly_view
+from itou.utils.readonly import ReadonlyViewMixin, http_methods, readonly_view
 from itou.utils.session import SessionNamespace, SessionNamespaceException
 from itou.utils.templatetags.str_filters import mask_unless
 from itou.utils.urls import get_safe_url
@@ -800,8 +800,6 @@ def orientations_list(request):
 @readonly_view
 @check_request(can_orient_towards_insertion_service)
 def orientation_details_for_sender(request, orientation_id):
-    template_name = "insertion/orientations/details.html"
-
     sender_prescriber_organization = (
         request.current_organization if isinstance(request.current_organization, PrescriberOrganization) else None
     )
@@ -824,11 +822,58 @@ def orientation_details_for_sender(request, orientation_id):
         "orientation": orientation,
         "can_view_personal_information": can_view_personal_information(request, orientation.beneficiary),
         "can_process": False,
+        # Only the service provider gets a process link; the shared liaison sheet expects the variable.
+        "link": None,
         "back_url": get_safe_url(request, "back_url"),
         "matomo_custom_title": "Détail d’une orientation",
     }
 
-    return render(request, template_name, context)
+    # A "prise de contact" is told apart by its contact_kind, not by its status: it keeps the kind
+    # once the sender has marked it as accepted or declined.
+    if orientation.contact_kind:
+        context["has_actions"] = orientation.status == OrientationStatus.DIRECT_CONTACT
+        context["matomo_custom_title"] = "Détail d’une prise de contact"
+        return render(request, "insertion/orientations/contact_details.html", context)
+
+    return render(request, "insertion/orientations/details.html", context)
+
+
+@check_request(can_orient_towards_insertion_service)
+@http_methods(db_write=["POST"])
+def process_contact_orientation(request, orientation_id):
+    """Let the sender of a "prise de contact" mark it as accepted or declined."""
+    sender_prescriber_organization = (
+        request.current_organization if isinstance(request.current_organization, PrescriberOrganization) else None
+    )
+    sender_company = request.current_organization if isinstance(request.current_organization, Company) else None
+    orientation = get_object_or_404(
+        insertion_models.Orientation.objects.exclude(contact_kind=""),
+        id=orientation_id,
+        sender_prescriber_organization=sender_prescriber_organization,
+        sender_company=sender_company,
+    )
+    details_url = reverse("insertion_views:orientation_details_for_sender", kwargs={"orientation_id": orientation.id})
+
+    transition, message = {
+        "accept": (orientation.contact_accept, "La demande a été acceptée"),
+        "refuse": (orientation.contact_refuse, "La demande a été déclinée"),
+    }.get(request.POST.get("action"), (None, None))
+    if transition is None:
+        raise Http404
+
+    if not transition.is_available():
+        messages.warning(request, "Cette demande a déjà été traitée.", extra_tags="toast")
+        return HttpResponseRedirect(details_url)
+
+    transition()
+    logger.info(
+        "contact orientation processed orientation=%s action=%s user=%s",
+        orientation.pk,
+        request.POST["action"],
+        request.user.pk,
+    )
+    messages.success(request, message, extra_tags="toast")
+    return HttpResponseRedirect(details_url)
 
 
 @login_not_required

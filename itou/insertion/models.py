@@ -867,6 +867,8 @@ class OrientationWorkflow(xwf_models.Workflow):
         (OrientationTransition.ACCEPT, OrientationStatus.PENDING, OrientationStatus.ACCEPTED),
         (OrientationTransition.REFUSE, OrientationStatus.PENDING, OrientationStatus.REFUSED),
         (OrientationTransition.EXPIRE, OrientationStatus.PENDING, OrientationStatus.EXPIRED),
+        (OrientationTransition.CONTACT_ACCEPT, OrientationStatus.DIRECT_CONTACT, OrientationStatus.ACCEPTED),
+        (OrientationTransition.CONTACT_REFUSE, OrientationStatus.DIRECT_CONTACT, OrientationStatus.REFUSED),
     )
 
     log_model = "insertion.OrientationTransitionLog"
@@ -1130,6 +1132,27 @@ class Orientation(xwf_models.WorkflowEnabled, models.Model):
             self.email_refused_orientation_for_referent.send()
         self.notification_refused_for_beneficiary.send()
         self.notification_refused_for_sender.send()
+
+    @xwf_models.transition()
+    def contact_accept(self):
+        """Mark a "prise de contact" as accepted.
+
+        The service was contacted directly by the sender: it has no access link to this orientation
+        and gets no notification.
+        """
+
+    @xwf_models.transition()
+    def contact_refuse(self):
+        """Mark a "prise de contact" as refused.
+
+        No notifications or access links for this kind of orientation. A refusal_reason and refusal_details
+        must be provided to satisify the `orientation_refusal_status_and_reasons_consistent` constraint
+        """
+        self.refusal_reasons = [OrientationRefusalReason.OTHER]
+        self.refusal_details = (
+            "Le référent a marqué cette orientation comme refusée par rapport à son contact direct "
+            "avec l’offreur de service"
+        )
 
     @xwf_models.transition()
     def expire(self):

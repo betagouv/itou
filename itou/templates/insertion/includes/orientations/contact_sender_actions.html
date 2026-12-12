@@ -1,0 +1,30 @@
+{% load matomo %}
+
+<div class="c-box c-box--action">
+    <h2 class="visually-hidden">Actions rapides</h2>
+    <form method="post" action="{% url 'insertion_views:process_contact_orientation' orientation_id=orientation.id %}">
+        {% csrf_token %}
+        <div class="form-row align-items-center gx-3">
+            <div class="form-group col-12 col-lg-auto">
+                <button class="btn btn-lg btn-white btn-block btn-ico justify-content-center"
+                        type="submit"
+                        name="action"
+                        value="accept"
+                        {% matomo_event "orientation" "clic" "prise-de-contact-acceptee" %}>
+                    <i class="ri-check-line fw-medium" aria-hidden="true"></i>
+                    <span>Marquer comme acceptée</span>
+                </button>
+            </div>
+            <div class="form-group col-12 col-lg-auto">
+                <button class="btn btn-lg btn-outline-white btn-block btn-ico justify-content-center"
+                        type="submit"
+                        name="action"
+                        value="refuse"
+                        {% matomo_event "orientation" "clic" "prise-de-contact-declinee" %}>
+                    <i class="ri-close-line fw-medium" aria-hidden="true"></i>
+                    <span>Marquer comme déclinée</span>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

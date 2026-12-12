@@ -1,0 +1,20 @@
+{% load components %}
+{% load enums %}
+{% enums "insertion" "OrientationContactKind" as OrientationContactKind %}
+{# collapse_id is required: the banner appears once per tab, and ids must stay unique. #}
+{% component_info c_info__summary=c_info__summary c_info__detail=c_info__detail collapse_id=collapse_id opened=True extra_classes="mb-3 mb-md-4" %}
+    {% fragment as c_info__summary %}
+        Orientation initiée par {% if orientation.contact_kind == OrientationContactKind.PHONE %}téléphone{% else %}mail{% endif %}
+    {% endfragment %}
+    {% fragment as c_info__detail %}
+        {% if orientation.contact_kind == OrientationContactKind.PHONE %}
+            Cette orientation n’est visible que par les membres de votre organisation. Le service contacté n’a reçu
+            aucun mail ni lien pour accéder aux détails de cette page.
+        {% else %}
+            Cette orientation n’est visible que par les membres de votre organisation. Le service contacté n’a reçu
+            aucun lien pour accéder aux détails de cette page. Il a reçu votre message dans sa boîte mail et vous
+            répondra directement par mail. Les échanges futurs restent confidentiels : ils ne seront pas reportés
+            dans cette page.
+        {% endif %}
+    {% endfragment %}
+{% endcomponent_info %}

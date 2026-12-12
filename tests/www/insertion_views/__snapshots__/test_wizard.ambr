@@ -199,11 +199,9 @@
                           Droits BRSA
                       </small>
                       <div class="flex flex-row align-items-center">
-                          <strong>
-                              <i class="text-disabled">
-                                  Non renseigné
-                              </i>
-                          </strong>
+                          <i class="text-disabled">
+                              Non renseigné
+                          </i>
                       </div>
                   </li>
               </ul>
@@ -341,11 +339,9 @@
                                           Droits BRSA
                                       </small>
                                       <div class="flex flex-row align-items-center">
-                                          <strong>
-                                              <i class="text-disabled">
-                                                  Non renseigné
-                                              </i>
-                                          </strong>
+                                          <i class="text-disabled">
+                                              Non renseigné
+                                          </i>
                                       </div>
                                   </li>
                               </ul>
