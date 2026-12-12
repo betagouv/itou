@@ -32,14 +32,14 @@
         <div class="c-box c-box--action">
             <h2 class="visually-hidden">Actions rapides</h2>
             <div class="form-row align-items-center gx-3">
-                {% if service.lien_mobilisation or service.is_orientable_via_internal_form %}
+                {% if service.should_mobilize_via_external_link or service.is_orientable_via_internal_form %}
                     {% if can_orient_towards_insertion_service or not user.is_authenticated %}
                         <div class="form-group col-12 col-lg-auto">
                             {% url 'insertion_views:start_orientation' service_uid=service.uid as start_orientation_url %}
                             {% if request.GET.job_seeker_public_id %}
                                 {% url_add_query start_orientation_url job_seeker_public_id=request.GET.job_seeker_public_id as start_orientation_url %}
                             {% endif %}
-                            {% if service.lien_mobilisation %}
+                            {% if service.should_mobilize_via_external_link %}
                                 {% include "insertion/includes/orientation_external_link_button.html" with service=service MobilizationEventKind=MobilizationEventKind only %}
                             {% elif can_orient_towards_insertion_service %}
                                 <a class="btn btn-lg btn-white btn-block btn-ico justify-content-center"
