@@ -1639,7 +1639,17 @@ class ProlongationRequest(CommonProlongation):
             self.assigned_to, self.prescriber_organization, prolongation_request=self
         ).send()
 
+    def _check_pending(self):
+        """Make sure a decision is never reversed.
+
+        Only the status loaded in memory is checked: fetch the request with `select_for_update()` to also be safe
+        against concurrent decisions.
+        """
+        if self.status != enums.ProlongationRequestStatus.PENDING:
+            raise ValueError(f"Prolongation request {self.pk} is already processed: {self.status}")
+
     def grant(self, user):
+        self._check_pending()
         self.status = enums.ProlongationRequestStatus.GRANTED
         self.processed_by = user
         self.processed_at = timezone.now()
@@ -1663,6 +1673,7 @@ class ProlongationRequest(CommonProlongation):
         return prolongation
 
     def deny(self, user, information):
+        self._check_pending()
         self.status = enums.ProlongationRequestStatus.DENIED
         self.processed_by = user
         self.processed_at = timezone.now()

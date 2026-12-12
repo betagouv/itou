@@ -54,6 +54,7 @@ from tests.approvals.factories import (
     ApprovalFactory,
     ProlongationFactory,
     ProlongationRequestDenyInformationFactory,
+    ProlongationRequestFactory,
     SuspensionFactory,
 )
 from tests.cities.factories import create_city_geispolsheim, create_city_vannes
@@ -807,14 +808,14 @@ def test_populate_prolongations(snapshot):
 @freeze_time("2023-02-02")
 @pytest.mark.django_db(transaction=True)
 def test_populate_prolongation_requests(snapshot):
-    prolongation = ProlongationFactory(with_request=True)
-    prolongation_request = prolongation.request
+    prolongation_request = ProlongationRequestFactory()
 
     deny_information = ProlongationRequestDenyInformationFactory.build(request=None)
     with transaction.atomic():
         prolongation_request.deny(prolongation_request.assigned_to, deny_information)
 
-    ProlongationFactory(with_request=True)  # add another one to ensure we don't fail without a deny_information
+    # Add a granted one to ensure we don't fail without a deny_information
+    prolongation = ProlongationFactory(with_request=True)
 
     with assertSnapshotQueries(snapshot):
         management.call_command("populate_metabase_emplois", mode="prolongation_requests")
@@ -834,7 +835,7 @@ def test_populate_prolongation_requests(snapshot):
         "id_structure_déclarante": prolongation_request.declared_by_siae_id,
         "id_utilisateur_prescripteur": prolongation_request.assigned_to_id,
         "id_organisation_prescripteur": prolongation_request.prescriber_organization_id,
-        "id_prolongation": prolongation.pk,
+        "id_prolongation": None,
         "état": prolongation_request.get_status_display(),
         "motif_de_refus": str(deny_information.reason),
         "date_de_demande": timezone.localdate(prolongation_request.created_at),
@@ -843,6 +844,9 @@ def test_populate_prolongation_requests(snapshot):
         "date_envoi_rappel": prolongation_request.reminder_sent_at,
         "date_mise_à_jour_metabase": datetime.date(2023, 2, 2),
     }
+    assert rows[1]["id"] == prolongation.request_id
+    assert rows[1]["id_prolongation"] == prolongation.pk
+    assert rows[1]["motif_de_refus"] is None
 
 
 @pytest.mark.django_db(transaction=True)

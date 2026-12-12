@@ -3,7 +3,9 @@ import pytest
 from dateutil.relativedelta import relativedelta
 from django.contrib import messages
 from django.core.files.storage import default_storage
+from django.db import connection
 from django.test import override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from freezegun import freeze_time
 from itoutils.django.testing import assertSnapshotQueries
@@ -15,6 +17,7 @@ from itou.approvals.enums import (
     ProlongationRequestDenyReason,
     ProlongationRequestStatus,
 )
+from itou.approvals.models import ProlongationRequestDenyInformation
 from tests.approvals import factories as approvals_factories
 from tests.files.factories import FileFactory
 from tests.prescribers import factories as prescribers_factories
@@ -193,6 +196,54 @@ def test_grant_view_already_granted(client):
     )
 
 
+def test_grant_view_already_denied(client):
+    prolongation_request = approvals_factories.ProlongationRequestDenyInformationFactory(
+        request__approval__user__for_snapshot=True,
+    ).request
+    approval_end_at = prolongation_request.approval.end_at
+    processed_at = prolongation_request.processed_at
+    colleague = users_factories.PrescriberFactory(
+        membership__organization=prolongation_request.prescriber_organization
+    )
+    client.force_login(colleague)
+
+    # A colleague denied the prolongation and I try to grant it anyway
+    response = client.post(
+        reverse("approvals:prolongation_request_grant", kwargs={"prolongation_request_id": prolongation_request.pk}),
+    )
+    assertRedirects(response, reverse("approvals:prolongation_requests_list"), fetch_redirect_response=False)
+    assertMessages(
+        response,
+        [messages.Message(messages.ERROR, "La prolongation de DOE Jane a déjà été refusée.")],
+    )
+    prolongation_request.refresh_from_db()
+    assert prolongation_request.status == ProlongationRequestStatus.DENIED
+    assert prolongation_request.processed_by == prolongation_request.assigned_to
+    assert prolongation_request.processed_at == processed_at
+    assert not prolongation_request.approval.prolongation_set.exists()
+    prolongation_request.approval.refresh_from_db()
+    assert prolongation_request.approval.end_at == approval_end_at
+
+
+@pytest.mark.parametrize(
+    "url_name,method",
+    [
+        ("approvals:prolongation_request_grant", "post"),
+        ("approvals:prolongation_request_deny", "get"),
+    ],
+)
+def test_process_views_lock_prolongation_request(client, url_name, method):
+    prolongation_request = approvals_factories.ProlongationRequestFactory()
+    client.force_login(prolongation_request.assigned_to)
+
+    with CaptureQueriesContext(connection) as context:
+        getattr(client, method)(reverse(url_name, kwargs={"prolongation_request_id": prolongation_request.pk}))
+    # Concurrent decisions on the same prolongation request must be serialized
+    assert any(
+        'FOR NO KEY UPDATE OF "approvals_prolongationrequest"' in query["sql"] for query in context.captured_queries
+    )
+
+
 def test_grant_view_invalid_dates(client):
     prolongation = approvals_factories.ProlongationFactory()
     prolongation_request = approvals_factories.ProlongationRequestFactory(
@@ -300,6 +351,82 @@ def test_deny_view_for_reasons(snapshot, client, reason):
     prolongation_request.refresh_from_db()
     assert prolongation_request.status == ProlongationRequestStatus.DENIED
     assert prolongation_request.deny_information.reason == reason
+
+
+@pytest.mark.parametrize(
+    "status,level,decision",
+    [
+        (ProlongationRequestStatus.GRANTED, messages.ERROR, "acceptée"),
+        (ProlongationRequestStatus.DENIED, messages.SUCCESS, "refusée"),
+    ],
+)
+def test_deny_view_already_processed(client, status, level, decision):
+    prolongation_request = approvals_factories.ProlongationRequestFactory(
+        approval__user__for_snapshot=True,
+        status=status,
+        processed=True,
+    )
+    client.force_login(prolongation_request.assigned_to)
+
+    response = client.get(
+        reverse(
+            "approvals:prolongation_request_deny",
+            kwargs={"prolongation_request_id": prolongation_request.pk},
+            query={"reset": 1},
+        )
+    )
+    assertRedirects(response, reverse("approvals:prolongation_requests_list"), fetch_redirect_response=False)
+    assertMessages(response, [messages.Message(level, f"La prolongation de DOE Jane a déjà été {decision}.")])
+    prolongation_request.refresh_from_db()
+    assert prolongation_request.status == status
+
+
+def test_deny_view_granted_by_colleague_during_denial(client):
+    prolongation_request = approvals_factories.ProlongationRequestFactory(approval__user__for_snapshot=True)
+    client.force_login(prolongation_request.assigned_to)
+    start_url = reverse(
+        "approvals:prolongation_request_deny", kwargs={"prolongation_request_id": prolongation_request.pk}
+    )
+    reason_url = reverse(
+        "approvals:prolongation_request_deny",
+        kwargs={"prolongation_request_id": prolongation_request.pk, "step": "reason"},
+    )
+    reason_explanation_url = reverse(
+        "approvals:prolongation_request_deny",
+        kwargs={"prolongation_request_id": prolongation_request.pk, "step": "reason_explanation"},
+    )
+
+    assertRedirects(client.get(start_url), reason_url)
+    response = client.post(
+        reason_url,
+        {
+            "reason-reason": ProlongationRequestDenyReason.DURATION,
+            "prolongation_request_deny_view-current_step": "reason",
+        },
+    )
+    assertRedirects(response, reason_explanation_url)
+
+    # Meanwhile, a colleague grants the prolongation
+    colleague = users_factories.PrescriberFactory(
+        membership__organization=prolongation_request.prescriber_organization
+    )
+    prolongation = prolongation_request.grant(colleague)
+
+    response = client.post(
+        reason_explanation_url,
+        {
+            "reason_explanation-reason_explanation": "Lorem ipsum",
+            "prolongation_request_deny_view-current_step": "reason_explanation",
+        },
+        follow=True,
+    )
+    assertRedirects(response, reverse("approvals:prolongation_requests_list"))
+    assertMessages(response, [messages.Message(messages.ERROR, "La prolongation de DOE Jane a déjà été acceptée.")])
+    prolongation_request.refresh_from_db()
+    assert prolongation_request.status == ProlongationRequestStatus.GRANTED
+    assert prolongation_request.processed_by == colleague
+    assert not ProlongationRequestDenyInformation.objects.filter(request=prolongation_request).exists()
+    assert list(prolongation_request.approval.prolongation_set.all()) == [prolongation]
 
 
 @freeze_time("2024-11-07")
