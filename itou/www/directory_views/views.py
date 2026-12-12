@@ -12,6 +12,7 @@ from itou.prescribers.models import PrescriberMembership
 from itou.utils.auth import check_request
 from itou.utils.pagination import pager
 from itou.utils.readonly import readonly_view
+from itou.www.directory_views.forms import PeopleFilterForm
 from itou.www.directory_views.perms import can_access_directory
 
 
@@ -75,13 +76,19 @@ def people_results(request, template_name="directory/people_results.html"):
     ]
 
     origin = request.current_organization.coords
-    company_membership_qs = directory_membership_qs(MembershipKind.COMPANY, origin).values_list(
-        *MEMBERSHIP_SORT_COLUMNS, named=True
-    )
-    prescriber_membership_qs = directory_membership_qs(MembershipKind.PRESCRIBER_ORG, origin).values_list(
-        *MEMBERSHIP_SORT_COLUMNS, named=True
-    )
-    memberships = company_membership_qs.union(prescriber_membership_qs).order_by(*MEMBERSHIP_SORT_COLUMNS)
+    form = PeopleFilterForm(request.GET)
+    if form.is_valid():
+        querysets = []
+        for queryset, org_fieldname in [
+            (directory_membership_qs(MembershipKind.COMPANY, origin), "company"),
+            (directory_membership_qs(MembershipKind.PRESCRIBER_ORG, origin), "organization"),
+        ]:
+            filtered = form.filter(queryset, org_fieldname)
+            querysets.append(filtered.values_list(*MEMBERSHIP_SORT_COLUMNS, named=True))
+        memberships = querysets[0].union(*querysets[1:]).order_by(*MEMBERSHIP_SORT_COLUMNS)
+    else:
+        # Type doesn’t matter, none are returned.
+        memberships = CompanyMembership.objects.none()
 
     memberships_page = pager(memberships, request.GET.get("page"), items_per_page=settings.PAGE_SIZE_SMALL)
 
@@ -111,7 +118,12 @@ def people_results(request, template_name="directory/people_results.html"):
     memberships_page.object_list = results
 
     context = {
+        "filter_form": form,
         "results": memberships_page,
         "matomo_custom_title": "Annuaire pro - Personnes",
     }
-    return render(request, template_name, context)
+    return render(
+        request,
+        "directory/includes/people_results.html" if request.htmx else template_name,
+        context,
+    )
